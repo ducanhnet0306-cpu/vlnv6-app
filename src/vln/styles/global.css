@@ -1,0 +1,4 @@
+@tailwind native;
+@theme {
+  --color-primary: #007AFF;
+}
