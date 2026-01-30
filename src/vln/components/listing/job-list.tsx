@@ -1,30 +1,57 @@
-import React from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import React, { useEffect } from 'react';
+import { Alert, Pressable, StyleSheet } from 'react-native';
 import { Text, View } from '@/components/ui/themed';
-import Colors from '@/constants/colors';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { GetJobsParams } from '@/services/job-service';
-import { useGetJobs } from '@/hooks/use-job-service';
+import { useGetJobs } from '@/hooks/services/use-job-service';
+import { HeaderActionProps, HeaderProps, Screen } from '../ui/screen';
+import colors from '@/constants/colors';
+import { useJobStore } from '@/store/use-job-store';
+import { JobListItemDto } from '@/types/job-dto';
 
 export default function JobList({ params }: { params: GetJobsParams }) {
+  const router = useRouter();
   const { data: jobs, isLoading } = useGetJobs(params);
+  const { setJobs } = useJobStore();
+
+  const goDetail = (job: JobListItemDto, index: number) => {
+    
+    setJobs(jobs?.items || null);
+    const paths = job.url.split('/');
+    router.push({
+      pathname: '/jobs/[jobtype]/[detail]',
+      params: { jobtype: paths[1], detail: paths[2], id: job.id, offset: index }
+    });
+  }
+
+  const headerLeft: HeaderActionProps = {
+    icon: 'ArrowLeftCircle',
+    iconColor: colors.white,
+    className: 'flex-row text-white'
+  }
 
   if (isLoading) return <View><Text>Loading...</Text></View>;
 
   return (
-    <ScrollView>
+    <Screen
+      preset='auto'
+      headerShown
+      headerLeft={headerLeft}
+    >
       <View style={styles.container}>
-        {jobs?.items.map((job) => (
-          <Link key={job.id} 
+        {jobs?.items.map((job, index) => (
+          <Link key={job.id}
             style={styles.helpLink}
-            href={`/jobs/${job.url}`}>
-            <Text style={styles.helpLinkText} lightColor={Colors.light.tint}>
+            href={`/jobs/${job.url}`}
+            onPress={(e) => { e.preventDefault(); goDetail(job, index) }}
+          >
+            <Text>
               {job.title}
             </Text>
           </Link>
         ))}
       </View>
-    </ScrollView>
+    </Screen>
   );
 }
 

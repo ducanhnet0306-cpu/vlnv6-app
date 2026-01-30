@@ -1,5 +1,5 @@
 export interface JobDto {
-  id: string;
+  id: number;
   title: string;
   description: string;
   price: number;
@@ -13,7 +13,7 @@ export interface JobDto {
 }
 
 export interface JobListItemDto {
-  id: string;
+  id: number;
   title: string;
   description: string;
   price: number;

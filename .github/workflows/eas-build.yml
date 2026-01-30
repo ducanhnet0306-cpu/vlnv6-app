@@ -1,0 +1,110 @@
+name: EAS Build
+
+on:
+  push:
+    branches: [main, development, staging, preview]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: 'Build profile'
+        required: true
+        default: 'preview'
+        type: choice
+        options:
+          - development
+          - preview
+          - staging
+          - production
+      platform:
+        description: 'Platform'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - ios
+          - android
+
+jobs:
+  build:
+    name: EAS Build
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      - name: Setup Expo
+        uses: expo/expo-github-action@v8
+        with:
+          expo-version: latest
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Determine build profile
+        id: profile
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            echo "profile=${{ inputs.profile }}" >> $GITHUB_OUTPUT
+            echo "platform=${{ inputs.platform }}" >> $GITHUB_OUTPUT
+          elif [ "${{ github.ref }}" == "refs/heads/main" ]; then
+            echo "profile=production" >> $GITHUB_OUTPUT
+            echo "platform=all" >> $GITHUB_OUTPUT
+          elif [ "${{ github.ref }}" == "refs/heads/staging" ]; then
+            echo "profile=staging" >> $GITHUB_OUTPUT
+            echo "platform=all" >> $GITHUB_OUTPUT
+          else
+            echo "profile=preview" >> $GITHUB_OUTPUT
+            echo "platform=all" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Set environment variables
+        run: |
+          if [ "${{ steps.profile.outputs.profile }}" == "production" ] || \
+             [ "${{ steps.profile.outputs.profile }}" == "production-v1" ] || \
+             [ "${{ steps.profile.outputs.profile }}" == "production-v2" ]; then
+            echo "APP_ENV=production" >> $GITHUB_ENV
+          elif [ "${{ steps.profile.outputs.profile }}" == "staging" ] || \
+               [ "${{ steps.profile.outputs.profile }}" == "preview" ]; then
+            echo "APP_ENV=staging" >> $GITHUB_ENV
+          else
+            echo "APP_ENV=development" >> $GITHUB_ENV
+          fi
+      
+      - name: Run tests
+        run: npm test
+      
+      - name: Run linter
+        run: npm run lint
+      
+      - name: Build app
+        run: |
+          eas build \
+            --profile ${{ steps.profile.outputs.profile }} \
+            --platform ${{ steps.profile.outputs.platform }} \
+            --non-interactive \
+            --no-wait
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          APP_ENV: ${{ env.APP_ENV }}
+      
+      - name: Notify Slack
+        if: always()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          text: |
+            Build ${{ steps.profile.outputs.profile }} for ${{ steps.profile.outputs.platform }}
+            Result: ${{ job.status }}
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}

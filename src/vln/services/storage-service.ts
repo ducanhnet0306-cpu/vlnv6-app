@@ -1,9 +1,11 @@
 import * as SecureStore from 'expo-secure-store';
-import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
+import * as Crypto from 'expo-crypto';
 
 const ACCESS_TOKEN_KEY = 'access_token';
 const REFRESH_TOKEN_KEY = 'refresh_token';
 const USER_DATA_KEY = 'user_data';
+const USER_ROLE_KEY = 'user_role';
+const CLIENT_ID_KEY = "client_id"
 
 export const StorageService = {
   async get(key: string): Promise<string | null> {
@@ -14,18 +16,24 @@ export const StorageService = {
     }
   },
 
-  // Lưu token vào vùng nhớ an toàn (Keystore/Keychain)
-  async setTokens(accessToken: string, refreshToken: string, userData: any): Promise<void> {
+  async set(key: string, value: string): Promise<void> {
     try {
-      await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, accessToken);
-      await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, refreshToken);
-      await SecureStore.setItemAsync(USER_DATA_KEY, JSON.stringify(userData));
+      return await SecureStore.setItemAsync(key, value);
+    } catch {
+    }
+  },
+
+  async setToken(accessToken: string, refreshToken: string, user: any): Promise<void> {
+    try {
+      await this.set(ACCESS_TOKEN_KEY, accessToken);
+      await this.set(REFRESH_TOKEN_KEY, refreshToken);
+      await this.set(USER_DATA_KEY, JSON.stringify(user));
     } catch (error) {
       console.error('Lỗi khi lưu token:', error);
     }
   },
 
-  async getUserData(): Promise<string | null> {
+  async getUser(): Promise<string | null> {
     const data = await this.get(USER_DATA_KEY);
     if (data) try { return JSON.parse(data); } catch (e) { }
     return null;
@@ -39,7 +47,7 @@ export const StorageService = {
     return await this.get(REFRESH_TOKEN_KEY);
   },
 
-  async clearTokens(): Promise<void> {
+  async clearToken(): Promise<void> {
     await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
     await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
     await SecureStore.deleteItemAsync(USER_DATA_KEY);
@@ -48,5 +56,26 @@ export const StorageService = {
   async isAuthenticated(): Promise<boolean> {
     const token = await this.getToken();
     return !!token;
+  },
+
+  async getRole(): Promise<string | null> {
+    return await this.get(USER_ROLE_KEY) || 'jobseeker';
+  },
+
+  async setRole(role: string): Promise<void> {
+    await this.set(USER_ROLE_KEY, role);
+  },
+  async getClientId(): Promise<string> {
+    let clientId: string | null = '';
+    try {
+      clientId = await this.get(CLIENT_ID_KEY);
+      if (!clientId) {
+        clientId = Crypto.randomUUID();
+        await this.set(CLIENT_ID_KEY, clientId);
+      }
+    } catch {
+    }
+
+    return clientId || '';
   }
 };

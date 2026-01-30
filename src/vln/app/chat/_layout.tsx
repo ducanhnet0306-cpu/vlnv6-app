@@ -1,39 +1,21 @@
 import React from 'react';
-import { Stack, useRouter } from 'expo-router';
-import { TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Stack } from 'expo-router';
+import { Header } from '@/components/layout/header';
 
 export default function ChatLayout() {
-  const router = useRouter();
   return (
     <Stack
       screenOptions={{
-        //headerShown: true,
-        headerStyle: { backgroundColor: '#FF8C00' },
+        headerShown: true,
+        animation: 'default',        // 👈 iOS native
+        gestureEnabled: true,         // 👈 swipe back
+        fullScreenGestureEnabled: true, // 👈 swipe back from edge
+        headerStyle: { backgroundColor: '#084ab9' },
         headerTintColor: '#fff',
-        headerTitleStyle: { fontWeight: 'bold' },
-        animation: 'slide_from_right',
-        headerBackTitle: 'Trang chủ', 
+        header: ({ options }) => (
+          <Header title={options.title as string} />
+        )
       }}
-    >
-      <Stack.Screen 
-        name="[jobtype]/index" 
-        options={{ title: 'Tìm việc làm',
-          headerLeft: () => (
-            <TouchableOpacity onPress={() => router.back()}>
-              <Ionicons name="arrow-back" size={24} color="black" />
-            </TouchableOpacity>
-          ),
-        }} 
-      />
-      <Stack.Screen
-        name="index"
-        options={{ title: 'Tin nhắn' }}
-      />
-      <Stack.Screen
-        name="[id]"
-        options={{ title: 'Hội thoại' }}
-      />
-    </Stack>
+    />
   );
 }

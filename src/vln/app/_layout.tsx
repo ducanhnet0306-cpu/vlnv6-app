@@ -1,24 +1,29 @@
+import "@/global.css";
+import '@/i18n';
+import 'react-native-gesture-handler';
+import 'react-native-reanimated';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import React, { useEffect } from 'react';
-import 'react-native-reanimated';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import React, { useEffect, useState } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { AuthGuard } from '@/components/auth-guard';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { createQueryClient } from '@/lib/utils/create-query-client';
 import { useAuthStore } from '@/store/use-auth-store';
+import { Header } from '@/components/layout/header';
+import { getDeviceInfo } from '@/lib/utils/device-info';
+import useAppUpdate from '@/hooks/use-app-update';
+import { userService } from '@/services/user-service';
+import { StatusBar } from "expo-status-bar";
 
 export {
-  // Catch any errors thrown by the Layout component.
   ErrorBoundary,
 } from 'expo-router';
 
 export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
   initialRouteName: '(jobseeker)',
 };
 
@@ -26,12 +31,24 @@ export const unstable_settings = {
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const [isReady, setIsReady] = useState(false);
+
+
+  // useEffect(() => {
+  //   i18n.on('loaded', () => {
+  //     console.log('loaded')
+  //     setIsReady(true);
+  //     SplashScreen.hideAsync();
+  //   });
+  // }, []);
+
+  // if (!isReady) return null;
+
   const [loaded, error] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
     ...FontAwesome.font,
   });
 
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
   useEffect(() => {
     if (error) throw error;
   }, [error]);
@@ -51,29 +68,66 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
   const [queryClient] = React.useState(createQueryClient);
-  const colorScheme = useColorScheme();
-  const { user, role } = useAuthStore();
-  console.log('User role in RootLayoutNav:', role);
+  const initialize = useAuthStore(state => state.initialize);
+  const user = useAuthStore(state => state.user);
+
+  useEffect(() => {
+    initialize();
+  }, []);
+
+  useEffect(() => {
+    const register = async () => {
+      const deviceInfo = await getDeviceInfo();
+      if (user) deviceInfo.user_id = user.id;
+      await userService.registerDevice(deviceInfo);
+    };
+    register();
+  }, [user]);
+
+  useAppUpdate();
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <QueryClientProvider client={queryClient}>
-        <AuthGuard>
-          <Stack screenOptions={{ headerShown: true }}>
-            {role === 'employer' ? (
-              <Stack.Screen name="(employer)" options={{ headerShown: false }}/>
-            ) : (
-              <Stack.Screen name="(jobseeker)" options={{ headerShown: false }} />
-            )}
-            <Stack.Screen name="jobs" options={{ headerShown: false }} />
-            <Stack.Screen name="(auth)" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="chat" options={{ headerShown: true }} />
-            <Stack.Screen name="dashboard" options={{ headerShown: true }} />
-            <Stack.Screen name="profile" options={{ headerShown: true }} />
-          </Stack>
-        </AuthGuard>
-      </QueryClientProvider>
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <AuthGuard>
+            <StatusBar style="light" />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                animation: 'default',        // 👈 iOS native
+                gestureEnabled: true,         // 👈 swipe back
+                fullScreenGestureEnabled: false, // 👈 swipe back from edge
+                headerStyle: { backgroundColor: '#084ab9' },
+                headerTintColor: '#fff',
+                header: ({ options }) => (
+                  <Header title={options.title as string} />
+                )
+              }}
+            >
+              <Stack.Screen
+                name="(modals)"
+                options={{
+                  presentation: 'modal',
+                  headerShown: false,
+                  animation: 'slide_from_bottom',
+                  gestureEnabled: true
+                }}
+              />
+              <Stack.Screen
+                name="(jobseeker)"
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="jobs"
+                options={{
+                  headerShown: false
+                }}
+              />
+            </Stack>
+          </AuthGuard>
+        </QueryClientProvider >
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

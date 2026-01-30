@@ -52,7 +52,6 @@ class Http {
 
   private async execute<T>(method: string, url: string, body?: any, isUpload: boolean = false): Promise<ApiResponse<T>> {
     try {
-      console.log('HTTP Request:', method, this.baseUrl + url);
       const options = await this.createRequest(method, body, isUpload);
       const res = await fetch(this.baseUrl + url, options);
       const status = res.status;

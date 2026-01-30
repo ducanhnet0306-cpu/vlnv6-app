@@ -1,28 +1,36 @@
-import React, { useEffect } from 'react';
-import { useRouter, useSegments } from 'expo-router';
+import React from 'react';
+import { Redirect, useSegments } from 'expo-router';
 import { useAuthStore } from '@/store/use-auth-store';
 
+const PRIVATE_GROUPS = ['dashboard', 'chat', 'profile'];
+// const ROLE_GROUPS: Record<string, 'employer' | 'jobseeker'> = {
+//   '(employer)': 'employer',
+//   '(jobseeker)': 'jobseeker',
+// };
+
 export function AuthGuard({ children }: { children: React.ReactNode }) {
-  const { user, isInitialized, initialize } = useAuthStore();
-  const segments = useSegments();
-  const router = useRouter();
+  const { isInitialized, isAuthenticated, role } = useAuthStore();
+  const segments: string[] = useSegments();
 
-  useEffect(() => {
-    initialize();
-  }, []);
+  if (!isInitialized) {
+    return null; // hoặc SplashScreen
+  }
 
-  useEffect(() => {
-    if (!isInitialized) return;
+  const isAuthRoute = segments[0] === '(auth)';
+  const isPrivateRoute = PRIVATE_GROUPS.includes(segments[0]);
 
-    const inAuthGroup = segments[0] === '(auth)';
-    const inEmployerGroup = segments[0] === 'dashboard';
+  if (isPrivateRoute && !isAuthenticated) {
+    return <Redirect href="/(auth)/login" />;
+  }
 
-    if (!user && inEmployerGroup) {
-      router.replace('/(auth)/login');
-    } else if (user && inAuthGroup) {
-      router.replace('/dashboard/payment');
+  if (isAuthenticated && isAuthRoute) {
+    if (role === 'employer') {
+      return <Redirect href="/(employer)/employer-index" />;
     }
-  }, [user, segments, isInitialized]);
+    else {
+      return <Redirect href="/(jobseeker)" />;
+    }
+  }
 
   return <>{children}</>;
 }

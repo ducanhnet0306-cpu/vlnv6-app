@@ -1,58 +1,47 @@
 import React from 'react';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { Link, Tabs, useRouter } from 'expo-router';
-import { Pressable } from 'react-native';
-
-import Colors from '@/constants/colors';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Tabs, useRouter } from 'expo-router';
+import colors from '@/constants/colors';
 import { useClientOnlyValue } from '@/hooks/use-client-only-value';
+import { useTranslation } from 'react-i18next';
+import { HomeIcon } from '@/components/icons/home-icon';
+import { ChatIcon } from '@/components/icons/chat-icon';
+import { UserIcon } from '@/components/icons/user-icon';
+import { HeartIcon } from '@/components/icons/heart-icon';
+import { CVIcon } from '@/components/icons/cv-icon';
 
-// You can explore the built-in icon families and icons on the web at https://icons.expo.fyi/
-function TabBarIcon(props: {
-  name: React.ComponentProps<typeof FontAwesome>['name'];
-  color: string;
-}) {
-  return <FontAwesome size={28} style={{ marginBottom: -3 }} {...props} />;
-}
 
 export default function JobseekerTabLayout() {
-  const colorScheme = useColorScheme();
+  const { t } = useTranslation('common');
   const router = useRouter();
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        // Disable the static render of the header on web
-        // to prevent a hydration error in React Navigation v6.
+        tabBarActiveTintColor: colors.brand,
         headerShown: useClientOnlyValue(false, true),
+        headerStyle: { backgroundColor: colors.brand },
+        headerTintColor: colors.white,
+        // headerBackground: () => (
+        //   <LinearGradient
+        //     colors={[colors.brand, colors.white]}
+        //     style={{ flex: 1 }}
+        //     start={{ x: 0, y: 0 }}
+        //     end={{ x: 0, y: 1 }}
+        //   />
+        // )
       }}>
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Tìm việc',
-          tabBarIcon: ({ color }) => <TabBarIcon name="home" color={color} />,
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable>
-                {({ pressed }) => (
-                  <FontAwesome
-                    name="info-circle"
-                    size={25}
-                    color={Colors[colorScheme ?? 'light'].text}
-                    style={{ marginRight: 15, opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
-          ),
+          title: t('findJob'),
+          tabBarIcon: ({ focused, color }) => (<HomeIcon color={color} isActive={focused} />),
         }}
       />
       <Tabs.Screen
-        name="chat"
+        name="jobseeker-chat"
         options={{
-          title: 'Chat',
-          tabBarIcon: ({ color }) => <TabBarIcon name="comments-o" color={color} />,
+          title: t('chat'),
+          tabBarIcon: ({ color }) => <ChatIcon color={color} />,
         }}
         listeners={{
           tabPress: (e) => {
@@ -64,22 +53,22 @@ export default function JobseekerTabLayout() {
       <Tabs.Screen
         name="cv"
         options={{
-          title: 'CV',
-          tabBarIcon: ({ color }) => <TabBarIcon name="plus" color={color} />,
+          title: t('cv'),
+          tabBarIcon: ({ focused, color }) => <CVIcon color={color} isActive={focused} />,
         }}
       />
       <Tabs.Screen
-        name="history"
+        name="favorite"
         options={{
-          title: 'Favorites',
-          tabBarIcon: ({ color }) => <TabBarIcon name="list-alt" color={color} />,
+          title: t('favorite'),
+          tabBarIcon: ({ focused, color }) => <HeartIcon color={color} isActive={focused} />,
         }}
       />
       <Tabs.Screen
-        name="profile"
+        name="jobseeker-profile"
         options={{
-          title: 'Tài khoản',
-          tabBarIcon: ({ color }) => <TabBarIcon name="user-circle-o" color={color} />,
+          title: t('account'),
+          tabBarIcon: ({ focused, color }) => <UserIcon color={color} isActive={focused} />,
         }}
       />
     </Tabs>

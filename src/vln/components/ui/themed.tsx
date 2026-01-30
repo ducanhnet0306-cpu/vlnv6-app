@@ -1,44 +1,27 @@
-/**
- * Learn more about Light and Dark modes:
- * https://docs.expo.io/guides/color-schemes/
- */
 import React from 'react';
 import { Text as DefaultText, View as DefaultView } from 'react-native';
-import Colors from '@/constants/colors';
-import { useColorScheme } from '../../hooks/use-color-scheme';
+import { cn } from '@/lib/utils/cn';
 
-type ThemeProps = {
-  lightColor?: string;
-  darkColor?: string;
+export type TextProps = {
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+
+} & DefaultText['props'];
+
+export type ViewProps = DefaultView['props'];
+
+const textSizeStyles = {
+  xs: 'text-xs',
+  sm: 'text-sm',
+  md: 'text-base',
+  lg: 'text-lg',
 };
 
-export type TextProps = ThemeProps & DefaultText['props'];
-export type ViewProps = ThemeProps & DefaultView['props'];
-
-export function useThemeColor(
-  props: { light?: string; dark?: string },
-  colorName: keyof typeof Colors.light & keyof typeof Colors.dark
-) {
-  const theme = useColorScheme() ?? 'light';
-  const colorFromProps = props[theme];
-
-  if (colorFromProps) {
-    return colorFromProps;
-  } else {
-    return Colors[theme][colorName];
-  }
-}
-
-export function Text(props: TextProps) {
-  const { style, lightColor, darkColor, ...otherProps } = props;
-  const color = useThemeColor({ light: lightColor, dark: darkColor }, 'text');
-
-  return <DefaultText style={[{ color }, style]} {...otherProps} />;
+export function Text({ size = 'md', className, ...rest }: TextProps) {
+  return <DefaultText className={cn(textSizeStyles[size], className)} {...rest} />;
 }
 
 export function View(props: ViewProps) {
-  const { style, lightColor, darkColor, ...otherProps } = props;
-  const backgroundColor = useThemeColor({ light: lightColor, dark: darkColor }, 'background');
+  const { className, ...otherProps } = props;
 
-  return <DefaultView style={[{ backgroundColor }, style]} {...otherProps} />;
+  return <DefaultView className={cn(className)} {...otherProps} />;
 }

@@ -5,7 +5,7 @@ import { Platform, StyleSheet } from 'react-native';
 import EditScreenInfo from '@/components/demo/edit-screen-info';
 import { Text, View } from '@/components/ui/themed';
 
-export default function ModalScreen() {
+export default function Modal1Screen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Modal</Text>
