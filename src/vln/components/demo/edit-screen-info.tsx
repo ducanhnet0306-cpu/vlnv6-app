@@ -11,7 +11,7 @@ export default function EditScreenInfo({ path }: { path: string }) {
       <View style={styles.helpContainer}>
         <Link
           style={styles.helpLink}
-          href="/modal">
+          href="/(modals)/modal">
           <Text style={styles.helpLinkText} lightColor={Colors.light.tint}>
             Modal
           </Text>

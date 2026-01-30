@@ -13,8 +13,29 @@
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "8fa08eea-6613-45d1-8eef-c502054644ed"
+      }
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "net.dinhanh.vieclamnet",
+      "infoPlist": {
+        "NSCameraUsageDescription": "App cần quyền truy cập camera để chụp ảnh",
+        "NSPhotoLibraryUsageDescription": "App cần quyền truy cập thư viện ảnh",
+        "NSLocationWhenInUseUsageDescription": "App cần quyền vị trí để hiển thị nội dung liên quan",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "config": {
+        "googleMapsApiKey": "GOOGLE_MAPS_API_KEY"
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -22,7 +43,19 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "net.dinhanh.vieclamnet",
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "ACCESS_FINE_LOCATION"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "GOOGLE_MAPS_API_KEY"
+        }
+      }
     },
     "web": {
       "bundler": "metro",
@@ -31,16 +64,22 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-updates",
+      "expo-notifications",
+      "expo-background-task",
+      "expo-font",
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true
     },
-    "linking": {
-      "prefixes": [
-        "https://vieclam.net",
-        "vieclamnet://"
-      ]
+    "owner": "Công Ty Cổ Phần Định Anh",
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/8fa08eea-6613-45d1-8eef-c502054644ed"
     }
   }
 }

@@ -7,7 +7,8 @@ import colors from '@/constants/colors';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { switchRole, role } = useAuthStore();
+  const { isAuthenticated, switchRole, role } = useAuthStore();
+
   const handleSwitchRole = () => {
     switchRole();
     if (role === 'employer') {
@@ -20,15 +21,29 @@ export default function ProfileScreen() {
     <View style={styles.container}>
       <Text style={styles.title}>Tài khoản</Text>
       <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
+      {isAuthenticated ? (
       <View>
+        <Link
+          style={styles.helpLink}
+          href="/(auth)/login"
+          onPress={() => {
+            useAuthStore.getState().logout();
+          }}>
+          <Text style={styles.helpLinkText} lightColor={colors.light.tint}>
+            Đăng xuất
+          </Text>
+        </Link>
+      </View>):(
+        <View>
         <Link
           style={styles.helpLink}
           href="/(auth)/login">
           <Text style={styles.helpLinkText} lightColor={colors.light.tint}>
-            Login
+            Đăng nhập
           </Text>
         </Link>
       </View>
+      )}
       <Pressable onPress={() => handleSwitchRole()}>
         <Text style={styles.helpLinkText} lightColor={colors.light.tint}>Switch</Text>
       </Pressable>

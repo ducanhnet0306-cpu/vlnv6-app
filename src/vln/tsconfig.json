@@ -20,6 +20,8 @@
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts",
-    "tailwind.config.js"
+    "tailwind.config.js",
+    "global.d.ts",
+    "nativewind-env.d.ts"
   ]
 }
