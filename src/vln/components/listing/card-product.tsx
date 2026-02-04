@@ -1,85 +1,222 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import React from 'react'
+import { View, Text, TouchableOpacity, Linking, StyleSheet } from 'react-native'
 import { Image } from 'expo-image'
-import Lable from '@/components/ui/lable'
-import { Clock } from 'lucide-react';
+import { useRouter } from 'expo-router'
+import { Icon } from '../ui/icon'
 
-const CardProduct = () => {
+// Icons from Figma assets (for badges)
+const ICON_HOT = 'https://www.figma.com/api/mcp/asset/f424edb3-008e-48a6-b5ff-8de02efa0292'
+const ICON_URGENT = 'https://www.figma.com/api/mcp/asset/e68bb9c1-cd65-45f7-86a9-245309690757'
+
+const styles = StyleSheet.create({
+    lineHeightLarge: { lineHeight: 24 },
+    lineHeightMedium: { lineHeight: 20 },
+    lineHeightSmall: { lineHeight: 18 },
+    lineHeightTiny: { lineHeight: 21 },
+})
+
+export interface CardProductType {
+    id: string
+    jobTitle: string
+    companyName: string
+    companyLogo: string
+    salaryMin: number
+    salaryMax: number
+    jobCategory: string
+    location: string
+    benefits: string[]
+    isHot?: boolean
+    isUrgent?: boolean
+    url: string
+    phoneNumber: string
+    postedTime: string
+}
+
+export interface CardProductProps {
+    item: CardProductType
+    onApply?: () => void
+    onCallPress?: () => void
+}
+
+// Badge component (Hot / Gấp)
+function Badge({ type }: { type: 'hot' | 'urgent' }) {
+    const isHot = type === 'hot'
     return (
-        <TouchableOpacity className='flex-col p-4 border rounded-lg gap-4'
-            onPress={() => { console.log("da bam vao toan bo card") }}>
-            <View>
-                {/* CardProduct */}
-                <View className='flex-col items-center gap-2'>
-                    {/* hinh anh va tittle */}
-                    <View className='flex-row items-center justify-between gap-2'>
-                        <Image source={require('@/assets/images/image_logo.png')}
-                            style={[styles.image]} />
-                        <View className='flex-1 gap-2'>
-                            <View className='flex-row justify-start gap-2'>
-                                <Lable icon="🔥" title="Hot" backgroundColor="#FFD700" />
-                                <Lable icon="⚡" title="Gap" backgroundColor="#FF4500" />
-                            </View>
-                            <View>
-                                <Text>Can tuyen gap nhan vien ban hang</Text>
-                            </View>
+        <View className={`flex-row items-center justify-center px-[10px] h-[20px] rounded-[8px] gap-[2px] ${isHot ? 'bg-[#d90000]' : 'bg-[#017a35]'}`}>
+            <Image
+                source={isHot ? ICON_HOT : ICON_URGENT}
+                className="w-[12px] h-[12px]"
+                contentFit="contain"
+            />
+            <Text className="text-white font-bold text-[12px]">
+                {isHot ? 'Hot' : 'Gấp'}
+            </Text>
+        </View>
+    )
+}
+
+// Benefit item (bullet point)
+function BenefitItem({ text }: { text: string }) {
+    return (
+        <View className="flex-row items-center gap-[8px] w-full">
+            <View className="w-[6px] h-[6px] rounded-full bg-[#bf1d28]" />
+            <Text numberOfLines={1} className="flex-1 text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>
+                {text}
+            </Text>
+        </View>
+    )
+}
+
+// Main component
+const CardProduct: React.FC<CardProductProps> = ({
+    item,
+    onApply,
+    onCallPress,
+}) => {
+    const router = useRouter()
+
+    // Handle card press - navigate to job detail
+    const handleCardPress = () => {
+        if (onApply) {
+            onApply()
+        } else {
+            const paths = item.url.split('/')
+            router.push({
+                pathname: '/jobs/[jobtype]/[detail]',
+                params: { jobtype: paths[1], detail: paths[2], id: item.id }
+            })
+        }
+    }
+
+    // Handle call button click
+    const handleCallPress = () => {
+        if (onCallPress) {
+            onCallPress()
+        } else {
+            Linking.openURL(`tel:${item.phoneNumber}`)
+        }
+    }
+
+    // Format salary
+    const formattedSalary = `${item.salaryMin} - ${item.salaryMax} triệu/ tháng`
+
+    return (
+        <TouchableOpacity
+            className="bg-[#f5fcff] border border-[#e3e3e5] rounded-[8px] p-[16px] gap-[16px]"
+            onPress={handleCardPress}
+            activeOpacity={0.8}
+        >
+            {/* Heart/Favorite Icon - Top Right */}
+            <TouchableOpacity
+                className="absolute top-[-1px] right-[-1px] w-[48px] h-[48px] items-center justify-center rounded-tr-[7px] rounded-bl-[13px] p-[4px] z-10"
+                activeOpacity={0.8}
+            >
+                <View className="w-[32px] h-[32px] transform-cpu">
+                    <Icon name="Pin" size={32} color="#ff6b6b" />
+                </View>
+            </TouchableOpacity>
+
+            {/* Content wrapper */}
+            <View className="gap-[8px]">
+                {/* Header: Logo + Title + Badges */}
+                <View className="flex-row gap-[12px]">
+                    {/* Logo */}
+                    <View className="w-[80px] h-[80px] bg-white border border-[#dadcdf] rounded-[4px] p-[4px] overflow-hidden flex-shrink-0">
+                        <Image
+                            source={item.companyLogo}
+                            className="w-full h-full rounded-[4px]"
+                            contentFit="cover"
+                        />
+                    </View>
+
+                    {/* Right side: Badges + Title */}
+                    <View className="flex-1 gap-[8px]">
+                        {/* Badges row */}
+                        <View className="flex-row gap-[8px]">
+                            {item.isHot && <Badge type="hot" />}
+                            {item.isUrgent && <Badge type="urgent" />}
                         </View>
-                    </View>
 
-                    {/* Ten cong ty */}
-                    <View className='flex-row gap-1 items-center justify-stretch'>
-                        <Text>Doi tac</Text>
-                        <Text>Công ty TNHH TM DV VLX Vĩnh Phát</Text>
+                        {/* Job Title - 2 lines max */}
+                        <Text numberOfLines={2} className="text-[16px] font-bold text-black flex-1" style={styles.lineHeightLarge}>
+                            {item.jobTitle}
+                        </Text>
                     </View>
-
-                    {/* Luong */}
-                    <View>
-                        <Text>14,5 - 21,5 trieu/thang</Text>
-                    </View>
-
-                    {/* Loai cong viec */}
-                    <View>
-                        <Text>Giup viec tap vu</Text>
-                    </View>
-
-                    {/* Dia diem */}
-                    <View>
-                        <Text>Huyen xuyen moc, Ba Ria - Vung Tau</Text>
-                    </View>
-
                 </View>
 
-                {/* button ung tuyen va xem so dien thoai */}
-                <View className='flex-row justify-between items-center gap-2'>
-                    <TouchableOpacity className="border-1 border-gray-300 bg-gray-100 rounded-full p-3 mr-2"
-                        onPress={() => console.log("da bam vao ung tuyen")}>
-                        <Text>Ứng tuyển</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity className="border-1 border-gray-300 bg-gray-100 rounded-full p-3 mr-2"
-                        onPress={() => console.log("da bam vao xem so dien thoai")}>
-                        <Text>03309823234</Text>
-                    </TouchableOpacity>
+                {/* Company Name */}
+                <View className="flex-row items-center gap-[4px] h-[20px]">
+                    <Text className="text-[13px] font-bold text-[#ff641e]">Đối tác</Text>
+                    <View className="h-[16px] w-[1px] bg-[#dadcdf]" />
+                    <Text numberOfLines={1} className="flex-1 text-[13px] text-[#212325]" style={styles.lineHeightMedium}>
+                        {item.companyName}
+                    </Text>
                 </View>
 
-                {/* Thoi gian dang tuyen */}
-                <View>
+                {/* Salary */}
+                <Text className="text-[16px] font-bold text-[#bf1d28]" style={styles.lineHeightLarge}>
+                    {formattedSalary}
+                </Text>
 
-                    <Text>3 phut truoc</Text>
+                {/* Job Category & Location */}
+                <View className="gap-[8px]">
+                    {/* Category */}
+                    <View className="flex-row items-center gap-[4px]">
+                        <Icon name="ShoppingCart" size={20} color="#64646d" />
+                        <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{item.jobCategory}</Text>
+                    </View>
+
+                    {/* Location */}
+                    <View className="flex-row items-center gap-[4px]">
+                        <Icon name="MapPin" size={20} color="#64646d" />
+                        <Text numberOfLines={1} className="flex-1 text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>
+                            {item.location}
+                        </Text>
+                    </View>
                 </View>
+
+                {/* Divider */}
+                <View className="h-[1px] bg-[#e3e3e5]" />
+
+                {/* Benefits */}
+                {item.benefits.length > 0 && (
+                    <View className="gap-[4px]">
+                        {item.benefits.slice(0, 3).map((benefit, index) => (
+                            <BenefitItem key={`benefit-${index}`} text={benefit} />
+                        ))}
+                    </View>
+                )}
+            </View>
+
+            {/* Action Buttons */}
+            <View className="flex-row gap-[8px]">
+                {/* Apply Button */}
+                <TouchableOpacity
+                    className="flex-1 bg-[#084ab9] rounded-[8px] px-[12px] py-[5.5px] items-center justify-center"
+                    onPress={handleCardPress}
+                    activeOpacity={0.8}
+                >
+                    <Text className="text-[14px] font-bold text-white" style={styles.lineHeightTiny}>Ứng tuyển</Text>
+                </TouchableOpacity>
+
+                {/* Call Button */}
+                <TouchableOpacity
+                    className="flex-1 bg-[#effff4] border border-[#078959] rounded-[8px] px-[12px] py-[5.5px] flex-row items-center justify-center gap-[8px]"
+                    onPress={handleCallPress}
+                    activeOpacity={0.8}
+                >
+                    <Icon name="Phone" size={20} color="#078959" />
+                    <Text className="text-[14px] font-bold text-[#078959]" style={styles.lineHeightTiny}>{item.phoneNumber}</Text>
+                </TouchableOpacity>
+            </View>
+
+            {/* Time Posted */}
+            <View className="flex-row items-center justify-end gap-[4px]">
+                <Icon name="Clock" size={20} color="#64646d" />
+                <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{item.postedTime}</Text>
             </View>
         </TouchableOpacity>
     )
 }
 
 export default CardProduct
-
-const styles = StyleSheet.create({
-    image: {
-        width: 80,
-        height: 80,
-        borderRadius: 4,
-        padding: 4,
-        borderWidth: 1,
-        borderColor: '#E5E7EB'
-    }
-})

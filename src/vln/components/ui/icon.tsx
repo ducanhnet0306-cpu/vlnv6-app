@@ -48,7 +48,7 @@ import {
   RefreshCw,
   MoreVertical,
   MoreHorizontal,
-  LucideProps,
+  Pin,
 } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { HomeIcon } from '../icons/home-icon';
@@ -83,6 +83,7 @@ const iconRegistry = {
   Download,
   Upload,
   RefreshCw,
+  Pin,
 
   // Communication
   Mail,

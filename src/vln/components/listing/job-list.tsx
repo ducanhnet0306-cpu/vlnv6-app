@@ -8,14 +8,15 @@ import { HeaderActionProps, HeaderProps, Screen } from '../ui/screen';
 import colors from '@/constants/colors';
 import { useJobStore } from '@/store/use-job-store';
 import { JobListItemDto } from '@/types/job-dto';
-import CardProduct from './card-product';
+import CardProduct, { CardProductType } from './card-product';
+import { sampleProducts } from '@/lib/data/mock-data';
 
 export default function JobList({ params }: { params: GetJobsParams }) {
   const router = useRouter();
   const { data: jobs, isLoading } = useGetJobs(params);
   const { setJobs } = useJobStore();
 
-  const goDetail = (job: JobListItemDto, index: number) => {
+  const goDetail = (job: CardProductType, index: number) => {
 
     setJobs(jobs?.items || null);
     const paths = job.url.split('/');
@@ -39,18 +40,14 @@ export default function JobList({ params }: { params: GetJobsParams }) {
       headerShown
       headerLeft={headerLeft}
     >
+      <View className=''></View>
       <View style={styles.container}>
-        {jobs?.items.map((job, index) => (
-          // <Link key={job.id}
-          //   style={styles.helpLink}
-          //   href={`/jobs/${job.url}`}
-          //   onPress={(e) => { e.preventDefault(); goDetail(job, index) }}
-          // >
-          //   <Text>
-          //     {job.title}
-          //   </Text>
-          // </Link>
-          <CardProduct key={job.id} />
+        {sampleProducts.map((job, index) => (
+          <CardProduct
+            key={index}
+            item={job}
+            onApply={() => goDetail(job, index)}
+          />
         ))}
       </View>
     </Screen>
