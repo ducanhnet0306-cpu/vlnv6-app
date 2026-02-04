@@ -3,18 +3,10 @@ import { View, Text, TouchableOpacity, Linking, StyleSheet } from 'react-native'
 import { Image } from 'expo-image'
 import { useRouter } from 'expo-router'
 import { Icon } from '../ui/icon'
-
-// Icons from Figma assets (for badges)
-const ICON_HOT = 'https://www.figma.com/api/mcp/asset/f424edb3-008e-48a6-b5ff-8de02efa0292'
-const ICON_URGENT = 'https://www.figma.com/api/mcp/asset/e68bb9c1-cd65-45f7-86a9-245309690757'
-
-const styles = StyleSheet.create({
-    lineHeightLarge: { lineHeight: 24 },
-    lineHeightMedium: { lineHeight: 20 },
-    lineHeightSmall: { lineHeight: 18 },
-    lineHeightTiny: { lineHeight: 21 },
-})
-
+import { BlingFill } from '../icons/bling-fill'
+import { LightningFill } from '../icons/lightning-fill'
+import { NganhNgheIcon } from '../icons/nganh-nghe'
+import { PinIcon } from '../icons/pin-icon'
 export interface CardProductType {
     id: string
     jobTitle: string
@@ -31,7 +23,6 @@ export interface CardProductType {
     phoneNumber: string
     postedTime: string
 }
-
 export interface CardProductProps {
     item: CardProductType
     onApply?: () => void
@@ -43,11 +34,7 @@ function Badge({ type }: { type: 'hot' | 'urgent' }) {
     const isHot = type === 'hot'
     return (
         <View className={`flex-row items-center justify-center px-[10px] h-[20px] rounded-[8px] gap-[2px] ${isHot ? 'bg-[#d90000]' : 'bg-[#017a35]'}`}>
-            <Image
-                source={isHot ? ICON_HOT : ICON_URGENT}
-                className="w-[12px] h-[12px]"
-                contentFit="contain"
-            />
+            {isHot ? (<BlingFill width={12} height={12} color="#ffffff" />) : (<LightningFill width={6} height={12}/>)}
             <Text className="text-white font-bold text-[12px]">
                 {isHot ? 'Hot' : 'Gấp'}
             </Text>
@@ -111,20 +98,20 @@ const CardProduct: React.FC<CardProductProps> = ({
                 className="absolute top-[-1px] right-[-1px] w-[48px] h-[48px] items-center justify-center rounded-tr-[7px] rounded-bl-[13px] p-[4px] z-10"
                 activeOpacity={0.8}
             >
-                <View className="w-[32px] h-[32px] transform-cpu">
-                    <Icon name="Pin" size={32} color="#ff6b6b" />
+                <View className="w-[32px] h-[32px]">
+                    <PinIcon width={32} height={32} color="#C2E1FF" />
                 </View>
             </TouchableOpacity>
 
             {/* Content wrapper */}
             <View className="gap-[8px]">
                 {/* Header: Logo + Title + Badges */}
-                <View className="flex-row gap-[12px]">
-                    {/* Logo */}
+                <View className="flex-row gap-[8px]">
+                    {/* Logo company */}
                     <View className="w-[80px] h-[80px] bg-white border border-[#dadcdf] rounded-[4px] p-[4px] overflow-hidden flex-shrink-0">
                         <Image
-                            source={item.companyLogo}
-                            className="w-full h-full rounded-[4px]"
+                            source={require(`@/assets/images/image_logo.png`)}
+                            style={styles.imageLogo}
                             contentFit="cover"
                         />
                     </View>
@@ -162,13 +149,13 @@ const CardProduct: React.FC<CardProductProps> = ({
                 <View className="gap-[8px]">
                     {/* Category */}
                     <View className="flex-row items-center gap-[4px]">
-                        <Icon name="ShoppingCart" size={20} color="#64646d" />
+                        <NganhNgheIcon width={16} height={16} color="#64646d" />
                         <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{item.jobCategory}</Text>
                     </View>
 
                     {/* Location */}
                     <View className="flex-row items-center gap-[4px]">
-                        <Icon name="MapPin" size={20} color="#64646d" />
+                        <Icon name="MapPin" size={16} color="#64646d" />
                         <Text numberOfLines={1} className="flex-1 text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>
                             {item.location}
                         </Text>
@@ -201,18 +188,18 @@ const CardProduct: React.FC<CardProductProps> = ({
 
                 {/* Call Button */}
                 <TouchableOpacity
-                    className="flex-1 bg-[#effff4] border border-[#078959] rounded-[8px] px-[12px] py-[5.5px] flex-row items-center justify-center gap-[8px]"
+                    className="flex-1 border border-[#084AB9] rounded-[8px] px-[12px] py-[5.5px] flex-row items-center justify-center gap-[8px]"
                     onPress={handleCallPress}
                     activeOpacity={0.8}
                 >
-                    <Icon name="Phone" size={20} color="#078959" />
-                    <Text className="text-[14px] font-bold text-[#078959]" style={styles.lineHeightTiny}>{item.phoneNumber}</Text>
+                    <Icon name="Phone" size={17} color="#084AB9" />
+                    <Text className="text-[14px] font-bold text-[#084AB9]" style={styles.lineHeightTiny}>{item.phoneNumber}</Text>
                 </TouchableOpacity>
             </View>
 
             {/* Time Posted */}
             <View className="flex-row items-center justify-end gap-[4px]">
-                <Icon name="Clock" size={20} color="#64646d" />
+                <Icon name="Clock" size={16} color="#64646d" />
                 <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{item.postedTime}</Text>
             </View>
         </TouchableOpacity>
@@ -220,3 +207,15 @@ const CardProduct: React.FC<CardProductProps> = ({
 }
 
 export default CardProduct
+
+const styles = StyleSheet.create({
+    lineHeightLarge: { lineHeight: 24 },
+    lineHeightMedium: { lineHeight: 20 },
+    lineHeightSmall: { lineHeight: 18 },
+    lineHeightTiny: { lineHeight: 21 },
+    imageLogo:{
+        width: '100%',
+        height: '100%',
+        borderRadius: 4,
+    }
+})

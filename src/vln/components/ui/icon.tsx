@@ -49,9 +49,13 @@ import {
   MoreVertical,
   MoreHorizontal,
   Pin,
+  ChevronUp,
+  ChevronDown,
 } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { HomeIcon } from '../icons/home-icon';
+import Svg, { Path } from "react-native-svg";
+
 
 
 const iconRegistry = {
@@ -84,6 +88,8 @@ const iconRegistry = {
   Upload,
   RefreshCw,
   Pin,
+  ChevronUp,
+  ChevronDown,
 
   // Communication
   Mail,
@@ -170,7 +176,6 @@ export function Icon({
   const resolvedSize = typeof size === 'number' ? size : sizeMap[size];
   const resolvedColor = color || variantColorMap[variant];
 
-
   if (!IconComponent) {
     return null;
   }
@@ -208,3 +213,4 @@ export function TabBarIcon({
   return <HomeIcon color={color} />
   //return <IconComponent color={color} />;
 }
+

@@ -1,14 +1,14 @@
 import { CardProductType } from "@/components/listing/card-product";
 
 // Sample company logo - using a placeholder
-const PLACEHOLDER_LOGO = "https://via.placeholder.com/100x100/ffffff/333333?text=Logo";
+const PLACEHOLDER_LOGO = "@/assets/images/image_logo.png";
 
 export const sampleProducts: CardProductType[] = [
     {
         id: "JOB001",
         jobTitle: "Frontend Developer React Native",
         companyName: "Tech Solutions Inc.",
-        companyLogo: PLACEHOLDER_LOGO,
+        companyLogo: require("@/assets/images/image_logo.png"),
         salaryMin: 15,
         salaryMax: 25,
         jobCategory: "IT - Software",
@@ -28,7 +28,7 @@ export const sampleProducts: CardProductType[] = [
         id: "JOB002",
         jobTitle: "Senior Backend Engineer",
         companyName: "Fintech Global",
-        companyLogo: PLACEHOLDER_LOGO,
+        companyLogo: require("@/assets/images/image_logo.png"),
         salaryMin: 25,
         salaryMax: 40,
         jobCategory: "IT - Software",
@@ -48,7 +48,7 @@ export const sampleProducts: CardProductType[] = [
         id: "JOB003",
         jobTitle: "Cần tuyển gấp nhân viên bán hàng, trực quầy đi làm ngay",
         companyName: "Công Ty TNHH Thời Trang & Mỹ Phẩm Âu Châu (ACFC)",
-        companyLogo: PLACEHOLDER_LOGO,
+        companyLogo: require("@/assets/images/image_logo.png"),
         salaryMin: 14.5,
         salaryMax: 21.5,
         jobCategory: "Giúp việc, tạp vụ",
@@ -68,7 +68,7 @@ export const sampleProducts: CardProductType[] = [
         id: "JOB004",
         jobTitle: "DevOps Engineer",
         companyName: "Cloud Services Co.",
-        companyLogo: PLACEHOLDER_LOGO,
+        companyLogo: require("@/assets/images/image_logo.png"),
         salaryMin: 18,
         salaryMax: 30,
         jobCategory: "IT - Infrastructure",
@@ -88,7 +88,7 @@ export const sampleProducts: CardProductType[] = [
         id: "JOB005",
         jobTitle: "UI/UX Designer",
         companyName: "Creative Agency X",
-        companyLogo: PLACEHOLDER_LOGO,
+        companyLogo: require("@/assets/images/image_logo.png"),
         salaryMin: 10,
         salaryMax: 18,
         jobCategory: "Design",
