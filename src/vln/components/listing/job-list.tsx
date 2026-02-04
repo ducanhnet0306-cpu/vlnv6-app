@@ -8,6 +8,7 @@ import { HeaderActionProps, HeaderProps, Screen } from '../ui/screen';
 import colors from '@/constants/colors';
 import { useJobStore } from '@/store/use-job-store';
 import { JobListItemDto } from '@/types/job-dto';
+import CardProduct from './card-product';
 
 export default function JobList({ params }: { params: GetJobsParams }) {
   const router = useRouter();
@@ -15,7 +16,7 @@ export default function JobList({ params }: { params: GetJobsParams }) {
   const { setJobs } = useJobStore();
 
   const goDetail = (job: JobListItemDto, index: number) => {
-    
+
     setJobs(jobs?.items || null);
     const paths = job.url.split('/');
     router.push({
@@ -40,15 +41,16 @@ export default function JobList({ params }: { params: GetJobsParams }) {
     >
       <View style={styles.container}>
         {jobs?.items.map((job, index) => (
-          <Link key={job.id}
-            style={styles.helpLink}
-            href={`/jobs/${job.url}`}
-            onPress={(e) => { e.preventDefault(); goDetail(job, index) }}
-          >
-            <Text>
-              {job.title}
-            </Text>
-          </Link>
+          // <Link key={job.id}
+          //   style={styles.helpLink}
+          //   href={`/jobs/${job.url}`}
+          //   onPress={(e) => { e.preventDefault(); goDetail(job, index) }}
+          // >
+          //   <Text>
+          //     {job.title}
+          //   </Text>
+          // </Link>
+          <CardProduct key={job.id} />
         ))}
       </View>
     </Screen>
@@ -59,6 +61,7 @@ const styles = StyleSheet.create({
   container: {
     marginHorizontal: 0,
     padding: 10,
+    gap: 12
   },
   homeScreenFilename: {
     marginVertical: 7,
