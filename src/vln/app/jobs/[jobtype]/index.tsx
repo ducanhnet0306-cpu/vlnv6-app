@@ -140,7 +140,7 @@ export default function JobListingScreen() {
               </View>
 
               <TouchableOpacity
-                className="flex-row items-center gap-1 px-3 py-2 rounded-lg bg-white flex-1"
+                className="flex-row items-center gap-1 px-3 py-2 rounded-lg border border-[#e3e3e5] bg-white self-stretch"
                 onPress={() => setLocationModalVisible(true)}
               >
                 <Icon name="MapPin" size={16} color="#212325" />
@@ -182,9 +182,9 @@ export default function JobListingScreen() {
           </View>
 
           {/* Khu vực 2: Thẻ SEO */}
-          <View className="py-1 bg-white overflow-hidden">
+          {/* <View className="py-1 bg-white overflow-hidden">
             <SeoTags onTagPress={handleTagPress} />
-          </View>
+          </View> */}
 
           {/* Khu vực 3: Sắp xếp và danh sách việc */}
           <View className=" bg-white overflow-hidden flex-1">

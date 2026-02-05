@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, Modal, ScrollView, Pressable } from 'react-native';
+import React, { useMemo } from 'react';
+import { View, Text, TouchableOpacity, Modal, ScrollView, Pressable, ActivityIndicator } from 'react-native';
 import { Icon } from '../ui/icon';
 import { SelectionModal } from './selection-modal';
 import { RadioSelectionModal } from './radio-selection-modal';
@@ -7,6 +7,7 @@ import { SalarySelectionModal } from './salary-selection-modal';
 import { useFilterStore } from '@/store/use-filter-store';
 import { useCommonStore } from '@/store/use-comon-store';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
+import { useGetJobFilters } from '@/hooks/services/use-job-service';
 
 interface FilterOption {
   id: string;
@@ -50,57 +51,27 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
     setJobTypeModalVisible,
   } = useCommonStore();
 
-  // Dữ liệu mẫu
-  const industries = [
-    'Tất cả',
-    'Bán hàng tại quầy',
-    'Bảo vệ',
-    'Bốc vác',
-    'Buông phòng',
-    'Các ngành nghề khác',
-    'Cất tóc, gội đầu',
-    'Chăm sóc khách hàng',
-    'Công nhân',
-    'Công nhân dệt may',
-    'Công nhân điện và điện tử',
-    'Công nhân thời vụ',
-    'Công nhân thực phẩm và đồ uống',
-    'Đầu bếp',
-    'Giao chợ hàng',
-    'Giáo viên',
-    'Giúp việc, tạp vụ',
-    'Hành chính nhân sự'
-  ];
+  // Lấy dữ liệu filter từ API
+  const { data: filtersData, isLoading } = useGetJobFilters();
 
-  const salaries = [
-    'Tất cả',
-    'Dưới 5 triệu',
-    '5 - 10 triệu',
-    '10 - 15 triệu',
-    '15 - 20 triệu',
-    '20 - 30 triệu',
-    'Trên 30 triệu',
-    'Thỏa thuận'
-  ];
+  // Transform dữ liệu từ API
+  const { industries, jobTypes, educationOptions, experienceOptions } = useMemo(() => {
+    if (!filtersData) {
+      return {
+        industries: ['Tất cả'],
+        jobTypes: ['Tất cả'],
+        educationOptions: [],
+        experienceOptions: []
+      };
+    }
 
-  const jobTypes = [
-    'Tất cả',
-    'Toàn thời gian',
-    'Bán thời gian',
-    'Thời vụ - Ngắn hạn',
-    'Thực tập',
-    'Làm tại nhà'
-  ];
-
-  const educationOptions = [
-    'Trung học', 'Trung cấp/Nghề', 'Cao đẳng',
-    'Đại học', 'Sau đại học', 'Khác'
-  ];
-
-  const experienceOptions = [
-    '< 1 năm', '1-2 năm', '2-3 năm', '3-5 năm',
-    'Trên 5 năm', 'Không yêu cầu'
-  ];
+    return {
+      industries: ['Tất cả', ...(filtersData.industries?.map(item => item.name) || [])],
+      jobTypes: ['Tất cả', ...(filtersData.jobTypes?.map(item => item.name) || [])],
+      educationOptions: filtersData.educationLevels?.map(item => item.name) || [],
+      experienceOptions: filtersData.experiences?.map(item => item.name) || []
+    };
+  }, [filtersData]);
 
   const toggleEducation = (option: string) => {
     setEducationLevel(
@@ -153,6 +124,14 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
 
         {/* Nội dung cuộn */}
         <ScrollView className="flex-1 px-4 py-4">
+          {isLoading ? (
+            // Loading state
+            <View className="flex-1 items-center justify-center py-20">
+              <ActivityIndicator size="large" color="#084ab9" />
+              <Text className="text-[14px] text-[#64646d] mt-3">Đang tải dữ liệu...</Text>
+            </View>
+          ) : (
+            <>
           {/* Mục thông tin công việc */}
           <View className="mb-6">
             <Text className="text-[16px] font-[600] text-[#121213] mb-3">
@@ -249,6 +228,8 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
               ))}
             </View>
           </View>
+            </>
+          )}
         </ScrollView>
 
         {/* Nút chân trang */}

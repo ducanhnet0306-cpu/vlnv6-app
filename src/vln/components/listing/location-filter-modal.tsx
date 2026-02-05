@@ -1,10 +1,10 @@
-import React, { useEffect } from 'react';
-import { View, Text, TouchableOpacity, Modal, ScrollView, Pressable } from 'react-native';
+import React, { useEffect, useMemo } from 'react';
+import { View, Text, TouchableOpacity, Modal, ScrollView, Pressable, ActivityIndicator } from 'react-native';
 import { Icon } from '../ui/icon';
 import { SelectionModal } from './selection-modal';
 import { useFilterStore } from '@/store/use-filter-store';
 import { useCommonStore } from '@/store/use-comon-store';
-import { provinces, districtsByProvince } from '@/lib/data/mock-data';
+import { useGetLocations } from '@/hooks/services/use-location-service';
 
 interface LocationFilterModalProps {
   visible: boolean;
@@ -33,6 +33,44 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
     setProvinceModalVisible,
     setDistrictModalVisible,
   } = useCommonStore();
+
+  // Lấy dữ liệu từ hook custom
+  const { data: locationsData, isLoading } = useGetLocations();
+
+  // Xử lý dữ liệu để lấy danh sách tỉnh/thành và quận/huyện
+  const { provinces, districtsByProvince } = useMemo(() => {
+    if (!locationsData) {
+      return { provinces: ['Toàn quốc'], districtsByProvince: {} };
+    }
+
+    const provincesArray: string[] = [];
+    const districtsMap: { [key: string]: string[] } = {};
+
+   // Duyệt qua tất cả location để phân loại lấy tỉnh
+    Object.values(locationsData).forEach((location) => {
+      if (location.parent === 0) {
+        // Đây là tỉnh/thành
+        provincesArray.push(location.name);
+
+        // lấy danh sách quận/huyện thuộc tỉnh/thành này
+        if (location.childs && location.childs.length > 0) {
+          const districts = location.childs
+            .map((childId) => locationsData[childId.toString()]?.name)
+            .filter((name): name is string => !!name);
+          districtsMap[location.name] = districts;
+        } else {
+          districtsMap[location.name] = [];
+        }
+      }
+    });
+
+    // Đảm bảo "Toàn quốc" luôn ở đầu và không bị duplicate
+    const filteredProvinces = provincesArray.filter(p => p !== 'Toàn quốc');
+    return { 
+      provinces: ['Toàn quốc', ...filteredProvinces], 
+      districtsByProvince: districtsMap 
+    };
+  }, [locationsData]);
 
   // Cập nhật danh sách quận/huyện khi tỉnh/thành thay đổi
   useEffect(() => {
@@ -85,36 +123,46 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
             Chọn địa điểm
           </Text>
 
-          {/* Chọn tỉnh/thành */}
-          <TouchableOpacity
-            className="flex-row items-center justify-between py-3 mb-3 border border-[#e3e3e5]"
-            onPress={() => setProvinceModalVisible(true)}
-          >
-            <View className="flex-1 ml-3">
-              <Text className="text-[14px] text-[#212325]">{selectedProvince || 'Tỉnh/Thành'}</Text>
+          {isLoading ? (
+            // Loading state
+            <View className="flex-1 items-center justify-center">
+              <ActivityIndicator size="large" color="#084ab9" />
+              <Text className="text-[14px] text-[#64646d] mt-3">Đang tải dữ liệu...</Text>
             </View>
-            <Icon name="ChevronRight" size={20} color="#64646d" />
-          </TouchableOpacity>
+          ) : (
+            <>
+              {/* Chọn tỉnh/thành */}
+              <TouchableOpacity
+                className="flex-row items-center justify-between py-3 mb-3 border border-[#e3e3e5]"
+                onPress={() => setProvinceModalVisible(true)}
+              >
+                <View className="flex-1 ml-3">
+                  <Text className="text-[14px] text-[#212325]">{selectedProvince || 'Tỉnh/Thành'}</Text>
+                </View>
+                <Icon name="ChevronRight" size={20} color="#64646d" />
+              </TouchableOpacity>
 
-          {/* Chọn quận/huyện */}
-          <TouchableOpacity
-            className={`flex-row items-center justify-between py-3 border ${selectedProvince === 'Toàn quốc' || !selectedProvince ? 'border-[#e3e3e5] bg-[#f5f5f5]' : 'border-[#e3e3e5]'
-              }`}
-            onPress={() => {
-              if (selectedProvince && selectedProvince !== 'Toàn quốc') {
-                setDistrictModalVisible(true);
-              }
-            }}
-            disabled={selectedProvince === 'Toàn quốc' || !selectedProvince}
-          >
-            <View className="flex-1 ml-3">
-              <Text className={`text-[14px] ${selectedProvince === 'Toàn quốc' || !selectedProvince ? 'text-[#c4c4c4]' : 'text-[#212325]'
-                }`}>
-                {selectedDistrict || 'Quận/Huyện'}
-              </Text>
-            </View>
-            <Icon name="ChevronRight" size={20} color={selectedProvince === 'Toàn quốc' || !selectedProvince ? '#c4c4c4' : '#64646d'} />
-          </TouchableOpacity>
+              {/* Chọn quận/huyện */}
+              <TouchableOpacity
+                className={`flex-row items-center justify-between py-3 border ${selectedProvince === 'Toàn quốc' || !selectedProvince ? 'border-[#e3e3e5] bg-[#f5f5f5]' : 'border-[#e3e3e5]'
+                  }`}
+                onPress={() => {
+                  if (selectedProvince && selectedProvince !== 'Toàn quốc') {
+                    setDistrictModalVisible(true);
+                  }
+                }}
+                disabled={selectedProvince === 'Toàn quốc' || !selectedProvince}
+              >
+                <View className="flex-1 ml-3">
+                  <Text className={`text-[14px] ${selectedProvince === 'Toàn quốc' || !selectedProvince ? 'text-[#c4c4c4]' : 'text-[#212325]'
+                    }`}>
+                    {selectedDistrict || 'Quận/Huyện'}
+                  </Text>
+                </View>
+                <Icon name="ChevronRight" size={20} color={selectedProvince === 'Toàn quốc' || !selectedProvince ? '#c4c4c4' : '#64646d'} />
+              </TouchableOpacity>
+            </>
+          )}
         </View>
 
         {/* Chân trang - chỉ hiển thị khi chọn tỉnh/thành */}
