@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TouchableOpacity, TextInput, StyleSheet, Platform } from 'react-native';
+import { TouchableOpacity, TextInput, Platform } from 'react-native';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import { CityDto } from '@/types/location-dto';
@@ -16,8 +16,7 @@ export const StickyHeader: React.FC<StickyHeaderProps> = ({ visible, locationNam
 
   return (
     <View
-      className="absolute top-0 left-0 right-0 px-3 pb-3 bg-white z-[1000] flex-row items-center gap-2 border-b border-[#f0f0f0] shadow-sm"
-      style={styles.safeArea}
+      className={`absolute top-0 left-0 right-0 px-3 pb-3 bg-white z-[1000] flex-row items-center gap-2 border-b border-[#f0f0f0] shadow-sm ${Platform.OS === 'ios' ? 'pt-[50px]' : 'pt-[30px]'}`}
     >
       <View className="flex-1 bg-white border border-[#F0F0F0] rounded-lg flex-row items-center justify-between px-3 h-10">
         <TextInput 
@@ -35,9 +34,3 @@ export const StickyHeader: React.FC<StickyHeaderProps> = ({ visible, locationNam
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  safeArea: {
-    paddingTop: Platform.OS === 'ios' ? 50 : 30,
-  },
-});
