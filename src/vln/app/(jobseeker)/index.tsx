@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
+import { ScrollView, TouchableOpacity, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { Stack } from 'expo-router';
 import { HomeHeader } from '@/components/home/home-header';
 import { LatestJobs } from '@/components/home/latest-jobs';
@@ -120,7 +120,7 @@ export default function JobSeekerHomeScreen() {
 
       <ScrollView 
         ref={scrollViewRef}
-        style={styles.container} 
+        className="flex-1 bg-[#F5F7FA]"
         showsVerticalScrollIndicator={false}
         onScroll={handleScroll}
         scrollEventThrottle={16}
@@ -135,7 +135,7 @@ export default function JobSeekerHomeScreen() {
 
       {showScrollToTop && (
         <TouchableOpacity 
-          style={styles.scrollToTopButton} 
+          className="absolute bottom-5 right-5 w-[37px] h-[37px] rounded-[32px] bg-white items-center justify-center shadow-sm z-[1000] android:elevation-5"
           onPress={scrollToTop}
           activeOpacity={0.8}
         >
@@ -163,35 +163,3 @@ export default function JobSeekerHomeScreen() {
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F5F7FA',
-  },
-  scrollToTopButton: {
-    position: 'absolute',
-    bottom: 20,
-    right: 20,
-    width: 37,
-    height: 37,
-    borderRadius: 32,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: "#00537D",
-    shadowOffset: {
-      width: 0,
-      height: 1,
-    },
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
-    elevation: 5,
-    zIndex: 1000,
-  },
-  scrollToTopText: {
-    color: '#333',
-    fontSize: 14,
-    fontWeight: '500',
-  }
-});

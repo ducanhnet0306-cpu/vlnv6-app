@@ -168,18 +168,20 @@ const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress:
         <Text className="text-[#BF1D28] font-bold text-base leading-6">{job.salary || 'Thỏa thuận'}</Text>
 
         <View className="flex-row items-center gap-2">
-           <Icon name="User" size={14} color="#999" />
-           <Text className="text-sm text-gray-500 leading-[21px]">{jobTypeLabel || 'Giúp việc, tạp vụ'}</Text> 
+           <View className="opacity-70">
+             <Icon name="UserRound" size={16} color="#64646D" />
+           </View>
+           <Text className="text-xs text-[#64646D] leading-[18px]">{jobTypeLabel || 'Giúp việc, tạp vụ'}</Text> 
         </View>
 
         <View className="flex-row items-center gap-4">
           <View className="flex-row items-center gap-1">
             <Icon name="Clock" size={14} color="#999" />
-            <Text className="text-xs text-gray-400">{getTimeAgo(job.created_at)}</Text>
+            <Text className="text-xs text-[#64646D] leading-[18px]">{getTimeAgo(job.created_at)}</Text>
           </View>
           <View className="flex-row items-center gap-1 flex-1">
             <Icon name="MapPin" size={14} color="#999" />
-            <Text className="text-xs text-gray-400" numberOfLines={1}>{job.location || 'Toàn quốc'}</Text>
+            <Text className="text-xs text-[#64646D] leading-[18px]" numberOfLines={1}>{job.location || 'Toàn quốc'}</Text>
           </View>
         </View>
       </View>

@@ -15,7 +15,10 @@ export const StickyHeader: React.FC<StickyHeaderProps> = ({ visible, locationNam
   if (!visible) return null;
 
   return (
-    <View style={styles.container}>
+    <View
+      className="absolute top-0 left-0 right-0 px-3 pb-3 bg-white z-[1000] flex-row items-center gap-2 border-b border-[#f0f0f0] shadow-sm"
+      style={styles.safeArea}
+    >
       <View className="flex-1 bg-white border border-[#F0F0F0] rounded-lg flex-row items-center justify-between px-3 h-10">
         <TextInput 
           placeholder="Nhập tên công việc, công ty..."
@@ -34,28 +37,7 @@ export const StickyHeader: React.FC<StickyHeaderProps> = ({ visible, locationNam
 };
 
 const styles = StyleSheet.create({
-  container: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    paddingTop: Platform.OS === 'ios' ? 50 : 30, // Status bar safe area
-    paddingHorizontal: 12,
-    paddingBottom: 12,
-    backgroundColor: 'white',
-    zIndex: 1000,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
+  safeArea: {
+    paddingTop: Platform.OS === 'ios' ? 50 : 30,
   },
 });

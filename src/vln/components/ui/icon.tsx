@@ -60,6 +60,7 @@ import {
   Hammer,
   Coffee,
   Briefcase,
+  UserRound,
   ChevronDown,
   ArrowUpCircle,
   ArrowUp,
@@ -147,6 +148,7 @@ const iconRegistry = {
   Hammer,
   Coffee,
   Briefcase,
+  UserRound,
 } as const;
 
 export type IconName = keyof typeof iconRegistry;
