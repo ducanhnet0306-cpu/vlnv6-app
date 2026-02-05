@@ -1,0 +1,92 @@
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, Modal, ScrollView, TextInput, Pressable } from 'react-native';
+import { Icon } from '../ui/icon';
+
+interface SelectionModalProps {
+    visible: boolean;
+    onClose: () => void;
+    title: string;
+    items: string[];
+    selectedItem: string | null;
+    onSelect: (item: string) => void;
+    searchPlaceholder?: string;
+}
+
+export const SelectionModal: React.FC<SelectionModalProps> = ({
+    visible,
+    onClose,
+    title,
+    items,
+    selectedItem,
+    onSelect,
+    searchPlaceholder = 'Tìm kiếm'
+}) => {
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredItems = items.filter(item =>
+        item.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    const handleSelect = (item: string) => {
+        onSelect(item);
+        onClose();
+    };
+
+    return (
+        <Modal
+            visible={visible}
+            animationType="slide"
+            transparent={true}
+            onRequestClose={onClose}
+        >
+            <View className="flex-1 bg-black/50">
+                <Pressable className="h-[6%]" onPress={onClose} />
+                <View className="flex-1 bg-white">
+                    {/* Header */}
+                    <View className="flex-row items-center justify-between px-4 py-4 border-b border-[#e3e3e5]">
+                        <TouchableOpacity onPress={onClose} className="w-[24px]">
+                            <Icon name="ChevronLeft" size={24} color="#212325" />
+                        </TouchableOpacity>
+                        <Text className="flex-1 text-center text-[18px] font-bold text-[#212325]">{title}</Text>
+                        <View className="w-[24px]" />
+                    </View>
+
+                    {/* Search Bar */}
+                    <View className="px-4 py-3">
+                        <View className="flex-row items-center bg-[#f5f5f5] rounded-lg px-3">
+                            <Icon name="Search" size={20} color="#64646d" />
+                            <TextInput
+                                className="flex-1 ml-2 text-[14px] text-[#212325]"
+                                placeholder={searchPlaceholder}
+                                placeholderTextColor="#64646d"
+                                value={searchQuery}
+                                onChangeText={setSearchQuery}
+                            />
+                        </View>
+                    </View>
+
+                    {/* Items List */}
+                    <ScrollView className="flex-1">
+                        {filteredItems.map((item, index) => {
+                            const isSelected = item === selectedItem;
+                            return (
+                                <TouchableOpacity
+                                    key={index}
+                                    className="flex-row items-center justify-between px-4 py-3 border-b border-[#e3e3e5]"
+                                    onPress={() => handleSelect(item)}
+                                >
+                                    <Text className={`text-[14px] ${isSelected ? 'text-[#084ab9] font-semibold' : 'text-[#212325]'}`}>
+                                        {item}
+                                    </Text>
+                                    {isSelected && (
+                                        <Icon name="Check" size={20} color="#084ab9" />
+                                    )}
+                                </TouchableOpacity>
+                            );
+                        })}
+                    </ScrollView>
+                </View>
+            </View>
+        </Modal>
+    );
+};

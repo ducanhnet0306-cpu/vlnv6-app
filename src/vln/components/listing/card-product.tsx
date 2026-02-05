@@ -7,22 +7,8 @@ import { BlingFill } from '../icons/bling-fill'
 import { LightningFill } from '../icons/lightning-fill'
 import { NganhNgheIcon } from '../icons/nganh-nghe'
 import { PinIcon } from '../icons/pin-icon'
-export interface CardProductType {
-    id: string
-    jobTitle: string
-    companyName: string
-    companyLogo: string
-    salaryMin: number
-    salaryMax: number
-    jobCategory: string
-    location: string
-    benefits: string[]
-    isHot?: boolean
-    isUrgent?: boolean
-    url: string
-    phoneNumber: string
-    postedTime: string
-}
+import { CardProductType } from '@/types/job-dto'
+
 export interface CardProductProps {
     item: CardProductType
     onApply?: () => void
@@ -34,7 +20,7 @@ function Badge({ type }: { type: 'hot' | 'urgent' }) {
     const isHot = type === 'hot'
     return (
         <View className={`flex-row items-center justify-center px-[10px] h-[20px] rounded-[8px] gap-[2px] ${isHot ? 'bg-[#d90000]' : 'bg-[#017a35]'}`}>
-            {isHot ? (<BlingFill width={12} height={12} color="#ffffff" />) : (<LightningFill width={6} height={12}/>)}
+            {isHot ? (<BlingFill width={12} height={12} color="#ffffff" />) : (<LightningFill width={6} height={12} />)}
             <Text className="text-white font-bold text-[12px]">
                 {isHot ? 'Hot' : 'Gấp'}
             </Text>
@@ -213,7 +199,7 @@ const styles = StyleSheet.create({
     lineHeightMedium: { lineHeight: 20 },
     lineHeightSmall: { lineHeight: 18 },
     lineHeightTiny: { lineHeight: 21 },
-    imageLogo:{
+    imageLogo: {
         width: '100%',
         height: '100%',
         borderRadius: 4,

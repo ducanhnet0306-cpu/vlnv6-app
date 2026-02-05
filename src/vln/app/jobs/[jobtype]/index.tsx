@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, TouchableOpacity, Text, ScrollView } from 'react-native';
 import JobList from '@/components/listing/job-list';
 import { Stack } from 'expo-router';
@@ -8,11 +8,31 @@ import { LocationFilterModal } from '@/components/listing/location-filter-modal'
 import { SeoTags } from '@/components/listing/seo-tags';
 import { Icon } from '@/components/ui/icon';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFilterStore } from '@/store/use-filter-store';
+import { useCommonStore } from '@/store/use-comon-store';
+import { getSalaryDisplay } from '@/lib/utils/salary-format';
 
 export default function JobListingScreen() {
-  const [filterModalVisible, setFilterModalVisible] = useState(false);
-  const [locationModalVisible, setLocationModalVisible] = useState(false);
-  const [selectedLocation, setSelectedLocation] = useState<string>('Toàn quốc');
+  const {
+    selectedLocation,
+    appliedFilters,
+    filterModalVisible,
+    locationModalVisible,
+    setSelectedLocation,
+    setAppliedFilters,
+    setFilterModalVisible,
+    setLocationModalVisible,
+    removeFilter,
+  } = useFilterStore();
+
+  const {
+    salaryModalVisible,
+    industryModalVisible,
+    jobTypeModalVisible,
+    setSalaryModalVisible,
+    setIndustryModalVisible,
+    setJobTypeModalVisible,
+  } = useCommonStore();
 
   const params = {
     category_id: 2,
@@ -21,12 +41,13 @@ export default function JobListingScreen() {
 
   const handleSearch = (keyword: string) => {
     console.log('Search:', keyword);
-    // TODO: Implement search functionality
+    // TODO: Thực hiện chức năng tìm kiếm
   };
 
   const handleFilterApply = (filters: any) => {
     console.log('Filters applied:', filters);
-    // TODO: Implement filter functionality
+    setAppliedFilters(filters);
+    // TODO: Thực hiện chức năng lọc
   };
 
   const handleLocationApply = (location: { province?: string; district?: string }) => {
@@ -36,57 +57,149 @@ export default function JobListingScreen() {
     } else if (location.province) {
       setSelectedLocation(location.province);
     }
-    // TODO: Implement location filter functionality
+    // TODO: Thực hiện chức năng lọc theo địa điểm
   };
 
   const handleTagPress = (tag: any) => {
     console.log('Tag pressed:', tag);
-    // TODO: Navigate or filter by tag
+    // TODO: Điều hướng hoặc lọc theo tag
+  };
+
+
+  // Hàm tạo danh sách filter được chọn
+  const getSelectedFilterTags = () => {
+    if (!appliedFilters) return [];
+
+    const tags = [];
+    if (appliedFilters.industry && appliedFilters.industry !== 'Tất cả') {
+      tags.push({ label: appliedFilters.industry, type: 'industry' });
+    }
+    if (appliedFilters.salary && appliedFilters.salary !== 'Tất cả') {
+      tags.push({ label: getSalaryDisplay(appliedFilters.salary, appliedFilters.salary), type: 'salary' });
+    }
+    if (appliedFilters.jobType && appliedFilters.jobType !== 'Tất cả') {
+      tags.push({ label: appliedFilters.jobType, type: 'jobType' });
+    }
+    if (appliedFilters.educationLevel && appliedFilters.educationLevel.length > 0) {
+      appliedFilters.educationLevel.forEach((item: string) => {
+        tags.push({ label: item, type: 'education' });
+      });
+    }
+    if (appliedFilters.experience && appliedFilters.experience.length > 0) {
+      appliedFilters.experience.forEach((item: string) => {
+        tags.push({ label: item, type: 'experience' });
+      });
+    }
+    return tags;
+  };
+
+  // Hàm xử lý click vào tag filter để mở modal
+  const handleFilterTagPress = (type: string) => {
+    if (type === 'salary') setSalaryModalVisible(true);
+    else if (type === 'industry') setIndustryModalVisible(true);
+    else if (type === 'jobType') setJobTypeModalVisible(true);
+  };
+
+  // Hàm đếm số lượng bộ lọc đã chọn
+  const getFilterCount = () => {
+    return getSelectedFilterTags().length;
   };
 
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      
-      <SafeAreaView className="flex-1 bg-[#f5f5f5]" edges={['top']}>
-        {/* Search Header */}
-        <SearchHeader onSearch={handleSearch} />
 
-        {/* Filter Buttons */}
-        <View className="bg-white px-4 py-2 flex-row gap-2">
-          <TouchableOpacity
-            className="flex-row items-center gap-1 px-3 py-2 rounded-lg border border-[#e3e3e5] bg-white"
-            onPress={() => setFilterModalVisible(true)}
-          >
-            <Icon name="Filter" size={16} color="#212325" />
-            <Text className="text-[14px] text-[#212325]">Lọc</Text>
-          </TouchableOpacity>
+      <SafeAreaView className="flex-1" edges={['top']}>
+        <View className="flex-1 gap-3">
+          {/* Khu vực 1: Tìm kiếm, lọc, thẻ lọc */}
+          <View className="py-3 gap-3 bg-white overflow-hidden">
+            {/* Thanh tìm kiếm */}
+            <View className="px-4">
+              <SearchHeader onSearch={handleSearch} />
+            </View>
 
-          <TouchableOpacity
-            className="flex-row items-center gap-1 px-3 py-2 rounded-lg border border-[#e3e3e5] bg-white"
-            onPress={() => setLocationModalVisible(true)}
-          >
-            <Icon name="MapPin" size={16} color="#212325" />
-            <Text className="text-[14px] text-[#212325]">
-              Địa điểm: <Text className="font-semibold">{selectedLocation}</Text>
-            </Text>
-            <Icon name="ChevronDown" size={14} color="#212325" />
-          </TouchableOpacity>
+            {/* Nút lọc và địa điểm */}
+            <View className="px-4 flex-row gap-2">
+              <View className="relative">
+                <TouchableOpacity
+                  className={`flex-row items-center gap-1 px-3 py-2 rounded-lg border ${getFilterCount() > 0
+                    ? 'bg-[#e8f0f9] border-[#084ab9]'
+                    : 'bg-white border-[#e3e3e5]'
+                    }`}
+                  onPress={() => setFilterModalVisible(true)}
+                >
+                  <Icon name="Filter" size={16} color={getFilterCount() > 0 ? '#084ab9' : '#212325'} />
+                  <Text className={`text-[14px] ${getFilterCount() > 0 ? 'text-[#084ab9]' : 'text-[#212325]'
+                    }`}>Lọc</Text>
+                </TouchableOpacity>
+                {getFilterCount() > 0 && (
+                  <View className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full items-center justify-center">
+                    <Text className="text-white text-[11px] font-bold">{getFilterCount()}</Text>
+                  </View>
+                )}
+              </View>
+
+              <TouchableOpacity
+                className="flex-row items-center gap-1 px-3 py-2 rounded-lg bg-white flex-1"
+                onPress={() => setLocationModalVisible(true)}
+              >
+                <Icon name="MapPin" size={16} color="#212325" />
+                <Text className="text-[14px] text-[#212325]" numberOfLines={1}>
+                  Địa điểm: <Text className="font-semibold">{selectedLocation}</Text>
+                </Text>
+                <Icon name="ChevronDown" size={14} color="#212325" />
+              </TouchableOpacity>
+            </View>
+
+            {/* Hiển thị bộ lọc đã chọn */}
+            {getSelectedFilterTags().length > 0 && (
+              <View className="px-4">
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  <View className="flex-row gap-2">
+                    {getSelectedFilterTags().map((filter, index) => (
+                      <View
+                        key={`${filter.type}-${index}`}
+                        className="flex-row items-center px-3 py-1 bg-[#f0f0f0] rounded-full border border-[#e3e3e5]"
+                      >
+                        <TouchableOpacity
+                          onPress={() => handleFilterTagPress(filter.type)}
+                          className="flex-1"
+                        >
+                          <Text className="text-[12px] text-[#212325]">{filter.label}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => removeFilter(filter.type, filter.label)}
+                          className="ml-2 w-5 h-5 bg-red-500 rounded-full items-center justify-center"
+                        >
+                          <Icon name="X" size={12} color="white" />
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+                </ScrollView>
+              </View>
+            )}
+          </View>
+
+          {/* Khu vực 2: Thẻ SEO */}
+          <View className="py-1 bg-white overflow-hidden">
+            <SeoTags onTagPress={handleTagPress} />
+          </View>
+
+          {/* Khu vực 3: Sắp xếp và danh sách việc */}
+          <View className=" bg-white overflow-hidden flex-1">
+            {/* Danh sách việc làm */}
+            <JobList params={params} />
+          </View>
         </View>
 
-        {/* SEO Tags */}
-        <SeoTags onTagPress={handleTagPress} />
-
-        {/* Job List */}
-        <JobList params={params} />
-
-        {/* Modals */}
+        {/* Các hộp thoại */}
         <FilterModal
           visible={filterModalVisible}
           onClose={() => setFilterModalVisible(false)}
           onApply={handleFilterApply}
         />
-        
+
         <LocationFilterModal
           visible={locationModalVisible}
           onClose={() => setLocationModalVisible(false)}

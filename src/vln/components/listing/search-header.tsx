@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, Modal, StyleSheet, Pressable } from 'react-native';
 import { Icon } from '../ui/icon';
+import { useFilterStore } from '@/store/use-filter-store';
 
-// Mock data cho từ khóa tìm kiếm gần đây
+// Dữ liệu mẫu cho từ khóa tìm kiếm gần đây
 const recentSearches = [
   "Thợ mộc tại Thủ Đức",
   "Thư ký",
@@ -16,12 +17,11 @@ interface SearchHeaderProps {
   placeholder?: string;
 }
 
-export const SearchHeader: React.FC<SearchHeaderProps> = ({ 
+export const SearchHeader: React.FC<SearchHeaderProps> = ({
   onSearch,
-  placeholder = "Nhập tên công việc, công ty..." 
+  placeholder = "Nhập tên công việc, công ty..."
 }) => {
-  const [searchModalVisible, setSearchModalVisible] = useState(false);
-  const [searchKeyword, setSearchKeyword] = useState('');
+  const { searchKeyword, searchModalVisible, setSearchKeyword, setSearchModalVisible } = useFilterStore();
 
   const handleSearch = (keyword: string) => {
     setSearchKeyword(keyword);
@@ -31,9 +31,9 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
 
   return (
     <>
-      {/* Search Input - Click to open modal */}
-      <TouchableOpacity 
-        className="bg-white mx-4 mt-3 mb-2 px-3 py-2.5 rounded-lg border border-[#e3e3e5] flex-row items-center"
+      {/* Ô tìm kiếm - nhấn để mở hộp thoại */}
+      <TouchableOpacity
+        className="bg-white py-2.5 px-3 rounded-lg border border-[#e3e3e5] flex-row items-center"
         onPress={() => setSearchModalVisible(true)}
         activeOpacity={0.7}
       >
@@ -43,7 +43,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
         </Text>
       </TouchableOpacity>
 
-      {/* Search Modal */}
+      {/* Hộp thoại tìm kiếm */}
       <Modal
         visible={searchModalVisible}
         animationType="slide"
@@ -51,7 +51,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
         onRequestClose={() => setSearchModalVisible(false)}
       >
         <View className="flex-1 bg-white">
-          {/* Header */}
+          {/* Tiêu đề */}
           <View className="flex-row items-center px-4 py-3 border-b border-[#e3e3e5]">
             <View className="flex-1 flex-row items-center bg-[#f5f5f5] px-3 py-2 rounded-lg">
               <Icon name="Search" size={20} color="#64646d" />
@@ -65,7 +65,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
                 onSubmitEditing={() => handleSearch(searchKeyword)}
               />
             </View>
-            <TouchableOpacity 
+            <TouchableOpacity
               className="ml-3"
               onPress={() => setSearchModalVisible(false)}
             >
@@ -73,7 +73,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
             </TouchableOpacity>
           </View>
 
-          {/* Recent Searches */}
+          {/* Tìm kiếm gần đây */}
           <View className="px-4 py-4">
             <Text className="text-[16px] font-semibold text-[#212325] mb-3">
               Nhiều người cùng tìm

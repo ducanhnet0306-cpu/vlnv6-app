@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import React from 'react';
+import { Pressable, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { Text, View } from '@/components/ui/themed';
 import { Link, useRouter } from 'expo-router';
 import { GetJobsParams } from '@/services/job-service';
 import { useGetJobs } from '@/hooks/services/use-job-service';
 import { useJobStore } from '@/store/use-job-store';
-import { JobListItemDto } from '@/types/job-dto';
-import CardProduct, { CardProductType } from './card-product';
+import { useFilterStore } from '@/store/use-filter-store';
+import { useCommonStore } from '@/store/use-comon-store';
+import { CardProductType } from '@/types/job-dto';
+import CardProduct from './card-product';
 import { sampleProducts } from '@/lib/data/mock-data';
 import { Icon } from '../ui/icon';
 
@@ -18,7 +20,7 @@ interface SortDropdownProps {
 }
 
 const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const { sortDropdownOpen, setSortDropdownOpen } = useCommonStore();
 
   const options: { value: SortOption; label: string }[] = [
     { value: 'newest', label: 'Tin mới nhất' },
@@ -32,20 +34,20 @@ const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) => {
     <View className="relative">
       <TouchableOpacity
         className="flex-row items-center gap-1 py-2"
-        onPress={() => setIsOpen(!isOpen)}
+        onPress={() => setSortDropdownOpen(!sortDropdownOpen)}
       >
         <Text className="text-[14px] text-[#212325]">
           Sắp xếp theo: <Text className="font-semibold">{selectedLabel}</Text>
         </Text>
-        <Icon name={isOpen ? "ChevronUp" : "ChevronDown"} size={16} color="#212325" />
+        <Icon name={sortDropdownOpen ? "ChevronUp" : "ChevronDown"} size={16} color="#212325" />
       </TouchableOpacity>
 
-      {isOpen && (
+      {sortDropdownOpen && (
         <>
-          <Pressable 
+          <Pressable
             className="absolute inset-0 w-screen h-screen"
             style={{ top: -1000, left: -1000, width: 10000, height: 10000 }}
-            onPress={() => setIsOpen(false)}
+            onPress={() => setSortDropdownOpen(false)}
           />
           <View className="absolute top-full right-0 mt-1 bg-white rounded-lg border border-[#e3e3e5] shadow-lg z-50 min-w-[180px]">
             {options.map((option) => (
@@ -54,12 +56,11 @@ const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) => {
                 className={`px-4 py-3 ${option.value === value ? 'bg-[#f5f5f5]' : ''}`}
                 onPress={() => {
                   onChange(option.value);
-                  setIsOpen(false);
+                  setSortDropdownOpen(false);
                 }}
               >
-                <Text className={`text-[14px] ${
-                  option.value === value ? 'text-[#084ab9] font-semibold' : 'text-[#212325]'
-                }`}>
+                <Text className={`text-[14px] ${option.value === value ? 'text-[#084ab9] font-semibold' : 'text-[#212325]'
+                  }`}>
                   {option.label}
                 </Text>
               </TouchableOpacity>
@@ -75,7 +76,7 @@ export default function JobList({ params }: { params: GetJobsParams }) {
   const router = useRouter();
   const { data: jobs, isLoading } = useGetJobs(params);
   const { setJobs } = useJobStore();
-  const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const { sortBy, setSortBy } = useFilterStore();
 
   const goDetail = (job: CardProductType, index: number) => {
     setJobs(jobs?.items || null);
@@ -90,17 +91,16 @@ export default function JobList({ params }: { params: GetJobsParams }) {
 
   return (
     <View className="flex-1 bg-white">
-      {/* Sort Section */}
-      <View className="px-4 py-2 bg-white flex-row items-center justify-end">
-        <SortDropdown value={sortBy} onChange={setSortBy} />
-      </View>
 
       {/* Job Cards List */}
-      <ScrollView 
+      <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.container}
       >
+        <View className=" bg-white flex-row items-center justify-end">
+          <SortDropdown value={sortBy} onChange={setSortBy} />
+        </View>
         {sampleProducts.map((job, index) => (
           <CardProduct
             key={index}
@@ -115,7 +115,7 @@ export default function JobList({ params }: { params: GetJobsParams }) {
 
 const styles = StyleSheet.create({
   container: {
-    padding: 10,
+    padding: 16,
     gap: 12,
     paddingBottom: 20,
   },
