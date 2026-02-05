@@ -156,7 +156,7 @@ const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress:
                 </View>
 
                 {showPartner ? (
-                  <Text className="text-orange-500 text-sm mt-1" numberOfLines={1}>
+                  <Text className="text-orange-500 text-sm mt-1 font-bold" numberOfLines={1}>
                       Đối tác <Text className="text-[#212325] font-normal">| {job.company_name}</Text>
                   </Text>
                 ) : null}
