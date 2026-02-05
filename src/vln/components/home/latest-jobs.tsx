@@ -8,7 +8,6 @@ import { QuickLinkDto } from '@/types/filter-dto';
 import { useRouter } from 'expo-router';
 import { PAGINATION } from '@/constants/api';
 import { useGetFilterValues } from '@/hooks/services/use-filter-service';
-import colors from '@/constants/colors';
 
 const buildQuickLinkMap = (links: QuickLinkDto[] = []) => {
   const map = new Map<number, string>();
