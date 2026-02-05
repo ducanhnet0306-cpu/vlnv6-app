@@ -1,10 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { Stack } from 'expo-router';
-import { HomeHeader } from '@/components/jobseeker/home-header';
-import { LatestJobs } from '@/components/jobseeker/latest-jobs';
-import { StickyHeader } from '@/components/jobseeker/sticky-header';
-import { LocationModal } from '@/components/jobseeker/location-modal';
+import { HomeHeader } from '@/components/home/home-header';
+import { LatestJobs } from '@/components/home/latest-jobs';
+import { StickyHeader } from '@/components/home/sticky-header';
+import { LocationModal } from '@/components/home/location-modal';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import { StatusBar } from 'expo-status-bar';

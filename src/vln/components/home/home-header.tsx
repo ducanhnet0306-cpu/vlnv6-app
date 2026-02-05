@@ -4,7 +4,7 @@ import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import { useGetFilterValues } from '@/hooks/services/use-filter-service';
 import colors from '@/constants/colors';
-import { BannerSection } from '@/components/jobseeker/banner-section';
+import { BannerSection } from '@/components/home/banner-section';
 import { IndustryList } from './industry-list';
 
 interface HomeHeaderProps {
