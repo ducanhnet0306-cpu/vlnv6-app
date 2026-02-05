@@ -49,6 +49,22 @@ import {
   MoreVertical,
   MoreHorizontal,
   LucideProps,
+  ShoppingBag,
+  Car,
+  Bike,
+  HardHat,
+  Calculator,
+  FileText,
+  Code,
+  Megaphone,
+  Hammer,
+  Coffee,
+  Briefcase,
+  ChevronDown,
+  ArrowUpCircle,
+  ArrowUp,
+  Zap,
+  Sparkles,
 } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { HomeIcon } from '../icons/home-icon';
@@ -62,9 +78,12 @@ const iconRegistry = {
   Menu,
   ChevronRight,
   ChevronLeft,
+  ChevronDown,
   ArrowLeft,
   ArrowLeftCircle,
   NotepadText,
+  ArrowUpCircle,
+  ArrowUp,
 
   // Actions
   Bell,
@@ -113,6 +132,21 @@ const iconRegistry = {
   TrendingUp,
   TrendingDown,
   Award,
+  Zap,
+  Sparkles,
+
+  // Industries / Jobs
+  ShoppingBag,
+  Car,
+  Bike,
+  HardHat,
+  Calculator,
+  FileText,
+  Code,
+  Megaphone,
+  Hammer,
+  Coffee,
+  Briefcase,
 } as const;
 
 export type IconName = keyof typeof iconRegistry;

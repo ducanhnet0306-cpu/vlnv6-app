@@ -1,0 +1,188 @@
+import React, { useMemo } from 'react';
+import { TouchableOpacity, Image, ActivityIndicator } from 'react-native';
+import { View, Text } from '@/components/ui/themed';
+import { Icon } from '@/components/ui/icon';
+import { useGetLatestJobsInfinite } from '@/hooks/services/use-latest-jobs-infinite';
+import { JobListItemDto } from '@/types/job-dto';
+import { QuickLinkDto } from '@/types/filter-dto';
+import { useRouter } from 'expo-router';
+import { PAGINATION } from '@/constants/api';
+import { useGetFilterValues } from '@/hooks/services/use-filter-service';
+import colors from '@/constants/colors';
+
+const buildQuickLinkMap = (links: QuickLinkDto[] = []) => {
+  const map = new Map<number, string>();
+  links.forEach((item) => {
+    if (item?.id && item?.name) {
+      map.set(item.id, item.name);
+    }
+  });
+  return map;
+};
+
+const getJobTypeLabel = (job: JobListItemDto, map: Map<number, string>) => {
+  if (job.subcategory_id && map.has(job.subcategory_id)) return map.get(job.subcategory_id) || '';
+  if (job.category_id && map.has(job.category_id)) return map.get(job.category_id) || '';
+  if (job.job_types && job.job_types.length) {
+    const first = job.job_types.find((id) => map.has(id));
+    if (first && map.has(first)) return map.get(first) || '';
+  }
+  if (job.category_ids && job.category_ids.length) {
+    const first = job.category_ids.find((id) => map.has(id));
+    if (first && map.has(first)) return map.get(first) || '';
+  }
+  return '';
+};
+
+export const LatestJobs = () => {
+  const { 
+    data, 
+    isLoading, 
+    fetchNextPage, 
+    hasNextPage, 
+    isFetchingNextPage 
+  } = useGetLatestJobsInfinite(PAGINATION.HOME_NEW_JOBS_LIMIT);
+  
+  const { data: quickLinks } = useGetFilterValues();
+  const router = useRouter();
+  const quickLinkMap = useMemo(() => buildQuickLinkMap(quickLinks || []), [quickLinks]);
+
+  const jobs = data?.items || [];
+
+  if (isLoading) return <Text className="text-center py-5">Đang tải...</Text>;
+
+  const handlePress = (job: JobListItemDto) => {
+     router.push(`/jobs/detail/${job.id}/job` as any);
+  };
+
+  return (
+    <View className="bg-white px-4 py-5 mb-5">
+      <View className="flex-row justify-between items-center mb-4">
+        <Text className="font-bold text-xl text-[#002999]">Việc làm mới nhất</Text>
+        <TouchableOpacity 
+          className="flex-row items-center gap-1"
+          onPress={() => router.push('/listing' as any)}
+        >
+          <Text className="text-xs font-normal text-[#0030B2]">Xem tất cả</Text>
+          <Icon name="ChevronRight" size={12} color="#0030B2" />
+        </TouchableOpacity>
+      </View>
+
+      <View className="gap-3">
+        {jobs.map((job, index) => (
+          <JobCard 
+            key={`${job.id}-${index}`} 
+            job={job} 
+            onPress={() => handlePress(job)} 
+            jobTypeLabel={getJobTypeLabel(job, quickLinkMap)} 
+          />
+        ))}
+      </View>
+
+      {hasNextPage && (
+        <View className="mt-4 mb-2 items-center">
+          <TouchableOpacity 
+            className="flex-row items-center gap-1 py-2"
+            onPress={() => fetchNextPage()}
+            disabled={isFetchingNextPage}
+          >
+            {isFetchingNextPage ? (
+              <ActivityIndicator size="small" color="#666" />
+            ) : (
+              <>
+                <Text className="text-xs font-normal text-[#0030B2]">Xem thêm</Text>
+                <Icon name="ChevronDown" size={12} color="#0030B2" />
+              </>
+            )}
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
+  );
+};
+
+const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress: () => void; jobTypeLabel: string }) => {
+  const isHot = Boolean(job.is_hot);
+  const isUrgent = Boolean(job.is_urgent);
+  const showPartner = Boolean(job.is_partner && job.company_name);
+
+  const getTimeAgo = (dateString: string) => {
+    if (!dateString) return '';
+    const created = new Date(dateString);
+    const now = new Date();
+    const diff = Math.max(0, now.getTime() - created.getTime());
+    const sec = Math.floor(diff / 1000);
+    if (sec < 60) return `${sec} giây trước`;
+    const min = Math.floor(sec / 60);
+    if (min < 60) return `${min} phút trước`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return `${hr} giờ trước`;
+    const day = Math.floor(hr / 24);
+    return `${day} ngày trước`;
+  };
+
+  return (
+    <TouchableOpacity 
+      className="bg-[#F7FCFF] p-4 rounded border border-[#E3E3E5] mb-3" 
+      onPress={onPress}
+    >
+      <View className="flex-row gap-3 mb-2 items-start">
+        <View className="w-[77px] h-[77px] rounded border border-[#E3E3E5] overflow-hidden bg-white items-center justify-center">
+          {job.images && job.images.length > 0 ? (
+            <Image source={{ uri: job.images[0] }} className="w-full h-full" resizeMode="cover" />
+          ) : job.company_logo ? (
+            <Image source={{ uri: job.company_logo }} className="w-full h-full" resizeMode="contain" />
+          ) : (
+            <Icon name="Briefcase" size={32} color="#eee" />
+          )}
+        </View>
+        
+        <View className="flex-1">
+            <View>
+                <View className="flex-row flex-wrap items-start gap-1 mb-0.5">
+                    {isHot && (
+                        <View className="bg-[#D90000] pl-[2px] pr-[10px] h-[20px] rounded-[8px] mt-0.5 flex-row items-center gap-[2px]">
+                            <Icon name="Sparkles" size={12} color="#fff" fill="#fff" />
+                            <Text className="text-white text-[10px] font-bold">Hot</Text>
+                        </View>
+                    )}
+                    {isUrgent && (
+                        <View className="bg-[#007536] pl-[2px] pr-[10px] h-[20px] rounded-[8px] mt-0.5 flex-row items-center gap-[2px]">
+                            <Icon name="Zap" size={12} color="#FFD700" fill="#FFD700" />
+                            <Text className="text-white text-[10px] font-bold">Gấp</Text>
+                        </View>
+                    )}
+                    <Text className="text-base font-bold text-[#333] flex-1 leading-5" numberOfLines={3}>{job.title}</Text>
+                </View>
+
+                {showPartner ? (
+                  <Text className="text-orange-500 text-sm mt-1" numberOfLines={1}>
+                      Đối tác <Text className="text-[#212325] font-normal">| {job.company_name}</Text>
+                  </Text>
+                ) : null}
+            </View>
+        </View>
+      </View>
+
+      <View className="gap-2">
+        <Text className="text-[#BF1D28] font-bold text-base leading-6">{job.salary || 'Thỏa thuận'}</Text>
+
+        <View className="flex-row items-center gap-2">
+           <Icon name="User" size={14} color="#999" />
+           <Text className="text-sm text-gray-500 leading-[21px]">{jobTypeLabel || 'Giúp việc, tạp vụ'}</Text> 
+        </View>
+
+        <View className="flex-row items-center gap-4">
+          <View className="flex-row items-center gap-1">
+            <Icon name="Clock" size={14} color="#999" />
+            <Text className="text-xs text-gray-400">{getTimeAgo(job.created_at)}</Text>
+          </View>
+          <View className="flex-row items-center gap-1 flex-1">
+            <Icon name="MapPin" size={14} color="#999" />
+            <Text className="text-xs text-gray-400" numberOfLines={1}>{job.location || 'Toàn quốc'}</Text>
+          </View>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+};

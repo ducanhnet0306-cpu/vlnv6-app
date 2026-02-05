@@ -10,6 +10,14 @@ export interface JobDto {
   body: string;
   created_at: string;
   updated_at: string;
+  company_name?: string;
+  company_logo?: string;
+  salary?: string;
+  location?: string;
+  is_hot?: boolean;
+  is_urgent?: boolean;
+  is_partner?: boolean;
+  labels?: string[];
 }
 
 export interface JobListItemDto {
@@ -19,8 +27,18 @@ export interface JobListItemDto {
   price: number;
   category_id: number;
   subcategory_id: number;
+  category_ids?: number[];
+  job_types?: number[];
   images: string[];
   url: string;
   created_at: string;
   updated_at: string;
+  company_name?: string;
+  company_logo?: string;
+  salary?: string;
+  location?: string;
+  is_hot?: boolean;
+  is_urgent?: boolean;
+  is_partner?: boolean;
+  labels?: string[]; // e.g. ["hot", "urgent"]
 }
