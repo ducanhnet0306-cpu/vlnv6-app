@@ -51,7 +51,6 @@ import {
   LucideProps,
 } from 'lucide-react-native';
 import colors from '@/constants/colors';
-import { HomeIcon } from '../icons/home-icon';
 
 
 const iconRegistry = {
@@ -133,12 +132,6 @@ export type IconButtonProps = IconProps & {
   onPress?: () => void;
 }
 
-export type BarIconProps = {
-  name: BarIconName
-  color?: string;
-}
-
-
 const sizeMap: Record<IconSize, number> = {
   xs: 16,
   sm: 20,
@@ -197,13 +190,4 @@ export function IconButton(props: IconButtonProps) {
       <Icon {...props} />
     </TouchableOpacity>
   )
-}
-
-export function TabBarIcon({
-  name,
-  color
-}: BarIconProps) {
-
-  return <HomeIcon color={color} />
-  //return <IconComponent color={color} />;
 }

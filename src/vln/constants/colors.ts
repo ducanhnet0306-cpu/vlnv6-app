@@ -4,6 +4,7 @@ const tintColorDark = '#fff';
 export default {
   brand: '#084ab9',
   white: '#ffffff',
+  black: '#000',
   lightest: '#f5f7f9',
   lighter: '#ecedef',
   cement: '#b1b3b5',
@@ -16,6 +17,7 @@ export default {
   danger: '#dc3545',
   warning: '#ffc107',
   transparent: 'transparent',
+  spinner: '#666',
 
   light: {
     text: '#000',
