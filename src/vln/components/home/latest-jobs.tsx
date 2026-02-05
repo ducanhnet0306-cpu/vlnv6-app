@@ -60,7 +60,7 @@ export const LatestJobs = () => {
         <Text className="font-bold text-xl text-[#002999]">Việc làm mới nhất</Text>
         <TouchableOpacity 
           className="flex-row items-center gap-1"
-          onPress={() => router.push('/listing' as any)}
+          onPress={() => router.push(`/jobs/[jobtype]?jobtype=tat-ca-viec-lam` as any)}
         >
           <Text className="text-xs font-normal text-[#0030B2]">Xem tất cả</Text>
           <Icon name="ChevronRight" size={12} color="#0030B2" />
