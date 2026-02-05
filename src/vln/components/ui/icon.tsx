@@ -66,6 +66,8 @@ import {
   ArrowUp,
   Zap,
   Sparkles,
+  ChevronsLeft,
+  Hand,
 } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { HomeIcon } from '../icons/home-icon';
@@ -79,6 +81,8 @@ const iconRegistry = {
   Menu,
   ChevronRight,
   ChevronLeft,
+  ChevronsLeft,
+  Hand,
   ChevronDown,
   ArrowLeft,
   ArrowLeftCircle,

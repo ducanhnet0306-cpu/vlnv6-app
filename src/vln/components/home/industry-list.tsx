@@ -1,5 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Dimensions, FlatList, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, TouchableOpacity } from 'react-native';
+import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, withSequence } from 'react-native-reanimated';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
@@ -30,6 +31,29 @@ interface IndustryListProps {
 
 export const IndustryList: React.FC<IndustryListProps> = ({ industries }) => {
   const [currentPage, setCurrentPage] = useState(1);
+  const [showHint, setShowHint] = useState(true);
+  const opacity = useSharedValue(0);
+
+  useEffect(() => {
+    opacity.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 500 }),
+        withTiming(0, { duration: 500 })
+      ),
+      -1,
+      true
+    );
+
+    const timer = setTimeout(() => {
+      setShowHint(false);
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+  }));
 
   const industryPages = [];
   for (let i = 0; i < industries.length; i += ITEMS_PER_PAGE) {
@@ -102,6 +126,17 @@ export const IndustryList: React.FC<IndustryListProps> = ({ industries }) => {
           ))}
         </View>
       </View>
+
+      {showHint && (
+        <Animated.View 
+          className="absolute right-2 top-1/2 -translate-y-1/2 flex-row items-center" 
+          style={animatedStyle} 
+          pointerEvents="none"
+        >
+          <Icon name="ChevronsLeft" size={24} color={colors.primary} />
+          <Icon name="Hand" size={24} color={colors.primary} />
+        </Animated.View>
+      )}
     </View>
   );
 };

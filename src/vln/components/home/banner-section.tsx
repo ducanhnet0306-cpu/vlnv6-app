@@ -17,6 +17,7 @@ if (Platform.OS === 'android') {
 export const BannerSection = () => {
   const { data: banners, isLoading } = useGetBanners(API_ENDPOINTS.BANNER.HOME_CODE);
   const [activeSlide, setActiveSlide] = useState(0);
+  const bannerWidth = width - 32;
 
   if (isLoading || !banners || banners.length === 0) {
     return null; 
@@ -33,10 +34,10 @@ export const BannerSection = () => {
   };
 
   return (
-    <View className="relative">
+    <View className="relative items-center">
       <Carousel
         loop
-        width={width}
+        width={bannerWidth}
         height={148}
         autoPlay={true}
         autoPlayInterval={3000}
@@ -44,17 +45,17 @@ export const BannerSection = () => {
         scrollAnimationDuration={1000}
         onSnapToItem={handleSnapToItem}
         renderItem={({ item }: { item: BannerDto }) => (
-          <View className="flex-1 px-4 justify-center">
+          <View className="flex-1 justify-center overflow-hidden rounded-2xl">
             <Image
               source={{ uri: item.media_url || item.image || item.media_mobile_url }}
-              className="w-full h-full rounded-2xl"
+              className="w-full h-full"
               resizeMode="stretch"
             />
           </View>
         )}
       />
-      <View className="absolute bottom-2 w-full flex-row justify-center items-center">
-        <View className="flex-row gap-1.5">
+      <View className="absolute bottom-[8px] w-full flex-row justify-center items-center">
+        <View className="flex-row gap-[10px]">
           {banners.map((_, index) => (
             <View
               key={index}
