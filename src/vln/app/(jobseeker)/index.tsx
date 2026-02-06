@@ -187,7 +187,7 @@ export default function JobSeekerHomeScreen() {
             onOpenLocation={openLocationModal}
             onSearchButtonLayout={(event) => {
               const { y, height } = event.nativeEvent.layout;
-              setSearchButtonThreshold(Math.max(0, headerTopYRef.current + y + height));
+              setSearchButtonThreshold(Math.max(0, headerTopYRef.current + y + height * 0.3));
             }}
             onIndustryHeaderLayout={(event) => {
               const { y } = event.nativeEvent.layout;
