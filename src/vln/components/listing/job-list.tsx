@@ -130,12 +130,12 @@ export default function JobList({ params }: { params: GetJobsParams }) {
   const shouldUseFilteredListing = hasFilterParams && isDefault;
 
   const { data: jobs, isLoading } = useGetJobs(filterParams);
-  const latestParams = hasFilterParams ? { ...filterParams, limit: 9, offset: 0 } : { limit: 9, offset: 0 };
-  const enterpriseParams = hasFilterParams ? { ...filterParams, limit: 9, offset: 0 } : { limit: 9, offset: 0 };
+  const latestParams = hasFilterParams ? { ...filterParams } : {};
+  const enterpriseParams = hasFilterParams ? { ...filterParams } : {};
   const { data: latestJobs, isLoading: isLatestLoading } = useGetLatestJobs(latestParams, isLatest);
   const { data: enterpriseJobs, isLoading: isEnterpriseLoading } = useGetEnterpriseJobs(enterpriseParams, isEnterprise);
   const { data: topAdsJobs, isLoading: isTopAdsLoading } = useGetTopAdsJobs(
-    { site_id: SITE_ID, category_id: TOP_ADS_CATEGORY_ID, limit: 6, offset: 0, page_type: 'home' },
+    { site_id: SITE_ID, category_id: TOP_ADS_CATEGORY_ID, page_type: 'home' },
     isTopAds
   );
   const { setJobs } = useJobStore();
