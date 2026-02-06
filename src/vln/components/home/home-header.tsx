@@ -12,9 +12,10 @@ interface HomeHeaderProps {
   locationName: string;
   onOpenLocation: () => void;
   onIndustryHeaderLayout?: (event: LayoutChangeEvent) => void;
+  onSearchButtonLayout?: (event: LayoutChangeEvent) => void;
 }
 
-export const HomeHeader: React.FC<HomeHeaderProps> = ({ locationName, onOpenLocation, onIndustryHeaderLayout }) => {
+export const HomeHeader: React.FC<HomeHeaderProps> = ({ locationName, onOpenLocation, onIndustryHeaderLayout, onSearchButtonLayout }) => {
   const { data: quickLinks } = useGetFilterValues();
   const industries = quickLinks || [];
   const insets = useSafeAreaInsets();
@@ -49,13 +50,13 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ locationName, onOpenLoca
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity className="bg-primary flex-row items-center justify-center py-3 rounded-lg gap-2 w-full">
+        <TouchableOpacity className="bg-primary flex-row items-center justify-center py-3 rounded-lg gap-2 w-full" onLayout={onSearchButtonLayout}>
           <Icon name="Search" size={20} color={colors.white} />
           <Text className="text-white font-bold text-base">Tìm kiếm ngay</Text>
         </TouchableOpacity>
 
-        <View className="w-full">
-          <IndustryList industries={industries} onHeaderLayout={onIndustryHeaderLayout} />
+        <View className="w-full" onLayout={onIndustryHeaderLayout}>
+          <IndustryList industries={industries} />
         </View>
 
         <View className="w-full">

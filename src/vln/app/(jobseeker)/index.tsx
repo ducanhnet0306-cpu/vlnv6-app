@@ -19,6 +19,7 @@ export default function JobSeekerHomeScreen() {
   const [forceHideStickyHeader, setForceHideStickyHeader] = useState(false);
   const [headerThreshold, setHeaderThreshold] = useState(60);
   const [industryThreshold, setIndustryThreshold] = useState<number | null>(null);
+  const [searchButtonThreshold, setSearchButtonThreshold] = useState<number | null>(null);
   const [scrollTopThreshold, setScrollTopThreshold] = useState<number | null>(null);
   const [showScrollToTopHint, setShowScrollToTopHint] = useState(false);
   const headerTopYRef = useRef(0);
@@ -42,7 +43,7 @@ export default function JobSeekerHomeScreen() {
     const scrollY = event.nativeEvent.contentOffset.y;
     
     const isAboveHeader = scrollY <= headerThreshold;
-    const passedIndustry = industryThreshold !== null ? scrollY >= industryThreshold : false;
+    const stickyTrigger = searchButtonThreshold ?? industryThreshold ?? headerThreshold;
     const scrollToTopTrigger = scrollTopThreshold ?? 500;
     if (forceHideStickyHeader && isAboveHeader) {
       setForceHideStickyHeader(false);
@@ -55,10 +56,9 @@ export default function JobSeekerHomeScreen() {
       return;
     }
 
-    // Show sticky when passed industry section OR past the original search bar
-    if ((passedIndustry || !isAboveHeader) && !showStickyHeader) {
+    if (scrollY >= stickyTrigger && !showStickyHeader) {
       setShowStickyHeader(true);
-    } else if (!passedIndustry && isAboveHeader && showStickyHeader) {
+    } else if (scrollY < stickyTrigger && showStickyHeader) {
       setShowStickyHeader(false);
     }
 
@@ -185,6 +185,10 @@ export default function JobSeekerHomeScreen() {
             // Pass location props down to keep sync
             locationName={locationName}
             onOpenLocation={openLocationModal}
+            onSearchButtonLayout={(event) => {
+              const { y, height } = event.nativeEvent.layout;
+              setSearchButtonThreshold(Math.max(0, headerTopYRef.current + y + height));
+            }}
             onIndustryHeaderLayout={(event) => {
               const { y } = event.nativeEvent.layout;
               setIndustryThreshold(Math.max(0, headerTopYRef.current + y));
