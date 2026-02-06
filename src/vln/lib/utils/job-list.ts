@@ -49,6 +49,7 @@ export const mapJobItemToCardProduct = (
         benefits: [],
         url: item.url,
         phoneNumber: 'phone_display' in item ? item.phone_display || item.phone || '' : '',
+        phoneDial: 'phone' in item ? item.phone || '' : '',
         postedTime: 'publish_display' in item ? item.publish_display || '' : '',
         serviceTypes,
         isCompany: 'is_company' in item ? !!item.is_company : false,

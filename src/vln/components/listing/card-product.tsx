@@ -64,10 +64,13 @@ const CardProduct: React.FC<CardProductProps> = ({
 
     // Handle call button click
     const handleCallPress = () => {
+        const dialNumber = item.phoneDial || item.phoneNumber.replace(/[^0-9+]/g, '')
         if (onCallPress) {
             onCallPress()
         } else {
-            Linking.openURL(`tel:${item.phoneNumber}`)
+            if (dialNumber) {
+                Linking.openURL(`tel:${dialNumber}`)
+            }
         }
     }
 

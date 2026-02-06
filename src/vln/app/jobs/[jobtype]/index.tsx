@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, TouchableOpacity, Text, ScrollView } from 'react-native';
 import JobList from '@/components/listing/job-list';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { SearchHeader } from '@/components/listing/search-header';
 import { FilterModal } from '@/components/listing/filter-modal';
 import { LocationFilterModal } from '@/components/listing/location-filter-modal';
@@ -13,17 +13,18 @@ import { useCommonStore } from '@/store/use-comon-store';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
 
 export default function JobListingScreen() {
+  const router = useRouter();
   const {
     selectedLocation,
     appliedFilters,
     filterModalVisible,
     locationModalVisible,
-    setSelectedLocation,
     resetLocation,
     setAppliedFilters,
     setFilterModalVisible,
     setLocationModalVisible,
     removeFilter,
+    setLocationSelection,
   } = useFilterStore();
 
   const {
@@ -42,32 +43,30 @@ export default function JobListingScreen() {
 
   const handleSearch = (keyword: string) => {
     console.log('Search:', keyword);
-    // TODO: Thực hiện chức năng tìm kiếm
   };
 
   const handleFilterApply = (filters: any) => {
-    console.log('Filters applied:', filters);
     setAppliedFilters(filters);
-    // TODO: Thực hiện chức năng lọc
   };
 
-  const handleLocationApply = (location: { province?: string; district?: string }) => {
-    console.log('Location applied:', location);
-    if (location.district) {
-      setSelectedLocation(location.district);
-    } else if (location.province) {
-      setSelectedLocation(location.province);
-    } else {
+  const handleLocationApply = (location: {
+    provinceName?: string;
+    provinceId?: number | null;
+    districtName?: string | null;
+    districtId?: number | null;
+  }) => {
+    if (!location.provinceName && !location.districtName) {
       resetLocation();
+      return;
     }
-    // TODO: Thực hiện chức năng lọc theo địa điểm
-  };
 
-  const handleTagPress = (tag: any) => {
-    console.log('Tag pressed:', tag);
-    // TODO: Điều hướng hoặc lọc theo tag
-  };
-
+    setLocationSelection({
+      provinceName: location.provinceName,
+      provinceId: location.provinceId ?? null,
+      districtName: location.districtName ?? null,
+      districtId: location.districtId ?? null,
+    });
+  }
 
   // Hàm tạo danh sách filter được chọn
   const getSelectedFilterTags = () => {
@@ -117,12 +116,20 @@ export default function JobListingScreen() {
           {/* Khu vực 1: Tìm kiếm, lọc, thẻ lọc */}
           <View className="py-3 gap-3 bg-white overflow-hidden">
             {/* Thanh tìm kiếm */}
-            <View className="px-4">
-              <SearchHeader onSearch={handleSearch} />
+            <View className="px-4 flex-row items-center gap-2">
+              <TouchableOpacity
+                className="w-9 h-9 items-center justify-center"
+                onPress={() => router.replace('/')}
+              >
+                <Icon name="ChevronLeft" size={22} color="#111111" strokeWidth={2.5} />
+              </TouchableOpacity>
+              <View className="flex-1">
+                <SearchHeader onSearch={handleSearch} />
+              </View>
             </View>
 
             {/* Nút lọc và địa điểm */}
-            <View className="px-4 flex-row gap-2">
+            <View className="px-4 flex-row items-center gap-2">
               <View className="relative">
                 <TouchableOpacity
                   className={`flex-row items-center gap-1 px-3 py-2 rounded-lg border ${getFilterCount() > 0
@@ -141,7 +148,7 @@ export default function JobListingScreen() {
                   </View>
                 )}
               </View>
-
+              <View className="w-[1px] h-4 bg-[#e3e3e5]" />
               <TouchableOpacity
                 className="flex-row items-center gap-1 px-3 py-2 rounded-lg border border-[#e3e3e5] bg-white self-stretch"
                 onPress={() => setLocationModalVisible(true)}

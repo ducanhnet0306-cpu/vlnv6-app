@@ -40,6 +40,7 @@ export interface CardProductType {
   serviceTypes?: number[]
   url: string
   phoneNumber: string
+  phoneDial?: string
   postedTime: string
 }
 

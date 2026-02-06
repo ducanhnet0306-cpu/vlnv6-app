@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { jobFilterService } from '@/services/job-fillter-service';
 import { FilterApiResponse, JobFilterResponse } from '@/types/job-filter-dto';
 
+// Lấy dữ liệu ngành nghề
 export const useGetJobFilters = () => {
     return useQuery({
         queryKey: ['job-filters'],
@@ -15,6 +16,7 @@ export const useGetJobFilters = () => {
     });
 };
 
+// Lấy dữ lương, trình độ, kinh nghiệm, loại hình làm việc... để hiển thị filter options
 export const useGetJobFilterConfig = () => {
     return useQuery({
         queryKey: ['job-filters-config'],

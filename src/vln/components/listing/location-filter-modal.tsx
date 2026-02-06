@@ -10,7 +10,7 @@ import { getLocationIdByName } from '@/lib/utils/location';
 interface LocationFilterModalProps {
   visible: boolean;
   onClose: () => void;
-  onApply?: (location: { province?: string; district?: string }) => void;
+  onApply?: (location: { provinceName?: string; provinceId?: number | null; districtName?: string | null; districtId?: number | null }) => void;
 }
 
 export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
@@ -19,14 +19,10 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
   onApply
 }) => {
   const {
-    selectedProvince,
-    selectedDistrict,
-    setSelectedCityId,
-    setSelectedDistrictId,
+    location,
     availableDistricts,
-    setSelectedProvince,
-    setSelectedDistrict,
     setAvailableDistricts,
+    setLocationSelection,
     resetLocation,
   } = useFilterStore();
 
@@ -77,21 +73,27 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
 
 
   // Cập nhật danh sách quận/huyện khi tỉnh/thành thay đổi
+  const selectedProvinceName = location?.province?.name || 'Toàn quốc';
+  const selectedDistrictName = location?.district?.name || null;
+  const selectedProvinceId = location?.province?.id ?? null;
+
   useEffect(() => {
-    if (selectedProvince && selectedProvince !== 'Toàn quốc') {
-      const districts = districtsByProvince[selectedProvince] || [];
+    if (selectedProvinceName && selectedProvinceName !== 'Toàn quốc') {
+      const districts = districtsByProvince[selectedProvinceName] || [];
       setAvailableDistricts(districts);
     } else {
       setAvailableDistricts([]);
     }
-  }, [selectedProvince, setAvailableDistricts]);
+  }, [selectedProvinceName, setAvailableDistricts]);
 
   const handleProvinceSelect = (province: string) => {
-    setSelectedProvince(province);
-    // Luôn reset quận/huyện về mặc định khi đổi tỉnh/thành
-    setSelectedDistrict(null);
-    setSelectedDistrictId(null);
-    setSelectedCityId(province !== 'Toàn quốc' ? getLocationIdByName(province) : null);
+    const provinceId = province !== 'Toàn quốc' ? getLocationIdByName(province, locationsData) : null;
+    setLocationSelection({
+      provinceName: province,
+      provinceId,
+      districtName: null,
+      districtId: null,
+    });
   };
 
   const handleReset = () => {
@@ -100,8 +102,10 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
 
   const handleApply = () => {
     onApply?.({
-      province: selectedProvince !== 'Toàn quốc' ? selectedProvince : undefined,
-      district: selectedDistrict || undefined
+      provinceName: selectedProvinceName !== 'Toàn quốc' ? selectedProvinceName : undefined,
+      provinceId: selectedProvinceName !== 'Toàn quốc' ? selectedProvinceId : null,
+      districtName: selectedDistrictName || null,
+      districtId: location?.district?.id ?? null,
     });
     onClose();
   };
@@ -143,29 +147,29 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
                 onPress={() => setProvinceModalVisible(true)}
               >
                 <View className="flex-1 ml-3">
-                  <Text className="text-[14px] text-[#212325]">{selectedProvince || 'Tỉnh/Thành'}</Text>
+                  <Text className="text-[14px] text-[#212325]">{selectedProvinceName || 'Tỉnh/Thành'}</Text>
                 </View>
                 <Icon name="ChevronRight" size={20} color="#64646d" />
               </TouchableOpacity>
 
               {/* Chọn quận/huyện */}
               <TouchableOpacity
-                className={`flex-row items-center justify-between py-3 border ${selectedProvince === 'Toàn quốc' || !selectedProvince ? 'border-[#e3e3e5] bg-[#f5f5f5]' : 'border-[#e3e3e5]'
+                className={`flex-row items-center justify-between py-3 border ${selectedProvinceName === 'Toàn quốc' || !selectedProvinceName ? 'border-[#e3e3e5] bg-[#f5f5f5]' : 'border-[#e3e3e5]'
                   }`}
                 onPress={() => {
-                  if (selectedProvince && selectedProvince !== 'Toàn quốc') {
+                  if (selectedProvinceName && selectedProvinceName !== 'Toàn quốc') {
                     setDistrictModalVisible(true);
                   }
                 }}
-                disabled={selectedProvince === 'Toàn quốc' || !selectedProvince}
+                disabled={selectedProvinceName === 'Toàn quốc' || !selectedProvinceName}
               >
                 <View className="flex-1 ml-3">
-                  <Text className={`text-[14px] ${selectedProvince === 'Toàn quốc' || !selectedProvince ? 'text-[#c4c4c4]' : 'text-[#212325]'
+                  <Text className={`text-[14px] ${selectedProvinceName === 'Toàn quốc' || !selectedProvinceName ? 'text-[#c4c4c4]' : 'text-[#212325]'
                     }`}>
-                    {selectedDistrict || 'Quận/Huyện'}
+                    {selectedDistrictName || 'Quận/Huyện'}
                   </Text>
                 </View>
-                <Icon name="ChevronRight" size={20} color={selectedProvince === 'Toàn quốc' || !selectedProvince ? '#c4c4c4' : '#64646d'} />
+                <Icon name="ChevronRight" size={20} color={selectedProvinceName === 'Toàn quốc' || !selectedProvinceName ? '#c4c4c4' : '#64646d'} />
               </TouchableOpacity>
             </>
           )}
@@ -192,7 +196,7 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
           onClose={() => setProvinceModalVisible(false)}
           title="Chọn tỉnh thành"
           items={provinces}
-          selectedItem={selectedProvince}
+          selectedItem={selectedProvinceName}
           onSelect={handleProvinceSelect}
           searchPlaceholder="Tìm Tỉnh/Thành"
         />
@@ -201,11 +205,16 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
           visible={districtModalVisible}
           onClose={() => setDistrictModalVisible(false)}
           title="Chọn quận huyện"
-          items={selectedProvince && selectedProvince !== 'Toàn quốc' ? (districtsByProvince[selectedProvince] || []) : []}
-          selectedItem={selectedDistrict}
+          items={selectedProvinceName && selectedProvinceName !== 'Toàn quốc' ? (districtsByProvince[selectedProvinceName] || []) : []}
+          selectedItem={selectedDistrictName}
           onSelect={(district) => {
-            setSelectedDistrict(district);
-            setSelectedDistrictId(getLocationIdByName(district));
+            const districtId = getLocationIdByName(district, locationsData);
+            setLocationSelection({
+              provinceName: selectedProvinceName,
+              provinceId: selectedProvinceId,
+              districtName: district,
+              districtId,
+            });
           }}
           searchPlaceholder="Tìm Quận/Huyện"
         />

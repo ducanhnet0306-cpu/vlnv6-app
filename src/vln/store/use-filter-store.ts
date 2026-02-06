@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { FILTER_ID_CONTRACT_TYPE, FILTER_ID_EDUCATION, FILTER_ID_EXPERIENCE, FILTER_ID_SALARY } from '@/constants/filter';
 import { GetJobsParams } from '@/services/job-service';
-import { LocationResponse } from '@/types/location-dto';
 
 interface FilterState {
     // Tìm kiếm
@@ -11,10 +10,10 @@ interface FilterState {
     // Địa điểm
     selectedLocation: string;
     locationModalVisible: boolean;
-    selectedProvince: string;
-    selectedDistrict: string | null;
-    selectedCityId: number | null;
-    selectedDistrictId: number | null;
+    location: {
+        province: { id: number | null; name: string } | null;
+        district: { id: number | null; name: string } | null;
+    } | null;
     availableDistricts: string[];
 
     // Bộ lọc
@@ -38,13 +37,14 @@ interface FilterState {
     setSearchKeyword: (keyword: string) => void;
     setSearchModalVisible: (visible: boolean) => void;
 
-    setSelectedLocation: (location: string) => void;
     setLocationModalVisible: (visible: boolean) => void;
-    setSelectedProvince: (province: string) => void;
-    setSelectedDistrict: (district: string | null) => void;
-    setSelectedCityId: (cityId: number | null) => void;
-    setSelectedDistrictId: (districtId: number | null) => void;
     setAvailableDistricts: (districts: string[]) => void;
+    setLocationSelection: (payload: {
+        provinceName?: string | null;
+        provinceId?: number | null;
+        districtName?: string | null;
+        districtId?: number | null;
+    }) => void;
 
     setFilterModalVisible: (visible: boolean) => void;
     setSelectedIndustry: (industry: string | null) => void;
@@ -67,16 +67,11 @@ interface FilterState {
         params: GetJobsParams,
         filterConfigData: any,
         filtersData: any,
-        locationsData: LocationResponse | null | undefined,
         snapshot?: {
             appliedFilters: any | null;
             salaryMinInput: string;
             salaryMaxInput: string;
-            selectedProvince: string;
-            selectedDistrict: string | null;
-            selectedLocation: string;
-            selectedCityId: number | null;
-            selectedDistrictId: number | null;
+            location: FilterState['location'];
         }
     ) => { filterParams: GetJobsParams; hasFilterParams: boolean };
 
@@ -90,10 +85,7 @@ export const useFilterStore = create<FilterState>((set, get) => ({
 
     selectedLocation: 'Toàn quốc',
     locationModalVisible: false,
-    selectedProvince: 'Toàn quốc',
-    selectedDistrict: null,
-    selectedCityId: null,
-    selectedDistrictId: null,
+    location: null,
     availableDistricts: [],
 
     filterModalVisible: false,
@@ -105,7 +97,7 @@ export const useFilterStore = create<FilterState>((set, get) => ({
     salarySelectedRange: null,
     educationLevel: [],
     experience: [],
-
+    // Chứa bộ lọc ngành nghề, mức lương, loại hình công việc, trình độ học vấn, kinh nghiệm đã áp dụng
     appliedFilters: null,
     sortBy: '0',
 
@@ -113,13 +105,26 @@ export const useFilterStore = create<FilterState>((set, get) => ({
     setSearchKeyword: (keyword) => set({ searchKeyword: keyword }),
     setSearchModalVisible: (visible) => set({ searchModalVisible: visible }),
 
-    setSelectedLocation: (location) => set({ selectedLocation: location }),
     setLocationModalVisible: (visible) => set({ locationModalVisible: visible }),
-    setSelectedProvince: (province) => set({ selectedProvince: province }),
-    setSelectedDistrict: (district) => set({ selectedDistrict: district }),
-    setSelectedCityId: (cityId) => set({ selectedCityId: cityId }),
-    setSelectedDistrictId: (districtId) => set({ selectedDistrictId: districtId }),
     setAvailableDistricts: (districts) => set({ availableDistricts: districts }),
+    setLocationSelection: (payload) => set((state) => {
+        const provinceName = payload.provinceName ?? 'Toàn quốc';
+        const districtName = payload.districtName ?? null;
+        const provinceId = payload.provinceId ?? null;
+        const districtId = payload.districtId ?? null;
+        const selectedLocation = districtName || (provinceName && provinceName !== 'Toàn quốc' ? provinceName : 'Toàn quốc');
+        const location = provinceName && provinceName !== 'Toàn quốc'
+            ? {
+                province: { id: provinceId, name: provinceName },
+                district: districtName ? { id: districtId, name: districtName } : null,
+            }
+            : null;
+
+        return {
+            selectedLocation,
+            location,
+        };
+    }),
 
     setFilterModalVisible: (visible) => set({ filterModalVisible: visible }),
     setSelectedIndustry: (industry) => set({ selectedIndustry: industry }),
@@ -137,18 +142,31 @@ export const useFilterStore = create<FilterState>((set, get) => ({
         if (!state.appliedFilters) return state;
 
         const updatedFilters = { ...state.appliedFilters };
+        const nextState: Partial<FilterState> = {};
 
-        if (type === 'industry') updatedFilters.industry = null;
-        else if (type === 'salary') updatedFilters.salary = null;
-        else if (type === 'jobType') updatedFilters.jobType = null;
-        else if (type === 'education') {
-            updatedFilters.educationLevel = updatedFilters.educationLevel.filter((item: string) => item !== value);
-        }
-        else if (type === 'experience') {
-            updatedFilters.experience = updatedFilters.experience.filter((item: string) => item !== value);
+        if (type === 'industry') {
+            updatedFilters.industry = null;
+            nextState.selectedIndustry = null;
+        } else if (type === 'salary') {
+            updatedFilters.salary = null;
+            nextState.selectedSalary = null;
+            nextState.salaryMinInput = '';
+            nextState.salaryMaxInput = '';
+            nextState.salarySelectedRange = null;
+        } else if (type === 'jobType') {
+            updatedFilters.jobType = null;
+            nextState.selectedJobType = null;
+        } else if (type === 'education') {
+            const nextEducation = state.educationLevel.filter((item: string) => item !== value);
+            updatedFilters.educationLevel = nextEducation;
+            nextState.educationLevel = nextEducation;
+        } else if (type === 'experience') {
+            const nextExperience = state.experience.filter((item: string) => item !== value);
+            updatedFilters.experience = nextExperience;
+            nextState.experience = nextExperience;
         }
 
-        return { appliedFilters: updatedFilters };
+        return { appliedFilters: updatedFilters, ...nextState };
     }),
 
     resetFilters: () => set({
@@ -171,17 +189,13 @@ export const useFilterStore = create<FilterState>((set, get) => ({
 
     setSortBy: (sort) => set({ sortBy: sort }),
 
-    buildJobListParams: (params, filterConfigData, filtersData, locationsData, snapshot) => {
+    buildJobListParams: (params, filterConfigData, filtersData, snapshot) => {
         const source = snapshot ?? get();
         const {
             appliedFilters,
             salaryMinInput,
             salaryMaxInput,
-            selectedProvince,
-            selectedDistrict,
-            selectedLocation,
-            selectedCityId,
-            selectedDistrictId,
+            location,
         } = source;
 
         const configRoot = (filterConfigData as any)?.filters
@@ -230,19 +244,8 @@ export const useFilterStore = create<FilterState>((set, get) => ({
         const salaryFrom = normalizeNumber(salaryMinInput) ?? matchedRange?.from;
         const salaryTo = normalizeNumber(salaryMaxInput) ?? matchedRange?.to;
 
-        const locationIdFromName = (name?: string | null) => {
-            if (!name || !locationsData) return undefined;
-            const entries = Object.values(locationsData) as Array<{ id?: number; name?: string } | null>;
-            return entries.find((location) => location?.name === name)?.id;
-        };
-
-        const selectedCityName = selectedProvince && selectedProvince !== 'Toàn quốc'
-            ? selectedProvince
-            : selectedDistrict
-                ? undefined
-                : selectedLocation;
-        const cityId = selectedCityId ?? locationIdFromName(selectedCityName);
-        const districtId = selectedDistrictId ?? locationIdFromName(selectedDistrict || undefined);
+        const cityId = location?.province?.id ?? undefined;
+        const districtId = location?.district?.id ?? undefined;
 
         const filterParams: GetJobsParams = {
             ...params,
@@ -271,11 +274,8 @@ export const useFilterStore = create<FilterState>((set, get) => ({
     },
 
     resetLocation: () => set({
-        selectedProvince: 'Toàn quốc',
-        selectedDistrict: null,
         selectedLocation: 'Toàn quốc',
-        selectedCityId: null,
-        selectedDistrictId: null,
+        location: null,
         availableDistricts: [],
     }),
 }));
