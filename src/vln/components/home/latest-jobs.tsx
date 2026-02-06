@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { TouchableOpacity, Image, ActivityIndicator } from 'react-native';
+import { TouchableOpacity, Image, ActivityIndicator, StyleSheet, LayoutChangeEvent } from 'react-native';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import { useGetLatestJobsInfinite } from '@/hooks/services/use-latest-jobs-infinite';
@@ -33,7 +33,11 @@ const getJobTypeLabel = (job: JobListItemDto, map: Map<number, string>) => {
   return '';
 };
 
-export const LatestJobs = () => {
+type LatestJobsProps = {
+  onScrollTopAnchorLayout?: (event: LayoutChangeEvent) => void;
+};
+
+export const LatestJobs = ({ onScrollTopAnchorLayout }: LatestJobsProps) => {
   const { 
     data, 
     isLoading, 
@@ -69,12 +73,16 @@ export const LatestJobs = () => {
 
       <View className="gap-3">
         {jobs.map((job, index) => (
-          <JobCard 
-            key={`${job.id}-${index}`} 
-            job={job} 
-            onPress={() => handlePress(job)} 
-            jobTypeLabel={getJobTypeLabel(job, quickLinkMap)} 
-          />
+          <React.Fragment key={`${job.id}-${index}`}>
+            <JobCard 
+              job={job} 
+              onPress={() => handlePress(job)} 
+              jobTypeLabel={getJobTypeLabel(job, quickLinkMap)} 
+            />
+            {index === 9 ? (
+              <View onLayout={onScrollTopAnchorLayout} />
+            ) : null}
+          </React.Fragment>
         ))}
       </View>
 
@@ -100,6 +108,19 @@ export const LatestJobs = () => {
   );
 };
 
+const styles = StyleSheet.create({
+  jobTitleBase: {
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+  },
+  jobTitleWithBadges: {
+    lineHeight: 34,
+  },
+  jobTitleNoBadges: {
+    lineHeight: 24,
+  },
+});
+
 const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress: () => void; jobTypeLabel: string }) => {
   const isHot = Boolean(job.is_hot);
   const isUrgent = Boolean(job.is_urgent);
@@ -120,9 +141,25 @@ const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress:
     return `${day} ngày trước`;
   };
 
+  const HotBadge = () => (
+    <View className="bg-[#D90000] px-[10px] h-[20px] rounded-[8px] flex-row items-center gap-[2px] translate-y-[3px]">
+        <Icon name="Sparkles" size={10} color="#fff" fill="#fff" />
+        <Text className="text-white text-[10px] font-bold">Hot</Text>
+    </View>
+  );
+
+  const UrgentBadge = () => (
+    <View className="bg-[#007536] px-[10px] h-[20px] rounded-[8px] flex-row items-center gap-[2px] translate-y-[3px]">
+        <Icon name="Zap" size={10} color="#FFD700" fill="#FFD700" />
+        <Text className="text-white text-[10px] font-bold">Gấp</Text>
+    </View>
+  );
+
+  const hasBadges = isHot || isUrgent;
+
   return (
     <TouchableOpacity 
-      className="bg-[#F7FCFF] p-4 rounded border border-[#E3E3E5] mb-3" 
+      className="bg-[#F7FCFF] p-4 rounded border border-[#E3E3E5] mb-3"
       onPress={onPress}
     >
       <View className="flex-row gap-3 mb-2 items-start">
@@ -138,21 +175,25 @@ const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress:
         
         <View className="flex-1">
             <View>
-                <View className="flex-row flex-wrap items-start gap-1 mb-0.5">
+                <Text 
+                  className="text-base font-bold text-[#333]"
+                  numberOfLines={3}
+                  style={[styles.jobTitleBase, hasBadges ? styles.jobTitleWithBadges : styles.jobTitleNoBadges]}
+                >
                     {isHot && (
-                        <View className="bg-[#D90000] pl-[2px] pr-[10px] h-[20px] rounded-[8px] mt-0.5 flex-row items-center gap-[2px]">
-                            <Icon name="Sparkles" size={12} color="#fff" fill="#fff" />
-                            <Text className="text-white text-[10px] font-bold">Hot</Text>
-                        </View>
+                        <>
+                            <HotBadge />
+                            <Text> </Text>
+                        </>
                     )}
                     {isUrgent && (
-                        <View className="bg-[#007536] pl-[2px] pr-[10px] h-[20px] rounded-[8px] mt-0.5 flex-row items-center gap-[2px]">
-                            <Icon name="Zap" size={12} color="#FFD700" fill="#FFD700" />
-                            <Text className="text-white text-[10px] font-bold">Gấp</Text>
-                        </View>
+                        <>
+                            <UrgentBadge />
+                            <Text> </Text>
+                        </>
                     )}
-                    <Text className="text-base font-bold text-[#333] flex-1 leading-5" numberOfLines={3}>{job.title}</Text>
-                </View>
+                    {job.title}
+                </Text>
 
                 {showPartner ? (
                   <Text className="text-orange-500 text-sm mt-1 font-bold" numberOfLines={1}>
@@ -187,3 +228,5 @@ const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress:
     </TouchableOpacity>
   );
 };
+
+ 

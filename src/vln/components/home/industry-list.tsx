@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Dimensions, FlatList, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, TouchableOpacity } from 'react-native';
+import { Dimensions, FlatList, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, TouchableOpacity, LayoutChangeEvent } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, withSequence } from 'react-native-reanimated';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
@@ -27,9 +27,10 @@ const getIndustryIcon = (name: string): any => {
 
 interface IndustryListProps {
   industries: QuickLinkDto[];
+  onHeaderLayout?: (event: LayoutChangeEvent) => void;
 }
 
-export const IndustryList: React.FC<IndustryListProps> = ({ industries }) => {
+export const IndustryList: React.FC<IndustryListProps> = ({ industries, onHeaderLayout }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [showHint, setShowHint] = useState(true);
   const opacity = useSharedValue(0);
@@ -72,7 +73,7 @@ export const IndustryList: React.FC<IndustryListProps> = ({ industries }) => {
 
   return (
     <View className="bg-white rounded-xl overflow-hidden pt-4 pb-2 shadow-sm">
-      <View className="flex-row justify-between items-center px-4 mb-2">
+      <View className="flex-row justify-between items-center px-4 mb-2" onLayout={onHeaderLayout}>
         <Text className="font-bold text-base text-[#333]">Việc theo ngành nghề</Text>
         <Text className="text-xs text-gray-400">{currentPage}/{totalPages}</Text>
       </View>

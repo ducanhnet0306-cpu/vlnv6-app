@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ImageBackground, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
+import { ImageBackground, TouchableOpacity, TextInput, StyleSheet, LayoutChangeEvent } from 'react-native';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import { useGetFilterValues } from '@/hooks/services/use-filter-service';
@@ -11,9 +11,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 interface HomeHeaderProps {
   locationName: string;
   onOpenLocation: () => void;
+  onIndustryHeaderLayout?: (event: LayoutChangeEvent) => void;
 }
 
-export const HomeHeader: React.FC<HomeHeaderProps> = ({ locationName, onOpenLocation }) => {
+export const HomeHeader: React.FC<HomeHeaderProps> = ({ locationName, onOpenLocation, onIndustryHeaderLayout }) => {
   const { data: quickLinks } = useGetFilterValues();
   const industries = quickLinks || [];
   const insets = useSafeAreaInsets();
@@ -54,7 +55,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ locationName, onOpenLoca
         </TouchableOpacity>
 
         <View className="w-full">
-          <IndustryList industries={industries} />
+          <IndustryList industries={industries} onHeaderLayout={onIndustryHeaderLayout} />
         </View>
 
         <View className="w-full">

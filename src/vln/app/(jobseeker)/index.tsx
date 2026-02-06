@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { ScrollView, TouchableOpacity, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { Stack } from 'expo-router';
 import { HomeHeader } from '@/components/home/home-header';
@@ -16,6 +16,13 @@ export default function JobSeekerHomeScreen() {
   const scrollViewRef = useRef<ScrollView>(null);
   const [showStickyHeader, setShowStickyHeader] = useState(false);
   const [showScrollToTop, setShowScrollToTop] = useState(false);
+  const [forceHideStickyHeader, setForceHideStickyHeader] = useState(false);
+  const [headerThreshold, setHeaderThreshold] = useState(60);
+  const [industryThreshold, setIndustryThreshold] = useState<number | null>(null);
+  const [scrollTopThreshold, setScrollTopThreshold] = useState<number | null>(null);
+  const [showScrollToTopHint, setShowScrollToTopHint] = useState(false);
+  const headerTopYRef = useRef(0);
+  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   // Location logic lifted for StickyHeader
   const { data: cities, isLoading: isCitiesLoading, error: citiesError } = useGetCitiesConfig();
@@ -34,24 +41,66 @@ export default function JobSeekerHomeScreen() {
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const scrollY = event.nativeEvent.contentOffset.y;
     
-    // Show sticky header when scrolled past the original search bar (approx 60px)
-    if (scrollY > 60 && !showStickyHeader) {
+    const isAboveHeader = scrollY <= headerThreshold;
+    const passedIndustry = industryThreshold !== null ? scrollY >= industryThreshold : false;
+    const scrollToTopTrigger = scrollTopThreshold ?? 500;
+    if (forceHideStickyHeader && isAboveHeader) {
+      setForceHideStickyHeader(false);
+    }
+    
+    if (forceHideStickyHeader) {
+      if (showStickyHeader) {
+        setShowStickyHeader(false);
+      }
+      return;
+    }
+
+    // Show sticky when passed industry section OR past the original search bar
+    if ((passedIndustry || !isAboveHeader) && !showStickyHeader) {
       setShowStickyHeader(true);
-    } else if (scrollY <= 60 && showStickyHeader) {
+    } else if (!passedIndustry && isAboveHeader && showStickyHeader) {
       setShowStickyHeader(false);
     }
 
     // Show scroll to top button when scrolled deep (e.g. 500px)
-    if (scrollY > 500 && !showScrollToTop) {
+    if (scrollY > scrollToTopTrigger && !showScrollToTop) {
       setShowScrollToTop(true);
-    } else if (scrollY <= 500 && showScrollToTop) {
+    } else if (scrollY <= scrollToTopTrigger && showScrollToTop) {
       setShowScrollToTop(false);
     }
   };
 
   const scrollToTop = () => {
+    setForceHideStickyHeader(true);
+    setShowStickyHeader(false);
+    setShowScrollToTop(false);
+    setShowScrollToTopHint(false);
     scrollViewRef.current?.scrollTo({ y: 0, animated: true });
   };
+
+  useEffect(() => {
+    if (!showScrollToTop) {
+      setShowScrollToTopHint(false);
+      if (hintTimerRef.current) {
+        clearTimeout(hintTimerRef.current);
+        hintTimerRef.current = null;
+      }
+      return;
+    }
+
+    setShowScrollToTopHint(true);
+    hintTimerRef.current = setTimeout(() => {
+      setShowScrollToTopHint(false);
+      hintTimerRef.current = null;
+    }, 5000);
+
+    return () => {
+      if (hintTimerRef.current) {
+        clearTimeout(hintTimerRef.current);
+        hintTimerRef.current = null;
+      }
+    };
+  }, [showScrollToTop]);
 
   // Location handlers
   const openLocationModal = () => {
@@ -113,7 +162,7 @@ export default function JobSeekerHomeScreen() {
       <StatusBar style="light" />
       
       <StickyHeader 
-        visible={showStickyHeader} 
+        visible={showStickyHeader && !forceHideStickyHeader} 
         locationName={locationName}
         onOpenLocation={openLocationModal}
       />
@@ -125,22 +174,46 @@ export default function JobSeekerHomeScreen() {
         onScroll={handleScroll}
         scrollEventThrottle={16}
       >
-        <HomeHeader 
-          // Pass location props down to keep sync
-          locationName={locationName}
-          onOpenLocation={openLocationModal}
+        <View
+          onLayout={(event) => {
+            const { y, height } = event.nativeEvent.layout;
+            headerTopYRef.current = y;
+            setHeaderThreshold(Math.max(0, y + height - 8));
+          }}
+        >
+          <HomeHeader 
+            // Pass location props down to keep sync
+            locationName={locationName}
+            onOpenLocation={openLocationModal}
+            onIndustryHeaderLayout={(event) => {
+              const { y } = event.nativeEvent.layout;
+              setIndustryThreshold(Math.max(0, headerTopYRef.current + y));
+            }}
+          />
+        </View>
+        <LatestJobs 
+          onScrollTopAnchorLayout={(event) => {
+            const { y } = event.nativeEvent.layout;
+            setScrollTopThreshold(Math.max(0, y - 8));
+          }}
         />
-        <LatestJobs />
       </ScrollView>
 
       {showScrollToTop && (
-        <TouchableOpacity 
-          className="absolute bottom-5 right-5 w-[37px] h-[37px] rounded-[32px] bg-white items-center justify-center shadow-sm z-[1000] android:elevation-5"
-          onPress={scrollToTop}
-          activeOpacity={0.8}
-        >
-          <Icon name="ArrowUp" size={20} color={colors.primary} />
-        </TouchableOpacity>
+        <View className="absolute bottom-5 right-5 flex-row items-center gap-1 z-[1000]">
+          {showScrollToTopHint && (
+            <View className="bg-[rgba(0,0,0,0.5)] px-3 py-1.5 rounded-full">
+              <Text className="text-white text-xs">Nhấn để quay về tin đầu tiên</Text>
+            </View>
+          )}
+          <TouchableOpacity 
+            className="w-[36px] h-[36px] rounded-full bg-white items-center justify-center border border-[#E6E8EC] android:elevation-5"
+            onPress={scrollToTop}
+            activeOpacity={1}
+          >
+            <Icon name="ArrowUp" size={20} color={colors.primary} />
+          </TouchableOpacity>
+        </View>
       )}
 
       <LocationModal 
