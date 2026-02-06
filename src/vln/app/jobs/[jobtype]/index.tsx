@@ -19,6 +19,7 @@ export default function JobListingScreen() {
     filterModalVisible,
     locationModalVisible,
     setSelectedLocation,
+    resetLocation,
     setAppliedFilters,
     setFilterModalVisible,
     setLocationModalVisible,
@@ -56,6 +57,8 @@ export default function JobListingScreen() {
       setSelectedLocation(location.district);
     } else if (location.province) {
       setSelectedLocation(location.province);
+    } else {
+      resetLocation();
     }
     // TODO: Thực hiện chức năng lọc theo địa điểm
   };

@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { Icon } from '../ui/icon';
 import { useCommonStore } from '@/store/use-comon-store';
+import { defaultSeoTags } from '@/lib/data/mock-data';
 
 interface SeoTag {
   id: string;
@@ -15,20 +16,9 @@ interface SeoTagsProps {
   onTagPress?: (tag: SeoTag) => void;
 }
 
-// Dữ liệu mẫu cho thẻ SEO có màu
-const defaultTags: SeoTag[] = [
-  { id: '1', label: 'Công nhân chăn nuôi', url: '/cong-nhan-chan-nuoi', color: '#fef3c7' },
-  { id: '2', label: 'Công nhân nuôi lớn', url: '/cong-nhan-nuoi-lon', color: '#fee2e2' },
-  { id: '3', label: 'Công nhân Acecook', url: '/cong-nhan-acecook', color: '#dbeafe' },
-  { id: '4', label: 'Nhân viên bán hàng', url: '/nhan-vien-ban-hang', color: '#fef3c7' },
-  { id: '5', label: 'Thợ may', url: '/tho-may', color: '#fee2e2' },
-  { id: '6', label: 'Lái xe', url: '/lai-xe', color: '#dbeafe' },
-  { id: '7', label: 'Bảo vệ', url: '/bao-ve', color: '#fef3c7' },
-  { id: '8', label: 'Phục vụ nhà hàng', url: '/phuc-vu-nha-hang', color: '#fee2e2' },
-];
 
 export const SeoTags: React.FC<SeoTagsProps> = ({
-  tags = defaultTags,
+  tags = defaultSeoTags,
   onTagPress
 }) => {
   const scrollViewRef = useRef<ScrollView>(null);

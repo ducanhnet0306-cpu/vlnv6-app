@@ -8,6 +8,7 @@ import { LightningFill } from '../icons/lightning-fill'
 import { NganhNgheIcon } from '../icons/nganh-nghe'
 import { PinIcon } from '../icons/pin-icon'
 import { CardProductType } from '@/types/job-dto'
+import { getServiceCardDisplay, SERVICE_DISPLAY } from '@/constants/service-display'
 
 export interface CardProductProps {
     item: CardProductType
@@ -15,7 +16,7 @@ export interface CardProductProps {
     onCallPress?: () => void
 }
 
-// Badge component (Hot / Gấp)
+// Badge Hot and Urgent
 function Badge({ type }: { type: 'hot' | 'urgent' }) {
     const isHot = type === 'hot'
     return (
@@ -28,7 +29,7 @@ function Badge({ type }: { type: 'hot' | 'urgent' }) {
     )
 }
 
-// Benefit item (bullet point)
+// Danh sách lợi ích
 function BenefitItem({ text }: { text: string }) {
     return (
         <View className="flex-row items-center gap-[8px] w-full">
@@ -71,23 +72,35 @@ const CardProduct: React.FC<CardProductProps> = ({
     }
 
     // Format salary
-    const formattedSalary = `${item.salaryMin} - ${item.salaryMax} triệu/ tháng`
+    const formattedSalary = item.priceDisplay
+        ? item.priceDisplay
+        : (item.salaryMin > 0 || item.salaryMax > 0)
+            ? `${item.salaryMin} - ${item.salaryMax} triệu/ tháng`
+            : 'Thỏa thuận'
+
+    const serviceDisplay = getServiceCardDisplay(item.serviceTypes)
+    const serviceTypes = item.serviceTypes || []
+    const hasHot = serviceTypes.includes(SERVICE_DISPLAY.HOT)
+    const hasUrgent = serviceTypes.includes(SERVICE_DISPLAY.URGENT)
 
     return (
         <TouchableOpacity
-            className="bg-[#f5fcff] border border-[#e3e3e5] rounded-[8px] p-[16px] gap-[16px]"
+            className="border rounded-[8px] p-[16px] gap-[16px]"
+            style={{ backgroundColor: serviceDisplay.background, borderColor: serviceDisplay.borderColor }}
             onPress={handleCardPress}
             activeOpacity={0.8}
         >
-            {/* Heart/Favorite Icon - Top Right */}
-            <TouchableOpacity
-                className="absolute top-[-1px] right-[-1px] w-[48px] h-[48px] items-center justify-center rounded-tr-[7px] rounded-bl-[13px] p-[4px] z-10"
-                activeOpacity={0.8}
-            >
-                <View className="w-[32px] h-[32px]">
-                    <PinIcon width={32} height={32} color="#C2E1FF" />
-                </View>
-            </TouchableOpacity>
+            {/* Pin Icon */}
+            {serviceDisplay.isPin && (
+                <TouchableOpacity
+                    className="absolute top-[-1px] right-[-1px] w-[48px] h-[48px] items-center justify-center rounded-tr-[7px] rounded-bl-[13px] p-[4px] z-10"
+                    activeOpacity={0.8}
+                >
+                    <View className="w-[32px] h-[32px]">
+                        <PinIcon width={32} height={32} color="#C2E1FF" />
+                    </View>
+                </TouchableOpacity>
+            )}
 
             {/* Content wrapper */}
             <View className="gap-[8px]">
@@ -96,7 +109,15 @@ const CardProduct: React.FC<CardProductProps> = ({
                     {/* Logo company */}
                     <View className="w-[80px] h-[80px] bg-white border border-[#dadcdf] rounded-[4px] p-[4px] overflow-hidden flex-shrink-0">
                         <Image
-                            source={require(`@/assets/images/image_logo.png`)}
+                            source={
+                                !item.companyName || item.isCompany === false
+                                    ? require(`@/assets/images/default-logo-business.png`)
+                                    : typeof item.companyLogo === 'string' && item.companyLogo
+                                        ? { uri: item.companyLogo }
+                                        : typeof item.companyLogo === 'number'
+                                            ? item.companyLogo
+                                            : require(`@/assets/images/default-logo-business.png`)
+                            }
                             style={styles.imageLogo}
                             contentFit="cover"
                         />
@@ -106,8 +127,8 @@ const CardProduct: React.FC<CardProductProps> = ({
                     <View className="flex-1 gap-[8px]">
                         {/* Badges row */}
                         <View className="flex-row gap-[8px]">
-                            {item.isHot && <Badge type="hot" />}
-                            {item.isUrgent && <Badge type="urgent" />}
+                            {hasHot && <Badge type="hot" />}
+                            {hasUrgent && <Badge type="urgent" />}
                         </View>
 
                         {/* Job Title - 2 lines max */}
@@ -118,13 +139,15 @@ const CardProduct: React.FC<CardProductProps> = ({
                 </View>
 
                 {/* Company Name */}
-                <View className="flex-row items-center gap-[4px] h-[20px]">
-                    <Text className="text-[13px] font-bold text-[#ff641e]">Đối tác</Text>
-                    <View className="h-[16px] w-[1px] bg-[#dadcdf]" />
-                    <Text numberOfLines={1} className="flex-1 text-[13px] text-[#212325]" style={styles.lineHeightMedium}>
-                        {item.companyName}
-                    </Text>
-                </View>
+                {item.companyName && item.isCompany !== false && (
+                    <View className="flex-row items-center gap-[4px] h-[20px]">
+                        <Text className="text-[13px] font-bold text-[#ff641e]">Đối tác</Text>
+                        <View className="h-[16px] w-[1px] bg-[#dadcdf]" />
+                        <Text numberOfLines={1} className="flex-1 text-[13px] text-[#212325]" style={styles.lineHeightMedium}>
+                            {item.companyName}
+                        </Text>
+                    </View>
+                )}
 
                 {/* Salary */}
                 <Text className="text-[16px] font-bold text-[#bf1d28]" style={styles.lineHeightLarge}>
@@ -173,14 +196,16 @@ const CardProduct: React.FC<CardProductProps> = ({
                 </TouchableOpacity>
 
                 {/* Call Button */}
-                <TouchableOpacity
-                    className="flex-1 border border-[#084AB9] rounded-[8px] px-[12px] py-[5.5px] flex-row items-center justify-center gap-[8px]"
-                    onPress={handleCallPress}
-                    activeOpacity={0.8}
-                >
-                    <Icon name="Phone" size={17} color="#084AB9" />
-                    <Text className="text-[14px] font-bold text-[#084AB9]" style={styles.lineHeightTiny}>{item.phoneNumber}</Text>
-                </TouchableOpacity>
+                {!!item.phoneNumber && (
+                    <TouchableOpacity
+                        className="flex-1 border border-[#084AB9] rounded-[8px] px-[12px] py-[5.5px] flex-row items-center justify-center gap-[8px]"
+                        onPress={handleCallPress}
+                        activeOpacity={0.8}
+                    >
+                        <Icon name="Phone" size={17} color="#084AB9" />
+                        <Text className="text-[14px] font-bold text-[#084AB9]" style={styles.lineHeightTiny}>{item.phoneNumber}</Text>
+                    </TouchableOpacity>
+                )}
             </View>
 
             {/* Time Posted */}

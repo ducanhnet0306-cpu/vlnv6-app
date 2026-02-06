@@ -5,6 +5,7 @@ import { SelectionModal } from './selection-modal';
 import { useFilterStore } from '@/store/use-filter-store';
 import { useCommonStore } from '@/store/use-comon-store';
 import { useGetLocations } from '@/hooks/services/use-location-service';
+import { getLocationIdByName } from '@/lib/utils/location';
 
 interface LocationFilterModalProps {
   visible: boolean;
@@ -20,6 +21,8 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
   const {
     selectedProvince,
     selectedDistrict,
+    setSelectedCityId,
+    setSelectedDistrictId,
     availableDistricts,
     setSelectedProvince,
     setSelectedDistrict,
@@ -46,7 +49,7 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
     const provincesArray: string[] = [];
     const districtsMap: { [key: string]: string[] } = {};
 
-   // Duyệt qua tất cả location để phân loại lấy tỉnh
+    // Duyệt qua tất cả location để phân loại lấy tỉnh
     Object.values(locationsData).forEach((location) => {
       if (location.parent === 0) {
         // Đây là tỉnh/thành
@@ -66,11 +69,12 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
 
     // Đảm bảo "Toàn quốc" luôn ở đầu và không bị duplicate
     const filteredProvinces = provincesArray.filter(p => p !== 'Toàn quốc');
-    return { 
-      provinces: ['Toàn quốc', ...filteredProvinces], 
-      districtsByProvince: districtsMap 
+    return {
+      provinces: ['Toàn quốc', ...filteredProvinces],
+      districtsByProvince: districtsMap
     };
   }, [locationsData]);
+
 
   // Cập nhật danh sách quận/huyện khi tỉnh/thành thay đổi
   useEffect(() => {
@@ -86,6 +90,8 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
     setSelectedProvince(province);
     // Luôn reset quận/huyện về mặc định khi đổi tỉnh/thành
     setSelectedDistrict(null);
+    setSelectedDistrictId(null);
+    setSelectedCityId(province !== 'Toàn quốc' ? getLocationIdByName(province) : null);
   };
 
   const handleReset = () => {
@@ -197,7 +203,10 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
           title="Chọn quận huyện"
           items={selectedProvince && selectedProvince !== 'Toàn quốc' ? (districtsByProvince[selectedProvince] || []) : []}
           selectedItem={selectedDistrict}
-          onSelect={setSelectedDistrict}
+          onSelect={(district) => {
+            setSelectedDistrict(district);
+            setSelectedDistrictId(getLocationIdByName(district));
+          }}
           searchPlaceholder="Tìm Quận/Huyện"
         />
       </View>

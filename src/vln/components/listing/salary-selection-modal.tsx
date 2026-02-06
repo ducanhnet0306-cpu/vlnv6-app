@@ -2,6 +2,13 @@ import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, Modal, ScrollView, TextInput, Pressable } from 'react-native';
 import { Icon } from '../ui/icon';
 import { salaryRangeOptions } from '@/lib/data/mock-data';
+import {
+    formatNumber,
+    formatNumberWithSeparator,
+    getSalarySummaryText,
+    SalaryRangeOption,
+    toMillionLabel,
+} from '@/lib/utils/salary';
 import { useFilterStore } from '@/store/use-filter-store';
 
 interface SalarySelectionModalProps {
@@ -9,13 +16,16 @@ interface SalarySelectionModalProps {
     onClose: () => void;
     selectedSalary: string | null;
     onApply: (salary: string) => void;
+    ranges?: SalaryRangeOption[];
 }
+
 
 export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
     visible,
     onClose,
     selectedSalary,
-    onApply
+    onApply,
+    ranges
 }) => {
     const {
         salaryMinInput,
@@ -34,11 +44,9 @@ export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
         }
     }, [selectedSalary, setSalarySelectedRange]);
 
-    const formatNumberWithSeparator = (num: string): string => {
-        return num.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    };
+    const rangeOptions = ranges && ranges.length > 0 ? ranges : salaryRangeOptions;
 
-    const handleRangeSelect = (range: { label: string; min: number; max: number }) => {
+    const handleRangeSelect = (range: SalaryRangeOption) => {
         setSalarySelectedRange(range.label);
         const minValue = range.min === 0 ? '0' : formatNumberWithSeparator((range.min * 1000000).toString());
         setSalaryMinInput(minValue);
@@ -63,17 +71,6 @@ export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
         onClose();
     };
 
-    const formatNumber = (text: string) => {
-        const cleaned = text.replace(/[^0-9]/g, '');
-        return cleaned;
-    };
-
-    const toMillionLabel = (value: string) => {
-        const cleaned = formatNumber(value);
-        if (!cleaned) return '';
-        const millions = Math.round(Number(cleaned) / 1_000_000);
-        return `${millions}`;
-    };
 
     const handleMinSalaryChange = (text: string) => {
         setSalarySelectedRange(null);
@@ -90,23 +87,7 @@ export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
     };
 
     const getSummaryText = () => {
-        if (salarySelectedRange) {
-            const range = salaryRangeOptions.find(r => r.label === salarySelectedRange);
-            if (range) {
-                if (range.min === 0) {
-                    return `Dưới ${range.max} triệu`;
-                } else if (range.max === 5000) {
-                    return `Từ ${range.min} triệu đến ${range.max / 1000} tỷ`;
-                }
-                return `Từ ${range.min} triệu đến ${range.max} triệu`;
-            }
-        }
-        if (salaryMinInput && salaryMaxInput) {
-            const minLabel = toMillionLabel(salaryMinInput);
-            const maxLabel = toMillionLabel(salaryMaxInput);
-            return `${minLabel} triệu đến ${maxLabel} triệu`;
-        }
-        return '';
+        return getSalarySummaryText(salarySelectedRange, rangeOptions, salaryMinInput, salaryMaxInput);
     };
 
     const selectedCount = salarySelectedRange ? 1 : 0;
@@ -166,7 +147,7 @@ export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
 
                         {/* Radio selection */}
                         <View>
-                            {salaryRangeOptions.map((range, index) => (
+                            {rangeOptions.map((range, index) => (
                                 <TouchableOpacity
                                     key={index}
                                     className="flex-row items-center py-3"

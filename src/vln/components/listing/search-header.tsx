@@ -1,16 +1,8 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, Modal, StyleSheet, Pressable } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Modal, Pressable } from 'react-native';
 import { Icon } from '../ui/icon';
 import { useFilterStore } from '@/store/use-filter-store';
-
-// Dữ liệu mẫu cho từ khóa tìm kiếm gần đây
-const recentSearches = [
-  "Thợ mộc tại Thủ Đức",
-  "Thư ký",
-  "Kế toán ở Hóc Môn",
-  "Giao hàng TP.HCM",
-  "Tài xế quận 3"
-];
+import { recentSearches } from '@/lib/data/mock-data';
 
 interface SearchHeaderProps {
   onSearch?: (keyword: string) => void;

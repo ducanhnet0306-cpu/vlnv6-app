@@ -2,66 +2,69 @@ export const SITE_ID = 3;
 
 export const DEFAULT_CATEGORY_ID = 2;
 export const DEFAULT_SUBCATEGORY_ID = 3;
+export const TOP_ADS_CATEGORY_ID = 3;
 
 export const API_ENDPOINTS = {
     BANNER: {
-        GET_BY_CODE: (code: string) => `/cms/v1/banners/${SITE_ID}/${code}`,
+        GET_BY_CODE: (code: string) => `/v1/banners/${SITE_ID}/${code}`,
         HOME_CODE: "job-home",
         MANAGE_LISTING_CODE: "job-manage-listing",
     },
 
     CLASSIFIED: {
-        QUICK_LINKS: "/job/v1/classifieds/quicklinks",
-        LISTING: "/job/v1/classifieds/listing",
-        TOP_ADS: "/listing/v1/jobclassifieds/topads",
-        DETAIL: (id: string | number) => `/listing/v1/classifieds/${id}/job`,
-        SIMILAR: "/job/v1/classifieds/similar",
-        SUGGEST: "/job/v1/classifieds/suggest",
-        LATEST: "/job/v1/classifieds/latest",
-        ENTERPRISE: "/job/v1/classifieds/enterprise",
-        APPLIED: "/job/v1/classifieds/applied-listing",
+        QUICK_LINKS: "/v1/classifieds/quicklinks",
+        LISTING: "/v1/classifieds/listing",
+        TOP_ADS: "/v1/jobclassifieds/topads",
+        DETAIL: (id: string | number) => `/v1/classifieds/${id}/job`,
+        SIMILAR: "/v1/classifieds/similar",
+        SUGGEST: "/v1/classifieds/suggest",
+        LATEST: "/v1/classifieds/latest",
+        ENTERPRISE: "/v1/classifieds/enterprise",
+        APPLIED: "/v1/classifieds/applied-listing",
     },
 
     FILTER: {
-        CONFIG: "/job/v1/filters/config",
-        VALUES: "/listing/v1/jobfilters/values",
-        CANDIDATE_VALUES: "/listing/v1/jobfilters/candidate-values",
+        CONFIG: "/v1/filters/config",
+        VALUES: "/v1/jobfilters/values",
+        CANDIDATE_VALUES: "/v1/jobfilters/candidate-values",
     },
 
     ORGANIZATION: {
-        OUTSTANDING: "/job/v1/organizations/outstanding",
-        DETAIL: "/job/v1/organizations/detail",
-        LISTING: "/job/v1/organizations/listing",
-        SUGGESTIONS: "/job/v1/suggests/organizations",
+        OUTSTANDING: "/v1/organizations/outstanding",
+        DETAIL: "/v1/organizations/detail",
+        LISTING: "/v1/organizations/listing",
+        SUGGESTIONS: "/v1/suggests/organizations",
     },
 
     COMMON: {
-        FOOTER: "/job/v1/common/footer",
-        MENU_CONFIG: "/listing/v1/common/config",
-        JOB_CONFIG: "/job/v1/common/config",
+        FOOTER: "/v1/common/footer",
+        MENU_CONFIG: "/v1/common/config",
+        JOB_CONFIG: "/v1/common/config",
     },
 
     LOCATION: {
-        CITIES_CONFIG: "/job/v1/cities/config",
+        CITIES_CONFIG: "/v1/cities/config",
     },
 
     SEO: {
-        LISTING: "/seo/v1/seo/job-listing",
-        HOME: "/seo/v1/seo/job-home",
-        JOBSEEKER: "/seo/v1/seo/job-jobseeker",
-        CANDIDATE: "/seo/v1/seo/job-candidate",
+        LISTING: "/v1/seo/job-listing",
+        HOME: "/v1/seo/job-home",
+        JOBSEEKER: "/v1/seo/job-jobseeker",
+        CANDIDATE: "/v1/seo/job-candidate",
     },
 
     USER: {
-        PROFILE: (id: string | number) => `/listing/v1/users/${id}/profile`,
+        PROFILE: (id: string | number) => `/v1/users/${id}/profile`,
     },
 
     TRACKING: {
-        VIEW: "/listing/v1/classifieds/tracking-view",
-        IMPRESSION: "/listing/v1/classifieds/tracking-impression",
-        CONTACT: "/listing/v1/classifieds/tracking-contact",
+        VIEW: "/v1/classifieds/tracking-view",
+        IMPRESSION: "/v1/classifieds/tracking-impression",
+        CONTACT: "/v1/classifieds/tracking-contact",
     },
 } as const;
+
+
 
 export const PAGINATION = {
     DEFAULT_OFFSET: 0,
