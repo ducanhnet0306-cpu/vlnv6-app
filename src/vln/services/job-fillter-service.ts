@@ -1,13 +1,13 @@
 import { API_ENDPOINTS, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import { publicJob, publicListing } from '@/services/fetch-base';
 
-const publicJobGet = async <T>(url: string): Promise<T | null> => {
-    const resp = await publicJob().get(url);
+const publicListingGet = async <T>(url: string): Promise<T | null> => {
+    const resp = await publicListing().get(url);
     return resp.success ? (resp.data as T) : null;
 };
 
-const publicListingGet = async <T>(url: string): Promise<T | null> => {
-    const resp = await publicListing().get(url);
+const publicJobGet = async <T>(url: string): Promise<T | null> => {
+    const resp = await publicJob().get(url);
     return resp.success ? (resp.data as T) : null;
 };
 

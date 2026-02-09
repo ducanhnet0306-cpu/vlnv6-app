@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, TouchableOpacity, Text, ScrollView } from 'react-native';
 import JobList from '@/components/listing/job-list';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
 import { SearchHeader } from '@/components/listing/search-header';
 import { FilterModal } from '@/components/listing/filter-modal';
 import { LocationFilterModal } from '@/components/listing/location-filter-modal';
@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFilterStore } from '@/store/use-filter-store';
 import { useCommonStore } from '@/store/use-comon-store';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
+import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 
 export default function JobListingScreen() {
   const router = useRouter();
@@ -25,6 +26,8 @@ export default function JobListingScreen() {
     setLocationModalVisible,
     removeFilter,
     setLocationSelection,
+    setSortBy,
+    setSearchKeyword,
   } = useFilterStore();
 
   const {
@@ -37,12 +40,48 @@ export default function JobListingScreen() {
   } = useCommonStore();
 
   const params = {
-    category_id: 2,
-    sub_category_id: 3
+    category_id: DEFAULT_CATEGORY_ID,
+    subcategory_id: DEFAULT_SUBCATEGORY_ID
   };
 
+  const { sort, cityId, cityName, districtId, districtName, keyword } = useLocalSearchParams<{
+    sort?: string;
+    cityId?: string;
+    cityName?: string;
+    districtId?: string;
+    districtName?: string;
+    keyword?: string;
+  }>();
+
+  useEffect(() => {
+    if (sort === 'latest') {
+      setSortBy('1');
+      return;
+    }
+    if (sort === 'default') {
+      setSortBy('0');
+    }
+  }, [setSortBy, sort]);
+
+  useEffect(() => {
+    if (cityId || districtId || cityName || districtName) {
+      setLocationSelection({
+        provinceName: cityName ?? null,
+        provinceId: cityId ? Number(cityId) : null,
+        districtName: districtName ?? null,
+        districtId: districtId ? Number(districtId) : null,
+      });
+    }
+  }, [cityId, cityName, districtId, districtName, setLocationSelection]);
+
+  useEffect(() => {
+    if (typeof keyword === 'string' && keyword.trim()) {
+      setSearchKeyword(keyword);
+    }
+  }, [keyword, setSearchKeyword]);
+
   const handleSearch = (keyword: string) => {
-    console.log('Search:', keyword);
+    setSearchKeyword(keyword);
   };
 
   const handleFilterApply = (filters: any) => {

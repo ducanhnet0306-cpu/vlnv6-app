@@ -6,7 +6,7 @@ export const TOP_ADS_CATEGORY_ID = 3;
 
 export const API_ENDPOINTS = {
     BANNER: {
-        GET_BY_CODE: (code: string) => `/v1/banners/${SITE_ID}/${code}`,
+        GET_BY_CODE: (code: string) => `/cms/v1/banners/${SITE_ID}/${code}`,
         HOME_CODE: "job-home",
         MANAGE_LISTING_CODE: "job-manage-listing",
     },
@@ -67,6 +67,8 @@ export const API_ENDPOINTS = {
 
 
 export const PAGINATION = {
+    DEFAULT_OFFSET: 0,
+    DEFAULT_LIMIT: 10,
     LISTING_FEED_OFFSET: 0,
     LISTING_FEED_LIMIT: 20,
     HOME_HOT_JOBS_LIMIT: 6,

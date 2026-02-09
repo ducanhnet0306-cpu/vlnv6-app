@@ -19,12 +19,12 @@ export default function JobseekerTabLayout() {
       screenOptions={{
         tabBarActiveTintColor: colors.brand,
         headerShown: useClientOnlyValue(false, true),
-        headerStyle: { backgroundColor: colors.brand },
+        headerStyle: headerStyle,
         headerTintColor: colors.white,
         // headerBackground: () => (
         //   <LinearGradient
         //     colors={[colors.brand, colors.white]}
-        //     style={{ flex: 1 }}
+        //     className="flex-1"
         //     start={{ x: 0, y: 0 }}
         //     end={{ x: 0, y: 1 }}
         //   />
@@ -74,3 +74,7 @@ export default function JobseekerTabLayout() {
     </Tabs>
   );
 }
+
+const headerStyle = {
+  backgroundColor: colors.brand
+};

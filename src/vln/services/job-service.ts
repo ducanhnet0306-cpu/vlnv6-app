@@ -1,6 +1,6 @@
-import { API_ENDPOINTS } from '@/constants/api';
 import { createQueryString } from '@/lib/utils/query-string';
 import { publicJob, publicListing } from '@/services/fetch-base';
+import { API_ENDPOINTS, PAGINATION } from '@/constants/api';
 
 export interface GetJobsParams {
   category_id?: number;
@@ -15,6 +15,9 @@ export interface GetJobsParams {
   salary_to?: number;
   offset?: number;
   limit?: number;
+  keyword?: string;
+  is_hot?: boolean;
+  is_urgent?: boolean;
 }
 
 export interface GetJobFeedParams {
@@ -40,27 +43,31 @@ export interface GetTopAdsParams {
   page_type?: string;
 }
 
-const publicGet = async <T>(url: string) => {
+const publicListingGet = async <T>(url: string): Promise<T | null> => {
+  const resp = await publicListing().get(url);
+  return resp.success ? (resp.data as T) : null;
+};
+
+const publicJobGet = async <T>(url: string): Promise<T | null> => {
   const resp = await publicJob().get(url);
   return resp.success ? (resp.data as T) : null;
-}
+};
 
 export const jobService = {
   getJobs: async <T>(params: GetJobsParams): Promise<T | null> => {
-    return await publicGet(`${API_ENDPOINTS.CLASSIFIED.LISTING}${createQueryString(params)}`);
+    return await publicListingGet(`${API_ENDPOINTS.CLASSIFIED.LISTING}${createQueryString(params)}`);
   },
   getJobById: async <T>(id: string): Promise<T | null> => {
-    const resp = await publicListing().get(API_ENDPOINTS.CLASSIFIED.DETAIL(id));
-    return resp.success ? (resp.data as T) : null;
+    return await publicListingGet(API_ENDPOINTS.CLASSIFIED.DETAIL(id));
   },
   getLatestJobs: async <T>(params: GetJobFeedParams): Promise<T | null> => {
-    return await publicGet(`${API_ENDPOINTS.CLASSIFIED.LATEST}${createQueryString(params)}`);
+    return await publicJobGet(`${API_ENDPOINTS.CLASSIFIED.LATEST}${createQueryString(params)}`);
   },
   getEnterpriseJobs: async <T>(params: GetJobFeedParams): Promise<T | null> => {
-    return await publicGet(`${API_ENDPOINTS.CLASSIFIED.ENTERPRISE}${createQueryString(params)}`);
+    return await publicJobGet(`${API_ENDPOINTS.CLASSIFIED.ENTERPRISE}${createQueryString(params)}`);
   },
   getTopAdsJobs: async <T>(params: GetTopAdsParams): Promise<T | null> => {
-    const resp = await publicListing().get(`${API_ENDPOINTS.CLASSIFIED.TOP_ADS}${createQueryString(params)}`);
-    return resp.success ? (resp.data as T) : null;
-  }
+    return await publicListingGet(`${API_ENDPOINTS.CLASSIFIED.TOP_ADS}${createQueryString(params)}`);
+  },
+  
 };

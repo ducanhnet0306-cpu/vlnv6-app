@@ -31,6 +31,7 @@ export const mapJobItemToCardProduct = (
         ? item.service_ids || (item.service_id ? [item.service_id] : [])
         : [];
     const rawLogo = 'company_image' in item ? item.company_image || '' : '';
+    const jobTypes = 'job_types' in item ? item.job_types ?? [] : [];
     return {
         id: item.id.toString(),
         jobTitle: item.title,
@@ -39,12 +40,10 @@ export const mapJobItemToCardProduct = (
         priceDisplay: 'price_display' in item ? item.price_display || '' : undefined,
         salaryMin: salaryInMillions,
         salaryMax: salaryInMillions,
-        jobCategory: 'job_types' in item
-            ? item.job_types
-                .map((id) => jobTypeNameById.get(id))
-                .filter((name): name is string => !!name)
-                .join(', ')
-            : '',
+        jobCategory: jobTypes
+            .map((id) => jobTypeNameById.get(id))
+            .filter((name): name is string => !!name)
+            .join(', '),
         location: 'location' in item ? item.location || '' : '',
         benefits: [],
         url: item.url,

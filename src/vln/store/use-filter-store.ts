@@ -72,6 +72,7 @@ interface FilterState {
             salaryMinInput: string;
             salaryMaxInput: string;
             location: FilterState['location'];
+            searchKeyword?: string;
         }
     ) => { filterParams: GetJobsParams; hasFilterParams: boolean };
 
@@ -196,6 +197,7 @@ export const useFilterStore = create<FilterState>((set, get) => ({
             salaryMinInput,
             salaryMaxInput,
             location,
+            searchKeyword,
         } = source;
 
         const configRoot = (filterConfigData as any)?.filters
@@ -257,6 +259,7 @@ export const useFilterStore = create<FilterState>((set, get) => ({
             experience: experienceIds ? experienceIds.join(',') : undefined,
             salary_from: salaryFrom,
             salary_to: salaryTo,
+            keyword: searchKeyword?.trim() || undefined,
         };
 
         const hasFilterParams = Boolean(

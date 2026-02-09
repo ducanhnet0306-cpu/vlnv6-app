@@ -87,7 +87,7 @@ function RootLayoutNav() {
   useAppUpdate();
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView className="flex-1">
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <AuthGuard>
@@ -98,7 +98,7 @@ function RootLayoutNav() {
                 animation: 'default',        // 👈 iOS native
                 gestureEnabled: true,         // 👈 swipe back
                 fullScreenGestureEnabled: false, // 👈 swipe back from edge
-                headerStyle: { backgroundColor: '#084ab9' },
+                headerStyle: stackHeaderStyle,
                 headerTintColor: '#fff',
                 header: ({ options }) => (
                   <Header title={options.title as string} />
@@ -131,3 +131,7 @@ function RootLayoutNav() {
     </GestureHandlerRootView>
   );
 }
+
+const stackHeaderStyle = {
+  backgroundColor: '#084ab9'
+};

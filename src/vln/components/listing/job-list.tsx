@@ -9,7 +9,7 @@ import {
   useInfiniteLatestJobs,
   useInfiniteTopAdsJobs
 } from '@/hooks/services/use-job-service';
-import { useGetJobFilterConfig, useGetJobFilters } from '@/hooks/services/use-fillter-service';
+import { useGetJobFilterConfig, useGetJobFilters } from '@/hooks/services/use-filter-service';
 import { useJobStore } from '@/store/use-job-store';
 import { useFilterStore } from '@/store/use-filter-store';
 import { useCommonStore } from '@/store/use-comon-store';
@@ -17,9 +17,9 @@ import { CardProductType, JobItem, JobListItemDto } from '@/types/job-dto';
 import CardProduct from './card-product';
 import { Icon } from '../ui/icon';
 import { FILTER_ID_SORT } from '@/constants/filter';
-import { LISTING_FEED_PARAMS, PAGINATION, SITE_ID, TOP_ADS_CATEGORY_ID } from '@/constants/api';
+import { LISTING_FEED_PARAMS, PAGINATION, SITE_ID, TOP_ADS_CATEGORY_ID, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import { buildJobTypeNameMap, mapJobItemToCardProduct } from '@/lib/utils/job-list';
-
+  
 interface SortDropdownProps {
   value: string;
   onChange: (value: string) => void;
@@ -133,12 +133,16 @@ export default function JobList({ params }: { params: GetJobsParams }) {
     ...filterParams,
     ...listingPagingParams,
   };
+  const defaultCategoryFilter = {
+    category_id: DEFAULT_CATEGORY_ID,
+    subcategory_id: DEFAULT_SUBCATEGORY_ID,
+  };
   const latestParams = hasFilterParams
     ? { ...filterParams, ...feedPagingParams }
-    : { ...feedPagingParams };
+    : { ...defaultCategoryFilter, ...feedPagingParams };
   const enterpriseParams = hasFilterParams
     ? { ...filterParams, ...feedPagingParams }
-    : { ...feedPagingParams };
+    : { ...defaultCategoryFilter, ...feedPagingParams };
 
   const jobsQuery = useInfiniteJobs(listingParams, isDefault || shouldUseFilteredListing);
   const latestQuery = useInfiniteLatestJobs(latestParams, isLatest);

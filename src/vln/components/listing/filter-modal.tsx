@@ -7,7 +7,7 @@ import { SalarySelectionModal } from './salary-selection-modal';
 import { useFilterStore } from '@/store/use-filter-store';
 import { useCommonStore } from '@/store/use-comon-store';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
-import { useGetJobFilterConfig, useGetJobFilters } from '@/hooks/services/use-fillter-service';
+import { useGetJobFilterConfig, useGetJobFilters } from '@/hooks/services/use-filter-service';
 import { FilterModalProps } from '@/types/filter-modal';
 import {
   FILTER_ID_CONTRACT_TYPE,
