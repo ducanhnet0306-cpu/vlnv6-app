@@ -40,6 +40,7 @@ export interface JobListItemDto {
   is_hot?: boolean;
   is_urgent?: boolean;
   is_partner?: boolean;
+  is_company?: boolean;
   labels?: string[];
 }
 
@@ -55,6 +56,7 @@ export interface CardProductType {
   location: string
   benefits: string[]
   isCompany?: boolean
+  isPartner?: boolean
   serviceTypes?: number[]
   url: string
   phoneNumber: string

@@ -124,6 +124,8 @@ const styles = StyleSheet.create({
 const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress: () => void; jobTypeLabel: string }) => {
   const isHot = Boolean(job.is_hot);
   const isUrgent = Boolean(job.is_urgent);
+  const isCompany = job.is_company !== false;
+  const showCompany = Boolean(job.company_name && isCompany);
   const showPartner = Boolean(job.is_partner && job.company_name);
 
   const getTimeAgo = (dateString: string) => {
@@ -195,9 +197,12 @@ const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress:
                     {job.title}
                 </Text>
 
-                {showPartner ? (
-                  <Text className="text-orange-500 text-sm mt-1 font-bold" numberOfLines={1}>
-                      Đối tác <Text className="text-[#212325] font-normal">| {job.company_name}</Text>
+                {showCompany ? (
+                  <Text className="text-sm mt-1 font-bold" numberOfLines={1}>
+                      {showPartner ? <Text className="text-orange-500">Đối tác </Text> : null}
+                      <Text className="text-[#212325] font-normal">
+                        {showPartner ? `| ${job.company_name}` : job.company_name}
+                      </Text>
                   </Text>
                 ) : null}
             </View>

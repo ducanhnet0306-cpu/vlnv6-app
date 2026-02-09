@@ -98,6 +98,8 @@ export const useGetLatestJobsInfinite = (limit: number = PAGINATION.HOME_NEW_JOB
               : [];
           const isUrgent = serviceIds.includes(7008) || serviceIds.includes(8) || Boolean(item.is_urgent ?? item.urgent);
           const isHot = serviceIds.includes(7016) || Boolean(item.is_hot ?? item.hot);
+          const isCompany = item.is_company ?? item.isCompany ?? undefined;
+          const isPartner = item.is_partner ?? item.org?.is_partner ?? undefined;
           return {
             id: getId(),
             title: getTitle(),
@@ -117,7 +119,8 @@ export const useGetLatestJobsInfinite = (limit: number = PAGINATION.HOME_NEW_JOB
             location: getLocation(),
             is_hot: isHot || labels.includes('hot'),
             is_urgent: isUrgent || labels.includes('urgent'),
-            is_partner: Boolean(item.is_partner),
+            is_partner: typeof isPartner === 'boolean' ? isPartner : Boolean(item.is_partner),
+            is_company: typeof isCompany === 'boolean' ? isCompany : undefined,
             labels,
           };
         };

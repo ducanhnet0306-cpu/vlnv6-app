@@ -52,5 +52,6 @@ export const mapJobItemToCardProduct = (
         postedTime: 'publish_display' in item ? item.publish_display || '' : '',
         serviceTypes,
         isCompany: 'is_company' in item ? !!item.is_company : false,
+        isPartner: 'is_partner' in item ? !!item.is_partner : false,
     };
 };

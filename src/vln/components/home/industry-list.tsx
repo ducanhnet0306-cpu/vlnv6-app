@@ -5,6 +5,7 @@ import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
 import { QuickLinkDto } from '@/types/filter-dto';
+import { useRouter } from 'expo-router';
 
 const { width } = Dimensions.get('window');
 const ITEMS_PER_PAGE = 5;
@@ -30,6 +31,7 @@ interface IndustryListProps {
 }
 
 export const IndustryList: React.FC<IndustryListProps> = ({ industries }) => {
+  const router = useRouter();
   const [currentPage, setCurrentPage] = useState(1);
   const [showHint, setShowHint] = useState(true);
   const opacity = useSharedValue(0);
@@ -100,6 +102,12 @@ export const IndustryList: React.FC<IndustryListProps> = ({ industries }) => {
               <TouchableOpacity
                 key={item.id}
                 className={`flex-row items-center p-3 ${index < pageItems.length - 1 ? 'border-b border-gray-100' : ''}`}
+                onPress={() => {
+                   router.push({
+                     pathname: '/jobs/[jobtype]',
+                     params: { jobtype: 'tat-ca-viec-lam', industryName: item.name }
+                   } as any);
+                 }}
               >
                 <View className="w-8 h-8 rounded-full bg-[#F0F4FF] items-center justify-center mr-3">
                   <Icon name={getIndustryIcon(item.name)} size={18} color={colors.primary} />

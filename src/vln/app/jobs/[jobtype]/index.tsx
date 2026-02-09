@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View, TouchableOpacity, Text, ScrollView } from 'react-native';
 import JobList from '@/components/listing/job-list';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
@@ -28,6 +28,7 @@ export default function JobListingScreen() {
     setLocationSelection,
     setSortBy,
     setSearchKeyword,
+    setSelectedIndustry,
   } = useFilterStore();
 
   const {
@@ -44,14 +45,29 @@ export default function JobListingScreen() {
     subcategory_id: DEFAULT_SUBCATEGORY_ID
   };
 
-  const { sort, cityId, cityName, districtId, districtName, keyword } = useLocalSearchParams<{
+  const { sort, cityId, cityName, districtId, districtName, keyword, industryName } = useLocalSearchParams<{
     sort?: string;
     cityId?: string;
     cityName?: string;
     districtId?: string;
     districtName?: string;
     keyword?: string;
+    industryName?: string;
   }>();
+
+  const processedIndustryRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (industryName && industryName !== processedIndustryRef.current) {
+      processedIndustryRef.current = industryName;
+      const currentAppliedFilters = useFilterStore.getState().appliedFilters;
+      setSelectedIndustry(industryName);
+      setAppliedFilters({
+        ...(currentAppliedFilters ?? {}),
+        industry: industryName
+      });
+    }
+  }, [industryName]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (sort === 'latest') {
