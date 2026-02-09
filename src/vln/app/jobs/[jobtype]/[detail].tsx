@@ -6,7 +6,6 @@ import { useJobStore } from '@/store/use-job-store';
 import JobDetail from '@/components/listing/job-detail';
 import { StatusBar } from 'expo-status-bar';
 
-
 const getJobId = (slug: string) => {
   const match = slug.match(/-id(\d+)(?=[?#]|$)/);
   return match ? match[1] : '0';
@@ -75,8 +74,8 @@ const styles = StyleSheet.create({
     height: CARD_HEIGHT,
     width: '100%',
     backgroundColor: 'white',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
     borderBottomLeftRadius: 0,
     borderBottomRightRadius: 0,
     overflow: 'hidden',
