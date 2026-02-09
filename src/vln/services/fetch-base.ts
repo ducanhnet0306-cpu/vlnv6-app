@@ -76,13 +76,6 @@ class Http {
       return { success: true, data: await res.json(), error: null };
 
     } catch (error: any) {
-      if (process.env.DEBUG_MODE === 'true') {
-        console.error('API Error', {
-          method,
-          url: this.baseUrl + url,
-          error: error?.message || error,
-        });
-      }
       return {
         success: false,
         data: null,
