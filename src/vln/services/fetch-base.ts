@@ -55,15 +55,6 @@ class Http {
       const options = await this.createRequest(method, body, isUpload);
       const res = await fetch(this.baseUrl + url, options);
       const status = res.status;
-      const debug = process.env.DEBUG_MODE === 'true';
-      if (debug) {
-        console.log('API Request', {
-          method,
-          url: this.baseUrl + url,
-          status,
-          ok: res.ok,
-        });
-      }
 
       if ([400, 401, 403, 404].includes(status) || status >= 500) {
         return {
