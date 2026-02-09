@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { View, Text, TouchableOpacity, Modal, ScrollView, Pressable, ActivityIndicator } from 'react-native';
+import { SafeModal } from '@/components/ui/safe-modal';
 import { Icon } from '../ui/icon';
 import { SelectionModal } from './selection-modal';
 import { useFilterStore } from '@/store/use-filter-store';
@@ -117,16 +118,33 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
       transparent={false}
       onRequestClose={onClose}
     >
-      <View className="flex-1 bg-white">
-        {/* Tiêu đề */}
-        <View className="flex-row items-center justify-between px-4 py-4 border-b border-[#e3e3e5]">
-          <View className="flex-1" />
-          <Text className="flex-1 text-center text-[18px] font-bold text-[#212325]">Địa điểm</Text>
-          <TouchableOpacity onPress={onClose} className="flex-1 items-end">
-            <Icon name="X" size={24} color="#212325" />
-          </TouchableOpacity>
-        </View>
-
+      <SafeModal
+        header={(
+          <View className="flex-row items-center justify-between py-4 border-b border-[#e3e3e5]">
+            <View className="flex-1" />
+            <Text className="flex-1 text-center text-[18px] font-bold text-[#212325]">Địa điểm</Text>
+            <TouchableOpacity onPress={onClose} className="flex-1 items-end">
+              <Icon name="X" size={24} color="#212325" />
+            </TouchableOpacity>
+          </View>
+        )}
+        footer={(
+          <View className="flex-row gap-3 py-3 border-t border-[#e3e3e5]">
+            <TouchableOpacity
+              className="flex-1 py-3 rounded-lg border border-[#e3e3e5] items-center"
+              onPress={handleReset}
+            >
+              <Text className="text-[14px] font-semibold text-[#212325]">Đặt lại</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-1 py-3 rounded-lg bg-[#084ab9] items-center"
+              onPress={handleApply}
+            >
+              <Text className="text-[14px] font-semibold text-white">Áp dụng</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      >
         {/* Nội dung */}
         <View className="flex-1 px-4 py-4 gap-1">
           <Text className="text-[14px] font-semibold text-black mb-3">
@@ -175,22 +193,6 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
           )}
         </View>
 
-        {/* Chân trang - chỉ hiển thị khi chọn tỉnh/thành */}
-        <View className="flex-row gap-3 px-4 py-3 border-t border-[#e3e3e5]">
-          <TouchableOpacity
-            className="flex-1 py-3 rounded-lg border border-[#e3e3e5] items-center"
-            onPress={handleReset}
-          >
-            <Text className="text-[14px] font-semibold text-[#212325]">Đặt lại</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            className="flex-1 py-3 rounded-lg bg-[#084ab9] items-center"
-            onPress={handleApply}
-          >
-            <Text className="text-[14px] font-semibold text-white">Áp dụng</Text>
-          </TouchableOpacity>
-        </View>
-
         <SelectionModal
           visible={provinceModalVisible}
           onClose={() => setProvinceModalVisible(false)}
@@ -218,7 +220,7 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
           }}
           searchPlaceholder="Tìm Quận/Huyện"
         />
-      </View>
+      </SafeModal>
     </Modal >
   );
 };

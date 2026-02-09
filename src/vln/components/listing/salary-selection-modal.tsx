@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, Modal, ScrollView, TextInput, Pressable } from 'react-native';
+import { SafeModal } from '@/components/ui/safe-modal';
 import { Icon } from '../ui/icon';
-import { salaryRangeOptions } from '@/lib/data/mock-data';
 import {
     formatNumber,
     formatNumberWithSeparator,
@@ -18,7 +18,6 @@ interface SalarySelectionModalProps {
     onApply: (salary: string) => void;
     ranges?: SalaryRangeOption[];
 }
-
 
 export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
     visible,
@@ -44,7 +43,7 @@ export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
         }
     }, [selectedSalary, setSalarySelectedRange]);
 
-    const rangeOptions = ranges && ranges.length > 0 ? ranges : salaryRangeOptions;
+    const rangeOptions = ranges && ranges.length > 0 ? ranges : [];
 
     const handleRangeSelect = (range: SalaryRangeOption) => {
         setSalarySelectedRange(range.label);
@@ -70,7 +69,6 @@ export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
         }
         onClose();
     };
-
 
     const handleMinSalaryChange = (text: string) => {
         setSalarySelectedRange(null);
@@ -102,16 +100,35 @@ export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
             <View className="flex-1 bg-black/50">
                 <Pressable className="h-[6%]" onPress={onClose} />
 
-                <View className="flex-1 bg-white">
-                    {/* Tiêu đề */}
-                    <View className="flex-row items-center justify-between px-4 py-4 border-b border-[#e3e3e5]">
-                        <TouchableOpacity onPress={onClose} className="w-[24px]">
-                            <Icon name="ChevronLeft" size={24} color="#212325" />
-                        </TouchableOpacity>
-                        <Text className="flex-1 text-center text-[18px] font-bold text-[#212325]">Mức lương</Text>
-                        <View className="w-[24px]" />
-                    </View>
-
+                <SafeModal
+                    header={(
+                        <View className="flex-row items-center justify-between py-4 border-b border-[#e3e3e5]">
+                            <TouchableOpacity onPress={onClose} className="w-[24px]">
+                                <Icon name="ChevronLeft" size={24} color="#212325" />
+                            </TouchableOpacity>
+                            <Text className="flex-1 text-center text-[18px] font-bold text-[#212325]">Mức lương</Text>
+                            <View className="w-[24px]" />
+                        </View>
+                    )}
+                    footer={(
+                        <View className="flex-row gap-3 py-3 border-t border-[#e3e3e5]">
+                            <TouchableOpacity
+                                className="flex-1 py-3 rounded-lg border border-[#e3e3e5] items-center"
+                                onPress={handleReset}
+                            >
+                                <Text className="text-[14px] font-semibold text-[#212325]">Đặt lại</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                className="flex-1 py-3 rounded-lg bg-[#084ab9] items-center"
+                                onPress={handleApply}
+                            >
+                                <Text className="text-[14px] font-semibold text-white">
+                                    Áp dụng {selectedCount > 0 && `(${selectedCount})`}
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
+                    )}
+                >
                     {/* Nội dung */}
                     <ScrollView className="flex-1 px-4 py-4">
                         {/* Input */}
@@ -147,44 +164,30 @@ export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
 
                         {/* Radio selection */}
                         <View>
-                            {rangeOptions.map((range, index) => (
-                                <TouchableOpacity
-                                    key={index}
-                                    className="flex-row items-center py-3"
-                                    onPress={() => handleRangeSelect(range)}
-                                >
-                                    <View className={`w-5 h-5 rounded-full border-2 mr-3 items-center justify-center ${salarySelectedRange === range.label ? 'border-[#084ab9]' : 'border-[#e3e3e5]'
-                                        }`}>
-                                        {salarySelectedRange === range.label && (
-                                            <View className="w-3 h-3 rounded-full bg-[#084ab9]" />
-                                        )}
-                                    </View>
-                                    <Text className="text-[14px] text-[#212325]">
-                                        {range.label}
-                                    </Text>
-                                </TouchableOpacity>
-                            ))}
+                            {rangeOptions.length === 0 ? (
+                                <Text className="text-[12px] text-[#64646d]">Chua co du lieu muc luong.</Text>
+                            ) : (
+                                rangeOptions.map((range, index) => (
+                                    <TouchableOpacity
+                                        key={`${range.label}-${index}`}
+                                        className="flex-row items-center py-3"
+                                        onPress={() => handleRangeSelect(range)}
+                                    >
+                                        <View className={`w-5 h-5 rounded-full border-2 mr-3 items-center justify-center ${salarySelectedRange === range.label ? 'border-[#084ab9]' : 'border-[#e3e3e5]'
+                                            }`}>
+                                            {salarySelectedRange === range.label && (
+                                                <View className="w-3 h-3 rounded-full bg-[#084ab9]" />
+                                            )}
+                                        </View>
+                                        <Text className="text-[14px] text-[#212325]">
+                                            {range.label}
+                                        </Text>
+                                    </TouchableOpacity>
+                                ))
+                            )}
                         </View>
                     </ScrollView>
-
-                    {/* Footer */}
-                    <View className="flex-row gap-3 px-4 py-3 border-t border-[#e3e3e5]">
-                        <TouchableOpacity
-                            className="flex-1 py-3 rounded-lg border border-[#e3e3e5] items-center"
-                            onPress={handleReset}
-                        >
-                            <Text className="text-[14px] font-semibold text-[#212325]">Đặt lại</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            className="flex-1 py-3 rounded-lg bg-[#084ab9] items-center"
-                            onPress={handleApply}
-                        >
-                            <Text className="text-[14px] font-semibold text-white">
-                                Áp dụng {selectedCount > 0 && `(${selectedCount})`}
-                            </Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
+                </SafeModal>
             </View>
         </Modal>
     );

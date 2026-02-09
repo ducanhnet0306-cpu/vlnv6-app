@@ -1,14 +1,16 @@
 import React from 'react';
-import { Tabs, Stack } from 'expo-router';
+import { Tabs } from 'expo-router';
 import colors from '@/constants/colors';
 import { useTranslation } from 'react-i18next';
 import { HomeIcon } from '@/components/icons/home-icon';
 import { ChatIcon } from '@/components/icons/chat-icon';
 import { UserIcon } from '@/components/icons/user-icon';
 import { Icon } from '@/components/ui/icon';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function JobsLayout() {
   const { t } = useTranslation('common');
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -19,8 +21,8 @@ export default function JobsLayout() {
           backgroundColor: '#ffffff',
           borderTopWidth: 1,
           borderTopColor: '#e3e3e5',
-          height: 60,
-          paddingBottom: 8,
+          height: 60 + insets.bottom,
+          paddingBottom: Math.max(insets.bottom, 8),
           paddingTop: 8,
         },
         tabBarLabelStyle: {

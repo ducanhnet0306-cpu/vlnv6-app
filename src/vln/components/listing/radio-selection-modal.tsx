@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, Modal, ScrollView, Pressable } from 'react-native';
+import { SafeModal } from '@/components/ui/safe-modal';
 import { Icon } from '../ui/icon';
 
 interface RadioSelectionModalProps {
@@ -44,23 +45,42 @@ export const RadioSelectionModal: React.FC<RadioSelectionModalProps> = ({
             <View className="flex-1 bg-black/50">
                 <Pressable className="h-[5%]" onPress={onClose} />
 
-                <View className="flex-1 bg-white rounded-t-3xl">
-                    {/* Header */}
-                    <View className="flex-row items-center justify-between px-4 py-4 border-b border-[#e3e3e5]">
-                        <TouchableOpacity onPress={onClose} className="w-[24px]">
-                            <Icon name="ChevronLeft" size={24} color="#212325" />
-                        </TouchableOpacity>
-                        <Text className="flex-1 text-center text-[18px] font-bold text-[#212325]">{title}</Text>
-                        <View className="w-[24px]" />
-                    </View>
-
+                <SafeModal
+                    header={(
+                        <View className="flex-row items-center justify-between py-4 border-b border-[#e3e3e5]">
+                            <TouchableOpacity onPress={onClose} className="w-[24px]">
+                                <Icon name="ChevronLeft" size={24} color="#212325" />
+                            </TouchableOpacity>
+                            <Text className="flex-1 text-center text-[18px] font-bold text-[#212325]">{title}</Text>
+                            <View className="w-[24px]" />
+                        </View>
+                    )}
+                    footer={(
+                        <View className="flex-row gap-3 py-3 border-t border-[#e3e3e5]">
+                            <TouchableOpacity
+                                className="flex-1 py-3 rounded-lg border border-[#e3e3e5] items-center"
+                                onPress={handleReset}
+                            >
+                                <Text className="text-[14px] font-semibold text-[#212325]">Đặt lại</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                className="flex-1 py-3 rounded-lg bg-[#084ab9] items-center"
+                                onPress={handleApply}
+                            >
+                                <Text className="text-[14px] font-semibold text-white">
+                                    Áp dụng {current ? '(1)' : ''}
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
+                    )}
+                >
                     {/* Content */}
                     <ScrollView className="flex-1 px-4 py-4">
                         {items.map((item, index) => {
                             const isSelected = current === item;
                             return (
                                 <TouchableOpacity
-                                    key={index}
+                                    key={`${item}-${index}`}
                                     className="flex-row items-center py-3"
                                     onPress={() => setCurrent(item)}
                                 >
@@ -75,25 +95,7 @@ export const RadioSelectionModal: React.FC<RadioSelectionModalProps> = ({
                             );
                         })}
                     </ScrollView>
-
-                    {/* Footer */}
-                    <View className="flex-row gap-3 px-4 py-3 border-t border-[#e3e3e5]">
-                        <TouchableOpacity
-                            className="flex-1 py-3 rounded-lg border border-[#e3e3e5] items-center"
-                            onPress={handleReset}
-                        >
-                            <Text className="text-[14px] font-semibold text-[#212325]">Đặt lại</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            className="flex-1 py-3 rounded-lg bg-[#084ab9] items-center"
-                            onPress={handleApply}
-                        >
-                            <Text className="text-[14px] font-semibold text-white">
-                                Áp dụng {current ? '(1)' : ''}
-                            </Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
+                </SafeModal>
             </View>
         </Modal>
     );

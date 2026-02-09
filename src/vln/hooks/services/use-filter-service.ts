@@ -134,6 +134,7 @@ export const useGetCitiesConfig = () => {
   });
 };
 
+// Lấy danh sách fillter bao gồm ngành nghề.
 export const useGetJobFilters = () => {
   return useQuery({
     queryKey: ['job-filters'],
@@ -146,6 +147,7 @@ export const useGetJobFilters = () => {
   });
 };
 
+// Lấy danh sách fillter bao gồm mức lương, kinh nghiệm, học vấn, loại hình công việc
 export const useGetJobFilterConfig = () => {
   return useQuery({
     queryKey: ['job-filters-config'],

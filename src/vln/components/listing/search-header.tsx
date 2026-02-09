@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, Modal, Pressable } from 'react-native';
+import { SafeModal } from '@/components/ui/safe-modal';
 import { Icon } from '../ui/icon';
 import { useFilterStore } from '@/store/use-filter-store';
 import { recentSearches } from '@/lib/data/mock-data';
@@ -42,29 +43,30 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
         transparent={false}
         onRequestClose={() => setSearchModalVisible(false)}
       >
-        <View className="flex-1 bg-white">
-          {/* Tiêu đề */}
-          <View className="flex-row items-center px-4 py-3 border-b border-[#e3e3e5]">
-            <View className="flex-1 flex-row items-center bg-[#f5f5f5] px-3 py-2 rounded-lg">
-              <Icon name="Search" size={20} color="#64646d" />
-              <TextInput
-                className="flex-1 ml-2 text-[14px]"
-                placeholder={placeholder}
-                value={searchKeyword}
-                onChangeText={setSearchKeyword}
-                autoFocus
-                returnKeyType="search"
-                onSubmitEditing={() => handleSearch(searchKeyword)}
-              />
+        <SafeModal
+          header={(
+            <View className="flex-row items-center py-3 border-b border-[#e3e3e5]">
+              <View className="flex-1 flex-row items-center bg-[#f5f5f5] px-3 py-2 rounded-lg">
+                <Icon name="Search" size={20} color="#64646d" />
+                <TextInput
+                  className="flex-1 ml-2 text-[14px]"
+                  placeholder={placeholder}
+                  value={searchKeyword}
+                  onChangeText={setSearchKeyword}
+                  autoFocus
+                  returnKeyType="search"
+                  onSubmitEditing={() => handleSearch(searchKeyword)}
+                />
+              </View>
+              <TouchableOpacity
+                className="ml-3"
+                onPress={() => setSearchModalVisible(false)}
+              >
+                <Icon name="X" size={24} color="#212325" />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              className="ml-3"
-              onPress={() => setSearchModalVisible(false)}
-            >
-              <Icon name="X" size={24} color="#212325" />
-            </TouchableOpacity>
-          </View>
-
+          )}
+        >
           {/* Tìm kiếm gần đây */}
           <View className="px-4 py-4">
             <Text className="text-[16px] font-semibold text-[#212325] mb-3">
@@ -72,7 +74,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
             </Text>
             {recentSearches.map((search, index) => (
               <TouchableOpacity
-                key={index}
+                key={`${search}-${index}`}
                 className="py-3 border-b border-[#f5f5f5]"
                 onPress={() => handleSearch(search)}
               >
@@ -80,7 +82,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
               </TouchableOpacity>
             ))}
           </View>
-        </View>
+        </SafeModal>
       </Modal>
     </>
   );
