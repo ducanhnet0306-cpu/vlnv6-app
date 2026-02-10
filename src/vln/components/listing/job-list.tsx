@@ -153,7 +153,7 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
   const isJobsLoading = activeJobsQuery.isLoading || (activeJobsQuery.isFetching && activeJobs.length === 0);
 
   // Loc them o client tren du lieu server.
-  const filteredJobs = activeJobs.filter((item) => {
+  const filteredJobs = useMemo(() => activeJobs.filter((item) => {
     if (filterParams.city_id && 'city_id' in item && item.city_id !== filterParams.city_id) return false;
     if (filterParams.district_id && 'district_id' in item && item.district_id !== filterParams.district_id) return false;
     if (filterParams.job_type && 'job_types' in item && !item.job_types?.includes(filterParams.job_type)) return false;
@@ -166,16 +166,19 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
       if (filterParams.salary_to && price > filterParams.salary_to) return false;
     }
     return true;
-  });
+  }), [activeJobs, filterParams]);
 
   // Chi sort o client khi chon sap xep luong giam dan.
   const sortedJobs = useMemo(() => {
-    if (!isSalaryDesc) return filteredJobs;
-    return [...filteredJobs].sort((a, b) => {
-      const aPrice = 'price' in a ? a.price || 0 : 0;
-      const bPrice = 'price' in b ? b.price || 0 : 0;
-      return bPrice - aPrice;
-    });
+    let result = filteredJobs;
+    if (isSalaryDesc) {
+      result = [...filteredJobs].sort((a, b) => {
+        const aPrice = 'price' in a ? a.price || 0 : 0;
+        const bPrice = 'price' in b ? b.price || 0 : 0;
+        return bPrice - aPrice;
+      });
+    }
+    return result;
   }, [filteredJobs, isSalaryDesc]);
 
   // Dieu huong sang man chi tiet voi danh sach hien tai.
@@ -225,8 +228,8 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.4}
         showsVerticalScrollIndicator={false}
-        initialNumToRender={8}
-        maxToRenderPerBatch={8}
+        initialNumToRender={15}
+        maxToRenderPerBatch={15}
         windowSize={5}
         updateCellsBatchingPeriod={16}
         removeClippedSubviews
