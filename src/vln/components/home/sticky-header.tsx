@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { TouchableOpacity, TextInput, Platform, StyleSheet } from 'react-native';
+import { TouchableOpacity, TextInput } from 'react-native';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,7 +26,7 @@ export const StickyHeader: React.FC<StickyHeaderProps> = ({ visible, locationNam
     >
       <View className="px-[12px] py-[12px]">
         <View className="flex-row items-center gap-[8px] h-[40px] px-[12px] bg-white border border-[#F0F0F0] rounded-[8px]">
-          <TextInput 
+          <TextInput
             placeholder="Nhập tên công việc, công ty..."
             placeholderTextColor="#999"
             className="flex-1 h-full text-sm text-black"

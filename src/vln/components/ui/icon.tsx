@@ -70,6 +70,7 @@ import {
   Sparkles,
   ChevronsLeft,
   Hand,
+  BriefcaseBusiness,
 } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { HomeIcon } from '../icons/home-icon';
@@ -159,6 +160,7 @@ const iconRegistry = {
   Coffee,
   Briefcase,
   UserRound,
+  BriefcaseBusiness,
 } as const;
 
 export type IconName = keyof typeof iconRegistry;

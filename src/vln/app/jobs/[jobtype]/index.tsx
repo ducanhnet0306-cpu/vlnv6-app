@@ -5,13 +5,13 @@ import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
 import { SearchHeader } from '@/components/listing/search-header';
 import { FilterModal } from '@/components/listing/filter-modal';
 import { LocationFilterModal } from '@/components/listing/location-filter-modal';
-import { SeoTags } from '@/components/listing/seo-tags';
 import { Icon } from '@/components/ui/icon';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFilterStore } from '@/store/use-filter-store';
 import { useCommonStore } from '@/store/use-comon-store';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
 import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
+import { useShallow } from 'zustand/react/shallow';
 
 export default function JobListingScreen() {
   const router = useRouter();
@@ -29,7 +29,21 @@ export default function JobListingScreen() {
     setSortBy,
     setSearchKeyword,
     setSelectedIndustry,
-  } = useFilterStore();
+  } = useFilterStore(useShallow((state) => ({
+    selectedLocation: state.selectedLocation,
+    appliedFilters: state.appliedFilters,
+    filterModalVisible: state.filterModalVisible,
+    locationModalVisible: state.locationModalVisible,
+    resetLocation: state.resetLocation,
+    setAppliedFilters: state.setAppliedFilters,
+    setFilterModalVisible: state.setFilterModalVisible,
+    setLocationModalVisible: state.setLocationModalVisible,
+    removeFilter: state.removeFilter,
+    setLocationSelection: state.setLocationSelection,
+    setSortBy: state.setSortBy,
+    setSearchKeyword: state.setSearchKeyword,
+    setSelectedIndustry: state.setSelectedIndustry,
+  })));
 
   const {
     salaryModalVisible,
@@ -38,9 +52,16 @@ export default function JobListingScreen() {
     setSalaryModalVisible,
     setIndustryModalVisible,
     setJobTypeModalVisible,
-  } = useCommonStore();
+  } = useCommonStore(useShallow((state) => ({
+    salaryModalVisible: state.salaryModalVisible,
+    industryModalVisible: state.industryModalVisible,
+    jobTypeModalVisible: state.jobTypeModalVisible,
+    setSalaryModalVisible: state.setSalaryModalVisible,
+    setIndustryModalVisible: state.setIndustryModalVisible,
+    setJobTypeModalVisible: state.setJobTypeModalVisible,
+  })));
 
-  const params = {
+  const listingParams = {
     category_id: DEFAULT_CATEGORY_ID,
     subcategory_id: DEFAULT_SUBCATEGORY_ID
   };
@@ -246,19 +267,14 @@ export default function JobListingScreen() {
             )}
           </View>
 
-          {/* Khu vực 2: Thẻ SEO */}
-          {/* <View className="py-1 bg-white overflow-hidden">
-            <SeoTags onTagPress={handleTagPress} />
-          </View> */}
-
-          {/* Khu vực 3: Sắp xếp và danh sách việc */}
+          {/* Khu vực 2: Sắp xếp và danh sách việc */}
           <View className=" bg-white overflow-hidden flex-1">
             {/* Danh sách việc làm */}
-            <JobList params={params} />
+            <JobList params={listingParams} />
           </View>
         </View>
 
-        {/* Các hộp thoại */}
+        {/* Các modal filter */}
         <FilterModal
           visible={filterModalVisible}
           onClose={() => setFilterModalVisible(false)}

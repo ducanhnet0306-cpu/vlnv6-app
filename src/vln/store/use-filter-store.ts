@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import * as SecureStore from 'expo-secure-store';
 import { FILTER_ID_CONTRACT_TYPE, FILTER_ID_EDUCATION, FILTER_ID_EXPERIENCE, FILTER_ID_SALARY } from '@/constants/filter';
 import { GetJobsParams } from '@/services/job-service';
 
@@ -79,7 +81,13 @@ interface FilterState {
     resetLocation: () => void;
 }
 
-export const useFilterStore = create<FilterState>((set, get) => ({
+const filterStorage = {
+    getItem: async (name: string) => SecureStore.getItemAsync(name),
+    setItem: async (name: string, value: string) => SecureStore.setItemAsync(name, value),
+    removeItem: async (name: string) => SecureStore.deleteItemAsync(name),
+};
+
+export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     // Trạng thái ban đầu
     searchKeyword: '',
     searchModalVisible: false,
@@ -281,4 +289,23 @@ export const useFilterStore = create<FilterState>((set, get) => ({
         location: null,
         availableDistricts: [],
     }),
+}), {
+    name: 'filter-store',
+    storage: createJSONStorage(() => filterStorage),
+    partialize: (state) => ({
+        searchKeyword: state.searchKeyword,
+        selectedLocation: state.selectedLocation,
+        location: state.location,
+        selectedIndustry: state.selectedIndustry,
+        selectedSalary: state.selectedSalary,
+        selectedJobType: state.selectedJobType,
+        salaryMinInput: state.salaryMinInput,
+        salaryMaxInput: state.salaryMaxInput,
+        salarySelectedRange: state.salarySelectedRange,
+        educationLevel: state.educationLevel,
+        experience: state.experience,
+        appliedFilters: state.appliedFilters,
+        sortBy: state.sortBy,
+    }),
+    version: 1,
 }));

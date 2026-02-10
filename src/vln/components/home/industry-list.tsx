@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dimensions, FlatList, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, TouchableOpacity } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, withSequence } from 'react-native-reanimated';
 import { View, Text } from '@/components/ui/themed';
@@ -34,10 +34,10 @@ export const IndustryList: React.FC<IndustryListProps> = ({ industries }) => {
   const router = useRouter();
   const [currentPage, setCurrentPage] = useState(1);
   const [showHint, setShowHint] = useState(true);
-  const opacity = useSharedValue(0);
+  const hintOpacity = useSharedValue(0);
 
   useEffect(() => {
-    opacity.value = withRepeat(
+    hintOpacity.value = withRepeat(
       withSequence(
         withTiming(1, { duration: 500 }),
         withTiming(0, { duration: 500 })
@@ -54,7 +54,7 @@ export const IndustryList: React.FC<IndustryListProps> = ({ industries }) => {
   }, []);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
+    opacity: hintOpacity.value,
   }));
 
   const industryPages = [];
@@ -103,11 +103,11 @@ export const IndustryList: React.FC<IndustryListProps> = ({ industries }) => {
                 key={item.id}
                 className={`flex-row items-center p-3 ${index < pageItems.length - 1 ? 'border-b border-gray-100' : ''}`}
                 onPress={() => {
-                   router.push({
-                     pathname: '/jobs/[jobtype]',
-                     params: { jobtype: 'tat-ca-viec-lam', industryName: item.name }
-                   } as any);
-                 }}
+                  router.push({
+                    pathname: '/jobs/[jobtype]',
+                    params: { jobtype: 'tat-ca-viec-lam', industryName: item.name }
+                  } as any);
+                }}
               >
                 <View className="w-8 h-8 rounded-full bg-[#F0F4FF] items-center justify-center mr-3">
                   <Icon name={getIndustryIcon(item.name)} size={18} color={colors.primary} />
@@ -136,9 +136,9 @@ export const IndustryList: React.FC<IndustryListProps> = ({ industries }) => {
       </View>
 
       {showHint && (
-        <Animated.View 
-          className="absolute right-2 top-1/2 -translate-y-1/2 flex-row items-center" 
-          style={animatedStyle} 
+        <Animated.View
+          className="absolute right-2 top-1/2 -translate-y-1/2 flex-row items-center"
+          style={animatedStyle}
           pointerEvents="none"
         >
           <Icon name="ChevronsLeft" size={24} color={colors.primary} />

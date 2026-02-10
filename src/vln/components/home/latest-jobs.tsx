@@ -9,7 +9,7 @@ import { useRouter } from 'expo-router';
 import { PAGINATION } from '@/constants/api';
 import { useGetFilterValues } from '@/hooks/services/use-filter-service';
 
-const buildQuickLinkMap = (links: QuickLinkDto[] = []) => {
+const buildJobTypeNameMap = (links: QuickLinkDto[] = []) => {
   const map = new Map<number, string>();
   links.forEach((item) => {
     if (item?.id && item?.name) {
@@ -38,31 +38,31 @@ type LatestJobsProps = {
 };
 
 export const LatestJobs = ({ onScrollTopAnchorLayout }: LatestJobsProps) => {
-  const { 
-    data, 
-    isLoading, 
-    fetchNextPage, 
-    hasNextPage, 
-    isFetchingNextPage 
+  const {
+    data: latestJobsData,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage
   } = useGetLatestJobsInfinite(PAGINATION.HOME_NEW_JOBS_LIMIT);
-  
+
   const { data: quickLinks } = useGetFilterValues();
   const router = useRouter();
-  const quickLinkMap = useMemo(() => buildQuickLinkMap(quickLinks || []), [quickLinks]);
+  const jobTypeNameById = useMemo(() => buildJobTypeNameMap(quickLinks || []), [quickLinks]);
 
-  const jobs = data?.items || [];
+  const latestJobs = latestJobsData?.items || [];
 
   if (isLoading) return <Text className="text-center py-5">Đang tải...</Text>;
 
-  const handlePress = (job: JobListItemDto) => {
-     router.push(`/jobs/detail/${job.id}/job` as any);
+  const handleJobPress = (job: JobListItemDto) => {
+    router.push(`/jobs/detail/${job.id}/job` as any);
   };
 
   return (
     <View className="bg-white px-4 py-5 mb-5">
       <View className="flex-row justify-between items-center mb-4">
         <Text className="font-bold text-xl text-[#002999]">Việc làm mới nhất</Text>
-        <TouchableOpacity 
+        <TouchableOpacity
           className="flex-row items-center gap-1"
           onPress={() => router.push(`/jobs/[jobtype]?jobtype=tat-ca-viec-lam&sort=latest` as any)}
         >
@@ -72,12 +72,12 @@ export const LatestJobs = ({ onScrollTopAnchorLayout }: LatestJobsProps) => {
       </View>
 
       <View className="gap-3">
-        {jobs.map((job: JobListItemDto, index: number) => (
+        {latestJobs.map((job: JobListItemDto, index: number) => (
           <React.Fragment key={`${job.id}-${index}`}>
-            <JobCard 
-              job={job} 
-              onPress={() => handlePress(job)} 
-              jobTypeLabel={getJobTypeLabel(job, quickLinkMap)} 
+            <JobCard
+              job={job}
+              onPress={() => handleJobPress(job)}
+              jobTypeLabel={getJobTypeLabel(job, jobTypeNameById)}
             />
             {index === 9 ? (
               <View onLayout={onScrollTopAnchorLayout} />
@@ -88,7 +88,7 @@ export const LatestJobs = ({ onScrollTopAnchorLayout }: LatestJobsProps) => {
 
       {hasNextPage && (
         <View className="mt-4 mb-2 items-center">
-          <TouchableOpacity 
+          <TouchableOpacity
             className="flex-row items-center gap-1 py-2"
             onPress={() => fetchNextPage()}
             disabled={isFetchingNextPage}
@@ -145,22 +145,22 @@ const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress:
 
   const HotBadge = () => (
     <View className="bg-[#D90000] px-[10px] h-[20px] rounded-[8px] flex-row items-center gap-[2px] translate-y-[3px]">
-        <Icon name="Sparkles" size={10} color="#fff" fill="#fff" />
-        <Text className="text-white text-[10px] font-bold">Hot</Text>
+      <Icon name="Sparkles" size={10} color="#fff" fill="#fff" />
+      <Text className="text-white text-[10px] font-bold">Hot</Text>
     </View>
   );
 
   const UrgentBadge = () => (
     <View className="bg-[#007536] px-[10px] h-[20px] rounded-[8px] flex-row items-center gap-[2px] translate-y-[3px]">
-        <Icon name="Zap" size={10} color="#FFD700" fill="#FFD700" />
-        <Text className="text-white text-[10px] font-bold">Gấp</Text>
+      <Icon name="Zap" size={10} color="#FFD700" fill="#FFD700" />
+      <Text className="text-white text-[10px] font-bold">Gấp</Text>
     </View>
   );
 
   const hasBadges = isHot || isUrgent;
 
   return (
-    <TouchableOpacity 
+    <TouchableOpacity
       className="bg-[#F7FCFF] p-4 rounded border border-[#E3E3E5] mb-3"
       onPress={onPress}
     >
@@ -174,38 +174,38 @@ const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress:
             <Icon name="Briefcase" size={32} color="#eee" />
           )}
         </View>
-        
-        <View className="flex-1">
-            <View>
-                <Text 
-                  className="text-base font-bold text-[#333]"
-                  numberOfLines={3}
-                  style={[styles.jobTitleBase, hasBadges ? styles.jobTitleWithBadges : styles.jobTitleNoBadges]}
-                >
-                    {isHot && (
-                        <>
-                            <HotBadge />
-                            <Text> </Text>
-                        </>
-                    )}
-                    {isUrgent && (
-                        <>
-                            <UrgentBadge />
-                            <Text> </Text>
-                        </>
-                    )}
-                    {job.title}
-                </Text>
 
-                {showCompany ? (
-                  <Text className="text-sm mt-1 font-bold" numberOfLines={1}>
-                      {showPartner ? <Text className="text-orange-500">Đối tác </Text> : null}
-                      <Text className="text-[#212325] font-normal">
-                        {showPartner ? `| ${job.company_name}` : job.company_name}
-                      </Text>
-                  </Text>
-                ) : null}
-            </View>
+        <View className="flex-1">
+          <View>
+            <Text
+              className="text-base font-bold text-[#333]"
+              numberOfLines={3}
+              style={[styles.jobTitleBase, hasBadges ? styles.jobTitleWithBadges : styles.jobTitleNoBadges]}
+            >
+              {isHot && (
+                <>
+                  <HotBadge />
+                  <Text> </Text>
+                </>
+              )}
+              {isUrgent && (
+                <>
+                  <UrgentBadge />
+                  <Text> </Text>
+                </>
+              )}
+              {job.title}
+            </Text>
+
+            {showCompany ? (
+              <Text className="text-sm mt-1 font-bold" numberOfLines={1}>
+                {showPartner ? <Text className="text-orange-500">Đối tác </Text> : null}
+                <Text className="text-[#212325] font-normal">
+                  {showPartner ? `| ${job.company_name}` : job.company_name}
+                </Text>
+              </Text>
+            ) : null}
+          </View>
         </View>
       </View>
 
@@ -213,10 +213,10 @@ const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress:
         <Text className="text-[#BF1D28] font-bold text-base leading-6">{job.salary || 'Thỏa thuận'}</Text>
 
         <View className="flex-row items-center gap-2">
-           <View className="opacity-70">
-             <Icon name="UserRound" size={16} color="#64646D" />
-           </View>
-           <Text className="text-xs text-[#64646D] leading-[18px]">{jobTypeLabel || 'Giúp việc, tạp vụ'}</Text> 
+          <View className="opacity-70">
+            <Icon name="UserRound" size={16} color="#64646D" />
+          </View>
+          <Text className="text-xs text-[#64646D] leading-[18px]">{jobTypeLabel || 'Giúp việc, tạp vụ'}</Text>
         </View>
 
         <View className="flex-row items-center gap-4">
@@ -234,4 +234,4 @@ const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress:
   );
 };
 
- 
+

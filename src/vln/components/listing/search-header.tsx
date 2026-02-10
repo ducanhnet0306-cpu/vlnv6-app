@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, Modal, Pressable } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Modal } from 'react-native';
 import { SafeModal } from '@/components/ui/safe-modal';
 import { Icon } from '../ui/icon';
 import { useFilterStore } from '@/store/use-filter-store';
 import { recentSearches } from '@/lib/data/mock-data';
+import { useShallow } from 'zustand/react/shallow';
 
 interface SearchHeaderProps {
   onSearch?: (keyword: string) => void;
@@ -14,7 +15,12 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
   onSearch,
   placeholder = "Nhập tên công việc, công ty..."
 }) => {
-  const { searchKeyword, searchModalVisible, setSearchKeyword, setSearchModalVisible } = useFilterStore();
+  const { searchKeyword, searchModalVisible, setSearchKeyword, setSearchModalVisible } = useFilterStore(useShallow((state) => ({
+    searchKeyword: state.searchKeyword,
+    searchModalVisible: state.searchModalVisible,
+    setSearchKeyword: state.setSearchKeyword,
+    setSearchModalVisible: state.setSearchModalVisible,
+  })));
 
   const handleSearch = (keyword: string) => {
     setSearchKeyword(keyword);

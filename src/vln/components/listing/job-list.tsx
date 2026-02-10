@@ -19,14 +19,25 @@ import { Icon } from '../ui/icon';
 import { FILTER_ID_SORT } from '@/constants/filter';
 import { LISTING_FEED_PARAMS, PAGINATION, SITE_ID, TOP_ADS_CATEGORY_ID, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import { buildJobTypeNameMap, mapJobItemToCardProduct } from '@/lib/utils/job-list';
-  
+import { useShallow } from 'zustand/react/shallow';
+
 interface SortDropdownProps {
   value: string;
   onChange: (value: string) => void;
 }
 
+interface JobListItemProps {
+  item: JobItem | JobListItemDto;
+  index: number;
+  jobTypeNameById: Map<number, string>;
+  onPress: (job: CardProductType, index: number) => void;
+}
+
 const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) => {
-  const { sortDropdownOpen, setSortDropdownOpen } = useCommonStore();
+  const { sortDropdownOpen, setSortDropdownOpen } = useCommonStore(useShallow((state) => ({
+    sortDropdownOpen: state.sortDropdownOpen,
+    setSortDropdownOpen: state.setSortDropdownOpen,
+  })));
   const { data: filterConfigData } = useGetJobFilterConfig();
 
   const configRoot = (filterConfigData as any)?.filters
@@ -89,7 +100,22 @@ const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) => {
   );
 };
 
-export default function JobList({ params }: { params: GetJobsParams }) {
+const JobListItem = React.memo(({ item, index, jobTypeNameById, onPress }: JobListItemProps) => {
+  const jobCard = useMemo(() => mapJobItemToCardProduct(item, jobTypeNameById), [item, jobTypeNameById]);
+
+  const handlePress = useCallback(() => {
+    onPress(jobCard, index);
+  }, [jobCard, index, onPress]);
+
+  return (
+    <CardProduct
+      jobCard={jobCard}
+      onCardPress={handlePress}
+    />
+  );
+});
+
+export default function JobList({ params: baseParams }: { params: GetJobsParams }) {
   const router = useRouter();
   const {
     sortBy,
@@ -99,7 +125,15 @@ export default function JobList({ params }: { params: GetJobsParams }) {
     salaryMinInput,
     salaryMaxInput,
     location,
-  } = useFilterStore();
+  } = useFilterStore(useShallow((state) => ({
+    sortBy: state.sortBy,
+    setSortBy: state.setSortBy,
+    buildJobListParams: state.buildJobListParams,
+    appliedFilters: state.appliedFilters,
+    salaryMinInput: state.salaryMinInput,
+    salaryMaxInput: state.salaryMaxInput,
+    location: state.location,
+  })));
 
   const isDefault = sortBy === '0';
   const isLatest = sortBy === '1';
@@ -110,7 +144,7 @@ export default function JobList({ params }: { params: GetJobsParams }) {
   const { data: filterConfigData } = useGetJobFilterConfig();
   const { data: filtersData } = useGetJobFilters();
   const { filterParams, hasFilterParams } = buildJobListParams(
-    params,
+    baseParams,
     filterConfigData,
     filtersData,
     {
@@ -123,54 +157,60 @@ export default function JobList({ params }: { params: GetJobsParams }) {
 
   const shouldUseFilteredListing = hasFilterParams && isDefault;
 
-  const feedPagingParams = LISTING_FEED_PARAMS;
-  const listingPagingParams = {
+  const feedPagingDefaults = LISTING_FEED_PARAMS;
+
+  const listingPagingDefaults = {
     limit: PAGINATION.LISTING_FEED_LIMIT,
     offset: PAGINATION.LISTING_FEED_OFFSET,
   };
 
-  const listingParams = {
+  const listingQueryParams = {
     ...filterParams,
-    ...listingPagingParams,
+    ...listingPagingDefaults,
   };
+
   const defaultCategoryFilter = {
     category_id: DEFAULT_CATEGORY_ID,
     subcategory_id: DEFAULT_SUBCATEGORY_ID,
   };
-  const latestParams = hasFilterParams
-    ? { ...filterParams, ...feedPagingParams }
-    : { ...defaultCategoryFilter, ...feedPagingParams };
-  const enterpriseParams = hasFilterParams
-    ? { ...filterParams, ...feedPagingParams }
-    : { ...defaultCategoryFilter, ...feedPagingParams };
 
-  const jobsQuery = useInfiniteJobs(listingParams, isDefault || shouldUseFilteredListing);
-  const latestQuery = useInfiniteLatestJobs(latestParams, isLatest);
-  const enterpriseQuery = useInfiniteEnterpriseJobs(enterpriseParams, isEnterprise);
-  const topAdsQuery = useInfiniteTopAdsJobs(
-    { site_id: SITE_ID, category_id: TOP_ADS_CATEGORY_ID, page_type: 'home', ...feedPagingParams },
+  const latestParams = hasFilterParams
+    ? { ...filterParams, ...feedPagingDefaults }
+    : { ...defaultCategoryFilter, ...feedPagingDefaults };
+
+  const enterpriseParams = hasFilterParams
+    ? { ...filterParams, ...feedPagingDefaults }
+    : { ...defaultCategoryFilter, ...feedPagingDefaults };
+
+  const defaultJobsQuery = useInfiniteJobs(listingQueryParams, isDefault || shouldUseFilteredListing);
+  const latestJobsQuery = useInfiniteLatestJobs(latestParams, isLatest);
+  const enterpriseJobsQuery = useInfiniteEnterpriseJobs(enterpriseParams, isEnterprise);
+  const topAdsJobsQuery = useInfiniteTopAdsJobs(
+    { site_id: SITE_ID, category_id: TOP_ADS_CATEGORY_ID, page_type: 'home', ...feedPagingDefaults },
     isTopAds
   );
-  const { setJobs } = useJobStore();
+  const { setJobs } = useJobStore(useShallow((state) => ({
+    setJobs: state.setJobs,
+  })));
 
   const jobTypeNameById = useMemo(() => buildJobTypeNameMap(filtersData), [filtersData]);
 
-  const activeQuery = isLatest
-    ? latestQuery
+  const activeJobsQuery = isLatest
+    ? latestJobsQuery
     : isEnterprise
-      ? enterpriseQuery
+      ? enterpriseJobsQuery
       : isTopAds
-        ? topAdsQuery
-        : jobsQuery;
+        ? topAdsJobsQuery
+        : defaultJobsQuery;
 
-  const activeItems = useMemo(() => {
-    const pages = (activeQuery.data?.pages ?? []) as Array<{ items?: Array<JobItem | JobListItemDto> } | null>;
+  const activeJobs = useMemo(() => {
+    const pages = (activeJobsQuery.data?.pages ?? []) as Array<{ items?: Array<JobItem | JobListItemDto> } | null>;
     return pages.flatMap((page) => page?.items || []);
-  }, [activeQuery.data]);
+  }, [activeJobsQuery.data]);
 
-  const isActiveLoading = activeQuery.isLoading || (activeQuery.isFetching && activeItems.length === 0);
+  const isJobsLoading = activeJobsQuery.isLoading || (activeJobsQuery.isFetching && activeJobs.length === 0);
 
-  const filteredItems = activeItems.filter((item) => {
+  const filteredJobs = activeJobs.filter((item) => {
     if (filterParams.city_id && 'city_id' in item && item.city_id !== filterParams.city_id) return false;
     if (filterParams.district_id && 'district_id' in item && item.district_id !== filterParams.district_id) return false;
     if (filterParams.job_type && 'job_types' in item && !item.job_types?.includes(filterParams.job_type)) return false;
@@ -185,42 +225,40 @@ export default function JobList({ params }: { params: GetJobsParams }) {
     return true;
   });
 
-
-  const sortedItems = useMemo(() => {
-    if (!isSalaryDesc) return filteredItems;
-    return [...filteredItems].sort((a, b) => {
+  const sortedJobs = useMemo(() => {
+    if (!isSalaryDesc) return filteredJobs;
+    return [...filteredJobs].sort((a, b) => {
       const aPrice = 'price' in a ? a.price || 0 : 0;
       const bPrice = 'price' in b ? b.price || 0 : 0;
       return bPrice - aPrice;
     });
-  }, [filteredItems, isSalaryDesc]);
+  }, [filteredJobs, isSalaryDesc]);
 
-  const goDetail = useCallback((job: CardProductType, index: number) => {
-    setJobs(sortedItems);
+  const navigateToJobDetail = useCallback((job: CardProductType, index: number) => {
+    setJobs(sortedJobs);
     const paths = job.url.split('/');
     router.push({
       pathname: '/jobs/[jobtype]/[detail]',
       params: { jobtype: paths[1], detail: paths[2], id: job.id, offset: index }
     });
-  }, [router, setJobs, sortedItems]);
+  }, [router, setJobs, sortedJobs]);
 
   const handleEndReached = useCallback(() => {
-    if (activeQuery.hasNextPage && !activeQuery.isFetchingNextPage) {
-      activeQuery.fetchNextPage();
+    if (activeJobsQuery.hasNextPage && !activeJobsQuery.isFetchingNextPage) {
+      activeJobsQuery.fetchNextPage();
     }
-  }, [activeQuery]);
+  }, [activeJobsQuery]);
 
-  const renderItem = useCallback(({ item, index }: { item: JobItem | JobListItemDto; index: number }) => {
-    const cardItem = mapJobItemToCardProduct(item, jobTypeNameById);
-    return (
-      <CardProduct
-        item={cardItem}
-        onApply={() => goDetail(cardItem, index)}
-      />
-    );
-  }, [jobTypeNameById, goDetail]);
+  const renderItem = useCallback(({ item, index }: { item: JobItem | JobListItemDto; index: number }) => (
+    <JobListItem
+      item={item}
+      index={index}
+      jobTypeNameById={jobTypeNameById}
+      onPress={navigateToJobDetail}
+    />
+  ), [jobTypeNameById, navigateToJobDetail]);
 
-  if (isActiveLoading) {
+  if (isJobsLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-white">
         <ActivityIndicator size="large" color="#084ab9" />
@@ -234,15 +272,19 @@ export default function JobList({ params }: { params: GetJobsParams }) {
 
       {/* Job Cards List */}
       <FlatList
-        data={sortedItems}
-        keyExtractor={(item) => item.id.toString()}
+        data={sortedJobs}
+        keyExtractor={(item, index) => `${item.id}-${index}`}
         renderItem={renderItem}
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.4}
         showsVerticalScrollIndicator={false}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        windowSize={5}
+        updateCellsBatchingPeriod={16}
+        removeClippedSubviews
         contentContainerStyle={styles.container}
         ListHeaderComponentStyle={styles.header}
-        removeClippedSubviews={false}
         ListHeaderComponent={
           <View className=" bg-white flex-row items-center justify-end">
             <SortDropdown value={sortBy} onChange={setSortBy} />
@@ -264,7 +306,7 @@ export default function JobList({ params }: { params: GetJobsParams }) {
           ) : null
         }
         ListFooterComponent={
-          activeQuery.isFetchingNextPage ? (
+          activeJobsQuery.isFetchingNextPage ? (
             <View className="py-4 items-center">
               <ActivityIndicator size="small" color="#084ab9" />
             </View>

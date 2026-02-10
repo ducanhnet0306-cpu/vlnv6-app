@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, ScrollView, TextInput, Pressable } from 'react-native';
+import React, { useMemo, useState, useDeferredValue } from 'react';
+import { View, Text, TouchableOpacity, Modal, TextInput, Pressable, FlatList } from 'react-native';
 import { SafeModal } from '@/components/ui/safe-modal';
 import { Icon } from '../ui/icon';
 
@@ -13,7 +13,7 @@ interface SelectionModalProps {
     searchPlaceholder?: string;
 }
 
-export const SelectionModal: React.FC<SelectionModalProps> = ({
+const SelectionModalComponent: React.FC<SelectionModalProps> = ({
     visible,
     onClose,
     title,
@@ -23,12 +23,14 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
     searchPlaceholder = 'Tìm kiếm'
 }) => {
     const [searchQuery, setSearchQuery] = useState('');
+    const deferredQuery = useDeferredValue(searchQuery);
 
-    const filteredItems = items.filter(item =>
-        item.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const filteredOptions = useMemo(() => {
+        const needle = deferredQuery.toLowerCase();
+        return items.filter((item) => item.toLowerCase().includes(needle));
+    }, [items, deferredQuery]);
 
-    const handleSelect = (item: string) => {
+    const handleSelectItem = (item: string) => {
         onSelect(item);
         onClose();
     };
@@ -68,14 +70,21 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
                     </View>
 
                     {/* Items List */}
-                    <ScrollView className="flex-1">
-                        {filteredItems.map((item, index) => {
+                    <FlatList
+                        data={filteredOptions}
+                        keyExtractor={(item, index) => `${item}-${index}`}
+                        keyboardShouldPersistTaps="handled"
+                        initialNumToRender={20}
+                        maxToRenderPerBatch={20}
+                        windowSize={5}
+                        updateCellsBatchingPeriod={16}
+                        removeClippedSubviews
+                        renderItem={({ item }) => {
                             const isSelected = item === selectedItem;
                             return (
                                 <TouchableOpacity
-                                    key={`${item}-${index}`}
                                     className="flex-row items-center justify-between px-4 py-3 border-b border-[#e3e3e5]"
-                                    onPress={() => handleSelect(item)}
+                                    onPress={() => handleSelectItem(item)}
                                 >
                                     <Text className={`text-[14px] ${isSelected ? 'text-[#084ab9] font-semibold' : 'text-[#212325]'}`}>
                                         {item}
@@ -85,10 +94,12 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
                                     )}
                                 </TouchableOpacity>
                             );
-                        })}
-                    </ScrollView>
+                        }}
+                    />
                 </SafeModal>
             </View>
         </Modal>
     );
 };
+
+export const SelectionModal = React.memo(SelectionModalComponent);

@@ -10,7 +10,6 @@ import { HeartIcon } from '@/components/icons/heart-icon';
 import { CVIcon } from '@/components/icons/cv-icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-
 export default function JobseekerTabLayout() {
   const { t } = useTranslation('common');
   const router = useRouter();
@@ -81,5 +80,5 @@ export default function JobseekerTabLayout() {
 }
 
 const headerStyle = {
-  backgroundColor: colors.brand
+  backgroundColor: colors.brand,
 };

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, TouchableOpacity, Modal, ScrollView, TextInput, Pressable } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, TextInput, Pressable, FlatList } from 'react-native';
 import { SafeModal } from '@/components/ui/safe-modal';
 import { Icon } from '../ui/icon';
 import {
@@ -7,9 +7,9 @@ import {
     formatNumberWithSeparator,
     getSalarySummaryText,
     SalaryRangeOption,
-    toMillionLabel,
 } from '@/lib/utils/salary';
 import { useFilterStore } from '@/store/use-filter-store';
+import { useShallow } from 'zustand/react/shallow';
 
 interface SalarySelectionModalProps {
     visible: boolean;
@@ -19,7 +19,7 @@ interface SalarySelectionModalProps {
     ranges?: SalaryRangeOption[];
 }
 
-export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
+const SalarySelectionModalComponent: React.FC<SalarySelectionModalProps> = ({
     visible,
     onClose,
     selectedSalary,
@@ -35,7 +35,16 @@ export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
         setSalarySelectedRange,
         setSelectedSalary,
         resetSalary,
-    } = useFilterStore();
+    } = useFilterStore(useShallow((state) => ({
+        salaryMinInput: state.salaryMinInput,
+        salaryMaxInput: state.salaryMaxInput,
+        salarySelectedRange: state.salarySelectedRange,
+        setSalaryMinInput: state.setSalaryMinInput,
+        setSalaryMaxInput: state.setSalaryMaxInput,
+        setSalarySelectedRange: state.setSalarySelectedRange,
+        setSelectedSalary: state.setSelectedSalary,
+        resetSalary: state.resetSalary,
+    })));
 
     useEffect(() => {
         if (selectedSalary) {
@@ -43,7 +52,7 @@ export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
         }
     }, [selectedSalary, setSalarySelectedRange]);
 
-    const rangeOptions = ranges && ranges.length > 0 ? ranges : [];
+    const salaryRangeOptions = ranges && ranges.length > 0 ? ranges : [];
 
     const handleRangeSelect = (range: SalaryRangeOption) => {
         setSalarySelectedRange(range.label);
@@ -85,10 +94,10 @@ export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
     };
 
     const getSummaryText = () => {
-        return getSalarySummaryText(salarySelectedRange, rangeOptions, salaryMinInput, salaryMaxInput);
+        return getSalarySummaryText(salarySelectedRange, salaryRangeOptions, salaryMinInput, salaryMaxInput);
     };
 
-    const selectedCount = salarySelectedRange ? 1 : 0;
+    const selectedRangeCount = salarySelectedRange ? 1 : 0;
 
     return (
         <Modal
@@ -123,72 +132,110 @@ export const SalarySelectionModal: React.FC<SalarySelectionModalProps> = ({
                                 onPress={handleApply}
                             >
                                 <Text className="text-[14px] font-semibold text-white">
-                                    Áp dụng {selectedCount > 0 && `(${selectedCount})`}
+                                    Áp dụng {selectedRangeCount > 0 && `(${selectedRangeCount})`}
                                 </Text>
                             </TouchableOpacity>
                         </View>
                     )}
                 >
                     {/* Nội dung */}
-                    <ScrollView className="flex-1 px-4 py-4">
-                        {/* Input */}
-                        <View className="flex-row gap-3 mb-2">
-                            <View className="flex-1">
-                                <Text className="text-[12px] text-[#64646d] mb-2">Lương tối thiểu</Text>
-                                <TextInput
-                                    className="px-3 py-2 border border-[#e3e3e5] rounded-lg text-[14px]"
-                                    placeholder="3.000.000"
-                                    keyboardType="numeric"
-                                    value={salaryMinInput}
-                                    onChangeText={handleMinSalaryChange}
-                                />
+                    {salaryRangeOptions.length === 0 ? (
+                        <View className="flex-1 px-4 py-4">
+                            <View className="flex-row gap-3 mb-2">
+                                <View className="flex-1">
+                                    <Text className="text-[12px] text-[#64646d] mb-2">Lương tối thiểu</Text>
+                                    <TextInput
+                                        className="px-3 py-2 border border-[#e3e3e5] rounded-lg text-[14px]"
+                                        placeholder="3.000.000"
+                                        keyboardType="numeric"
+                                        value={salaryMinInput}
+                                        onChangeText={handleMinSalaryChange}
+                                    />
+                                </View>
+                                <View className="flex-1">
+                                    <Text className="text-[12px] text-[#64646d] mb-2">Lương tối đa</Text>
+                                    <TextInput
+                                        className="px-3 py-2 border border-[#e3e3e5] rounded-lg text-[14px]"
+                                        placeholder="5.000.000"
+                                        keyboardType="numeric"
+                                        value={salaryMaxInput}
+                                        onChangeText={handleMaxSalaryChange}
+                                    />
+                                </View>
                             </View>
-                            <View className="flex-1">
-                                <Text className="text-[12px] text-[#64646d] mb-2">Lương tối đa</Text>
-                                <TextInput
-                                    className="px-3 py-2 border border-[#e3e3e5] rounded-lg text-[14px]"
-                                    placeholder="5.000.000"
-                                    keyboardType="numeric"
-                                    value={salaryMaxInput}
-                                    onChangeText={handleMaxSalaryChange}
-                                />
-                            </View>
-                        </View>
 
-                        {/* Summary line */}
-                        {getSummaryText() && (
-                            <Text className="text-[12px] text-[#64646d] mb-2">
-                                {getSummaryText()}
-                            </Text>
-                        )}
-
-                        {/* Radio selection */}
-                        <View>
-                            {rangeOptions.length === 0 ? (
-                                <Text className="text-[12px] text-[#64646d]">Chua co du lieu muc luong.</Text>
-                            ) : (
-                                rangeOptions.map((range, index) => (
-                                    <TouchableOpacity
-                                        key={`${range.label}-${index}`}
-                                        className="flex-row items-center py-3"
-                                        onPress={() => handleRangeSelect(range)}
-                                    >
-                                        <View className={`w-5 h-5 rounded-full border-2 mr-3 items-center justify-center ${salarySelectedRange === range.label ? 'border-[#084ab9]' : 'border-[#e3e3e5]'
-                                            }`}>
-                                            {salarySelectedRange === range.label && (
-                                                <View className="w-3 h-3 rounded-full bg-[#084ab9]" />
-                                            )}
-                                        </View>
-                                        <Text className="text-[14px] text-[#212325]">
-                                            {range.label}
-                                        </Text>
-                                    </TouchableOpacity>
-                                ))
+                            {getSummaryText() && (
+                                <Text className="text-[12px] text-[#64646d] mb-2">
+                                    {getSummaryText()}
+                                </Text>
                             )}
+
+                            <Text className="text-[12px] text-[#64646d]">Chưa có dữ liệu mức lương.</Text>
                         </View>
-                    </ScrollView>
+                    ) : (
+                        <FlatList
+                            data={salaryRangeOptions}
+                            keyExtractor={(range, index) => `${range.label}-${index}`}
+                            keyboardShouldPersistTaps="handled"
+                            initialNumToRender={20}
+                            maxToRenderPerBatch={20}
+                            windowSize={5}
+                            updateCellsBatchingPeriod={16}
+                            removeClippedSubviews
+                            ListHeaderComponent={
+                                <View className="px-4 py-4">
+                                    <View className="flex-row gap-3 mb-2">
+                                        <View className="flex-1">
+                                            <Text className="text-[12px] text-[#64646d] mb-2">Lương tối thiểu</Text>
+                                            <TextInput
+                                                className="px-3 py-2 border border-[#e3e3e5] rounded-lg text-[14px]"
+                                                placeholder="3.000.000"
+                                                keyboardType="numeric"
+                                                value={salaryMinInput}
+                                                onChangeText={handleMinSalaryChange}
+                                            />
+                                        </View>
+                                        <View className="flex-1">
+                                            <Text className="text-[12px] text-[#64646d] mb-2">Lương tối đa</Text>
+                                            <TextInput
+                                                className="px-3 py-2 border border-[#e3e3e5] rounded-lg text-[14px]"
+                                                placeholder="5.000.000"
+                                                keyboardType="numeric"
+                                                value={salaryMaxInput}
+                                                onChangeText={handleMaxSalaryChange}
+                                            />
+                                        </View>
+                                    </View>
+
+                                    {getSummaryText() && (
+                                        <Text className="text-[12px] text-[#64646d] mb-2">
+                                            {getSummaryText()}
+                                        </Text>
+                                    )}
+                                </View>
+                            }
+                            renderItem={({ item }) => (
+                                <TouchableOpacity
+                                    className="flex-row items-center px-4 py-3"
+                                    onPress={() => handleRangeSelect(item)}
+                                >
+                                    <View className={`w-5 h-5 rounded-full border-2 mr-3 items-center justify-center ${salarySelectedRange === item.label ? 'border-[#084ab9]' : 'border-[#e3e3e5]'
+                                        }`}>
+                                        {salarySelectedRange === item.label && (
+                                            <View className="w-3 h-3 rounded-full bg-[#084ab9]" />
+                                        )}
+                                    </View>
+                                    <Text className="text-[14px] text-[#212325]">
+                                        {item.label}
+                                    </Text>
+                                </TouchableOpacity>
+                            )}
+                        />
+                    )}
                 </SafeModal>
             </View>
         </Modal>
     );
 };
+
+export const SalarySelectionModal = React.memo(SalarySelectionModalComponent);

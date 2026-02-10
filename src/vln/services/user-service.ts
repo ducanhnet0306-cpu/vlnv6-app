@@ -1,11 +1,6 @@
 import { DeviceInfo } from '@/lib/utils/device-info';
 import { publicIdentity, publicListing } from '@/services/fetch-base';
 
-const publicGet = async <T>(url: string) => {
-  const resp = await publicIdentity().get(url);
-  return resp.success ? (resp.data as T) : null;
-}
-
 export const userService = {
   registerDevice: async <T>(deviceInfo: DeviceInfo) => {
     const resp = await publicIdentity().post('/v1/devices', deviceInfo);

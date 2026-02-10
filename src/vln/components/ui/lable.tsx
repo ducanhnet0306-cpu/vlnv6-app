@@ -1,24 +1,24 @@
 import { View, Text, StyleSheet } from 'react-native'
 import React from 'react'
 
-interface LableProps {
+interface LabelProps {
     icon: string;
     title: string;
     backgroundColor: string;
 }
 
-const Lable = (props: LableProps) => {
+const Label = (props: LabelProps) => {
     return (
-        <View style={[styles.lableContainer, { backgroundColor: props.backgroundColor }]}>
+        <View style={[styles.labelContainer, { backgroundColor: props.backgroundColor }]}>
             <Text>{props.title}</Text>
         </View>
     )
 }
 
-export default Lable
+export default Label
 
 const styles = StyleSheet.create({
-    lableContainer: {
+    labelContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         borderRadius: 20,

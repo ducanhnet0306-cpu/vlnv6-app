@@ -10,6 +10,7 @@ import { useCommonStore } from '@/store/use-comon-store';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
 import { useGetJobFilterConfig, useGetJobFilters } from '@/hooks/services/use-filter-service';
 import { FilterModalProps } from '@/types/filter-modal';
+import { useShallow } from 'zustand/react/shallow';
 import {
     FILTER_ID_CONTRACT_TYPE,
     FILTER_ID_EDUCATION,
@@ -30,7 +31,19 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
         setEducationLevel,
         setExperience,
         resetFilters,
-    } = useFilterStore();
+    } = useFilterStore(useShallow((state) => ({
+        selectedIndustry: state.selectedIndustry,
+        selectedSalary: state.selectedSalary,
+        selectedJobType: state.selectedJobType,
+        educationLevel: state.educationLevel,
+        experience: state.experience,
+        setSelectedIndustry: state.setSelectedIndustry,
+        setSelectedSalary: state.setSelectedSalary,
+        setSelectedJobType: state.setSelectedJobType,
+        setEducationLevel: state.setEducationLevel,
+        setExperience: state.setExperience,
+        resetFilters: state.resetFilters,
+    })));
 
     const {
         industryModalVisible,
@@ -39,7 +52,14 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
         setIndustryModalVisible,
         setSalaryModalVisible,
         setJobTypeModalVisible,
-    } = useCommonStore();
+    } = useCommonStore(useShallow((state) => ({
+        industryModalVisible: state.industryModalVisible,
+        salaryModalVisible: state.salaryModalVisible,
+        jobTypeModalVisible: state.jobTypeModalVisible,
+        setIndustryModalVisible: state.setIndustryModalVisible,
+        setSalaryModalVisible: state.setSalaryModalVisible,
+        setJobTypeModalVisible: state.setJobTypeModalVisible,
+    })));
 
     const { data: filtersData, isLoading } = useGetJobFilters();
     const { data: filterConfigData, isLoading: isConfigLoading } = useGetJobFilterConfig();
@@ -272,32 +292,38 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
                     )}
                 </ScrollView>
 
-                <SelectionModal
-                    visible={industryModalVisible}
-                    onClose={() => setIndustryModalVisible(false)}
-                    title="Ngành nghề"
-                    items={industries}
-                    selectedItem={selectedIndustry}
-                    onSelect={setSelectedIndustry}
-                    searchPlaceholder="Tìm Ngành nghề"
-                />
+                {industryModalVisible ? (
+                    <SelectionModal
+                        visible={industryModalVisible}
+                        onClose={() => setIndustryModalVisible(false)}
+                        title="Ngành nghề"
+                        items={industries}
+                        selectedItem={selectedIndustry}
+                        onSelect={setSelectedIndustry}
+                        searchPlaceholder="Tìm Ngành nghề"
+                    />
+                ) : null}
 
-                <SalarySelectionModal
-                    visible={salaryModalVisible}
-                    onClose={() => setSalaryModalVisible(false)}
-                    selectedSalary={selectedSalary}
-                    onApply={setSelectedSalary}
-                    ranges={salaryRanges}
-                />
+                {salaryModalVisible ? (
+                    <SalarySelectionModal
+                        visible={salaryModalVisible}
+                        onClose={() => setSalaryModalVisible(false)}
+                        selectedSalary={selectedSalary}
+                        onApply={setSelectedSalary}
+                        ranges={salaryRanges}
+                    />
+                ) : null}
 
-                <RadioSelectionModal
-                    visible={jobTypeModalVisible}
-                    onClose={() => setJobTypeModalVisible(false)}
-                    title="Loại hình công việc"
-                    items={jobTypes}
-                    selectedItem={selectedJobType}
-                    onApply={setSelectedJobType}
-                />
+                {jobTypeModalVisible ? (
+                    <RadioSelectionModal
+                        visible={jobTypeModalVisible}
+                        onClose={() => setJobTypeModalVisible(false)}
+                        title="Loại hình công việc"
+                        items={jobTypes}
+                        selectedItem={selectedJobType}
+                        onApply={setSelectedJobType}
+                    />
+                ) : null}
             </SafeModal>
         </Modal>
     );

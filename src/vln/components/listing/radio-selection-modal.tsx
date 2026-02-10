@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, Modal, ScrollView, Pressable } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, Pressable, FlatList } from 'react-native';
 import { SafeModal } from '@/components/ui/safe-modal';
 import { Icon } from '../ui/icon';
 
@@ -12,7 +12,7 @@ interface RadioSelectionModalProps {
     onApply: (item: string | null) => void;
 }
 
-export const RadioSelectionModal: React.FC<RadioSelectionModalProps> = ({
+const RadioSelectionModalComponent: React.FC<RadioSelectionModalProps> = ({
     visible,
     onClose,
     title,
@@ -20,18 +20,18 @@ export const RadioSelectionModal: React.FC<RadioSelectionModalProps> = ({
     selectedItem,
     onApply
 }) => {
-    const [current, setCurrent] = useState<string | null>(null);
+    const [selectedValue, setSelectedValue] = useState<string | null>(null);
 
     useEffect(() => {
-        setCurrent(selectedItem ?? null);
+        setSelectedValue(selectedItem ?? null);
     }, [selectedItem, visible]);
 
     const handleReset = () => {
-        setCurrent(null);
+        setSelectedValue(null);
     };
 
     const handleApply = () => {
-        onApply(current);
+        onApply(selectedValue);
         onClose();
     };
 
@@ -68,21 +68,29 @@ export const RadioSelectionModal: React.FC<RadioSelectionModalProps> = ({
                                 onPress={handleApply}
                             >
                                 <Text className="text-[14px] font-semibold text-white">
-                                    Áp dụng {current ? '(1)' : ''}
+                                    Áp dụng {selectedValue ? '(1)' : ''}
                                 </Text>
                             </TouchableOpacity>
                         </View>
                     )}
                 >
                     {/* Content */}
-                    <ScrollView className="flex-1 px-4 py-4">
-                        {items.map((item, index) => {
-                            const isSelected = current === item;
+                    <FlatList
+                        data={items}
+                        keyExtractor={(item, index) => `${item}-${index}`}
+                        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 16 }}
+                        keyboardShouldPersistTaps="handled"
+                        initialNumToRender={20}
+                        maxToRenderPerBatch={20}
+                        windowSize={5}
+                        updateCellsBatchingPeriod={16}
+                        removeClippedSubviews
+                        renderItem={({ item }) => {
+                            const isSelected = selectedValue === item;
                             return (
                                 <TouchableOpacity
-                                    key={`${item}-${index}`}
                                     className="flex-row items-center py-3"
-                                    onPress={() => setCurrent(item)}
+                                    onPress={() => setSelectedValue(item)}
                                 >
                                     <View className={`w-5 h-5 rounded-full border-2 mr-3 items-center justify-center ${isSelected ? 'border-[#084ab9]' : 'border-[#e3e3e5]'
                                         }`}>
@@ -93,10 +101,12 @@ export const RadioSelectionModal: React.FC<RadioSelectionModalProps> = ({
                                     <Text className="text-[14px] text-[#212325]">{item}</Text>
                                 </TouchableOpacity>
                             );
-                        })}
-                    </ScrollView>
+                        }}
+                    />
                 </SafeModal>
             </View>
         </Modal>
     );
 };
+
+export const RadioSelectionModal = React.memo(RadioSelectionModalComponent);

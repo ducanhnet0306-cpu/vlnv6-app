@@ -13,6 +13,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { AuthGuard } from '@/components/auth-guard';
 import { createQueryClient } from '@/lib/utils/create-query-client';
 import { useAuthStore } from '@/store/use-auth-store';
+import { useShallow } from 'zustand/react/shallow';
 import { Header } from '@/components/layout/header';
 import { getDeviceInfo } from '@/lib/utils/device-info';
 import useAppUpdate from '@/hooks/use-app-update';
@@ -68,8 +69,10 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
   const [queryClient] = React.useState(createQueryClient);
-  const initialize = useAuthStore(state => state.initialize);
-  const user = useAuthStore(state => state.user);
+  const { initialize, user } = useAuthStore(useShallow((state) => ({
+    initialize: state.initialize,
+    user: state.user,
+  })));
 
   useEffect(() => {
     initialize();

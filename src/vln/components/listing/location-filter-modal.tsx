@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { View, Text, TouchableOpacity, Modal, ScrollView, Pressable, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, ActivityIndicator } from 'react-native';
 import { SafeModal } from '@/components/ui/safe-modal';
 import { Icon } from '../ui/icon';
 import { SelectionModal } from './selection-modal';
@@ -7,6 +7,7 @@ import { useFilterStore } from '@/store/use-filter-store';
 import { useCommonStore } from '@/store/use-comon-store';
 import { useGetLocations } from '@/hooks/services/use-location-service';
 import { getLocationIdByName } from '@/lib/utils/location';
+import { useShallow } from 'zustand/react/shallow';
 
 interface LocationFilterModalProps {
   visible: boolean;
@@ -25,52 +26,63 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
     setAvailableDistricts,
     setLocationSelection,
     resetLocation,
-  } = useFilterStore();
+  } = useFilterStore(useShallow((state) => ({
+    location: state.location,
+    availableDistricts: state.availableDistricts,
+    setAvailableDistricts: state.setAvailableDistricts,
+    setLocationSelection: state.setLocationSelection,
+    resetLocation: state.resetLocation,
+  })));
 
   const {
     provinceModalVisible,
     districtModalVisible,
     setProvinceModalVisible,
     setDistrictModalVisible,
-  } = useCommonStore();
+  } = useCommonStore(useShallow((state) => ({
+    provinceModalVisible: state.provinceModalVisible,
+    districtModalVisible: state.districtModalVisible,
+    setProvinceModalVisible: state.setProvinceModalVisible,
+    setDistrictModalVisible: state.setDistrictModalVisible,
+  })));
 
   // Lấy dữ liệu từ hook custom
-  const { data: locationsData, isLoading } = useGetLocations();
+  const { data: locationsById, isLoading } = useGetLocations();
 
   // Xử lý dữ liệu để lấy danh sách tỉnh/thành và quận/huyện
   const { provinces, districtsByProvince } = useMemo(() => {
-    if (!locationsData) {
+    if (!locationsById) {
       return { provinces: ['Toàn quốc'], districtsByProvince: {} };
     }
 
-    const provincesArray: string[] = [];
-    const districtsMap: { [key: string]: string[] } = {};
+    const provinceNames: string[] = [];
+    const districtNamesByProvince: { [key: string]: string[] } = {};
 
     // Duyệt qua tất cả location để phân loại lấy tỉnh
-    Object.values(locationsData).forEach((location) => {
+    Object.values(locationsById).forEach((location) => {
       if (location.parent === 0) {
         // Đây là tỉnh/thành
-        provincesArray.push(location.name);
+        provinceNames.push(location.name);
 
         // lấy danh sách quận/huyện thuộc tỉnh/thành này
         if (location.childs && location.childs.length > 0) {
           const districts = location.childs
-            .map((childId) => locationsData[childId.toString()]?.name)
+            .map((childId) => locationsById[childId.toString()]?.name)
             .filter((name): name is string => !!name);
-          districtsMap[location.name] = districts;
+          districtNamesByProvince[location.name] = districts;
         } else {
-          districtsMap[location.name] = [];
+          districtNamesByProvince[location.name] = [];
         }
       }
     });
 
     // Đảm bảo "Toàn quốc" luôn ở đầu và không bị duplicate
-    const filteredProvinces = provincesArray.filter(p => p !== 'Toàn quốc');
+    const filteredProvinces = provinceNames.filter(p => p !== 'Toàn quốc');
     return {
       provinces: ['Toàn quốc', ...filteredProvinces],
-      districtsByProvince: districtsMap
+      districtsByProvince: districtNamesByProvince
     };
-  }, [locationsData]);
+  }, [locationsById]);
 
 
   // Cập nhật danh sách quận/huyện khi tỉnh/thành thay đổi
@@ -88,7 +100,7 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
   }, [selectedProvinceName, setAvailableDistricts]);
 
   const handleProvinceSelect = (province: string) => {
-    const provinceId = province !== 'Toàn quốc' ? getLocationIdByName(province, locationsData) : null;
+    const provinceId = province !== 'Toàn quốc' ? getLocationIdByName(province, locationsById) : null;
     setLocationSelection({
       provinceName: province,
       provinceId,
@@ -210,7 +222,7 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
           items={selectedProvinceName && selectedProvinceName !== 'Toàn quốc' ? (districtsByProvince[selectedProvinceName] || []) : []}
           selectedItem={selectedDistrictName}
           onSelect={(district) => {
-            const districtId = getLocationIdByName(district, locationsData);
+            const districtId = getLocationIdByName(district, locationsById);
             setLocationSelection({
               provinceName: selectedProvinceName,
               provinceId: selectedProvinceId,

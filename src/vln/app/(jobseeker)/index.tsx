@@ -25,8 +25,8 @@ export default function JobSeekerHomeScreen() {
   const headerTopYRef = useRef(0);
   const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const router = useRouter();
-  const [keyword, setKeyword] = useState('');
-  
+  const [searchKeyword, setSearchKeyword] = useState('');
+
   // Location logic lifted for StickyHeader
   const { data: cities, isLoading: isCitiesLoading, error: citiesError } = useGetCitiesConfig();
   const [isLocationOpen, setIsLocationOpen] = useState(false);
@@ -43,14 +43,14 @@ export default function JobSeekerHomeScreen() {
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const scrollY = event.nativeEvent.contentOffset.y;
-    
+
     const isAboveHeader = scrollY <= headerThreshold;
     const stickyTrigger = searchButtonThreshold ?? industryThreshold ?? headerThreshold;
     const scrollToTopTrigger = scrollTopThreshold ?? 500;
     if (forceHideStickyHeader && isAboveHeader) {
       setForceHideStickyHeader(false);
     }
-    
+
     if (forceHideStickyHeader) {
       if (showStickyHeader) {
         setShowStickyHeader(false);
@@ -163,28 +163,28 @@ export default function JobSeekerHomeScreen() {
     const districtId = selectedDistrict?.id;
     const cityName = selectedCity?.name;
     const districtName = selectedDistrict?.name;
-    const params = new URLSearchParams();
-    params.set('jobtype', 'tat-ca-viec-lam');
-    if (keyword) params.set('keyword', keyword);
-    if (cityId) params.set('cityId', String(cityId));
-    if (cityName) params.set('cityName', cityName);
-    if (districtId) params.set('districtId', String(districtId));
-    if (districtName) params.set('districtName', districtName);
-    router.push(`/jobs/[jobtype]?${params.toString()}` as any);
+    const searchParams = new URLSearchParams();
+    searchParams.set('jobtype', 'tat-ca-viec-lam');
+    if (searchKeyword) searchParams.set('keyword', searchKeyword);
+    if (cityId) searchParams.set('cityId', String(cityId));
+    if (cityName) searchParams.set('cityName', cityName);
+    if (districtId) searchParams.set('districtId', String(districtId));
+    if (districtName) searchParams.set('districtName', districtName);
+    router.push(`/jobs/[jobtype]?${searchParams.toString()}` as any);
   };
 
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="light" />
-      
-      <StickyHeader 
-        visible={showStickyHeader && !forceHideStickyHeader} 
+
+      <StickyHeader
+        visible={showStickyHeader && !forceHideStickyHeader}
         locationName={locationName}
         onOpenLocation={openLocationModal}
       />
 
-      <ScrollView 
+      <ScrollView
         ref={scrollViewRef}
         className="flex-1 bg-[#F5F7FA]"
         showsVerticalScrollIndicator={false}
@@ -198,12 +198,12 @@ export default function JobSeekerHomeScreen() {
             setHeaderThreshold(Math.max(0, y + height - 8));
           }}
         >
-          <HomeHeader 
+          <HomeHeader
             // Pass location props down to keep sync
             locationName={locationName}
             onOpenLocation={openLocationModal}
-            keyword={keyword}
-            onKeywordChange={setKeyword}
+            keyword={searchKeyword}
+            onKeywordChange={setSearchKeyword}
             onSearch={handleSearch}
             onSearchButtonLayout={(event) => {
               const { y, height } = event.nativeEvent.layout;
@@ -215,7 +215,7 @@ export default function JobSeekerHomeScreen() {
             }}
           />
         </View>
-        <LatestJobs 
+        <LatestJobs
           onScrollTopAnchorLayout={(event) => {
             const { y } = event.nativeEvent.layout;
             setScrollTopThreshold(Math.max(0, y - 8));
@@ -230,7 +230,7 @@ export default function JobSeekerHomeScreen() {
               <Text className="text-white text-xs">Nhấn để quay về tin đầu tiên</Text>
             </View>
           )}
-          <TouchableOpacity 
+          <TouchableOpacity
             className="w-[36px] h-[36px] rounded-full bg-white items-center justify-center border border-[#E6E8EC] android:elevation-5"
             onPress={scrollToTop}
             activeOpacity={1}
@@ -240,7 +240,7 @@ export default function JobSeekerHomeScreen() {
         </View>
       )}
 
-      <LocationModal 
+      <LocationModal
         visible={isLocationOpen}
         onClose={closeLocationModal}
         showDistricts={showDistricts}

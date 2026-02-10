@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-nati
 import { Icon } from '../ui/icon';
 import { useCommonStore } from '@/store/use-comon-store';
 import { defaultSeoTags } from '@/lib/data/mock-data';
+import { useShallow } from 'zustand/react/shallow';
 
 interface SeoTag {
   id: string;
@@ -22,7 +23,10 @@ export const SeoTags: React.FC<SeoTagsProps> = ({
   onTagPress
 }) => {
   const scrollViewRef = useRef<ScrollView>(null);
-  const { seoTagsScrollPosition, setSeoTagsScrollPosition } = useCommonStore();
+  const { seoTagsScrollPosition, setSeoTagsScrollPosition } = useCommonStore(useShallow((state) => ({
+    seoTagsScrollPosition: state.seoTagsScrollPosition,
+    setSeoTagsScrollPosition: state.setSeoTagsScrollPosition,
+  })));
 
   const handleScrollLeft = () => {
     const newPosition = Math.max(0, seoTagsScrollPosition - 200);
@@ -50,7 +54,6 @@ export const SeoTags: React.FC<SeoTagsProps> = ({
         className="bg-white"
         contentContainerStyle={{ paddingHorizontal: 10, gap: 6 }}
         scrollEventThrottle={16}
-        style={styles.scrollView}
       >
         <View className="flex-row gap-2">
           {tags.map((tag) => (
@@ -98,8 +101,6 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     lineHeight: 23,
     letterSpacing: 0.038,
-  },
-  scrollView: {
   },
   scrollButton: {
     width: 32,

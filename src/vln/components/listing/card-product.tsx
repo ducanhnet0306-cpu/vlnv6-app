@@ -11,8 +11,8 @@ import { CardProductType } from '@/types/job-dto'
 import { getServiceCardDisplay, SERVICE_DISPLAY } from '@/constants/service-display'
 
 export interface CardProductProps {
-    item: CardProductType
-    onApply?: () => void
+    jobCard: CardProductType
+    onCardPress?: () => void
     onCallPress?: () => void
 }
 
@@ -43,28 +43,28 @@ function BenefitItem({ text }: { text: string }) {
 
 // Main component
 const CardProduct: React.FC<CardProductProps> = ({
-    item,
-    onApply,
+    jobCard,
+    onCardPress,
     onCallPress,
 }) => {
     const router = useRouter()
 
     // Handle card press - navigate to job detail
     const handleCardPress = () => {
-        if (onApply) {
-            onApply()
+        if (onCardPress) {
+            onCardPress()
         } else {
-            const paths = item.url.split('/')
+            const paths = jobCard.url.split('/')
             router.push({
                 pathname: '/jobs/[jobtype]/[detail]',
-                params: { jobtype: paths[1], detail: paths[2], id: item.id }
+                params: { jobtype: paths[1], detail: paths[2], id: jobCard.id }
             })
         }
     }
 
     // Handle call button click
     const handleCallPress = () => {
-        const dialNumber = item.phoneDial || item.phoneNumber.replace(/[^0-9+]/g, '')
+        const dialNumber = jobCard.phoneDial || jobCard.phoneNumber.replace(/[^0-9+]/g, '')
         if (onCallPress) {
             onCallPress()
         } else {
@@ -75,14 +75,14 @@ const CardProduct: React.FC<CardProductProps> = ({
     }
 
     // Format salary
-    const formattedSalary = item.priceDisplay
-        ? item.priceDisplay
-        : (item.salaryMin > 0 || item.salaryMax > 0)
-            ? `${item.salaryMin} - ${item.salaryMax} triệu/ tháng`
+    const formattedSalary = jobCard.priceDisplay
+        ? jobCard.priceDisplay
+        : (jobCard.salaryMin > 0 || jobCard.salaryMax > 0)
+            ? `${jobCard.salaryMin} - ${jobCard.salaryMax} triệu/ tháng`
             : 'Thỏa thuận'
 
-    const serviceDisplay = getServiceCardDisplay(item.serviceTypes)
-    const serviceTypes = item.serviceTypes || []
+    const serviceDisplay = getServiceCardDisplay(jobCard.serviceTypes)
+    const serviceTypes = jobCard.serviceTypes || []
     const hasHot = serviceTypes.includes(SERVICE_DISPLAY.HOT)
     const hasUrgent = serviceTypes.includes(SERVICE_DISPLAY.URGENT)
 
@@ -113,12 +113,12 @@ const CardProduct: React.FC<CardProductProps> = ({
                     <View className="w-[80px] h-[80px] bg-white border border-[#dadcdf] rounded-[4px] p-[4px] overflow-hidden flex-shrink-0">
                         <Image
                             source={
-                                !item.companyName || item.isCompany === false
+                                !jobCard.companyName || jobCard.isCompany === false
                                     ? require(`@/assets/images/default-logo-business.png`)
-                                    : typeof item.companyLogo === 'string' && item.companyLogo
-                                        ? { uri: item.companyLogo }
-                                        : typeof item.companyLogo === 'number'
-                                            ? item.companyLogo
+                                    : typeof jobCard.companyLogo === 'string' && jobCard.companyLogo
+                                        ? { uri: jobCard.companyLogo }
+                                        : typeof jobCard.companyLogo === 'number'
+                                            ? jobCard.companyLogo
                                             : require(`@/assets/images/default-logo-business.png`)
                             }
                             style={styles.imageLogo}
@@ -136,18 +136,18 @@ const CardProduct: React.FC<CardProductProps> = ({
 
                         {/* Job Title - 2 lines max */}
                         <Text numberOfLines={2} className="text-[16px] font-bold text-black flex-1" style={styles.lineHeightLarge}>
-                            {item.jobTitle}
+                            {jobCard.jobTitle}
                         </Text>
                     </View>
                 </View>
 
                 {/* Company Name */}
-                {item.companyName && item.isCompany !== false && (
+                {jobCard.companyName && jobCard.isCompany !== false && (
                     <View className="flex-row items-center gap-[4px] h-[20px]">
                         <Text className="text-[13px] font-bold text-[#ff641e]">Đối tác</Text>
                         <View className="h-[16px] w-[1px] bg-[#dadcdf]" />
                         <Text numberOfLines={1} className="flex-1 text-[13px] text-[#212325]" style={styles.lineHeightMedium}>
-                            {item.companyName}
+                            {jobCard.companyName}
                         </Text>
                     </View>
                 )}
@@ -161,15 +161,15 @@ const CardProduct: React.FC<CardProductProps> = ({
                 <View className="gap-[8px]">
                     {/* Category */}
                     <View className="flex-row items-center gap-[4px]">
-                        <NganhNgheIcon width={16} height={16} color="#64646d" />
-                        <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{item.jobCategory}</Text>
+                        <Icon name="BriefcaseBusiness" size={16} color="#64646d" />
+                        <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{jobCard.jobCategory}</Text>
                     </View>
 
                     {/* Location */}
                     <View className="flex-row items-center gap-[4px]">
                         <Icon name="MapPin" size={16} color="#64646d" />
                         <Text numberOfLines={1} className="flex-1 text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>
-                            {item.location}
+                            {jobCard.location}
                         </Text>
                     </View>
                 </View>
@@ -178,9 +178,9 @@ const CardProduct: React.FC<CardProductProps> = ({
                 <View className="h-[1px] bg-[#e3e3e5]" />
 
                 {/* Benefits */}
-                {item.benefits.length > 0 && (
+                {jobCard.benefits.length > 0 && (
                     <View className="gap-[4px]">
-                        {item.benefits.slice(0, 3).map((benefit, index) => (
+                        {jobCard.benefits.slice(0, 3).map((benefit, index) => (
                             <BenefitItem key={`benefit-${index}`} text={benefit} />
                         ))}
                     </View>
@@ -199,14 +199,14 @@ const CardProduct: React.FC<CardProductProps> = ({
                 </TouchableOpacity>
 
                 {/* Call Button */}
-                {!!item.phoneNumber && (
+                {!!jobCard.phoneNumber && (
                     <TouchableOpacity
                         className="flex-1 border border-[#084AB9] rounded-[8px] px-[12px] py-[5.5px] flex-row items-center justify-center gap-[8px]"
                         onPress={handleCallPress}
                         activeOpacity={0.8}
                     >
                         <Icon name="Phone" size={17} color="#084AB9" />
-                        <Text className="text-[14px] font-bold text-[#084AB9]" style={styles.lineHeightTiny}>{item.phoneNumber}</Text>
+                        <Text className="text-[14px] font-bold text-[#084AB9]" style={styles.lineHeightTiny}>{jobCard.phoneNumber}</Text>
                     </TouchableOpacity>
                 )}
             </View>
@@ -214,7 +214,7 @@ const CardProduct: React.FC<CardProductProps> = ({
             {/* Time Posted */}
             <View className="flex-row items-center justify-end gap-[4px]">
                 <Icon name="Clock" size={16} color="#64646d" />
-                <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{item.postedTime}</Text>
+                <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{jobCard.postedTime}</Text>
             </View>
         </TouchableOpacity>
     )
