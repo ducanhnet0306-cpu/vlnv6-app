@@ -22,6 +22,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
   const priceText = job?.price_display || 'Thương lượng';
   const updatedText = job?.publish_display || 'Đang cập nhật';
   const locationText = job?.location || job?.merge_address || 'Đang cập nhật';
+  const companyText = job?.job_company_name || 'Đang cập nhật';
 
   const images = useMemo(() => {
     if (!job?.images) return [];
@@ -61,6 +62,8 @@ export default function JobDetail({ jobId }: { jobId: string }) {
                 <IconButton name="X" size={16} color={'#808089'} onPress={() => router.back()} />
               </View>
             </View>
+
+            <Text className="text-[#64646D] text-base" numberOfLines={1}>{companyText}</Text>
 
             <Text className="text-[#dc3545] text-base font-bold">{priceText}</Text>
 
