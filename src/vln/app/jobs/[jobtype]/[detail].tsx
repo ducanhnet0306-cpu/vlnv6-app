@@ -17,11 +17,12 @@ const BOTTOM_GAP = 0;
 const CARD_HEIGHT = Math.max(0, PAGE_HEIGHT - TOP_GAP - BOTTOM_GAP);
 
 export default function JobDetailScreen() {
-  const { detail } = useLocalSearchParams();
+  const { detail, id } = useLocalSearchParams();
   const { jobs } = useJobStore();
   const router = useRouter();
 
   const currentJobId = getJobId(detail as string);
+  console.log('ID from params:', id);
 
   const initialIndex = useMemo(() => {
     if (!jobs?.length) return 0;

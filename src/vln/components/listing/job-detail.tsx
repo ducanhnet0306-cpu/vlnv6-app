@@ -19,28 +19,15 @@ export default function JobDetail({ jobId }: { jobId: string }) {
   const insets = useSafeAreaInsets();
   const source = useMemo(() => ({ html: job?.body || '' }), [job?.body]);
 
-  console.log('JobDetail render', { jobId, job });
-
-  const priceText = job?.price
-    ? `${job.price.toLocaleString('vi-VN')} VND / thang`
-    : 'Thuong luong';
-
-  const updatedText = job?.updated_at
-    ? new Date(job.updated_at).toLocaleDateString('vi-VN')
-    : 'Dang cap nhat';
-
-  const descriptionText = job?.description || 'Thong tin dang cap nhat';
+  const priceText = job?.price_display || 'Thương lượng';
+  const updatedText = job?.publish_display || 'Đang cập nhật';
+  const locationText = job?.location || job?.merge_address || 'Đang cập nhật';
 
   const images = useMemo(() => {
     if (!job?.images) return [];
     return job.images
-      .map((image: any) => {
-        if (typeof image === 'string') return image;
-        if (image && typeof image.url === 'string') return image.url;
-        if (image && typeof image.uri === 'string') return image.uri;
-        return null;
-      })
-      .filter((uri: string | null) => !!uri) as string[];
+      .map((image) => image.url || image.thumb_url)
+      .filter(Boolean) as string[];
   }, [job?.images]);
 
   const handleScroll = useCallback((event: any) => {
@@ -75,10 +62,6 @@ export default function JobDetail({ jobId }: { jobId: string }) {
               </View>
             </View>
 
-            <Text size="sm" className="text-[#64646D]" numberOfLines={2}>
-              {descriptionText}
-            </Text>
-
             <Text className="text-[#dc3545] text-base font-bold">{priceText}</Text>
 
             <View className="flex-row items-center gap-3">
@@ -88,12 +71,12 @@ export default function JobDetail({ jobId }: { jobId: string }) {
               </View>
               <View className="flex-row items-center gap-1">
                 <Icon name="MapPin" size={14} color={colors.default} />
-                <Text size="xs" className="text-[#595959] text-[12px]">Quan Go Vap, TP Ho Chi Minh</Text>
+                <Text size="xs" className="text-[#595959] text-[12px]" numberOfLines={1}>{locationText}</Text>
               </View>
             </View>
           </View>
 
-          {!isSticky && <ActionBar />}
+          {!isSticky && <ActionBar phone={job?.phone_display} />}
         </View>
 
         {/* Divider */}
@@ -107,37 +90,43 @@ export default function JobDetail({ jobId }: { jobId: string }) {
             <View className="flex-row items-center gap-2 py-2">
               <Icon name="BriefcaseBusiness" size={15} color={colors.darkest} />
               <Text className="text-black text-sm font-normal">Ngành nghề:</Text>
-              <Text className="text-[#212325] text-sm font-normal">NV kinh doanh</Text>
+              <Text className="text-[#212325] text-sm font-normal">{job?.job_contract_type_name || 'Đang cập nhật'}</Text>
             </View>
             <View className="flex-row items-center gap-2 py-2">
               <Icon name="GraduationCap" size={15} color={colors.darkest} />
               <Text className="text-black text-sm font-normal">Học vấn:</Text>
-              <Text className="text-[#212325] text-sm font-normal">Đại học</Text>
+              <Text className="text-[#212325] text-sm font-normal">{job?.job_education_name || 'Đang cập nhật'}</Text>
             </View>
             <View className="flex-row items-center gap-2 py-2">
               <Icon name="Layers" size={15} color={colors.darkest} />
               <Text className="text-black text-sm font-normal">Loại công việc:</Text>
-              <Text className="text-[#212325] text-sm font-normal">Toàn thời gian</Text>
+              <Text className="text-[#212325] text-sm font-normal">{job?.job_contract_type_name || 'Đang cập nhật'}</Text>
             </View>
             <View className="flex-row items-center gap-2 py-2">
               <Icon name="CalendarDays" size={15} color={colors.darkest} />
               <Text className="text-black text-sm font-normal">Độ tuổi:</Text>
-              <Text className="text-[#212325] text-sm font-normal">22-35 tuổi</Text>
+              <Text className="text-[#212325] text-sm font-normal">
+                {job?.job_min_age && job?.job_max_age
+                  ? `${job.job_min_age}-${job.job_max_age} tuổi`
+                  : 'Không yêu cầu'}
+              </Text>
             </View>
             <View className="flex-row items-center gap-2 py-2">
               <Icon name="VenusAndMars" size={15} color={colors.darkest} />
               <Text className="text-black text-sm font-normal">Giới tính:</Text>
-              <Text className="text-[#212325] text-sm font-normal">Không yêu cầu</Text>
+              <Text className="text-[#212325] text-sm font-normal">
+                {job?.job_gender === 1 ? 'Nam' : job?.job_gender === 2 ? 'Nữ' : 'Không yêu cầu'}
+              </Text>
             </View>
             <View className="flex-row items-center gap-2 py-2">
               <Icon name="Star" size={15} color={colors.darkest} />
               <Text className="text-black text-sm font-normal">Kinh nghiệm:</Text>
-              <Text className="text-[#212325] text-sm font-normal">{"<"} 1 năm</Text>
+              <Text className="text-[#212325] text-sm font-normal">{job?.job_experience_name || 'Không yêu cầu'}</Text>
             </View>
             <View className="flex-row items-center gap-2 py-2">
               <Icon name="UsersRound" size={15} color={colors.darkest} />
-              <Text className="text-black text-sm font-normal">Số lượng:</Text>
-              <Text className="text-[#212325] text-sm font-normal">4 người</Text>
+              <Text className="text-black text-sm font-normal">Mức lương:</Text>
+              <Text className="text-[#212325] text-sm font-normal">{job?.job_salary_type_name || 'Thương lượng'}</Text>
             </View>
           </View>
         </View>
@@ -146,26 +135,22 @@ export default function JobDetail({ jobId }: { jobId: string }) {
         <View className="h-[0.2px] bg-[#ECEDEF] mb-6" />
 
         {/* Benefits */}
-        <View className="p-4 bg-[#F8F4FF] gap-2">
-          <View className="flex-row items-center gap-2">
-            <HuyChuongIcon width={24} height={24} />
-            <Text className="text-sm font-bold text-[#212325]">Đãi ngộ hấp dẫn</Text>
-          </View>
-          <View className='flex-col'>
-            <View className="flex-row items-start gap-2 py-1">
-              <View className="w-1 h-1 rounded-full bg-[#717375] mt-2" />
-              <Text className="text-[#000] text-sm flex-1">Lương và thưởng theo năng lực</Text>
+        {job?.benefits_display && job.benefits_display.length > 0 && (
+          <View className="p-4 bg-[#F8F4FF] gap-2">
+            <View className="flex-row items-center gap-2">
+              <HuyChuongIcon width={24} height={24} />
+              <Text className="text-sm font-bold text-[#212325]">Đãi ngộ hấp dẫn</Text>
             </View>
-            <View className="flex-row items-start gap-2 py-1">
-              <View className="w-1 h-1 rounded-full bg-[#717375] mt-2" />
-              <Text className="text-[#000] text-sm flex-1">Môi trường làm việc trẻ trung và vui vẻ</Text>
-            </View>
-            <View className="flex-row items-start gap-2 py-1">
-              <View className="w-1 h-1 rounded-full bg-[#717375] mt-2" />
-              <Text className="text-[#000] text-sm flex-1">Cơ hội học tập và làm việc ở nước ngoài</Text>
+            <View className='flex-col'>
+              {job.benefits_display.map((benefit, index) => (
+                <View key={index} className="flex-row items-start gap-2 py-1">
+                  <View className="w-1 h-1 rounded-full bg-[#717375] mt-2" />
+                  <Text className="text-[#000] text-sm flex-1">{benefit}</Text>
+                </View>
+              ))}
             </View>
           </View>
-        </View>
+        )}
 
         {/* Job description */}
         <View className="p-4 bg-white border-b border-[#e5e7eb]">
@@ -199,15 +184,15 @@ export default function JobDetail({ jobId }: { jobId: string }) {
         <View className="p-4 bg-white border-b border-[#e5e7eb] gap-4">
           <View className="flex-row items-center">
             <Text size="sm" className="text-[#717375] self-stretch mr-1">Tên dịch vụ: </Text>
-            <Text size="sm" className="text-[#000000]">Nổi bật</Text>
+            <Text size="sm" className="text-[#000000]">{job?.service_display || 'Đang cập nhật'}</Text>
           </View>
           <View className="flex-row items-center">
             <Text size="sm" className="text-[#717375] self-stretch mr-1">Ngày bắt đầu:</Text>
-            <Text size="sm" className="text-[#000000]">10/5/2025</Text>
+            <Text size="sm" className="text-[#000000]">{job?.service_start_display || 'Đang cập nhật'}</Text>
           </View>
           <View className="flex-row items-center">
             <Text size="sm" className="text-[#717375] self-stretch mr-1">Ngày hết hạn:</Text>
-            <Text size="sm" className="text-[#000000]">17/5/2025</Text>
+            <Text size="sm" className="text-[#000000]">{job?.service_end_display || 'Đang cập nhật'}</Text>
           </View>
           <View className="flex-row items-center">
             <Text size="sm" className="text-[#717375] self-stretch mr-1">Mã tin:</Text>
@@ -238,8 +223,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
               </View>
 
               <Text className="text-[16px] font-bold text-[#212325] mb-4 text-center" numberOfLines={2}>
-                VĂN PHÒNG ĐẠI DIỆN CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ XÂY DỰNG BẤT ĐỘNG SẢN BIG
-                GROUP
+                {job?.job_company_name || 'Đang cập nhật'}
               </Text>
 
               <View className="gap-2">
@@ -283,7 +267,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
       {/* Sticky action bar */}
       {isSticky && (
         <View className="absolute left-0 right-0 bottom-0 bg-white border-t border-[#e5e7eb] px-4 py-3" style={{ paddingBottom: 12 + insets.bottom }}>
-          <ActionBar />
+          <ActionBar phone={job?.phone_display} />
         </View>
       )}
     </View>
@@ -316,7 +300,8 @@ const styles = StyleSheet.create({
   },
 });
 
-function ActionBar() {
+function ActionBar({ phone }: { phone?: string }) {
+  const phoneNumber = phone?.replace(/\s+/g, '') || '';
   return (
     <View className="flex-row items-center gap-2">
       <Pressable
@@ -327,10 +312,10 @@ function ActionBar() {
       </Pressable>
       <Pressable
         className="flex-1 flex-row items-center justify-center gap-2 border border-[#0037CD] rounded-lg py-2 px-4"
-        onPress={() => Linking.openURL('tel:0337746861')}
+        onPress={() => phoneNumber && Linking.openURL(`tel:${phoneNumber}`)}
       >
         <Icon name="Phone" size={16} color="#0037CD" />
-        <Text className="text-[#084AB9] font-semibold text-sm">033 774 6861</Text>
+        <Text className="text-[#084AB9] font-semibold text-sm">{phone || 'Liên hệ'}</Text>
       </Pressable>
     </View>
   );

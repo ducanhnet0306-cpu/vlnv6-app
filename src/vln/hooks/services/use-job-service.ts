@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { jobService, GetJobsParams } from '@/services/job-service';
-import { JobDto, JobListItemDto } from '@/types/job-dto';
+import { JobDto, JobListItemDto, JobPostDetailDto } from '@/types/job-dto';
 
 export type GetJobsResponse = {
   items: JobListItemDto[];
@@ -17,6 +17,6 @@ export const useGetJobs = (params: GetJobsParams) => {
 export const useGetJob = (id: string) => {
   return useQuery({
     queryKey: ['jobs-detail', id],
-    queryFn: () => jobService.getJobById<JobDto>(id),
+    queryFn: () => jobService.getJobById<JobPostDetailDto>(id),
   });
 };
