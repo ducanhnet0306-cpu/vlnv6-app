@@ -1,8 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Image, ImageBackground, Pressable, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import { Image, ImageBackground, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 import RenderHTML from 'react-native-render-html';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
+import { toast } from '@/components/ui/toast';
 import { Text, View } from '@/components/ui/themed';
 import { useGetJob } from '@/hooks/services/use-job-service';
 import { Icon, IconButton } from '@/components/ui/icon';
@@ -18,6 +18,8 @@ export default function JobDetail({ jobId }: { jobId: string }) {
   const [isSticky, setIsSticky] = useState(false);
   const insets = useSafeAreaInsets();
   const source = useMemo(() => ({ html: job?.body || '' }), [job?.body]);
+
+  console.log('JobDetail render', { jobId, job });
 
   const priceText = job?.price
     ? `${job.price.toLocaleString('vi-VN')} VND / thang`
@@ -317,10 +319,16 @@ const styles = StyleSheet.create({
 function ActionBar() {
   return (
     <View className="flex-row items-center gap-2">
-      <Pressable className="bg-[#0037CD] rounded-lg py-2 px-4 w-32 self-stretch items-center">
+      <Pressable
+        className="bg-[#0037CD] rounded-lg py-2 px-4 w-32 self-stretch items-center"
+        onPress={() => toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.')}
+      >
         <Text className="text-white font-semibold text-sm">Ứng tuyển</Text>
       </Pressable>
-      <Pressable className="flex-1 flex-row items-center justify-center gap-2 border border-[#0037CD] rounded-lg py-2 px-4">
+      <Pressable
+        className="flex-1 flex-row items-center justify-center gap-2 border border-[#0037CD] rounded-lg py-2 px-4"
+        onPress={() => Linking.openURL('tel:0337746861')}
+      >
         <Icon name="Phone" size={16} color="#0037CD" />
         <Text className="text-[#084AB9] font-semibold text-sm">033 774 6861</Text>
       </Pressable>
