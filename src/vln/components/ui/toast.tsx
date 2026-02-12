@@ -37,7 +37,7 @@ const variantConfig: Record<
 export function ToastItem({ data, onDismiss }: { data: ToastData; onDismiss: () => void }) {
     const translateY = useRef(new Animated.Value(80)).current;
     const opacity = useRef(new Animated.Value(0)).current;
-    const timerRef = useRef<ReturnType<typeof setTimeout>>();
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const config = variantConfig[data.variant];
 
     const animateOut = useCallback(() => {

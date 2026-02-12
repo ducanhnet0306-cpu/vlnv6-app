@@ -22,7 +22,6 @@ export default function JobDetailScreen() {
   const router = useRouter();
 
   const currentJobId = getJobId(detail as string);
-  console.log('ID from params:', id);
 
   const initialIndex = useMemo(() => {
     if (!jobs?.length) return 0;
