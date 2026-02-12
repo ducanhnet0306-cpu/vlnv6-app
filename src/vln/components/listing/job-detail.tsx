@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Image, ImageBackground, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Image, ImageBackground, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 import RenderHTML from 'react-native-render-html';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { toast } from '@/components/ui/toast';
@@ -39,7 +39,12 @@ export default function JobDetail({ jobId }: { jobId: string }) {
     });
   }, []);
 
-  if (isLoading) return <View><Text>Loading...</Text></View>;
+  if (isLoading) return (
+    <View className="flex-1 bg-white items-center justify-center">
+      <ActivityIndicator size="large" color="#0037CD" />
+      <Text className="text-sm text-[#717375] mt-3">Đang tải dữ liệu...</Text>
+    </View>
+  );
 
   return (
     <View className="flex-1 bg-white">
