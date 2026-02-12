@@ -15,7 +15,6 @@ export default function JobList({ params }: { params: GetJobsParams }) {
   const { setJobs } = useJobStore();
 
   const goDetail = (job: JobListItemDto, index: number) => {
-    
     setJobs(jobs?.items || null);
     const paths = job.url.split('/');
     router.push({

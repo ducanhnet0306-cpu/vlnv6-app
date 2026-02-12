@@ -1,5 +1,5 @@
-import React from 'react';
-import { Dimensions, Pressable, StyleSheet } from 'react-native';
+import React, { useCallback, useMemo, useRef } from 'react';
+import { Dimensions, FlatList, Pressable, StyleSheet, ViewToken } from 'react-native';
 import { View } from '@/components/ui/themed';
 import { useLocalSearchParams, Stack, useRouter } from 'expo-router';
 import { useJobStore } from '@/store/use-job-store';
@@ -17,12 +17,62 @@ const BOTTOM_GAP = 0;
 const CARD_HEIGHT = Math.max(0, PAGE_HEIGHT - TOP_GAP - BOTTOM_GAP);
 
 export default function JobDetailScreen() {
-  const { detail, offset } = useLocalSearchParams();
+  const { detail } = useLocalSearchParams();
   const { jobs } = useJobStore();
   const router = useRouter();
-  //const { data: job, isLoading } = useGetJob(getJobId(detail as string));
 
-  //if (isLoading) return <View><Text>Loading...</Text></View>;
+  const currentJobId = getJobId(detail as string);
+
+  const initialIndex = useMemo(() => {
+    if (!jobs?.length) return 0;
+    const idx = jobs.findIndex((j) => String(j.id) === currentJobId);
+    return idx >= 0 ? idx : 0;
+  }, [jobs, currentJobId]);
+
+  const jobList = useMemo(() => jobs ?? [], [jobs]);
+
+  const flatListRef = useRef<FlatList>(null);
+
+  const renderItem = useCallback(
+    ({ item }: { item: (typeof jobList)[number] }) => (
+      <View style={styles.card}>
+        <JobDetail jobId={String(item.id)} />
+      </View>
+    ),
+    [],
+  );
+
+  const keyExtractor = useCallback(
+    (item: (typeof jobList)[number]) => String(item.id),
+    [],
+  );
+
+  const getItemLayout = useCallback(
+    (_: any, index: number) => ({
+      length: PAGE_WIDTH,
+      offset: PAGE_WIDTH * index,
+      index,
+    }),
+    [],
+  );
+
+  // Fallback if no jobs in store
+  if (!jobList.length) {
+    return (
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <StatusBar style="dark" />
+        <View style={styles.container}>
+          <Pressable style={styles.backdrop} onPress={() => router.back()} />
+          <View style={styles.content}>
+            <View style={styles.card}>
+              <JobDetail jobId={currentJobId} />
+            </View>
+          </View>
+        </View>
+      </>
+    );
+  }
 
   return (
     <>
@@ -31,9 +81,20 @@ export default function JobDetailScreen() {
       <View style={styles.container}>
         <Pressable style={styles.backdrop} onPress={() => router.back()} />
         <View style={styles.content}>
-          <View style={styles.card}>
-            <JobDetail jobId={getJobId(detail as string)} />
-          </View>
+          <FlatList
+            ref={flatListRef}
+            data={jobList}
+            renderItem={renderItem}
+            keyExtractor={keyExtractor}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            initialScrollIndex={initialIndex}
+            getItemLayout={getItemLayout}
+            initialNumToRender={1}
+            maxToRenderPerBatch={2}
+            windowSize={3}
+          />
         </View>
       </View>
     </>
@@ -72,7 +133,7 @@ const styles = StyleSheet.create({
   },
   card: {
     height: CARD_HEIGHT,
-    width: '100%',
+    width: PAGE_WIDTH,
     backgroundColor: 'white',
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
