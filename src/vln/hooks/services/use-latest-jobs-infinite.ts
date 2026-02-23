@@ -121,6 +121,8 @@ export const useGetLatestJobsInfinite = (limit: number = PAGINATION.HOME_NEW_JOB
             is_urgent: isUrgent || labels.includes('urgent'),
             is_partner: typeof isPartner === 'boolean' ? isPartner : Boolean(item.is_partner),
             is_company: typeof isCompany === 'boolean' ? isCompany : undefined,
+            service_id: typeof item.service_id === 'number' ? item.service_id : undefined,
+            service_ids: serviceIds,
             labels,
           };
         };

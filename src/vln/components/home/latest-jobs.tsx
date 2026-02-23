@@ -8,6 +8,7 @@ import { QuickLinkDto } from '@/types/filter-dto';
 import { useRouter } from 'expo-router';
 import { PAGINATION } from '@/constants/api';
 import { useGetFilterValues } from '@/hooks/services/use-filter-service';
+import { getServiceCardDisplay } from '@/constants/service-display';
 
 const buildJobTypeNameMap = (links: QuickLinkDto[] = []) => {
   const map = new Map<number, string>();
@@ -119,6 +120,10 @@ const styles = StyleSheet.create({
   jobTitleNoBadges: {
     lineHeight: 24,
   },
+  cardDynamic: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E3E3E5',
+  },
 });
 
 const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress: () => void; jobTypeLabel: string }) => {
@@ -158,10 +163,19 @@ const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress:
   );
 
   const hasBadges = isHot || isUrgent;
+  const serviceTypes = job.service_ids ?? (typeof job.service_id === 'number' ? [job.service_id] : []);
+  const serviceDisplay = getServiceCardDisplay(serviceTypes);
+  const cardDynamicStyle = StyleSheet.create({
+    card: {
+      backgroundColor: serviceDisplay.background,
+      borderColor: serviceDisplay.borderColor,
+    },
+  }).card;
 
   return (
     <TouchableOpacity
-      className="bg-[#F7FCFF] p-4 rounded border border-[#E3E3E5] mb-3"
+      className="p-4 rounded border mb-3"
+      style={[styles.cardDynamic, cardDynamicStyle]}
       onPress={onPress}
     >
       <View className="flex-row gap-3 mb-2 items-start">

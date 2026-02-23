@@ -41,6 +41,8 @@ export interface JobListItemDto {
   is_urgent?: boolean;
   is_partner?: boolean;
   is_company?: boolean;
+  service_id?: number;
+  service_ids?: number[];
   labels?: string[];
 }
 
