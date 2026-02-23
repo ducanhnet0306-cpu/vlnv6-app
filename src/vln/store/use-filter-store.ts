@@ -278,7 +278,8 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
             filterParams.education ||
             filterParams.experience ||
             filterParams.salary_from ||
-            filterParams.salary_to
+            filterParams.salary_to ||
+            filterParams.keyword
         );
 
         return { filterParams, hasFilterParams };

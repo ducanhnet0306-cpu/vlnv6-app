@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Modal } from 'react-native';
 import { SafeModal } from '@/components/ui/safe-modal';
 import { Icon } from '../ui/icon';
@@ -22,11 +22,20 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
     setSearchModalVisible: state.setSearchModalVisible,
   })));
 
-  const handleSearch = (keyword: string) => {
+  // State cuc bo cho TextInput - tranh ghi SecureStore moi ky tu.
+  const [localKeyword, setLocalKeyword] = useState(searchKeyword);
+
+  // Dong bo khi store thay doi tu ben ngoai (vd: deep link, reset).
+  useEffect(() => {
+    setLocalKeyword(searchKeyword);
+  }, [searchKeyword]);
+
+  // Chi commit vao store khi nguoi dung nhan "Tim kiem" hoac chon tu danh sach.
+  const handleSearch = useCallback((keyword: string) => {
     setSearchKeyword(keyword);
     onSearch?.(keyword);
     setSearchModalVisible(false);
-  };
+  }, [setSearchKeyword, onSearch, setSearchModalVisible]);
 
   return (
     <>
@@ -57,11 +66,11 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
                 <TextInput
                   className="flex-1 ml-2 text-[14px]"
                   placeholder={placeholder}
-                  value={searchKeyword}
-                  onChangeText={setSearchKeyword}
+                  value={localKeyword}
+                  onChangeText={setLocalKeyword}
                   autoFocus
                   returnKeyType="search"
-                  onSubmitEditing={() => handleSearch(searchKeyword)}
+                  onSubmitEditing={() => handleSearch(localKeyword)}
                 />
               </View>
               <TouchableOpacity
