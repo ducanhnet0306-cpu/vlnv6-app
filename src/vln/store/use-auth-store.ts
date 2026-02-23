@@ -19,6 +19,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   token: null,
   role: null,
+  
   initialize: async () => {
     const token = await StorageService.getToken();
     const user = await StorageService.getUser();

@@ -29,6 +29,7 @@ export default function JobListingScreen() {
     setSortBy,
     setSearchKeyword,
     setSelectedIndustry,
+    resetFilters,
   } = useFilterStore(useShallow((state) => ({
     selectedLocation: state.selectedLocation,
     appliedFilters: state.appliedFilters,
@@ -43,6 +44,7 @@ export default function JobListingScreen() {
     setSortBy: state.setSortBy,
     setSearchKeyword: state.setSearchKeyword,
     setSelectedIndustry: state.setSelectedIndustry,
+    resetFilters: state.resetFilters,
   })));
 
   const {
@@ -183,6 +185,12 @@ export default function JobListingScreen() {
     return getSelectedFilterTags().length;
   };
 
+  const handleBackHome = () => {
+    resetLocation();
+    resetFilters();
+    router.replace('/');
+  };
+
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
@@ -195,7 +203,7 @@ export default function JobListingScreen() {
             <View className="px-4 flex-row items-center gap-2">
               <TouchableOpacity
                 className="w-9 h-9 items-center justify-center"
-                onPress={() => router.replace('/')}
+                onPress={handleBackHome}
               >
                 <Icon name="ChevronLeft" size={22} color="#111111" strokeWidth={2.5} />
               </TouchableOpacity>
