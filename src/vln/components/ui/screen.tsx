@@ -21,7 +21,6 @@ import Animated, {
   interpolate,
   interpolateColor,
   useAnimatedRef,
-  useAnimatedProps,
   Extrapolation,
 } from 'react-native-reanimated'
 import { ExtendedEdge, useSafeAreaInsetsStyle } from "@/hooks/use-safe-area"
@@ -40,17 +39,52 @@ const HEADER_HEIGHT = Platform.select({ ios: 44, android: 56, default: 56 });
 const STATUS_BAR_THRESHOLD = 70;
 
 const AnimatedText = Animated.createAnimatedComponent(Text);
-
 type StatusBarStyle = 'dark' | 'light' | 'auto';
+export type HeaderThemeStyle = 'brand' | 'animatedBrand' | 'transparent' | 'white'
 
 interface HeaderStyle {
   height: number;
-  color: string;
-  backgroundColor: string;
+  color?: string;
+  backgroundColor?: string;
+  paddingTop?: number
 }
+
 interface HeaderTextStyle {
-  fontSize: number;
-  color: string;
+  fontSize?: number;
+  color?: string;
+}
+
+interface HeaderThemeConfig {
+  bg: [string, string];
+  color: [string, string];
+  status: [StatusBarStyle, StatusBarStyle];
+}
+
+interface HeaderThemeConfigs {
+  [key: string]: HeaderThemeConfig;
+}
+
+export const headerThemeConfigs: HeaderThemeConfigs = {
+  brand: {
+    bg: [colors.brand, colors.brand],
+    color: [colors.white, colors.white],
+    status: ['light', 'light']
+  },
+  animatedBrand: {
+    bg: [colors.brand, colors.white],
+    color: [colors.white, colors.darkest],
+    status: ['light', 'dark']
+  },
+  transparent: {
+    bg: [colors.transparent, colors.white],
+    color: [colors.darkest, colors.darkest],
+    status: ['dark', 'dark']
+  },
+  white: {
+    bg: [colors.white, colors.white],
+    color: [colors.darkest, colors.darkest],
+    status: ['dark', 'dark']
+  }
 }
 
 export interface HeaderActionProps {
@@ -70,9 +104,11 @@ export interface HeaderActionProps {
 
 export interface HeaderProps {
   headerStyle: HeaderStyle;
-  textStyle: HeaderTextStyle;
+  textStyle?: HeaderTextStyle;
   insets: EdgeInsets;
   title?: string;
+  animated?: boolean;
+  animatedColor?: string;
   left?: HeaderActionProps
   right?: HeaderActionProps
 }
@@ -133,14 +169,10 @@ interface ScrollScreenProps extends BaseScreenProps {
    */
   ScrollViewProps?: ScrollViewProps
 
+  headerTheme: HeaderThemeStyle
   headerTitle?: string
-
-  // Left
   headerLeft?: HeaderActionProps
-
-  // Right
   headerRight?: HeaderActionProps
-
   full?: boolean
 }
 
@@ -166,9 +198,8 @@ function HeaderAction(props: HeaderActionProps) {
   if (ActionComponent) return ActionComponent
 
   const resolvedColor = animated ? animatedColor || colors.darkest : iconColor;
-
   const fill = transparent && !animated ? colors.lighter : colors.transparent;
-  const transparentStyle = transparent && !animated ? { opacity: 0.8 } : undefined;
+  const transparentStyle = { opacity: transparent && !animated ? 0.6 : 1 };
 
   return (
     <TouchableOpacity
@@ -193,8 +224,31 @@ function HeaderAction(props: HeaderActionProps) {
           {text}
         </AnimatedText>
       )}
-
     </TouchableOpacity>
+  )
+}
+
+export function Header(props: HeaderProps) {
+  const { headerStyle, textStyle, title, left, right, animated, animatedColor } = props;
+  const { goBack } = useSafeBack();
+
+  return (
+    <Animated.View style={[styles.headerContainer, headerStyle]}>
+      <View style={styles.headerContent}>
+        {left && (
+          <HeaderAction {...left} style={textStyle} animated={animated} animatedColor={animatedColor} onPress={goBack} />
+        )}
+        <AnimatedText style={[styles.headerTitle, textStyle]}>
+          {title}
+        </AnimatedText>
+        {right ?
+          (
+            <HeaderAction {...right} style={textStyle} />
+          )
+          : (<View />)
+        }
+      </View>
+    </Animated.View>
   )
 }
 
@@ -219,36 +273,41 @@ function ScreenWithScrolling(props: ScreenProps) {
     contentContainerStyle,
     style,
     ScrollViewProps,
+    headerTheme = 'animatedBrand',
     headerTitle,
     headerLeft,
     headerRight,
     full
   } = props as ScrollScreenProps
 
+  const headerConfig = headerThemeConfigs[headerTheme];
+
   const insets = useSafeAreaInsets();
   const scrollY = useSharedValue(0);
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const { scrollEnabled, onContentSizeChange, onLayout } = useAutoPreset(props as AutoScreenProps);
-  const { goBack } = useSafeBack();
-  const [statusBarStyle, setStatusBarStyle] = useState<StatusBarStyle>(full ? 'dark' : props.statusBarStyle || 'light');
+  const [statusBarStyle, setStatusBarStyle] = useState<StatusBarStyle>(headerConfig.status[0]);
+  const [animated, setAnimated] = useState<boolean>(false);
 
-  const updateStatusBar = useCallback((style: StatusBarStyle) => {
-    if (statusBarStyle !== style) {
-      setStatusBarStyle(style);
+  const updateStatusBar = useCallback((toggle: boolean) => {
+    const newStyle: StatusBarStyle = (toggle ? headerConfig.status[1] : headerConfig.status[0]);
+    if (statusBarStyle !== newStyle) {
+      setStatusBarStyle(newStyle);
     }
-  }, [statusBarStyle]);
+    if (animated != toggle) {
+      setAnimated(toggle);
+    }
+  }, [statusBarStyle, animated]);
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (e) => {
       const offset = e.contentOffset.y;
       scrollY.value = offset;
 
-      if (!full) {
-        if (offset > STATUS_BAR_THRESHOLD) {
-          scheduleOnRN(updateStatusBar, 'dark');
-        } else {
-          scheduleOnRN(updateStatusBar, 'light');
-        }
+      if (offset > STATUS_BAR_THRESHOLD) {
+        scheduleOnRN(updateStatusBar, true);
+      } else {
+        scheduleOnRN(updateStatusBar, false);
       }
     }
   });
@@ -264,14 +323,14 @@ function ScreenWithScrolling(props: ScreenProps) {
     const backgroundColor = interpolateColor(
       scrollY.value,
       [0, 100],
-      [full ? colors.transparent : colors.brand, colors.white]
+      [headerConfig.bg[0], headerConfig.bg[1]]
     );
 
     return {
       height: HEADER_HEIGHT + insets.top,
-      height1,
-      backgroundColor,
       paddingTop: insets.top,
+      height1,
+      backgroundColor
     };
   });
 
@@ -279,37 +338,47 @@ function ScreenWithScrolling(props: ScreenProps) {
     const color = interpolateColor(
       scrollY.value,
       [0, 100],
-      [colors.white, colors.darkest]
+      [headerConfig.color[0], headerConfig.color[1]]
     );
 
     return {
-      color,
-      tintColor: color
+      color
     };
   });
 
   const contentStyle: ViewStyle = headerShown && !full ? { paddingTop: HEADER_HEIGHT + insets.top } : {};
-  const isAnimated = scrollY.value > STATUS_BAR_THRESHOLD;
 
   return (
     <>
       <StatusBar animated style={statusBarStyle} {...props.StatusBarProps} />
 
       {headerShown && (
-        <Animated.View style={[styles.headerContainer, headerStyle]}>
-          <View style={styles.headerContent}>
-            {headerLeft && (
-              <HeaderAction {...headerLeft} style={headerTextStyle} animated={isAnimated} transparent={full} onPress={goBack} />
-            )}
-            <AnimatedText style={[styles.headerTitle, headerTextStyle]}>
-              {headerTitle}
-            </AnimatedText>
-            {headerRight ? (
-              <HeaderAction {...headerRight} style={headerTextStyle} animated={isAnimated} />
-            )
-              : (<View />)}
-          </View>
-        </Animated.View>
+        <Header
+          title={headerTitle}
+          left={headerLeft}
+          right={headerRight}
+          headerStyle={headerStyle}
+          textStyle={headerTextStyle}
+          animated={animated}
+          animatedColor={headerConfig.color[1]}
+          insets={insets}
+        />
+        // <Animated.View style={[styles.headerContainer, headerStyle]}>
+        //   <View style={styles.headerContent}>
+        //     {headerLeft && (
+        //       <HeaderAction {...headerLeft} style={headerTextStyle} animated={animated} animatedColor={headerConfig.color[1]} onPress={goBack} />
+        //     )}
+        //     <AnimatedText style={[styles.headerTitle, headerTextStyle]}>
+        //       {headerTitle}
+        //     </AnimatedText>
+        //     {headerRight ?
+        //       (
+        //         <HeaderAction {...headerRight} style={headerTextStyle} />
+        //       )
+        //       : (<View />)
+        //     }
+        //   </View>
+        // </Animated.View>
       )}
 
       <Animated.ScrollView

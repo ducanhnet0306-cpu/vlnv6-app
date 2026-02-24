@@ -33,6 +33,8 @@ export interface JobListItemDto {
   url: string;
   created_at: string;
   updated_at: string;
+  uniqueKey?: string;
+  uniqueIndex?: number
   company_name?: string;
   company_logo?: string;
   salary?: string;
@@ -47,23 +49,25 @@ export interface JobListItemDto {
 }
 
 export interface CardProductType {
-  id: string
-  jobTitle: string
-  companyName: string
-  companyLogo: string | number
-  priceDisplay?: string
-  salaryMin: number
-  salaryMax: number
-  jobCategory: string
-  location: string
-  benefits: string[]
-  isCompany?: boolean
-  isPartner?: boolean
-  serviceTypes?: number[]
-  url: string
-  phoneNumber: string
-  phoneDial?: string
-  postedTime: string
+  id: string;
+  jobTitle: string;
+  companyName: string;
+  companyLogo: string | number;
+  priceDisplay?: string;
+  salaryMin: number;
+  salaryMax: number;
+  jobCategory: string;
+  location: string;
+  benefits: string[];
+  isCompany?: boolean;
+  isPartner?: boolean;
+  serviceTypes?: number[];
+  url: string;
+  uniqueKey?: string;
+  uniqueIndex?: number;
+  phoneNumber: string;
+  phoneDial?: string;
+  postedTime: string;
 }
 
 // Type chính cho API response (chung cho cả 3 loại)

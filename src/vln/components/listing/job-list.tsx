@@ -187,7 +187,7 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
     const paths = job.url.split('/');
     router.push({
       pathname: '/jobs/[jobtype]/[detail]',
-      params: { jobtype: paths[1], detail: paths[2], id: job.id, offset: index }
+      params: { jobtype: paths[1], detail: paths[2], id: job.id, offset: job.uniqueIndex ?? index}
     });
   }, [router, setJobs, sortedJobs]);
 

@@ -73,10 +73,6 @@ import {
   BriefcaseBusiness,
 } from 'lucide-react-native';
 import colors from '@/constants/colors';
-import { HomeIcon } from '../icons/home-icon';
-import Svg, { Path } from "react-native-svg";
-
-
 
 const iconRegistry = {
   // Navigation
@@ -181,12 +177,6 @@ export type IconButtonProps = IconProps & {
   onPress?: () => void;
 }
 
-export type BarIconProps = {
-  name: BarIconName
-  color?: string;
-}
-
-
 const sizeMap: Record<IconSize, number> = {
   xs: 16,
   sm: 20,
@@ -245,13 +235,3 @@ export function IconButton(props: IconButtonProps) {
     </TouchableOpacity>
   )
 }
-
-export function TabBarIcon({
-  name,
-  color
-}: BarIconProps) {
-
-  return <HomeIcon color={color} />
-  //return <IconComponent color={color} />;
-}
-

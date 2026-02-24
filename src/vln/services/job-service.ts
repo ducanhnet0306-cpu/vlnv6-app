@@ -15,6 +15,7 @@ export interface GetJobsParams {
   salary_to?: number;
   offset?: number;
   limit?: number;
+  t?:Date; 
   keyword?: string;
   is_hot?: boolean;
   is_urgent?: boolean;

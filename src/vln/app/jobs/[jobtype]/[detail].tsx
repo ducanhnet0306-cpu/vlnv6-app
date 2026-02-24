@@ -45,6 +45,7 @@ export default function JobDetailScreen() {
               <JobDetail jobId={getJobId(item.url)} />
             </View>
           )}
+          windowSize={3}
         />
       </View>
     </>
@@ -58,6 +59,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  separator: {
+    marginVertical: 30,
+    height: 1,
+    width: '80%',
     padding: 10,
   },
   card: {

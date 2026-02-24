@@ -25,9 +25,10 @@ export default function JobDetail({ jobId }: { jobId: string }) {
     <>
       <Screen
         preset='scroll'
-        headerShown
+        headerShown={true}
+        headerTheme='white'
         headerLeft={headerLeft}
-        full={true}
+        full={false}
         statusBarStyle='dark'
       >
         <View style={styles.container}>
@@ -44,7 +45,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    padding: 10
+    padding: 12
   },
   title: {
     fontSize: 20,
