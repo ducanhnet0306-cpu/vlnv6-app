@@ -1,4 +1,4 @@
-import React, { ReactElement, useCallback, useEffect, useMemo } from 'react';
+import React, { ReactElement, use, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -7,19 +7,23 @@ import {
   StyleSheet,
   FlatListProps,
   TouchableOpacity,
-  Platform
+  Platform,
+  FlatList
 } from 'react-native';
 import {
   useInfiniteQuery,
   UseInfiniteQueryOptions,
   InfiniteData,
+  keepPreviousData
 } from '@tanstack/react-query';
 import { ListResponse } from '@/types/response-type';
 import colors from '@/constants/colors';
-import Animated, { Extrapolation, interpolate, interpolateColor, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Extrapolation, interpolate, interpolateColor, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header, HeaderActionProps, headerThemeConfigs, HeaderThemeStyle } from './header';
 import { StatusBar } from 'expo-status-bar';
+import Loading from './loading';
+import { useTranslation } from 'react-i18next';
 
 const HEADER_MIN_HEIGHT = Platform.select({ ios: 44, android: 56, default: 56 });
 
@@ -28,8 +32,11 @@ export interface InfinityScrollListProps<T> extends Partial<FlatListProps<T>> {
   headerTheme?: HeaderThemeStyle,
   headerHeight?: number,
   headerLeft?: HeaderActionProps,
+  headerShadow?: boolean;
+  renderFilter?: () => React.ReactNode;
 
   // React Query config
+  filters: any;
   queryKey: readonly unknown[];
   queryFn: (context: { pageParam: number; }) => Promise<ListResponse<T>>;
 
@@ -65,6 +72,9 @@ function InfinityScrollList<T>({
   headerTheme = 'white',
   headerHeight = HEADER_MIN_HEIGHT,
   headerLeft,
+  headerShadow,
+  renderFilter,
+  filters,
   queryKey,
   queryFn,
   renderItem,
@@ -72,12 +82,15 @@ function InfinityScrollList<T>({
   emptyMessage = 'Không có dữ liệu',
   errorMessage = 'Đã có lỗi xảy ra',
   initialPage = 1,
-  onEndReachedThreshold = 0.5,
+  onEndReachedThreshold = 0.4,
   queryOptions,
   onDataLoaded,
   onError,
   //...flatListProps
 }: InfinityScrollListProps<T>) {
+
+  const { t } = useTranslation();
+  const flatListRef = useRef<Animated.FlatList>(null);
 
   // Animated:Begin
   const headerConfig = headerThemeConfigs[headerTheme];
@@ -113,16 +126,8 @@ function InfinityScrollList<T>({
   });
 
   const header2Style = useAnimatedStyle(() => {
-    const translateY = interpolate(
-      accumulatedDiff.value,
-      [0, scrollDistance],
-      [0, -scrollDistance],
-      Extrapolation.CLAMP
-    );
-
     return {
-      height: scrollDistance,
-      transform: [{ translateY }]
+      height: scrollDistance
     };
   });
 
@@ -136,8 +141,8 @@ function InfinityScrollList<T>({
     return {
       height,
       paddingTop: 0,
-      elevation: scrollY.value > 5 ? 4 : 0,
-      shadowOpacity: interpolate(scrollY.value, [0, 10], [0, 0.1], Extrapolation.CLAMP),
+      elevation: headerShadow || scrollY.value > 5 ? 4 : 0,
+      shadowOpacity: headerShadow ? 0.1 : interpolate(scrollY.value, [0, 10], [0, 0.1], Extrapolation.CLAMP),
     };
   });
 
@@ -163,6 +168,12 @@ function InfinityScrollList<T>({
   }));
   // Animated:End
 
+  // Reset scroll when filters change
+  useEffect(() => {
+    accumulatedDiff.value = 0;
+    flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [filters]);
+
   // React Query Infinite Query
   const {
     data,
@@ -174,6 +185,9 @@ function InfinityScrollList<T>({
     error,
     refetch,
     isRefetching,
+    isPending,
+    isFetching,
+    isPlaceholderData
   } = useInfiniteQuery({
     queryKey,
     queryFn,
@@ -182,8 +196,11 @@ function InfinityScrollList<T>({
       if (!lastPage.hasMore) return undefined;
       return lastPage.nextPage ?? allPages.length + 1;
     },
+    placeholderData: keepPreviousData,
     ...queryOptions,
   });
+
+  const isChangingFilter = isFetching && !isFetchingNextPage && isPlaceholderData;
 
   // Flatten data from all pages
   const flattenedData = useMemo(() => {
@@ -206,10 +223,10 @@ function InfinityScrollList<T>({
 
   // Load more handler
   const handleLoadMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage && !isRefetching) {
+    if (hasNextPage && !isFetchingNextPage && !isRefetching && !isPending) {
       fetchNextPage();
     }
-  }, [hasNextPage, isFetchingNextPage, isRefetching, fetchNextPage]);
+  }, [hasNextPage, isFetchingNextPage, isRefetching, isPending, fetchNextPage]);
 
   // Refresh handler
   const handleRefresh = useCallback(() => {
@@ -227,19 +244,19 @@ function InfinityScrollList<T>({
 
     return (
       <View style={styles.footerLoader}>
-        <ActivityIndicator size="small" color="#666" />
-        <Text style={styles.footerText}>Đang tải thêm...</Text>
+        <ActivityIndicator size="small" color={colors.spinner} />
+        <Text style={styles.footerText}>{t('loading_more')}</Text>
       </View>
     );
   }, [isFetchingNextPage]);
 
   // Render empty component
   const renderEmpty = useCallback(() => {
-    if (isLoading) {
+    if (isLoading || isPending) {
       return (
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#666" />
-          <Text style={styles.loadingText}>Đang tải dữ liệu...</Text>
+          {/* <ActivityIndicator size="small" color={colors.spinner} />
+          <Text style={styles.loadingText}>{t('loading')}</Text> */}
         </View>
       );
     }
@@ -268,7 +285,7 @@ function InfinityScrollList<T>({
         <Text style={styles.emptyText}>{emptyMessage}</Text>
       </View>
     );
-  }, [isLoading, isError, error, errorMessage, emptyMessage, handleRetry]);
+  }, [isLoading, isPending, isError, error, errorMessage, emptyMessage, handleRetry]);
 
   // Render end reached component
   const renderEndReached = useCallback(() => {
@@ -289,6 +306,13 @@ function InfinityScrollList<T>({
     return <Animated.View style={spacerHeightStyle} />
   }, []);
 
+  const renderLoading = useCallback(() => {
+    if (isPending || isLoading || isChangingFilter) {
+      return (<Loading />)
+    }
+    return null;
+  }, [filters, isPending, isLoading, isChangingFilter]);
+
   return (
     <>
       <StatusBar animated style={"dark"} backgroundColor={headerConfig.bg[1]} />
@@ -301,17 +325,11 @@ function InfinityScrollList<T>({
           header2Style={header2Style}
           textStyle={headerTextStyle}
           insets={insets}
-        >
-          <View style={{ width: '100%', height: '100%' }}>
-            <Text>Filter 1 </Text>
-            <Text>Filter 2</Text>
-            <Text>Filter 3</Text>
-            <Text>Filter 4</Text>
-            <Text>Filter 5</Text>
-          </View>
-        </Header>
+          renderFilter={renderFilter}
+        />
       }
       <Animated.FlatList
+        ref={flatListRef}
         onScroll={handleScroll}
         scrollEventThrottle={16}
 
@@ -343,11 +361,12 @@ function InfinityScrollList<T>({
         updateCellsBatchingPeriod={50}
         windowSize={10}
         initialNumToRender={20}
-        contentContainerStyle={styles.contentContainer}
+        contentContainerStyle={[styles.contentContainer]}
         showsVerticalScrollIndicator={false}
         style={styles.flatList}
       //{...flatListProps}
       />
+      {renderLoading()}
     </>
   );
 }

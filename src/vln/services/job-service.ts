@@ -7,6 +7,7 @@ export interface GetJobsParams {
   city_id?: number;
   offset?: number;
   limit?: number;
+  t?:Date; 
 }
 
 const publicGet = async <T>(url: string) => {

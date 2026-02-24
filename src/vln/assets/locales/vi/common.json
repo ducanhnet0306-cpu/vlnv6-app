@@ -8,5 +8,7 @@
   "account": "Tài khoản",
   "me": "Tôi",
   "postAd": "Đăng tuyển",
-  "postManage": "Quản lý tin"
+  "postManage": "Quản lý tin",
+  "loading": "Đang tải dữ liệu...",
+  "loading_more": "Đang tải thêm..."
 }

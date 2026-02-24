@@ -1,5 +1,5 @@
-import React, { ReactElement, useCallback, useEffect } from 'react';
-import { Alert, Pressable, StyleSheet } from 'react-native';
+import React, { ReactElement, useCallback, useEffect, useRef } from 'react';
+import { Alert, FlatList, Pressable, StyleSheet } from 'react-native';
 import { Text, View } from '@/components/ui/themed';
 import { Link, useRouter } from 'expo-router';
 import { GetJobsParams, jobService } from '@/services/job-service';
@@ -61,6 +61,7 @@ export default function JobList({ params }: { params: GetJobsParams }) {
   const { filters, setField, setMultiple, resetFilter } = useSearchFilters<GetJobsParams>({ initialFilters });
   const { setJobs } = useJobStore();
 
+
   const handleDataLoaded = useCallback((data: JobListItemDto[]) => {
     setJobs(data);
   }, [setJobs]);
@@ -76,9 +77,29 @@ export default function JobList({ params }: { params: GetJobsParams }) {
   const renderItem = useCallback(({ item }: { item: JobListItemDto, index: number }) => <ListItem item={item} onPress={goDetail} />, []);
 
   const getJobs = useCallback(async (props: { pageParam: number }): Promise<ListResponse<JobListItemDto>> => {
-    const resp = await jobService.getJobs<ListResponse<JobListItemDto>>(params);
+    const resp = await jobService.getJobs<ListResponse<JobListItemDto>>(filters);
     return transformListResponse<JobListItemDto>({ data: resp, page: props.pageParam, addUniqueKey: true });
   }, [filters]);
+
+
+  const changeCity = (id: number) => {
+    setField('city_id', id);
+    setField('t', new Date());
+  }
+
+  const renderFilter = useCallback(() => (
+    <View style={{ width: '100%', height: '100%', flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'space-around' }}>
+      <Text>Job Filter 1 </Text>
+      <Text>Filter 2</Text>
+      <Text>Filter 3</Text>
+      <Pressable onPress={changeCity.bind(null, 30)}>
+        <Text style={{ color: colors.primary }}>TP.HCM</Text>
+      </Pressable>
+      <Pressable onPress={changeCity.bind(null, 24)}>
+        <Text style={{ color: colors.primary }}>Hà Nội</Text>
+      </Pressable>
+    </View>
+  ), []);
 
   return (
     <InfinityScrollList<JobListItemDto>
@@ -86,11 +107,15 @@ export default function JobList({ params }: { params: GetJobsParams }) {
       headerTheme={'white'}
       headerHeight={200}
       headerLeft={headerLeft}
+      //headerShadow={true}
+
+      filters={filters}
       queryKey={['jobs', filters]}
       queryFn={getJobs}
       renderItem={renderItem}
       keyExtractor={(item: any) => item.uniqueKey}
       onDataLoaded={handleDataLoaded}
+      renderFilter={renderFilter}
     />
   );
 }

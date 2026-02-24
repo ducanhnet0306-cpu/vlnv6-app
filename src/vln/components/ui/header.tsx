@@ -83,7 +83,8 @@ export interface HeaderProps {
   animatedColor?: string;
   left?: HeaderActionProps
   right?: HeaderActionProps
-  children?: React.ReactElement;
+  renderFilter?: () => React.ReactNode;
+  onFilterChanged?: (filters: any) => void;
 }
 
 function HeaderAction(props: HeaderActionProps) {
@@ -127,7 +128,7 @@ function HeaderAction(props: HeaderActionProps) {
 }
 
 export function Header(props: HeaderProps) {
-  const { textStyle, title, left, right, animated, animatedColor, children } = props;
+  const { textStyle, title, left, right, animated, animatedColor, renderFilter } = props;
   const { goBack } = useSafeBack();
 
   return (
@@ -150,7 +151,7 @@ export function Header(props: HeaderProps) {
       </Animated.View>
 
       <Animated.View style={[styles.header2, props.header2Style]}>
-        {children}
+        {renderFilter && renderFilter()}
       </Animated.View>
     </Animated.View>
   )
@@ -174,7 +175,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    elevation: 5,
+    elevation: 4,
     backgroundColor: colors.white
   },
   header1: {
@@ -185,8 +186,12 @@ const styles = StyleSheet.create({
   header2: {
     width: '100%',
     flex: 1,
-    alignItems: "flex-start",
+    alignItems: "flex-end",
     backgroundColor: colors.white,
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
   },
   header1Content: {
     height: MIN_HEIGHT,
