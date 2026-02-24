@@ -48,10 +48,34 @@ import {
   RefreshCw,
   MoreVertical,
   MoreHorizontal,
+  Pin,
+  ChevronUp,
   LucideProps,
+  ShoppingBag,
+  Car,
+  Bike,
+  HardHat,
+  Calculator,
+  FileText,
+  Code,
+  Megaphone,
+  Hammer,
+  Coffee,
+  Briefcase,
+  UserRound,
+  ChevronDown,
+  ArrowUpCircle,
+  ArrowUp,
+  Zap,
+  Sparkles,
+  ChevronsLeft,
+  Hand,
+  BriefcaseBusiness,
 } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import { HomeIcon } from '../icons/home-icon';
+import Svg, { Path } from "react-native-svg";
+
 
 
 const iconRegistry = {
@@ -62,9 +86,14 @@ const iconRegistry = {
   Menu,
   ChevronRight,
   ChevronLeft,
+  ChevronsLeft,
+  Hand,
+  ChevronDown,
   ArrowLeft,
   ArrowLeftCircle,
   NotepadText,
+  ArrowUpCircle,
+  ArrowUp,
 
   // Actions
   Bell,
@@ -83,6 +112,8 @@ const iconRegistry = {
   Download,
   Upload,
   RefreshCw,
+  Pin,
+  ChevronUp,
 
   // Communication
   Mail,
@@ -113,6 +144,23 @@ const iconRegistry = {
   TrendingUp,
   TrendingDown,
   Award,
+  Zap,
+  Sparkles,
+
+  // Industries / Jobs
+  ShoppingBag,
+  Car,
+  Bike,
+  HardHat,
+  Calculator,
+  FileText,
+  Code,
+  Megaphone,
+  Hammer,
+  Coffee,
+  Briefcase,
+  UserRound,
+  BriefcaseBusiness,
 } as const;
 
 export type IconName = keyof typeof iconRegistry;
@@ -169,7 +217,6 @@ export function Icon({
   const resolvedSize = typeof size === 'number' ? size : sizeMap[size];
   const resolvedColor = color || variantColorMap[variant];
 
-
   if (!IconComponent) {
     return null;
   }
@@ -207,3 +254,4 @@ export function TabBarIcon({
   return <HomeIcon color={color} />
   //return <IconComponent color={color} />;
 }
+

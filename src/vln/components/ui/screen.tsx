@@ -1,11 +1,10 @@
 import { StatusBar, StatusBarProps } from "expo-status-bar"
-import React, { ReactElement, useCallback, useRef, useState } from "react"
+import React, { ReactElement, useCallback, useState } from "react"
 import {
   Alert,
   GestureResponderEvent,
   KeyboardAvoidingView,
   KeyboardAvoidingViewProps,
-  LayoutChangeEvent,
   Platform,
   ScrollViewProps,
   StyleProp,
@@ -33,6 +32,7 @@ import { Text } from "./themed"
 import colors from "@/constants/colors"
 import { scheduleOnRN } from "react-native-worklets"
 import { useSafeBack } from '@/hooks/use-safe-back';
+import { isNonScrolling, useAutoPreset } from '@/lib/utils/screen';
 
 const HEADER_MAX_HEIGHT = 120;
 const HEADER_MIN_HEIGHT = 56;
@@ -155,59 +155,6 @@ interface AutoScreenProps extends Omit<ScrollScreenProps, "preset"> {
 
 export type ScreenProps = ScrollScreenProps | FixedScreenProps | AutoScreenProps
 
-function isNonScrolling(preset?: ScreenProps["preset"]) {
-  return !preset || preset === "fixed"
-}
-
-function useAutoPreset(props: AutoScreenProps) {
-  const { preset, scrollEnabledToggleThreshold } = props
-  const { percent = 0.92, point = 0 } = scrollEnabledToggleThreshold || {}
-
-  const scrollViewHeight = useRef<null | number>(null)
-  const scrollViewContentHeight = useRef<null | number>(null)
-  const [scrollEnabled, setScrollEnabled] = useState(true)
-
-  function updateScrollState() {
-    if (scrollViewHeight.current === null || scrollViewContentHeight.current === null) return
-
-    // check whether content fits the screen then toggle scroll state according to it
-    const contentFitsScreen = (function () {
-      if (point) {
-        return scrollViewContentHeight.current < scrollViewHeight.current - point
-      } else {
-        return scrollViewContentHeight.current < scrollViewHeight.current * percent
-      }
-    })()
-
-    // content is less than the size of the screen, so we can disable scrolling
-    if (scrollEnabled && contentFitsScreen) setScrollEnabled(false)
-
-    // content is greater than the size of the screen, so let's enable scrolling
-    if (!scrollEnabled && !contentFitsScreen) setScrollEnabled(true)
-  }
-
-  function onContentSizeChange(w: number, h: number) {
-    // update scroll-view content height
-    scrollViewContentHeight.current = h
-    updateScrollState()
-  }
-
-  function onLayout(e: LayoutChangeEvent) {
-    const { height } = e.nativeEvent.layout
-    // update scroll-view  height
-    scrollViewHeight.current = height
-    updateScrollState()
-  }
-
-  // update scroll state on every render
-  if (preset === "auto") updateScrollState()
-
-  return {
-    scrollEnabled: preset === "auto" ? scrollEnabled : true,
-    onContentSizeChange,
-    onLayout,
-  }
-}
 
 function HeaderAction(props: HeaderActionProps) {
   const { text, icon, iconColor, transparent, className, disabled, animated, animatedColor, onPress, ActionComponent } = props

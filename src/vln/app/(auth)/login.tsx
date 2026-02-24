@@ -3,9 +3,12 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { useAuthStore } from '@/store/use-auth-store';
 import { Link, Stack } from 'expo-router';
 import Button from '@/components/ui/button';
+import { useShallow } from 'zustand/react/shallow';
 
 export default function LoginScreen() {
-  const login = useAuthStore((state) => state.login);
+  const { login } = useAuthStore(useShallow((state) => ({
+    login: state.login,
+  })));
 
   const handleLoginEmployer = () => {
     login('token', 'refreshToken', { id: 1, name: 'John Doe' }, 'employer');

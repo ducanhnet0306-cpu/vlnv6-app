@@ -1,9 +1,9 @@
-import { JobListItemDto } from '@/types/job-dto';
+import { JobItem, JobListItemDto } from '@/types/job-dto';
 import { create } from 'zustand';
 
 interface JobState {
-  jobs: JobListItemDto[] | null;
-  setJobs: (data: JobListItemDto[] | null) => void;
+  jobs: Array<JobListItemDto | JobItem> | null;
+  setJobs: (data: Array<JobListItemDto | JobItem> | null) => void;
 }
 
 export const useJobStore = create<JobState>((set) => ({

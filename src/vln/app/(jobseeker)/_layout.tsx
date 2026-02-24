@@ -8,27 +8,31 @@ import { ChatIcon } from '@/components/icons/chat-icon';
 import { UserIcon } from '@/components/icons/user-icon';
 import { HeartIcon } from '@/components/icons/heart-icon';
 import { CVIcon } from '@/components/icons/cv-icon';
-
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function JobseekerTabLayout() {
   const { t } = useTranslation('common');
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: colors.brand,
         headerShown: useClientOnlyValue(false, true),
-        headerStyle: { backgroundColor: colors.brand },
+        headerStyle: headerStyle,
         headerTintColor: colors.white,
-        // headerBackground: () => (
-        //   <LinearGradient
-        //     colors={[colors.brand, colors.white]}
-        //     style={{ flex: 1 }}
-        //     start={{ x: 0, y: 0 }}
-        //     end={{ x: 0, y: 1 }}
-        //   />
-        // )
+        tabBarStyle: {
+          backgroundColor: '#ffffff',
+          borderTopWidth: 1,
+          borderTopColor: '#e3e3e5',
+          height: 60 + insets.bottom,
+          paddingBottom: Math.max(insets.bottom, 8),
+          paddingTop: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+        },
       }}>
       <Tabs.Screen
         name="index"
@@ -74,3 +78,7 @@ export default function JobseekerTabLayout() {
     </Tabs>
   );
 }
+
+const headerStyle = {
+  backgroundColor: colors.brand,
+};
