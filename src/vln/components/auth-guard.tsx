@@ -1,6 +1,7 @@
 import React from 'react';
 import { Redirect, useSegments } from 'expo-router';
 import { useAuthStore } from '@/store/use-auth-store';
+import { useShallow } from 'zustand/react/shallow';
 
 const PRIVATE_GROUPS = ['dashboard', 'chat', 'profile'];
 // const ROLE_GROUPS: Record<string, 'employer' | 'jobseeker'> = {
@@ -9,7 +10,11 @@ const PRIVATE_GROUPS = ['dashboard', 'chat', 'profile'];
 // };
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
-  const { isInitialized, isAuthenticated, role } = useAuthStore();
+  const { isInitialized, isAuthenticated, role } = useAuthStore(useShallow((state) => ({
+    isInitialized: state.isInitialized,
+    isAuthenticated: state.isAuthenticated,
+    role: state.role,
+  })));
   const segments: string[] = useSegments();
 
   if (!isInitialized) {

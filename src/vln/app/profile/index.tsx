@@ -4,10 +4,16 @@ import { Text, View } from '@/components/ui/themed';
 import { useAuthStore } from '@/store/use-auth-store';
 import { Link, useRouter } from 'expo-router';
 import colors from '@/constants/colors';
+import { useShallow } from 'zustand/react/shallow';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { isAuthenticated, switchRole, role } = useAuthStore();
+  const { isAuthenticated, switchRole, role, logout } = useAuthStore(useShallow((state) => ({
+    isAuthenticated: state.isAuthenticated,
+    switchRole: state.switchRole,
+    role: state.role,
+    logout: state.logout,
+  })));
 
   const handleSwitchRole = () => {
     switchRole();
@@ -22,27 +28,27 @@ export default function ProfileScreen() {
       <Text style={styles.title}>Tài khoản</Text>
       <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
       {isAuthenticated ? (
-      <View>
-        <Link
-          style={styles.helpLink}
-          href="/(auth)/login"
-          onPress={() => {
-            useAuthStore.getState().logout();
-          }}>
-          <Text style={styles.helpLinkText} lightColor={colors.light.tint}>
-            Đăng xuất
-          </Text>
-        </Link>
-      </View>):(
         <View>
-        <Link
-          style={styles.helpLink}
-          href="/(auth)/login">
-          <Text style={styles.helpLinkText} lightColor={colors.light.tint}>
-            Đăng nhập
-          </Text>
-        </Link>
-      </View>
+          <Link
+            style={styles.helpLink}
+            href="/(auth)/login"
+            onPress={() => {
+              logout();
+            }}>
+            <Text style={styles.helpLinkText} lightColor={colors.light.tint}>
+              Đăng xuất
+            </Text>
+          </Link>
+        </View>) : (
+        <View>
+          <Link
+            style={styles.helpLink}
+            href="/(auth)/login">
+            <Text style={styles.helpLinkText} lightColor={colors.light.tint}>
+              Đăng nhập
+            </Text>
+          </Link>
+        </View>
       )}
       <Pressable onPress={() => handleSwitchRole()}>
         <Text style={styles.helpLinkText} lightColor={colors.light.tint}>Switch</Text>

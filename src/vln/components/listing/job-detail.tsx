@@ -19,7 +19,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
 
   if (isLoading) return <View><Text>Loading...</Text></View>;
 
-  const source = { html: job?.body || '' };
+  const htmlSource = { html: job?.body || '' };
 
   return (
     <>
@@ -34,8 +34,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
         <View style={styles.container}>
           <Text>ID: {job?.id}</Text>
           <Text style={styles.title}>{job?.title}</Text>
-          <RenderHTML contentWidth={width} source={source} baseStyle={styles.body} />
-          <RenderHTML contentWidth={width} source={source} baseStyle={styles.body} />
+          <RenderHTML contentWidth={width} source={htmlSource} baseStyle={styles.body} />
         </View>
       </Screen>
     </>
@@ -54,10 +53,5 @@ const styles = StyleSheet.create({
   },
   body: {
     fontSize: 16
-  },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
   },
 });
