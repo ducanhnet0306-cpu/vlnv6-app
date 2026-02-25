@@ -232,6 +232,12 @@ export default function JobDetail({ jobId }: { jobId: string }) {
                 {job?.job_company_name || 'Đang cập nhật'}
               </Text>
 
+              <Link href={'/'} className="self-center items-center">
+                <Text className="text-[#0030B2] font-[400px] text-sm" onPress={() => toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.')}>
+                  Xem công ty {'>'}
+                </Text>
+              </Link>
+
               <View className="gap-2">
                 <View className="flex-row">
                   <Text className="text-sm text-[#717375] w-24">Quy mô:</Text>
