@@ -1,10 +1,11 @@
-import React, { useCallback, useMemo, useRef } from 'react';
-import { Dimensions, FlatList, Pressable, StyleSheet, ViewToken } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { Dimensions, FlatList, StyleSheet } from 'react-native';
 import { View } from '@/components/ui/themed';
-import { useLocalSearchParams, Stack, useRouter } from 'expo-router';
+import { useLocalSearchParams, Stack, useRouter, useNavigation } from 'expo-router';
 import { useJobStore } from '@/store/use-job-store';
 import JobDetail from '@/components/listing/job-detail';
 import { StatusBar } from 'expo-status-bar';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const getJobId = (slug: string) => {
   const match = slug.match(/-id(\d+)(?=[?#]|$)/);
@@ -12,14 +13,23 @@ const getJobId = (slug: string) => {
 };
 
 const { width: PAGE_WIDTH, height: PAGE_HEIGHT } = Dimensions.get('window');
-const TOP_GAP = 84;
-const BOTTOM_GAP = 0;
-const CARD_HEIGHT = Math.max(0, PAGE_HEIGHT - TOP_GAP - BOTTOM_GAP);
 
 export default function JobDetailScreen() {
   const { detail, id } = useLocalSearchParams();
   const { jobs } = useJobStore();
   const router = useRouter();
+  const navigation = useNavigation();
+
+  // an bottom bar di khi vao trang detail
+  useEffect(() => {
+    const tabNavigator = navigation.getParent();
+    tabNavigator?.setOptions({ tabBarStyle: { display: 'none' } });
+    return () => {
+      tabNavigator?.setOptions({
+        tabBarStyle: undefined,
+      });
+    };
+  }, [navigation]);
 
   const currentJobId = getJobId(detail as string);
 
@@ -63,11 +73,8 @@ export default function JobDetailScreen() {
         <Stack.Screen options={{ headerShown: false }} />
         <StatusBar style="dark" />
         <View style={styles.container}>
-          <Pressable style={styles.backdrop} onPress={() => router.back()} />
-          <View style={styles.content}>
-            <View style={styles.card}>
-              <JobDetail jobId={currentJobId} />
-            </View>
+          <View style={styles.card}>
+            <JobDetail jobId={currentJobId} />
           </View>
         </View>
       </>
@@ -78,9 +85,8 @@ export default function JobDetailScreen() {
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" />
-      <View style={styles.container}>
-        <Pressable style={styles.backdrop} onPress={() => router.back()} />
-        <View style={styles.content}>
+      <SafeAreaView className="flex-1" edges={['top']}>
+        <View style={styles.container}>
           <FlatList
             ref={flatListRef}
             data={jobList}
@@ -96,7 +102,7 @@ export default function JobDetailScreen() {
             windowSize={3}
           />
         </View>
-      </View>
+      </SafeAreaView>
     </>
   );
 }
@@ -104,47 +110,11 @@ export default function JobDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    paddingTop: TOP_GAP,
-    paddingHorizontal: 0,
-    paddingBottom: BOTTOM_GAP,
-    backgroundColor: 'transparent',
-    position: 'relative',
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
-    zIndex: 0,
-  },
-  content: {
-    zIndex: 1,
-    width: '100%',
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
-    padding: 10,
+    backgroundColor: 'white',
   },
   card: {
-    height: CARD_HEIGHT,
+    flex: 1,
     width: PAGE_WIDTH,
     backgroundColor: 'white',
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: -2, height: 0 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 5,
-  }
+  },
 });

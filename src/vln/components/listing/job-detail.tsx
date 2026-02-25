@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, ImageBackground, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Image, ImageBackground, Linking, Pressable, ScrollView, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
 import RenderHTML from 'react-native-render-html';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { toast } from '@/components/ui/toast';
@@ -10,12 +10,12 @@ import colors from '@/constants/colors';
 import { Link, useRouter } from 'expo-router';
 import { HuyChuongIcon } from '../icons/huy-chuong';
 import { WarningIcon } from '../icons/warning';
+import { getEncryptedPhone } from '@/lib/utils/encrypt-phone';
 
 export default function JobDetail({ jobId }: { jobId: string }) {
   const { width } = useWindowDimensions();
   const { data: job, isLoading } = useGetJob(jobId);
   const router = useRouter();
-  const [isSticky, setIsSticky] = useState(false);
   const insets = useSafeAreaInsets();
   const source = useMemo(() => ({ html: job?.body || '' }), [job?.body]);
 
@@ -31,14 +31,6 @@ export default function JobDetail({ jobId }: { jobId: string }) {
       .filter(Boolean) as string[];
   }, [job?.images]);
 
-  const handleScroll = useCallback((event: any) => {
-    const y = event.nativeEvent.contentOffset?.y ?? 0;
-    setIsSticky((prev) => {
-      const next = y > 200;
-      return prev === next ? prev : next;
-    });
-  }, []);
-
   if (isLoading) return (
     <View className="flex-1 bg-white items-center justify-center">
       <ActivityIndicator size="large" color="#0037CD" />
@@ -52,25 +44,32 @@ export default function JobDetail({ jobId }: { jobId: string }) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
         className="flex-1"
-        scrollEventThrottle={16}
-        onScroll={handleScroll}
         nestedScrollEnabled
       >
+        {/* Back button */}
+        <View className='flex-row items-center justify-between p-3'>
+          <TouchableOpacity
+            className="w-5 h-5 p-[2] items-center justify-center"
+            onPress={() => router.back()}
+          >
+            <Icon name="ChevronLeft" size={22} color="#000000" strokeWidth={2.5} />
+          </TouchableOpacity>
+          <Text className='text-[#262626] text-base font-bold'>Chi tiết tin đăng</Text>
+          <View className='w-5 h-5 p-[2] items-center justify-center'></View>
+        </View>
+
         {/* Hero summary */}
-        <View className="flex-col bg-white p-4 gap-4 self-stretch items-start">
+        <View className="flex-col bg-white gap-4 p-4 self-stretch items-start border-t-[0.5px] border-[#d0d2d6] " style={styles.heroShadow}>
           <View className='flex-col flex-1 gap-2 items-start self-stretch'>
             <View className="flex-row items-start justify-between gap-2">
               <Text className="flex-1 text-base font-bold text-[#212325]" numberOfLines={3}>
                 {job?.title}
               </Text>
-              <View className="flex-row p-1 bg-[#ECEDEF] rounded-full items-center">
-                <IconButton name="X" size={16} color={'#808089'} onPress={() => router.back()} />
-              </View>
             </View>
 
             <Text className="text-[#64646D] text-base" numberOfLines={1}>{companyText}</Text>
 
-            <Text className="text-[#dc3545] text-base font-bold">{priceText}</Text>
+            <Text className="text-[#BF1D28] text-base font-bold">{priceText}</Text>
 
             <View className="flex-row items-center gap-3">
               <View className="flex-row items-center gap-1">
@@ -84,36 +83,35 @@ export default function JobDetail({ jobId }: { jobId: string }) {
             </View>
           </View>
 
-          {!isSticky && <ActionBar phone={job?.phone_display} />}
         </View>
 
         {/* Divider */}
         <View className="h-2 bg-[#f5f7f9]" />
 
         {/* Basic info */}
-        <View className="px-4 py-4 bg-white border-b border-[#e5e7eb]">
+        <View className="px-4 py-4 bg-white border-b border-[#cfd1d6]">
           <Text className="text-base font-bold text-[#000000] mb-3">Thông tin cơ bản</Text>
 
           <View className='flex-col gap-3'>
             <View className="flex-row items-center gap-2 py-2">
               <Icon name="BriefcaseBusiness" size={15} color={colors.darkest} />
               <Text className="text-black text-sm font-normal">Ngành nghề:</Text>
-              <Text className="text-[#212325] text-sm font-normal">{job?.job_contract_type_name || 'Đang cập nhật'}</Text>
+              <Text className="text-black text-sm font-normal">{job?.job_contract_type_name || 'Đang cập nhật'}</Text>
             </View>
             <View className="flex-row items-center gap-2 py-2">
               <Icon name="GraduationCap" size={15} color={colors.darkest} />
               <Text className="text-black text-sm font-normal">Học vấn:</Text>
-              <Text className="text-[#212325] text-sm font-normal">{job?.job_education_name || 'Đang cập nhật'}</Text>
+              <Text className="text-black text-sm font-normal">{job?.job_education_name || 'Đang cập nhật'}</Text>
             </View>
             <View className="flex-row items-center gap-2 py-2">
               <Icon name="Layers" size={15} color={colors.darkest} />
               <Text className="text-black text-sm font-normal">Loại công việc:</Text>
-              <Text className="text-[#212325] text-sm font-normal">{job?.job_contract_type_name || 'Đang cập nhật'}</Text>
+              <Text className="text-black text-sm font-normal">{job?.job_contract_type_name || 'Đang cập nhật'}</Text>
             </View>
             <View className="flex-row items-center gap-2 py-2">
               <Icon name="CalendarDays" size={15} color={colors.darkest} />
               <Text className="text-black text-sm font-normal">Độ tuổi:</Text>
-              <Text className="text-[#212325] text-sm font-normal">
+              <Text className="text-black text-sm font-normal">
                 {job?.job_min_age && job?.job_max_age
                   ? `${job.job_min_age}-${job.job_max_age} tuổi`
                   : 'Không yêu cầu'}
@@ -122,19 +120,19 @@ export default function JobDetail({ jobId }: { jobId: string }) {
             <View className="flex-row items-center gap-2 py-2">
               <Icon name="VenusAndMars" size={15} color={colors.darkest} />
               <Text className="text-black text-sm font-normal">Giới tính:</Text>
-              <Text className="text-[#212325] text-sm font-normal">
+              <Text className="text-black text-sm font-normal">
                 {job?.job_gender === 1 ? 'Nam' : job?.job_gender === 2 ? 'Nữ' : 'Không yêu cầu'}
               </Text>
             </View>
             <View className="flex-row items-center gap-2 py-2">
               <Icon name="Star" size={15} color={colors.darkest} />
               <Text className="text-black text-sm font-normal">Kinh nghiệm:</Text>
-              <Text className="text-[#212325] text-sm font-normal">{job?.job_experience_name || 'Không yêu cầu'}</Text>
+              <Text className="text-black text-sm font-normal">{job?.job_experience_name || 'Không yêu cầu'}</Text>
             </View>
             <View className="flex-row items-center gap-2 py-2">
               <Icon name="UsersRound" size={15} color={colors.darkest} />
               <Text className="text-black text-sm font-normal">Mức lương:</Text>
-              <Text className="text-[#212325] text-sm font-normal">{job?.job_salary_type_name || 'Thương lượng'}</Text>
+              <Text className="text-black text-sm font-normal">{job?.job_salary_type_name || 'Thương lượng'}</Text>
             </View>
           </View>
         </View>
@@ -259,7 +257,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
         </View>
 
         {/* Report box */}
-        <View className="px-3 py-2 bg-white">
+        <View className="px-3 bg-white">
           <View className="flex-row items-start gap-2.5 p-3 rounded-lg bg-[#FEF8E9]">
             <View className="mt-0.5">
               <WarningIcon width={20} height={20} color="#FFB700" />
@@ -272,19 +270,17 @@ export default function JobDetail({ jobId }: { jobId: string }) {
         </View>
       </ScrollView>
 
-      {/* Sticky action bar */}
-      {isSticky && (
-        <View className="absolute left-0 right-0 bottom-0 bg-white border-t border-[#e5e7eb] px-4 py-3" style={{ paddingBottom: 12 + insets.bottom }}>
-          <ActionBar phone={job?.phone_display} />
-        </View>
-      )}
+      {/* Fixed action bar */}
+      <View className="bg-white border-t border-[#e5e7eb] px-4 py-3" style={{ paddingBottom: 12 + insets.bottom }}>
+        <ActionBar phone={job?.phone_enc} classifiedId={job?.id} />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   scrollContent: {
-    paddingBottom: 110,
+    paddingBottom: 15,
   },
   workplaceImage: {
     width: 140,
@@ -306,24 +302,51 @@ const styles = StyleSheet.create({
     color: '#212325',
     lineHeight: 20,
   },
+  heroShadow: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 4,
+  },
 });
 
-function ActionBar({ phone }: { phone?: string }) {
-  const phoneNumber = phone?.replace(/\s+/g, '') || '';
+function ActionBar({ phone, classifiedId }: { phone?: string; classifiedId?: number }) {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleCall = useCallback(async () => {
+    if (!phone || !classifiedId) return;
+    try {
+      setIsLoading(true);
+      const decryptedPhone = await getEncryptedPhone(classifiedId, phone);
+      if (decryptedPhone) {
+        await Linking.openURL(`tel:${decryptedPhone}`);
+      }
+    } catch (e) {
+      toast.error('Không thể lấy số điện thoại. Vui lòng thử lại.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [phone, classifiedId]);
+
   return (
     <View className="flex-row items-center gap-2">
       <Pressable
-        className="bg-[#0037CD] rounded-lg py-2 px-4 w-32 self-stretch items-center"
+        className="bg-[#0037CD] rounded-lg py-3 px-4 w-[88%] self-stretch items-center"
         onPress={() => toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.')}
       >
         <Text className="text-white font-semibold text-sm">Ứng tuyển</Text>
       </Pressable>
       <Pressable
-        className="flex-1 flex-row items-center justify-center gap-2 border border-[#0037CD] rounded-lg py-2 px-4"
-        onPress={() => phoneNumber && Linking.openURL(`tel:${phoneNumber}`)}
+        className="flex-1 flex-row items-center justify-center gap-2 border border-[#0037CD] rounded-lg py-3 px-4"
+        onPress={handleCall}
+        disabled={isLoading}
       >
-        <Icon name="Phone" size={16} color="#0037CD" />
-        <Text className="text-[#084AB9] font-semibold text-sm">{phone || 'Liên hệ'}</Text>
+        {isLoading ? (
+          <ActivityIndicator size={16} color="#0037CD" />
+        ) : (
+          <Icon name="Phone" size={16} color="#0037CD" />
+        )}
       </Pressable>
     </View>
   );
