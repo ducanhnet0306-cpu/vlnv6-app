@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState, useEffect } from 'react';
 import { ActivityIndicator, Image, ImageBackground, Linking, Pressable, ScrollView, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
 import RenderHTML from 'react-native-render-html';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,8 @@ import { Link, useRouter } from 'expo-router';
 import { HuyChuongIcon } from '../icons/huy-chuong';
 import { WarningIcon } from '../icons/warning';
 import { getEncryptedPhone } from '@/lib/utils/encrypt-phone';
+import { useGetCommonConfig } from '@/hooks/services/use-common-config-service';
+import getCommonConfigName from '@/lib/utils/common-config';
 
 export default function JobDetail({ jobId }: { jobId: string }) {
   const { width } = useWindowDimensions();
@@ -19,10 +21,42 @@ export default function JobDetail({ jobId }: { jobId: string }) {
   const insets = useSafeAreaInsets();
   const source = useMemo(() => ({ html: job?.body || '' }), [job?.body]);
 
+  const org = job?.organization;
+  const companyLogoSource = org?.logo ? { uri: org.logo } : require("@/assets/images/winmart.png");
+  const [orgSizeName, setOrgSizeName] = useState<string | undefined>(undefined);
+  const [industryText, setIndustryText] = useState<string | undefined>(undefined);
+  const { data: commonConfig } = useGetCommonConfig();
+  const addressText = org?.address || job?.merge_address || 'Đang cập nhật';
   const priceText = job?.price_display || 'Thương lượng';
   const updatedText = job?.publish_display || 'Đang cập nhật';
   const locationText = job?.location || job?.merge_address || 'Đang cập nhật';
-  const companyText = job?.job_company_name || 'Đang cập nhật';
+  const companyText = job?.organization?.name || job?.job_company_name || job?.contact_name || 'Đang cập nhật';
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      if (!commonConfig || !org) return;
+
+      // Xử lý quy mô công ty
+      const sizeName = await getCommonConfigName('org_sizes', org.org_size, commonConfig);
+      console.log("Size Name:", sizeName);
+      if (mounted) setOrgSizeName(sizeName ?? undefined);
+
+      // Xử lý ngành nghề công ty
+      if (Array.isArray(org.industry_ids) && org.industry_ids.length) {
+        const names = await Promise.all(
+          org.industry_ids.map((id) => getCommonConfigName('org_industries', id, commonConfig)),
+        );
+        const filtered = names.filter(Boolean) as string[];
+        console.log("Industry Names:", filtered);
+        if (mounted) setIndustryText(filtered.length ? filtered.join(', ') : undefined);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [commonConfig, org]);
+
 
   const images = useMemo(() => {
     if (!job?.images) return [];
@@ -222,14 +256,14 @@ export default function JobDetail({ jobId }: { jobId: string }) {
             <View className='flex-col gap-4 px-3 pb-3' style={styles.companyBody}>
               <View className='items-center'>
                 <Image
-                  source={require("@/assets/images/winmart.png")}
+                  source={companyLogoSource}
                   className="w-24 h-24 p-2 rounded-lg bg-white shadow-slate-500 shadow-md"
                   resizeMode="contain"
                 />
               </View>
 
               <Text className="text-[16px] font-bold text-[#212325] mb-4 text-center" numberOfLines={2}>
-                {job?.job_company_name || 'Đang cập nhật'}
+                {companyText}
               </Text>
 
               <Link href={'/'} className="self-center items-center">
@@ -241,21 +275,17 @@ export default function JobDetail({ jobId }: { jobId: string }) {
               <View className="gap-2">
                 <View className="flex-row">
                   <Text className="text-sm text-[#717375] w-24">Quy mô:</Text>
-                  <Text className="text-sm text-[#212325] flex-1">100-499 người</Text>
+                  <Text className="text-sm text-[#212325] flex-1">{orgSizeName ?? formatOrgSize(org?.org_size)}</Text>
                 </View>
 
                 <View className="flex-row">
                   <Text className="text-sm text-[#717375] w-24">Lĩnh vực:</Text>
-                  <Text className="text-sm text-[#212325] flex-1">
-                    Bán hàng, Kinh doanh Bán hàng, Kinh doanh Bán hàng, Kinh doanh
-                  </Text>
+                  <Text className="text-sm text-[#212325] flex-1">{industryText ?? 'Đang cập nhật'}</Text>
                 </View>
 
                 <View className="flex-row">
                   <Text className="text-sm text-[#717375] w-24">Địa điểm:</Text>
-                  <Text className="text-sm text-[#212325] flex-1">
-                    1058 Nguyễn Văn Linh, Khu Phố 1, Phường Tân Phong, Quận 7, Thành...
-                  </Text>
+                  <Text className="text-sm text-[#212325] flex-1">{addressText}</Text>
                 </View>
               </View>
             </View>

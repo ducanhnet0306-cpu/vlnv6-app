@@ -254,4 +254,15 @@ export interface JobPostDetailDto {
     canonical: string
     is_view_more: boolean
   }
+  organization: {
+    id: number
+    tax_code: string
+    industry_ids: number[]
+    org_size: number
+    name: string
+    address: string
+    logo: string
+    is_partner: boolean
+    org_level: number
+  }
 }
