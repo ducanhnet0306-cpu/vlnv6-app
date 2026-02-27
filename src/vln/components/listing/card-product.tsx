@@ -9,6 +9,7 @@ import { NganhNgheIcon } from '../icons/nganh-nghe'
 import { PinIcon } from '../icons/pin-icon'
 import { CardProductType } from '@/types/job-dto'
 import { getServiceCardDisplay, SERVICE_DISPLAY } from '@/constants/service-display'
+import ActionBar from '@/components/ui/action-bar'
 
 export interface CardProductProps {
     jobCard: CardProductType
@@ -106,7 +107,7 @@ const CardProduct: React.FC<CardProductProps> = ({
             )}
 
             {/* Content wrapper */}
-            <View className="gap-[8px]">
+            <View className="gap-[12px]">
                 {/* Header: Logo + Title + Badges */}
                 <View className="flex-row gap-[8px]">
                     {/* Logo company */}
@@ -152,13 +153,13 @@ const CardProduct: React.FC<CardProductProps> = ({
                     </View>
                 )}
 
-                {/* Salary */}
-                <Text className="text-[16px] font-bold text-[#bf1d28]" style={styles.lineHeightLarge}>
-                    {formattedSalary}
-                </Text>
-
-                {/* Job Category & Location */}
+                {/* Job Category & Location & Salary & Time Posted */}
                 <View className="gap-[8px]">
+                    {/* Salary */}
+                    <Text className="text-[16px] font-bold text-[#CF1322]" style={styles.lineHeightLarge}>
+                        {formattedSalary}
+                    </Text>
+
                     {/* Category */}
                     <View className="flex-row items-center gap-[4px]">
                         <Icon name="BriefcaseBusiness" size={16} color="#64646d" />
@@ -172,49 +173,29 @@ const CardProduct: React.FC<CardProductProps> = ({
                             {jobCard.location}
                         </Text>
                     </View>
-                </View>
 
-                {/* Divider */}
-                <View className="h-[1px] bg-[#e3e3e5]" />
+                    {/* Time Posted */}
+                    <View className="flex-row items-center gap-[4px]">
+                        <Icon name="Clock" size={16} color="#64646d" />
+                        <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{jobCard.postedTime}</Text>
+                    </View>
+                </View>
 
                 {/* Benefits */}
                 {jobCard.benefits.length > 0 && (
-                    <View className="gap-[4px]">
+                    <View className="border-t-[0.5px] border-[#BFBFBF] pt-2 gap-[4px]">
                         {jobCard.benefits.slice(0, 3).map((benefit, index) => (
                             <BenefitItem key={`benefit-${index}`} text={benefit} />
                         ))}
                     </View>
                 )}
-            </View>
 
-            {/* Action Buttons */}
-            <View className="flex-row gap-[8px]">
-                {/* Apply Button */}
-                <TouchableOpacity
-                    className="flex-1 bg-[#084ab9] rounded-[8px] px-[12px] py-[5.5px] items-center justify-center"
-                    onPress={handleCardPress}
-                    activeOpacity={0.8}
-                >
-                    <Text className="text-[14px] font-bold text-white" style={styles.lineHeightTiny}>Ứng tuyển</Text>
-                </TouchableOpacity>
-
-                {/* Call Button */}
-                {!!jobCard.phoneNumber && (
-                    <TouchableOpacity
-                        className="flex-1 border border-[#084AB9] rounded-[8px] px-[12px] py-[5.5px] flex-row items-center justify-center gap-[8px]"
-                        onPress={handleCallPress}
-                        activeOpacity={0.8}
-                    >
-                        <Icon name="Phone" size={17} color="#084AB9" />
-                        <Text className="text-[14px] font-bold text-[#084AB9]" style={styles.lineHeightTiny}>{jobCard.phoneNumber}</Text>
-                    </TouchableOpacity>
-                )}
-            </View>
-
-            {/* Time Posted */}
-            <View className="flex-row items-center justify-end gap-[4px]">
-                <Icon name="Clock" size={16} color="#64646d" />
-                <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{jobCard.postedTime}</Text>
+                {/* Action Bar (Apply + Call) */}
+                <ActionBar
+                    phone={jobCard.phoneDial || jobCard.phoneNumber}
+                    classifiedId={Number(jobCard.id) || undefined}
+                    onApply={handleCardPress}
+                />
             </View>
         </TouchableOpacity>
     )

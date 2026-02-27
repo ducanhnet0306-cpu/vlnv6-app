@@ -86,8 +86,8 @@ function InfinityScrollList<T>({
   queryOptions,
   onDataLoaded,
   onError,
-  //...flatListProps
-}: InfinityScrollListProps<T>) {
+  ...flatListProps
+}: InfinityScrollListProps<T> & Partial<FlatListProps<T>>) {
 
   const { t } = useTranslation();
   const flatListRef = useRef<Animated.FlatList>(null);
@@ -189,7 +189,7 @@ function InfinityScrollList<T>({
     isFetching,
     isPlaceholderData
   } = useInfiniteQuery({
-    queryKey,
+    queryKey: queryKey,
     queryFn,
     initialPageParam: initialPage,
     getNextPageParam: (lastPage, allPages) => {
@@ -338,7 +338,7 @@ function InfinityScrollList<T>({
         keyExtractor={keyExtractor}
         onEndReached={handleLoadMore}
         onEndReachedThreshold={onEndReachedThreshold}
-        ListHeaderComponent={ListHeaderComponent}
+        ListHeaderComponent={headerShown ? ListHeaderComponent : undefined}
         ListFooterComponent={
           <>
             {renderFooter()}
@@ -361,10 +361,10 @@ function InfinityScrollList<T>({
         updateCellsBatchingPeriod={50}
         windowSize={10}
         initialNumToRender={20}
-        contentContainerStyle={[styles.contentContainer]}
+        contentContainerStyle={[styles.contentContainer, (flatListProps as any).contentContainerStyle]}
         showsVerticalScrollIndicator={false}
         style={styles.flatList}
-      //{...flatListProps}
+        {...(flatListProps as any)}
       />
       {renderLoading()}
     </>

@@ -1,10 +1,10 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { PAGINATION } from '@/constants/api';
 import { jobService, GetJobFeedParams, GetJobsParams, GetTopAdsParams } from '@/services/job-service';
-import { JobListApiResponse, JobListItemDto, JobPostDetailDto } from '@/types/job-dto';
+import { JobListApiResponse, JobItem, JobPostDetailDto } from '@/types/job-dto';
 
 export type GetJobsResponse = {
-  items: JobListItemDto[];
+  items: JobItem[];
   total: number;
 }
 

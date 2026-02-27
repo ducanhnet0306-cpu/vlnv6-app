@@ -1,4 +1,4 @@
-import { CardProductType, JobItem, JobListItemDto } from '@/types/job-dto';
+import { CardProductType, JobItem } from '@/types/job-dto';
 
 export const buildJobTypeNameMap = (filtersData: any) => {
     const linkItems = Array.isArray(filtersData?.links)
@@ -22,7 +22,7 @@ const normalizeLogoUrl = (rawLogo: string) => {
 };
 
 export const mapJobItemToCardProduct = (
-    item: JobItem | JobListItemDto,
+    item: JobItem,
     jobTypeNameById: Map<number, string>
 ): CardProductType => {
     const price = 'price' in item ? item.price || 0 : 0;
