@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, TouchableOpacity } from 'react-native';
 import { Text, View } from '@/components/ui/themed';
 import { Icon } from '../ui/icon';
 import { useCommonStore } from '@/store/use-comon-store';
-import { FILTER_ID_SORT } from '@/constants/filter';
 import { useShallow } from 'zustand/react/shallow';
 import { useGetCommonConfig } from '@/hooks/services/use-common-config-service';
 

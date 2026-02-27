@@ -11,7 +11,7 @@ import CardProduct from './card-product';
 import InfinityScrollList from '@/components/ui/infinity-scroll-list';
 import { jobService } from '@/services/job-service';
 import { PAGINATION, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
-import { buildJobTypeNameMap, mapJobItemToCardProduct } from '@/lib/utils/job-list';
+import { buildJobTypeNameMap } from '@/lib/utils/job-list';
 import { useShallow } from 'zustand/react/shallow';
 import { SortDropdown } from './sort-dropdown';
 
@@ -95,8 +95,6 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
         offset: pageParam,
         ...(sortBy !== undefined ? { job_sort: sortBy } : {}),
       };
-
-      console.log('Fetching jobs with params:', apiParams);
 
       const resp = await jobService.getJobs<JobListApiResponse>(apiParams);
       if (!resp) return { items: [], hasMore: false, nextPage: undefined, total: 0 };

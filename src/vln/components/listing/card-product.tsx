@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, Linking, StyleSheet } from 'react-native'
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import { Image } from 'expo-image'
 import { useRouter } from 'expo-router'
 import { Icon } from '../ui/icon'
@@ -13,7 +13,6 @@ import ActionBar from '@/components/ui/action-bar'
 export interface CardProductProps {
     jobCard: JobItem
     onCardPress?: () => void
-    onCallPress?: () => void
     jobTypeNameById?: Map<number, string>
 }
 
@@ -46,7 +45,6 @@ function BenefitItem({ text }: { text: string }) {
 const CardProduct: React.FC<CardProductProps> = ({
     jobCard,
     onCardPress,
-    onCallPress,
     jobTypeNameById,
 }) => {
     const router = useRouter()
@@ -64,18 +62,7 @@ const CardProduct: React.FC<CardProductProps> = ({
         }
     }
 
-    // Handle call button click
-    const handleCallPress = () => {
-        const raw = jobCard.phone || jobCard.phone_display || ''
-        const dialNumber = raw.replace ? raw.replace(/[^0-9+]/g, '') : String(raw)
-        if (onCallPress) {
-            onCallPress()
-        } else {
-            if (dialNumber) {
-                Linking.openURL(`tel:${dialNumber}`)
-            }
-        }
-    }
+    // Note: calling is handled by ActionBar; keep onCardPress for navigation
 
     // Format salary
     const formattedSalary = jobCard.price_display

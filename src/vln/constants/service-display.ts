@@ -1,14 +1,16 @@
 export type ServiceTypeDisplay = number;
 
 export const SERVICE_DISPLAY = {
-    OUTSTANDING: 9032, // Noi bat
     HIGHT: 9016, // Cao cap
     PROFESSIONAL: 9008, // Chuyen nghiep
     STANDARD: 9004, // Tieu chuan
     SAVE: 9002, // Tiet kiem
     FREE: 9001, // Hien thi - Mien phi
-    HOT: 7016,
-    URGENT: 7008,
+    PIN: 10016, // Ghim đầu trang
+    TREAT: 10008, // Đãi ngộ
+    OUTSTANDING: 10004, // Tiêu đề Nổi bật
+    HOT: 10002, //Hot
+    URGENT: 10001 // Tuyển gấp
 } as const;
 
 export const getServiceCardDisplay = (types: ServiceTypeDisplay[] = []) => {
