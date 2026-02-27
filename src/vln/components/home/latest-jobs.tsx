@@ -1,16 +1,12 @@
 import React, { useMemo } from 'react';
-import { TouchableOpacity, Image, ActivityIndicator, StyleSheet, LayoutChangeEvent } from 'react-native';
+import { TouchableOpacity, Image, StyleSheet, LayoutChangeEvent } from 'react-native';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
-import { useGetLatestJobsInfinite } from '@/hooks/services/use-latest-jobs-infinite';
 import { JobListItemDto } from '@/types/job-dto';
 import { QuickLinkDto } from '@/types/filter-dto';
-import { useRouter } from 'expo-router';
-import { PAGINATION } from '@/constants/api';
-import { useGetFilterValues } from '@/hooks/services/use-filter-service';
 import { getServiceCardDisplay } from '@/constants/service-display';
 
-const buildJobTypeNameMap = (links: QuickLinkDto[] = []) => {
+export const buildJobTypeNameMap = (links: QuickLinkDto[] = []) => {
   const map = new Map<number, string>();
   links.forEach((item) => {
     if (item?.id && item?.name) {
@@ -20,7 +16,7 @@ const buildJobTypeNameMap = (links: QuickLinkDto[] = []) => {
   return map;
 };
 
-const getJobTypeLabel = (job: JobListItemDto, map: Map<number, string>) => {
+export const getJobTypeLabel = (job: JobListItemDto, map: Map<number, string>) => {
   if (job.subcategory_id && map.has(job.subcategory_id)) return map.get(job.subcategory_id) || '';
   if (job.category_id && map.has(job.category_id)) return map.get(job.category_id) || '';
   if (job.job_types && job.job_types.length) {
@@ -34,80 +30,7 @@ const getJobTypeLabel = (job: JobListItemDto, map: Map<number, string>) => {
   return '';
 };
 
-type LatestJobsProps = {
-  onScrollTopAnchorLayout?: (event: LayoutChangeEvent) => void;
-};
-
-export const LatestJobs = ({ onScrollTopAnchorLayout }: LatestJobsProps) => {
-  const {
-    data: latestJobsData,
-    isLoading,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage
-  } = useGetLatestJobsInfinite(PAGINATION.HOME_NEW_JOBS_LIMIT);
-
-  const { data: quickLinks } = useGetFilterValues();
-  const router = useRouter();
-  const jobTypeNameById = useMemo(() => buildJobTypeNameMap(quickLinks || []), [quickLinks]);
-
-  const latestJobs = latestJobsData?.items || [];
-
-  if (isLoading) return <Text className="text-center py-5">Đang tải...</Text>;
-
-  const handleJobPress = (job: JobListItemDto) => {
-    router.push(`/jobs/detail/${job.id}/job` as any);
-  };
-
-  return (
-    <View className="bg-white px-4 py-5 mb-5">
-      <View className="flex-row justify-between items-center mb-4">
-        <Text className="font-bold text-xl text-[#002999]">Việc làm mới nhất</Text>
-        <TouchableOpacity
-          className="flex-row items-center gap-1"
-          onPress={() => router.push(`/jobs/[jobtype]?jobtype=tat-ca-viec-lam&sort=latest` as any)}
-        >
-          <Text className="text-xs font-normal text-[#0030B2]">Xem tất cả</Text>
-          <Icon name="ChevronRight" size={12} color="#0030B2" />
-        </TouchableOpacity>
-      </View>
-
-      <View className="gap-3">
-        {latestJobs.map((job: JobListItemDto, index: number) => (
-          <React.Fragment key={`${job.id}-${index}`}>
-            <JobCard
-              job={job}
-              onPress={() => handleJobPress(job)}
-              jobTypeLabel={getJobTypeLabel(job, jobTypeNameById)}
-            />
-            {index === 9 ? (
-              <View onLayout={onScrollTopAnchorLayout} />
-            ) : null}
-          </React.Fragment>
-        ))}
-      </View>
-
-      {hasNextPage && (
-        <View className="mt-4 mb-2 items-center">
-          <TouchableOpacity
-            className="flex-row items-center gap-1 py-2"
-            onPress={() => fetchNextPage()}
-            disabled={isFetchingNextPage}
-          >
-            {isFetchingNextPage ? (
-              <ActivityIndicator size="small" color="#666" />
-            ) : (
-              <>
-                <Text className="text-xs font-normal text-[#0030B2]">Xem thêm</Text>
-                <Icon name="ChevronDown" size={12} color="#0030B2" />
-              </>
-            )}
-          </TouchableOpacity>
-        </View>
-      )}
-    </View>
-  );
-};
+// LatestJobs component đã được tích hợp trực tiếp trong Home. Giữ lại JobCard và các utils dùng chung.
 
 const styles = StyleSheet.create({
   jobTitleBase: {
@@ -126,7 +49,7 @@ const styles = StyleSheet.create({
   },
 });
 
-const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress: () => void; jobTypeLabel: string }) => {
+export const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress: () => void; jobTypeLabel: string }) => {
   const isHot = Boolean(job.is_hot);
   const isUrgent = Boolean(job.is_urgent);
   const isCompany = job.is_company !== false;
