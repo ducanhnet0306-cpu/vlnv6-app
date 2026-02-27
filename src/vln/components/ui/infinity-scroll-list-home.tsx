@@ -455,12 +455,12 @@ const styles = StyleSheet.create({
   footerText: {
     marginTop: 8,
     fontSize: 14,
-    color: '#666',
+    color: colors.spinner,
   },
   loadingText: {
     marginTop: 12,
     fontSize: 16,
-    color: '#666',
+    color: colors.spinner,
   },
   emptyIcon: {
     fontSize: 64,
@@ -468,7 +468,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: '#999',
+    color: colors.cement,
     textAlign: 'center',
   },
   errorIcon: {
@@ -477,13 +477,13 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 14,
-    color: '#d32f2f',
+    color: colors.danger,
     textAlign: 'center',
     marginBottom: 16,
     paddingHorizontal: 20,
   },
   retryButton: {
-    backgroundColor: '#2196f3',
+    backgroundColor: colors.brand,
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,
@@ -499,7 +499,7 @@ const styles = StyleSheet.create({
   },
   endReachedText: {
     fontSize: 14,
-    color: '#999',
+    color: colors.cement,
   },
 });
 

@@ -54,12 +54,12 @@ export const BannerSection = () => {
           </View>
         )}
       />
-      <View className="absolute bottom-[8px] w-full flex-row justify-center items-center">
-        <View className="flex-row gap-[10px]">
+      <View className="absolute bottom-gap-sm w-full flex-row justify-center items-center">
+        <View className="flex-row gap-dot">
           {banners.map((_, index) => (
             <View
               key={index}
-              className={`h-1.5 rounded-full ${activeSlide === index ? 'w-6 bg-[#084AB9]' : 'w-1.5 bg-[#B1B3B5]/50'}`}
+              className={`h-1.5 rounded-full ${activeSlide === index ? 'w-6 bg-primary' : 'w-1.5 bg-text-muted/50'}`}
             />
           ))}
         </View>

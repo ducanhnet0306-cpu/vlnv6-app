@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/icon';
 import { JobListItemDto } from '@/types/job-dto';
 import { QuickLinkDto } from '@/types/filter-dto';
 import { getServiceCardDisplay } from '@/constants/service-display';
+import { commonStyles } from '@/constants/styles';
 
 export const buildJobTypeNameMap = (links: QuickLinkDto[] = []) => {
   const map = new Map<number, string>();
@@ -72,16 +73,16 @@ export const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; o
   };
 
   const HotBadge = () => (
-    <View className="bg-[#D90000] px-[10px] h-[20px] rounded-[8px] flex-row items-center gap-[2px] translate-y-[3px]">
+    <View className="bg-status-hot px-badge h-[20px] rounded-lg flex-row items-center gap-badge-gap translate-y-[3px]">
       <Icon name="Sparkles" size={10} color="#fff" fill="#fff" />
-      <Text className="text-white text-[10px] font-bold">Hot</Text>
+      <Text className="text-white text-10 font-bold">Hot</Text>
     </View>
   );
 
   const UrgentBadge = () => (
-    <View className="bg-[#007536] px-[10px] h-[20px] rounded-[8px] flex-row items-center gap-[2px] translate-y-[3px]">
+    <View className="bg-status-urgent px-badge h-[20px] rounded-lg flex-row items-center gap-badge-gap translate-y-[3px]">
       <Icon name="Zap" size={10} color="#FFD700" fill="#FFD700" />
-      <Text className="text-white text-[10px] font-bold">Gấp</Text>
+      <Text className="text-white text-10 font-bold">Gấp</Text>
     </View>
   );
 
@@ -98,11 +99,11 @@ export const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; o
   return (
     <TouchableOpacity
       className="p-4 rounded border mb-3"
-      style={[styles.cardDynamic, cardDynamicStyle]}
+      style={[commonStyles.cardBase, cardDynamicStyle]}
       onPress={onPress}
     >
       <View className="flex-row gap-3 mb-2 items-start">
-        <View className="w-[77px] h-[77px] rounded border border-[#E3E3E5] overflow-hidden bg-white items-center justify-center">
+        <View className="w-[77px] h-[77px] rounded border border-surface-border overflow-hidden bg-white items-center justify-center">
           {job.images && job.images.length > 0 ? (
             <Image source={{ uri: job.images[0] }} className="w-full h-full" resizeMode="cover" />
           ) : job.company_logo ? (
@@ -115,7 +116,7 @@ export const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; o
         <View className="flex-1">
           <View>
             <Text
-              className="text-base font-bold text-[#333]"
+              className="text-base font-bold text-text-dark"
               numberOfLines={3}
               style={[styles.jobTitleBase, hasBadges ? styles.jobTitleWithBadges : styles.jobTitleNoBadges]}
             >
@@ -137,7 +138,7 @@ export const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; o
             {showCompany ? (
               <Text className="text-sm mt-1 font-bold" numberOfLines={1}>
                 {showPartner ? <Text className="text-orange-500">Đối tác </Text> : null}
-                <Text className="text-[#212325] font-normal">
+                <Text className="text-text font-normal">
                   {showPartner ? `| ${job.company_name}` : job.company_name}
                 </Text>
               </Text>
@@ -147,24 +148,21 @@ export const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; o
       </View>
 
       <View className="gap-2">
-        <Text className="text-[#BF1D28] font-bold text-base leading-6">{job.salary || 'Thỏa thuận'}</Text>
+        <Text className="text-status-dangerDeep font-bold text-base leading-6">{job.salary || 'Thỏa thuận'}</Text>
 
         <View className="flex-row items-center gap-2">
-          <View className="opacity-70">
-            <Icon name="UserRound" size={16} color="#64646D" />
-          </View>
-          <Text className="text-xs text-[#64646D] leading-[18px]">{jobTypeLabel || 'Giúp việc, tạp vụ'}</Text>
+          <Icon name="Briefcase" size={14} color="#64646D" />
+          <Text className="text-xs text-text-muted leading-[18px]">{jobTypeLabel || 'Giúp việc, tạp vụ'}</Text>
         </View>
 
-        <View className="flex-row items-center gap-4">
-          <View className="flex-row items-center gap-1">
-            <Icon name="Clock" size={14} color="#999" />
-            <Text className="text-xs text-[#64646D] leading-[18px]">{getTimeAgo(job.created_at)}</Text>
-          </View>
-          <View className="flex-row items-center gap-1 flex-1">
-            <Icon name="MapPin" size={14} color="#999" />
-            <Text className="text-xs text-[#64646D] leading-[18px]" numberOfLines={1}>{job.location || 'Toàn quốc'}</Text>
-          </View>
+        <View className="flex-row items-center gap-2">
+          <Icon name="MapPin" size={14} color="#64646D" />
+          <Text className="text-xs text-text-muted leading-[18px]" numberOfLines={1}>{job.location || 'Toàn quốc'}</Text>
+        </View>
+
+        <View className="flex-row items-center gap-2">
+          <Icon name="Clock" size={14} color="#64646D" />
+          <Text className="text-xs text-text-muted leading-[18px]">{getTimeAgo(job.created_at)}</Text>
         </View>
       </View>
     </TouchableOpacity>

@@ -13,7 +13,7 @@ import { useGetFilterValues, useGetCitiesConfig } from '@/hooks/services/use-fil
 import { CityDto } from '@/types/location-dto';
 import colors from '@/constants/colors';
 import { JobListItemDto } from '@/types/job-dto';
-import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID, PAGINATION } from '@/constants/api';
+import { PAGINATION, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import { jobService } from '@/services/job-service';
 import { transformListResponse } from '@/lib/utils/transfomer';
 
@@ -34,7 +34,7 @@ export default function JobSeekerHomeScreen() {
   const { data: quickLinks } = useGetFilterValues();
   const jobTypeNameById = useMemo(() => buildJobTypeNameMap(quickLinks || []), [quickLinks]);
   const stableFilters = useMemo(() => ({}), []);
-  const limit = PAGINATION.HOME_NEW_JOBS_LIMIT;
+  const limit = 18;
   const queryKey = useMemo(
     () => [
       'latest-jobs-section',
@@ -329,26 +329,29 @@ export default function JobSeekerHomeScreen() {
   const renderLatestJobsItem = useCallback(({ item, index }: { item: JobListItemDto; index: number }) => (
     <>
       {index === 0 && (
+        <>
+        <View className="h-band bg-surface-band" />
         <View
-          className="bg-white px-4 pt-5 mb-2"
+          className="bg-white px-gutter pt-5 mb-2"
           onLayout={(event) => {
             const { y } = event.nativeEvent.layout;
             setScrollTopThreshold(Math.max(0, y - 8));
           }}
         >
           <View className="flex-row justify-between items-center">
-            <Text className="text-[18px] font-bold text-[#003082]">Việc làm mới nhất</Text>
+            <Text className="text-18 font-bold text-brand-deep">Việc làm mới nhất</Text>
             <TouchableOpacity
               className="flex-row items-center gap-1"
               onPress={() => router.push(`/jobs/[jobtype]?jobtype=tat-ca-viec-lam&sort=latest` as any)}
             >
-              <Text className="text-xs font-medium text-[#0030B2]">Xem tất cả</Text>
-              <Icon name="ChevronRight" size={12} color="#0030B2" />
+              <Text className="text-xs font-medium text-brand-bright">Xem tất cả</Text>
+              <Icon name="ChevronRight" size={12} color={colors.hyperlink} />
             </TouchableOpacity>
           </View>
         </View>
+        </>
       )}
-      <View className="bg-white px-4">
+      <View className="bg-white px-gutter">
         <JobCard
           job={item}
           onPress={() => router.push(`/jobs/detail/${item.id}/job` as any)}
@@ -377,6 +380,7 @@ export default function JobSeekerHomeScreen() {
         showStatusBar={false}
         headerTheme="white"
         headerHeight={56}
+        initialPage={1}
         enablePullToRefresh={true}
         removeClippedSubviews={false}
         windowSize={15}
@@ -404,12 +408,12 @@ export default function JobSeekerHomeScreen() {
       {showScrollToTop && (
         <View className="absolute bottom-5 right-5 flex-row items-center gap-1 z-[1000]">
           {showScrollToTopHint && (
-            <View className="bg-[rgba(0,0,0,0.5)] px-3 py-1.5 rounded-full">
+            <View className="bg-black/50 px-3 py-1.5 rounded-full">
               <Text className="text-white text-xs">Nhấn để quay về tin đầu tiên</Text>
             </View>
           )}
           <TouchableOpacity
-            className="w-[36px] h-[36px] rounded-full bg-white items-center justify-center border border-[#E6E8EC] android:elevation-5"
+            className="w-[36px] h-[36px] rounded-full bg-white items-center justify-center border border-surface-border android:elevation-5"
             onPress={scrollToTop}
             activeOpacity={1}
           >

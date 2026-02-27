@@ -74,11 +74,11 @@ export const IndustryList: React.FC<IndustryListProps> = ({ industries }) => {
 
   return (
     <View className="bg-white rounded-xl overflow-hidden pt-4 pb-2 shadow-sm">
-      <View className="flex-row justify-between items-center px-4 mb-2">
-        <Text className="font-bold text-base text-[#333]">Việc theo ngành nghề</Text>
+      <View className="flex-row justify-between items-center px-gutter mb-2">
+        <Text className="font-bold text-base text-text-dark">Việc theo ngành nghề</Text>
         <Text className="text-xs text-gray-400">{currentPage}/{totalPages}</Text>
       </View>
-      <View className="h-[1px] bg-gray-100 mx-3 mb-2" />
+      <View className="h-px bg-gray-100 mx-gutter-sm mb-2" />
 
       <FlatList
         data={industryPages}
@@ -101,7 +101,7 @@ export const IndustryList: React.FC<IndustryListProps> = ({ industries }) => {
             {pageItems.map((item, index) => (
               <TouchableOpacity
                 key={item.id}
-                className={`flex-row items-center p-3 ${index < pageItems.length - 1 ? 'border-b border-gray-100' : ''}`}
+                className={`flex-row items-center p-3 ${index < pageItems.length - 1 ? 'border-b border-surface-divider' : ''}`}
                 onPress={() => {
                   router.push({
                     pathname: '/jobs/[jobtype]',
@@ -109,7 +109,7 @@ export const IndustryList: React.FC<IndustryListProps> = ({ industries }) => {
                   } as any);
                 }}
               >
-                <View className="w-8 h-8 rounded-full bg-[#F0F4FF] items-center justify-center mr-3">
+                <View className="w-8 h-8 rounded-full bg-surface-tint items-center justify-center mr-3">
                   <Icon name={getIndustryIcon(item.name)} size={18} color={colors.primary} />
                 </View>
                 <Text className="flex-1 font-medium text-gray-800">{item.name}</Text>

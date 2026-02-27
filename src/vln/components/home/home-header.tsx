@@ -30,10 +30,10 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ locationName, onOpenLoca
   }), [insets.top]);
 
   return (
-    <View className="mb-5">
+    <View>
       <ImageBackground
         source={require('@/assets/images/bg-home-screens.png')}
-        className="w-full px-[16px] pb-[24px] flex-col items-center gap-[16px]"
+        className="w-full px-gutter pb-section flex-col items-center gap-gutter"
         style={dynamicStyles.container}
         resizeMode="cover"
       >
@@ -42,18 +42,18 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ locationName, onOpenLoca
         <View className="bg-white rounded-lg flex-row items-center h-12 px-3 w-full">
           <TextInput 
             placeholder="Nhập tên công việc, công ty..."
-            placeholderTextColor="#999"
+            placeholderTextColor={colors.cement}
             className="flex-1 h-full text-sm text-black"
             value={keyword}
             onChangeText={onKeywordChange}
             returnKeyType="search"
             onSubmitEditing={onSearch}
           />
-          <View className="w-[1px] h-[60%] bg-gray-300 mx-2" />
+          <View className="w-px h-[60%] bg-gray-300 mx-gutter-sm" />
           <TouchableOpacity className="flex-row items-center gap-1" onPress={onOpenLocation}>
-            <Icon name="MapPin" size={16} color="#333" />
+            <Icon name="MapPin" size={16} color={colors.darker} />
             <Text className="text-gray-700 text-sm font-medium">{locationName}</Text>
-            <Icon name="ChevronDown" size={14} color="#666" />
+            <Icon name="ChevronDown" size={14} color={colors.cement} />
           </TouchableOpacity>
         </View>
 
