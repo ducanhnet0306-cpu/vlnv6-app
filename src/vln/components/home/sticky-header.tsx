@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { TouchableOpacity, TextInput } from 'react-native';
+import { TouchableOpacity, TextInput, StyleSheet } from 'react-native';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,8 +13,10 @@ interface StickyHeaderProps {
 export const StickyHeader: React.FC<StickyHeaderProps> = ({ visible, locationName, onOpenLocation }) => {
   const insets = useSafeAreaInsets();
 
-  const containerStyle = useMemo(() => ({
-    paddingTop: insets.top,
+  const dynamicStyles = useMemo(() => StyleSheet.create({
+    container: {
+      paddingTop: insets.top,
+    }
   }), [insets.top]);
 
   if (!visible) return null;
@@ -22,7 +24,7 @@ export const StickyHeader: React.FC<StickyHeaderProps> = ({ visible, locationNam
   return (
     <View
       className="absolute top-0 left-0 right-0 bg-white z-[1000]"
-      style={containerStyle}
+      style={dynamicStyles.container}
     >
       <View className="px-[12px] py-[12px]">
         <View className="flex-row items-center gap-[8px] h-[40px] px-[12px] bg-white border border-[#F0F0F0] rounded-[8px]">

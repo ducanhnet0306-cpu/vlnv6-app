@@ -326,6 +326,41 @@ export default function JobSeekerHomeScreen() {
     </View>
   ), [locationName, openLocationModal, searchKeyword, handleSearch]);
 
+  const renderLatestJobsItem = useCallback(({ item, index }: { item: JobListItemDto; index: number }) => (
+    <>
+      {index === 0 && (
+        <View
+          className="bg-white px-4 pt-5 mb-2"
+          onLayout={(event) => {
+            const { y } = event.nativeEvent.layout;
+            setScrollTopThreshold(Math.max(0, y - 8));
+          }}
+        >
+          <View className="flex-row justify-between items-center">
+            <Text className="text-[18px] font-bold text-[#003082]">Việc làm mới nhất</Text>
+            <TouchableOpacity
+              className="flex-row items-center gap-1"
+              onPress={() => router.push(`/jobs/[jobtype]?jobtype=tat-ca-viec-lam&sort=latest` as any)}
+            >
+              <Text className="text-xs font-medium text-[#0030B2]">Xem tất cả</Text>
+              <Icon name="ChevronRight" size={12} color="#0030B2" />
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+      <View className="bg-white px-4">
+        <JobCard
+          job={item}
+          onPress={() => router.push(`/jobs/detail/${item.id}/job` as any)}
+          jobTypeLabel={getJobTypeLabel(item, jobTypeNameById)}
+        />
+      </View>
+      {index === 9 ? <View /> : null}
+    </>
+  ), [router, jobTypeNameById, setScrollTopThreshold]);
+
+  const keyExtractor = useCallback((item: any, index: number) => `${item.id}-${index}`, []);
+
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
@@ -359,39 +394,8 @@ export default function JobSeekerHomeScreen() {
           refetchOnMount: false,
         }}
         onEndReachedThreshold={0.4}
-        renderItem={({ item, index }) => (
-          <>
-            {index === 0 && (
-              <View
-                className="bg-white px-4 pt-5 mb-2"
-                onLayout={(event) => {
-                  const { y } = event.nativeEvent.layout;
-                  setScrollTopThreshold(Math.max(0, y - 8));
-                }}
-              >
-                <View className="flex-row justify-between items-center">
-                  <Text className="text-[18px] font-bold text-[#003082]">Việc làm mới nhất</Text>
-                  <TouchableOpacity
-                    className="flex-row items-center gap-1"
-                    onPress={() => router.push(`/jobs/[jobtype]?jobtype=tat-ca-viec-lam&sort=latest` as any)}
-                  >
-                    <Text className="text-xs font-medium text-[#0030B2]">Xem tất cả</Text>
-                    <Icon name="ChevronRight" size={12} color="#0030B2" />
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
-            <View className="bg-white px-4">
-              <JobCard
-                job={item}
-                onPress={() => router.push(`/jobs/detail/${item.id}/job` as any)}
-                jobTypeLabel={getJobTypeLabel(item, jobTypeNameById)}
-              />
-            </View>
-            {index === 9 ? <View /> : null}
-          </>
-        )}
-        keyExtractor={(item, index) => `${(item as any).id}-${index}`}
+        renderItem={renderLatestJobsItem}
+        keyExtractor={keyExtractor}
         renderListHeader={renderHomeHeader}
         onScrollYChange={handleScroll}
         scrollToTopRef={scrollToTopRef}

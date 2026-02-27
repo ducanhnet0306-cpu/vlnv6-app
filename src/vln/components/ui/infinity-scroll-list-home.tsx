@@ -124,6 +124,12 @@ function InfinityScrollListHome<T>({
   const minHeight = HEADER_MIN_HEIGHT + insets.top;
   const scrollDistance = Math.max(0, headerHeight - HEADER_MIN_HEIGHT);
   const refreshOffset = useMemo(() => { return headerHeight + (insets.top || 0) + 10; }, [headerHeight, insets.top]);
+  const dynamicContentPadding = useMemo(() => {
+    if (typeof contentPaddingHorizontal === 'number') {
+      return StyleSheet.create({ content: { paddingHorizontal: contentPaddingHorizontal } }).content;
+    }
+    return null;
+  }, [contentPaddingHorizontal]);
 
   const handleScroll = useAnimatedScrollHandler({
     onScroll: (e, ctx: any) => {
@@ -417,7 +423,7 @@ function InfinityScrollListHome<T>({
         initialNumToRender={20}
         contentContainerStyle={[
           styles.contentContainer,
-          typeof contentPaddingHorizontal === 'number' ? { paddingHorizontal: contentPaddingHorizontal } : null
+          dynamicContentPadding
         ]}
         showsVerticalScrollIndicator={false}
         style={styles.flatList}
