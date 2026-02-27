@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState, useEffect } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -21,7 +21,6 @@ import { HuyChuongIcon } from '../icons/huy-chuong';
 import { WarningIcon } from '../icons/warning';
 import ActionBar from '@/components/ui/action-bar';
 import { useGetCommonConfig } from '@/hooks/services/use-common-config-service';
-import getCommonConfigName from '@/lib/utils/common-config';
 
 const GENDER_LABEL: Record<number, string> = {
   1: 'Nam',
@@ -84,31 +83,36 @@ export default function JobDetail({ jobId }: { jobId: string }) {
 
   const orgSizeName = useMemo(() => {
     if (!commonConfig || !org?.org_size) return undefined;
-    return getCommonConfigName('org_sizes', org.org_size, commonConfig) ?? undefined;
+    const list = (commonConfig as any).org_industries as Array<{ id?: number; name?: string }> | undefined;
+    if (!Array.isArray(list)) return undefined;
+    return list.find((it) => Number(it?.id) === Number(org.org_size))?.name || undefined;
   }, [commonConfig, org?.org_size]);
 
-
-  const [industryText, setIndustryText] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    let mounted = true;
-    const ids = Array.isArray(org?.industry_ids) ? org!.industry_ids : [];
-    if (!commonConfig || ids.length === 0) {
-      setIndustryText(undefined);
-      return;
-    }
-
-    (async () => {
-      const results = await Promise.all(ids.map((id) => getCommonConfigName('org_industries', id, commonConfig)));
-      if (!mounted) return;
-      const names = results.filter(Boolean) as string[];
-      setIndustryText(names.length ? names.join(', ') : undefined);
-    })();
-
-    return () => {
-      mounted = false;
-    };
+  // Tính toán lĩnh vực kinh doanh dựa trên industry_ids của org, mapping với commonConfig đã load
+  const industryText = useMemo(() => {
+    if (!commonConfig || !Array.isArray(org?.industry_ids) || org.industry_ids.length === 0) return undefined;
+    const list = (commonConfig as any).org_industries as Array<{ id?: number; name?: string }> | undefined;
+    if (!Array.isArray(list)) return undefined;
+    const names = org.industry_ids.map((id) => {
+      const found = list.find((it) => Number(it?.id) === Number(id));
+      return found?.name;
+    })
+      .filter(Boolean) as string[];
+    return names.length ? names.join(', ') : undefined;
   }, [commonConfig, org?.industry_ids?.join(',')]);
+
+  // Tính toán nghành nghề dựa trên job-type của job, mapping với commonConfig đã load
+  const jobTypeText = useMemo(() => {
+    if (!commonConfig || !Array.isArray(job?.job_types) || job.job_types.length === 0) return 'Đang cập nhật';
+    const list = (commonConfig as any).job_types as Array<{ id?: number; name?: string }> | undefined;
+    if (!Array.isArray(list)) return 'Đang cập nhật';
+    const names = job.job_types.map((id) => {
+      const found = list.find((it) => Number(it?.id) === Number(id));
+      return found?.name;
+    })
+      .filter(Boolean) as string[];
+    return names.length ? names.join(', ') : 'Đang cập nhật';
+  }, [commonConfig, job?.job_types?.join(',')]);
 
   // Gom tất cả derived display text vào 1 useMemo — tránh tính lại mỗi render
   const displayTexts = useMemo(
@@ -209,7 +213,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
             <InfoRow
               icon="BriefcaseBusiness"
               label="Ngành nghề"
-              value={job?.job_contract_type_name}
+              value={jobTypeText}
             />
             <InfoRow
               icon="GraduationCap"
