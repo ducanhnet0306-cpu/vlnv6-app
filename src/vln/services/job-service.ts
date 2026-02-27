@@ -58,7 +58,7 @@ const publicJobGet = async <T>(url: string): Promise<T | null> => {
 
 export const jobService = {
   getJobs: async <T>(params: GetJobsParams): Promise<T | null> => {
-    return await publicListingGet(`${API_ENDPOINTS.CLASSIFIED.LISTING}${createQueryString(params)}`);
+    return await publicJobGet(`${API_ENDPOINTS.CLASSIFIED.LISTING}${createQueryString(params)}`);
   },
   getJobById: async <T>(id: string): Promise<T | null> => {
     return await publicListingGet(API_ENDPOINTS.CLASSIFIED.DETAIL(id));

@@ -6,14 +6,15 @@ import { Icon } from '../ui/icon'
 import { BlingFill } from '../icons/bling-fill'
 import { LightningFill } from '../icons/lightning-fill'
 import { PinIcon } from '../icons/pin-icon'
-import { CardProductType } from '@/types/job-dto'
+import { JobItem } from '@/types/job-dto'
 import { getServiceCardDisplay, SERVICE_DISPLAY } from '@/constants/service-display'
 import ActionBar from '@/components/ui/action-bar'
 
 export interface CardProductProps {
-    jobCard: CardProductType
+    jobCard: JobItem
     onCardPress?: () => void
     onCallPress?: () => void
+    jobTypeNameById?: Map<number, string>
 }
 
 // Badge Hot and Urgent
@@ -46,6 +47,7 @@ const CardProduct: React.FC<CardProductProps> = ({
     jobCard,
     onCardPress,
     onCallPress,
+    jobTypeNameById,
 }) => {
     const router = useRouter()
 
@@ -57,14 +59,15 @@ const CardProduct: React.FC<CardProductProps> = ({
             const paths = jobCard.url.split('/')
             router.push({
                 pathname: '/jobs/[jobtype]/[detail]',
-                params: { jobtype: paths[1], detail: paths[2], id: jobCard.id }
+                params: { jobtype: jobCard.job_types?.[0] ?? paths[1], detail: jobCard.id ?? paths[2], id: jobCard.id }
             })
         }
     }
 
     // Handle call button click
     const handleCallPress = () => {
-        const dialNumber = jobCard.phoneDial || jobCard.phoneNumber.replace(/[^0-9+]/g, '')
+        const raw = jobCard.phone || jobCard.phone_display || ''
+        const dialNumber = raw.replace ? raw.replace(/[^0-9+]/g, '') : String(raw)
         if (onCallPress) {
             onCallPress()
         } else {
@@ -75,16 +78,38 @@ const CardProduct: React.FC<CardProductProps> = ({
     }
 
     // Format salary
-    const formattedSalary = jobCard.priceDisplay
-        ? jobCard.priceDisplay
-        : (jobCard.salaryMin > 0 || jobCard.salaryMax > 0)
-            ? `${jobCard.salaryMin} - ${jobCard.salaryMax} triệu/ tháng`
+    const formattedSalary = jobCard.price_display
+        ? jobCard.price_display
+        : (jobCard.price > 0)
+            ? `${jobCard.price} đồng`
             : 'Thỏa thuận'
 
-    const serviceDisplay = getServiceCardDisplay(jobCard.serviceTypes)
-    const serviceTypes = jobCard.serviceTypes || []
+    const serviceTypes = jobCard.service_ids || []
+    const serviceDisplay = getServiceCardDisplay(jobCard.service_ids || [])
     const hasHot = serviceTypes.includes(SERVICE_DISPLAY.HOT)
     const hasUrgent = serviceTypes.includes(SERVICE_DISPLAY.URGENT)
+
+    const logoSource = React.useMemo(() => {
+        const defaultLogo = require('@/assets/images/default-logo-business.png')
+        if (jobCard.is_company === false) return defaultLogo
+        const img = jobCard.company_image
+        if (!img) return defaultLogo
+        if (typeof img === 'string') {
+            const url = img.trim()
+            return url ? { uri: url } : defaultLogo
+        }
+        if (typeof img === 'number') return img
+        return defaultLogo
+    }, [jobCard.company_image, jobCard.is_company])
+
+    const jobCategory = React.useMemo(() => {
+        const types = jobCard.job_types || [];
+        if (!types || types.length === 0) return '';
+        return types
+            .map((id) => jobTypeNameById?.get(id) ?? '')
+            .filter((name) => !!name)
+            .join(', ');
+    }, [jobCard.job_types, jobTypeNameById]);
 
     return (
         <TouchableOpacity
@@ -106,24 +131,12 @@ const CardProduct: React.FC<CardProductProps> = ({
             )}
 
             {/* Content wrapper */}
-            <View className="gap-[12px]">
+            <View className="gap-[12px]" style={{ paddingRight: serviceDisplay.isPin ? 15 : 0 }}>
                 {/* Header: Logo + Title + Badges */}
                 <View className="flex-row gap-[8px]">
                     {/* Logo company */}
                     <View className="w-[80px] h-[80px] bg-white border border-[#dadcdf] rounded-[4px] p-[4px] overflow-hidden flex-shrink-0">
-                        <Image
-                            source={
-                                !jobCard.companyName || jobCard.isCompany === false
-                                    ? require(`@/assets/images/default-logo-business.png`)
-                                    : typeof jobCard.companyLogo === 'string' && jobCard.companyLogo
-                                        ? { uri: jobCard.companyLogo }
-                                        : typeof jobCard.companyLogo === 'number'
-                                            ? jobCard.companyLogo
-                                            : require(`@/assets/images/default-logo-business.png`)
-                            }
-                            style={styles.imageLogo}
-                            contentFit="cover"
-                        />
+                        <Image source={logoSource} style={styles.imageLogo} contentFit="cover" />
                     </View>
 
                     {/* Right side: Badges + Title */}
@@ -136,18 +149,18 @@ const CardProduct: React.FC<CardProductProps> = ({
 
                         {/* Job Title - 2 lines max */}
                         <Text numberOfLines={2} className="text-[16px] font-bold text-black flex-1" style={styles.lineHeightLarge}>
-                            {jobCard.jobTitle}
+                            {jobCard.title}
                         </Text>
                     </View>
                 </View>
 
                 {/* Company Name */}
-                {jobCard.companyName && jobCard.isCompany !== false && (
+                {jobCard.company_name && jobCard.is_company !== false && (
                     <View className="flex-row items-center gap-[4px] h-[20px]">
                         <Text className="text-[13px] font-bold text-[#ff641e]">Đối tác</Text>
                         <View className="h-[16px] w-[1px] bg-[#dadcdf]" />
                         <Text numberOfLines={1} className="flex-1 text-[13px] text-[#212325]" style={styles.lineHeightMedium}>
-                            {jobCard.companyName}
+                            {jobCard.company_name}
                         </Text>
                     </View>
                 )}
@@ -162,7 +175,7 @@ const CardProduct: React.FC<CardProductProps> = ({
                     {/* Category */}
                     <View className="flex-row items-center gap-[4px]">
                         <Icon name="BriefcaseBusiness" size={16} color="#64646d" />
-                        <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{jobCard.jobCategory}</Text>
+                        <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{jobCategory}</Text>
                     </View>
 
                     {/* Location */}
@@ -176,12 +189,12 @@ const CardProduct: React.FC<CardProductProps> = ({
                     {/* Time Posted */}
                     <View className="flex-row items-center gap-[4px]">
                         <Icon name="Clock" size={16} color="#64646d" />
-                        <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{jobCard.postedTime}</Text>
+                        <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{jobCard.publish_display}</Text>
                     </View>
                 </View>
 
                 {/* Benefits */}
-                {jobCard.benefits.length > 0 && (
+                {Array.isArray(jobCard.benefits) && jobCard.benefits.length > 0 && (
                     <View className="border-t-[0.5px] border-[#BFBFBF] pt-2 gap-[4px]">
                         {jobCard.benefits.slice(0, 3).map((benefit, index) => (
                             <BenefitItem key={`benefit-${index}`} text={benefit} />
@@ -191,7 +204,7 @@ const CardProduct: React.FC<CardProductProps> = ({
 
                 {/* Action Bar (Apply + Call) */}
                 <ActionBar
-                    phone={jobCard.phoneDial || jobCard.phoneNumber}
+                    phone={jobCard.phone || jobCard.phone_display}
                     classifiedId={Number(jobCard.id) || undefined}
                     onApply={handleCardPress}
                 />

@@ -108,6 +108,8 @@ export interface JobItem {
   price: number;
   price_display: string;
   url: string;
+  uniqueKey?: string;
+  uniqueIndex?: number;
   service_id: number;
   service_ids?: number[];
   publish_at: string;
@@ -120,6 +122,7 @@ export interface JobItem {
   org_id?: number;
   org_level?: number;
   experience?: number;
+  benefits?: string[];
   sort: number;
   job_sort: number;
   is_expired: boolean;

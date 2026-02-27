@@ -6,7 +6,7 @@ import { GetJobsParams } from '@/services/job-service';
 import { useGetJobFilterConfig, useGetJobFilters } from '@/hooks/services/use-filter-service';
 import { useJobStore } from '@/store/use-job-store';
 import { useFilterStore } from '@/store/use-filter-store';
-import { CardProductType, JobItem, JobListApiResponse } from '@/types/job-dto';
+import { JobItem, JobListApiResponse } from '@/types/job-dto';
 import CardProduct from './card-product';
 import InfinityScrollList from '@/components/ui/infinity-scroll-list';
 import { jobService } from '@/services/job-service';
@@ -14,19 +14,12 @@ import { PAGINATION, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/const
 import { buildJobTypeNameMap, mapJobItemToCardProduct } from '@/lib/utils/job-list';
 import { useShallow } from 'zustand/react/shallow';
 import { SortDropdown } from './sort-dropdown';
-import ActionBar from '@/components/ui/action-bar';
-
-const JOB_SORT_MAP: Record<string, number> = {
-  '1': 3000,
-  '4': 3001,
-  '5': 3002,
-};
 
 interface JobListItemProps {
   item: JobItem;
   index: number;
   jobTypeNameById: Map<number, string>;
-  onPress: (job: CardProductType, index: number) => void;
+  onPress: (job: JobItem, index: number) => void;
 }
 
 // Render 1 item trong danh sach viec lam.
@@ -36,16 +29,12 @@ const JobListItem = React.memo(function JobListItem({
   jobTypeNameById,
   onPress,
 }: JobListItemProps) {
-  const jobCard = useMemo(
-    () => mapJobItemToCardProduct(item, jobTypeNameById),
-    [item, jobTypeNameById]
-  );
 
   const handlePress = useCallback(() => {
-    onPress(jobCard, index);
-  }, [jobCard, index, onPress]);
+    onPress(item, index);
+  }, [item, index, onPress]);
 
-  return <CardProduct jobCard={jobCard} onCardPress={handlePress} />;
+  return <CardProduct jobCard={item} onCardPress={handlePress} jobTypeNameById={jobTypeNameById} />;
 });
 
 // Danh sach viec lam chinh voi filter + sort + pagination.
@@ -100,13 +89,14 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
   // Tạo queryFn duy nhất, chọn đúng API theo sortBy
   const queryFn = useCallback(
     async ({ pageParam = 0 }: { pageParam: number }) => {
-      const job_sort = JOB_SORT_MAP[sortBy];
       const apiParams: GetJobsParams = {
         ...listingPagingDefaults,
         ...(hasFilterParams ? filterParams : {}),
         offset: pageParam,
-        ...(job_sort !== undefined ? { job_sort } : {}),
+        ...(sortBy !== undefined ? { job_sort: sortBy } : {}),
       };
+
+      console.log('Fetching jobs with params:', apiParams);
 
       const resp = await jobService.getJobs<JobListApiResponse>(apiParams);
       if (!resp) return { items: [], hasMore: false, nextPage: undefined, total: 0 };
@@ -126,7 +116,7 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
     [sortBy, filterParams, hasFilterParams]);
 
   // Dieu huong sang man chi tiet voi danh sach hien tai.
-  const navigateToJobDetail = useCallback((job: CardProductType, index: number) => {
+  const navigateToJobDetail = useCallback((job: JobItem, index: number) => {
     const paths = job.url.split('/');
 
     router.push({
