@@ -21,15 +21,11 @@ import { normalizeJob } from '@/lib/utils/normalize-job';
 export default function JobSeekerHomeScreen() {
   const scrollToTopRef = useRef<(() => void) | null>(null);
   const [showStickyHeader, setShowStickyHeader] = useState(false);
-  const [showScrollToTop, setShowScrollToTop] = useState(false);
   const [forceHideStickyHeader, setForceHideStickyHeader] = useState(false);
   const [headerThreshold, setHeaderThreshold] = useState(60);
   const [industryThreshold, setIndustryThreshold] = useState<number | null>(null);
   const [searchButtonThreshold, setSearchButtonThreshold] = useState<number | null>(null);
-  const [scrollTopThreshold, setScrollTopThreshold] = useState<number | null>(null);
-  const [showScrollToTopHint, setShowScrollToTopHint] = useState(false);
   const headerTopYRef = useRef(0);
-  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const router = useRouter();
   const [searchKeyword, setSearchKeyword] = useState('');
   const { data: quickLinks } = useGetFilterValues();
@@ -83,7 +79,6 @@ export default function JobSeekerHomeScreen() {
   const handleScroll = useCallback((scrollY: number) => {
     const isAboveHeader = scrollY <= headerThreshold;
     const stickyTrigger = searchButtonThreshold ?? industryThreshold ?? headerThreshold;
-    const scrollToTopTrigger = scrollTopThreshold ?? 500;
 
     if (forceHideStickyHeader && isAboveHeader) {
       setForceHideStickyHeader(false);
@@ -99,54 +94,12 @@ export default function JobSeekerHomeScreen() {
       if (scrollY < stickyTrigger && prev) return false;
       return prev;
     });
-
-    // Show scroll to top button when scrolled deep (e.g. 500px)
-    setShowScrollToTop((prev) => {
-      if (scrollY > scrollToTopTrigger && !prev) return true;
-      if (scrollY <= scrollToTopTrigger && prev) return false;
-      return prev;
-    });
   }, [
     forceHideStickyHeader,
     headerThreshold,
     industryThreshold,
-    scrollTopThreshold,
     searchButtonThreshold,
   ]);
-
-  const scrollToTop = useCallback(() => {
-    setForceHideStickyHeader(true);
-    setShowStickyHeader(false);
-    setShowScrollToTop(false);
-    setShowScrollToTopHint(false);
-    if (scrollToTopRef.current) {
-      scrollToTopRef.current();
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!showScrollToTop) {
-      setShowScrollToTopHint(false);
-      if (hintTimerRef.current) {
-        clearTimeout(hintTimerRef.current);
-        hintTimerRef.current = null;
-      }
-      return;
-    }
-
-    setShowScrollToTopHint(true);
-    hintTimerRef.current = setTimeout(() => {
-      setShowScrollToTopHint(false);
-      hintTimerRef.current = null;
-    }, 5000);
-
-    return () => {
-      if (hintTimerRef.current) {
-        clearTimeout(hintTimerRef.current);
-        hintTimerRef.current = null;
-      }
-    };
-  }, [showScrollToTop]);
 
   // Location handlers
   const openLocationModal = useCallback(() => {
@@ -256,13 +209,7 @@ export default function JobSeekerHomeScreen() {
       {index === 0 && (
         <>
           <View className="h-2xl bg-background-band" />
-          <View
-            className="bg-white px-lg pt-5 mb-2"
-            onLayout={(event) => {
-              const { y } = event.nativeEvent.layout;
-              setScrollTopThreshold(Math.max(0, y - 8));
-            }}
-          >
+          <View className="bg-white px-lg pt-5 mb-2">
             <View className="flex-row justify-between items-center">
               <Text className="text-lg font-bold text-brand-deep">Việc làm mới nhất</Text>
               <TouchableOpacity
@@ -285,7 +232,7 @@ export default function JobSeekerHomeScreen() {
       </View>
       {index === 9 ? <View /> : null}
     </>
-  ), [handleJobPress, jobTypeNameById, router, setScrollTopThreshold]);
+  ), [handleJobPress, jobTypeNameById, router]);
 
   const keyExtractor = useCallback((item: any, index: number) => `${item.id}-${index}`, []);
 
@@ -335,23 +282,6 @@ export default function JobSeekerHomeScreen() {
         onScrollYChange={handleScroll}
         scrollToTopRef={scrollToTopRef}
       />
-
-      {showScrollToTop && (
-        <View className="absolute bottom-5 right-5 flex-row items-center gap-1 z-header">
-          {showScrollToTopHint && (
-            <View className="bg-black/50 px-3 py-1.5 rounded-full">
-              <Text className="text-white text-xs">Nhấn để quay về tin đầu tiên</Text>
-            </View>
-          )}
-          <TouchableOpacity
-            className="w-sz-control-sm h-sz-control-sm rounded-pc-full bg-white items-center justify-center border border-background-border android:elevation-5"
-            onPress={scrollToTop}
-            activeOpacity={1}
-          >
-            <Icon name="ArrowUp" size={20} color={colors.primary} />
-          </TouchableOpacity>
-        </View>
-      )}
 
       <LocationModal
         visible={isLocationOpen}
