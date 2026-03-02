@@ -1,11 +1,13 @@
-import React, { useMemo } from 'react';
-import { TouchableOpacity, Image, StyleSheet, LayoutChangeEvent } from 'react-native';
+import React, { useMemo, memo, useCallback } from 'react';
+import { TouchableOpacity, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import { JobListItemDto } from '@/types/job-dto';
 import { QuickLinkDto } from '@/types/filter-dto';
 import { getServiceCardDisplay } from '@/constants/service-display';
 import { commonStyles } from '@/constants/styles';
+import colors from '@/constants/colors';
 
 export const buildJobTypeNameMap = (links: QuickLinkDto[] = []) => {
   const map = new Map<number, string>();
@@ -34,30 +36,25 @@ export const getJobTypeLabel = (job: JobListItemDto, map: Map<number, string>) =
 // LatestJobs component đã được tích hợp trực tiếp trong Home. Giữ lại JobCard và các utils dùng chung.
 
 const styles = StyleSheet.create({
-  jobTitleBase: {
-    includeFontPadding: false,
-    textAlignVertical: 'center',
-  },
-  jobTitleWithBadges: {
-    lineHeight: 34,
-  },
-  jobTitleNoBadges: {
-    lineHeight: 24,
-  },
   cardDynamic: {
     backgroundColor: '#FFFFFF',
     borderColor: '#E3E3E5',
   },
 });
 
-export const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress: () => void; jobTypeLabel: string }) => {
+export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress: (id: string) => void; jobTypeLabel: string }) => {
   const isHot = Boolean(job.is_hot);
   const isUrgent = Boolean(job.is_urgent);
   const isCompany = job.is_company !== false;
   const showCompany = Boolean(job.company_name && isCompany);
   const showPartner = Boolean(job.is_partner && job.company_name);
 
-  const getTimeAgo = (dateString: string) => {
+  const handlePress = useCallback(() => {
+    onPress(String(job.id));
+  }, [onPress, job.id]);
+
+  const getTimeAgo = useMemo(() => {
+    const dateString = job.created_at;
     if (!dateString) return '';
     const created = new Date(dateString);
     const now = new Date();
@@ -70,46 +67,55 @@ export const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; o
     if (hr < 24) return `${hr} giờ trước`;
     const day = Math.floor(hr / 24);
     return `${day} ngày trước`;
-  };
+  }, [job.created_at]);
 
-  const HotBadge = () => (
+  const HotBadge = useCallback(() => (
     <View className="bg-status-hot px-badge h-[20px] rounded-lg flex-row items-center gap-badge-gap translate-y-[3px]">
-      <Icon name="Sparkles" size={10} color="#fff" fill="#fff" />
-      <Text className="text-white text-10 font-bold">Hot</Text>
+      <Icon name="Sparkles" size={10} color={colors.white} fill={colors.white} />
+      <Text className="text-white text-10 font-bold" style={{ color: colors.white }}>Hot</Text>
     </View>
-  );
+  ), []);
 
-  const UrgentBadge = () => (
+  const UrgentBadge = useCallback(() => (
     <View className="bg-status-urgent px-badge h-[20px] rounded-lg flex-row items-center gap-badge-gap translate-y-[3px]">
-      <Icon name="Zap" size={10} color="#FFD700" fill="#FFD700" />
-      <Text className="text-white text-10 font-bold">Gấp</Text>
+      <Icon name="Zap" size={10} color={colors.warning} fill={colors.warning} />
+      <Text className="text-white text-10 font-bold" style={{ color: colors.white }}>Gấp</Text>
     </View>
-  );
+  ), []);
 
   const hasBadges = isHot || isUrgent;
   const serviceTypes = job.service_ids ?? (typeof job.service_id === 'number' ? [job.service_id] : []);
   const serviceDisplay = getServiceCardDisplay(serviceTypes);
-  const cardDynamicStyle = StyleSheet.create({
-    card: {
-      backgroundColor: serviceDisplay.background,
-      borderColor: serviceDisplay.borderColor,
-    },
-  }).card;
+  
+  const cardDynamicStyle = useMemo(() => ({
+    backgroundColor: serviceDisplay.background,
+    borderColor: serviceDisplay.borderColor,
+  }), [serviceDisplay.background, serviceDisplay.borderColor]);
 
   return (
     <TouchableOpacity
       className="p-4 rounded border mb-3"
       style={[commonStyles.cardBase, cardDynamicStyle]}
-      onPress={onPress}
+      onPress={handlePress}
     >
       <View className="flex-row gap-3 mb-2 items-start">
-        <View className="w-[77px] h-[77px] rounded border border-surface-border overflow-hidden bg-white items-center justify-center">
+        <View className="w-logo h-logo rounded border border-surface-border overflow-hidden bg-white items-center justify-center">
           {job.images && job.images.length > 0 ? (
-            <Image source={{ uri: job.images[0] }} className="w-full h-full" resizeMode="cover" />
+            <Image 
+              source={{ uri: job.images[0] }} 
+              className="w-full h-full" 
+              contentFit="cover"
+              transition={200}
+            />
           ) : job.company_logo ? (
-            <Image source={{ uri: job.company_logo }} className="w-full h-full" resizeMode="contain" />
+            <Image 
+              source={{ uri: job.company_logo }} 
+              className="w-full h-full" 
+              contentFit="contain"
+              transition={200}
+            />
           ) : (
-            <Icon name="Briefcase" size={32} color="#eee" />
+            <Icon name="Briefcase" size={32} color={colors.lighter} />
           )}
         </View>
 
@@ -118,7 +124,10 @@ export const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; o
             <Text
               className="text-base font-bold text-text-dark"
               numberOfLines={3}
-              style={[styles.jobTitleBase, hasBadges ? styles.jobTitleWithBadges : styles.jobTitleNoBadges]}
+              style={[
+                commonStyles.textBase.noFontPadding,
+                hasBadges ? commonStyles.lineHeight.loose : commonStyles.lineHeight.normal
+              ]}
             >
               {isHot && (
                 <>
@@ -151,22 +160,22 @@ export const JobCard = ({ job, onPress, jobTypeLabel }: { job: JobListItemDto; o
         <Text className="text-status-dangerDeep font-bold text-base leading-6">{job.salary || 'Thỏa thuận'}</Text>
 
         <View className="flex-row items-center gap-2">
-          <Icon name="Briefcase" size={14} color="#64646D" />
-          <Text className="text-xs text-text-muted leading-[18px]">{jobTypeLabel || 'Giúp việc, tạp vụ'}</Text>
+          <Icon name="Briefcase" size={14} color={colors.darker} />
+          <Text className="text-xs-tight text-text-muted">{jobTypeLabel || 'Giúp việc, tạp vụ'}</Text>
         </View>
 
         <View className="flex-row items-center gap-2">
-          <Icon name="MapPin" size={14} color="#64646D" />
-          <Text className="text-xs text-text-muted leading-[18px]" numberOfLines={1}>{job.location || 'Toàn quốc'}</Text>
+          <Icon name="MapPin" size={14} color={colors.darker} />
+          <Text className="text-xs-tight text-text-muted" numberOfLines={1}>{job.location || 'Toàn quốc'}</Text>
         </View>
 
         <View className="flex-row items-center gap-2">
-          <Icon name="Clock" size={14} color="#64646D" />
-          <Text className="text-xs text-text-muted leading-[18px]">{getTimeAgo(job.created_at)}</Text>
+          <Icon name="Clock" size={14} color={colors.darker} />
+          <Text className="text-xs-tight text-text-muted">{getTimeAgo}</Text>
         </View>
       </View>
     </TouchableOpacity>
   );
-};
+});
 
 

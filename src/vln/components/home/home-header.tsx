@@ -3,10 +3,10 @@ import { ImageBackground, TouchableOpacity, TextInput, StyleSheet, LayoutChangeE
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import { useGetFilterValues } from '@/hooks/services/use-filter-service';
-import colors from '@/constants/colors';
 import { BannerSection } from '@/components/home/banner-section';
 import { IndustryList } from './industry-list';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import colors from '@/constants/colors';
 
 interface HomeHeaderProps {
   locationName: string;
@@ -43,16 +43,16 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ locationName, onOpenLoca
           <TextInput 
             placeholder="Nhập tên công việc, công ty..."
             placeholderTextColor={colors.cement}
-            className="flex-1 h-full text-sm text-black"
+            className="flex-1 h-full text-sm text-text-dark"
             value={keyword}
             onChangeText={onKeywordChange}
             returnKeyType="search"
             onSubmitEditing={onSearch}
           />
-          <View className="w-px h-[60%] bg-gray-300 mx-gutter-sm" />
+          <View className="w-px h-[60%] bg-surface-dividerDark mx-gutter-sm" />
           <TouchableOpacity className="flex-row items-center gap-1" onPress={onOpenLocation}>
             <Icon name="MapPin" size={16} color={colors.darker} />
-            <Text className="text-gray-700 text-sm font-medium">{locationName}</Text>
+            <Text className="text-text-dark text-sm font-medium">{locationName}</Text>
             <Icon name="ChevronDown" size={14} color={colors.cement} />
           </TouchableOpacity>
         </View>

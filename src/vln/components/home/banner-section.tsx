@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Dimensions, Image, View as RNView, LayoutAnimation, Platform, UIManager } from 'react-native';
+import { Dimensions, Image, LayoutAnimation, Platform, UIManager } from 'react-native';
 import { View } from '@/components/ui/themed';
 import Carousel from 'react-native-reanimated-carousel';
 import { useGetBanners } from '@/hooks/services/use-banner-service';
@@ -59,7 +59,7 @@ export const BannerSection = () => {
           {banners.map((_, index) => (
             <View
               key={index}
-              className={`h-1.5 rounded-full ${activeSlide === index ? 'w-6 bg-primary' : 'w-1.5 bg-text-muted/50'}`}
+              className={`h-1.5 rounded-full ${activeSlide === index ? 'w-6 bg-primary' : 'w-1.5 bg-surface-dividerDark'}`}
             />
           ))}
         </View>

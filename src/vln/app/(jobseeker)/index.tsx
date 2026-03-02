@@ -285,6 +285,10 @@ export default function JobSeekerHomeScreen() {
     setActiveCity(null);
   };
 
+  const handleJobPress = useCallback((id: string) => {
+    router.push(`/jobs/detail/${id}/job` as any);
+  }, [router]);
+
   const handleSearch = useCallback(() => {
     const cityId = selectedCity?.id;
     const districtId = selectedDistrict?.id;
@@ -354,7 +358,7 @@ export default function JobSeekerHomeScreen() {
       <View className="bg-white px-gutter">
         <JobCard
           job={item}
-          onPress={() => router.push(`/jobs/detail/${item.id}/job` as any)}
+          onPress={handleJobPress}
           jobTypeLabel={getJobTypeLabel(item, jobTypeNameById)}
         />
       </View>

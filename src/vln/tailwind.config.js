@@ -25,14 +25,19 @@ module.exports = {
           white: '#ffffff',
           border: '#E3E3E5',
           divider: '#F0F0F0',
-        band: '#F5F7F9',
+          dividerDark: '#E3E3E5',
+          band: '#F5F7F9',
           tint: '#F0F4FF',
+          gray: '#F3F4F6',
         },
         text: {
           DEFAULT: '#212325',
           muted: '#64646D',
           subtle: '#999999',
           dark: '#333333',
+          darker: '#717375',
+          light: '#64646D',
+          placeholder: '#A3A3A3',
         },
         status: {
           dangerDeep: '#BF1D28',
@@ -48,6 +53,7 @@ module.exports = {
       // - section: khoảng dưới section (pb-section)
       // - dot: kích thước/khai báo tiện cho các chấm phân trang (gap-dot)
       // - band: chiều cao dải phân tách giữa các khối (h-band)
+      // - logo: kích thước logo nhà tuyển dụng
       spacing: {
         gutter: '16px',
         'gutter-sm': '12px',
@@ -58,6 +64,8 @@ module.exports = {
         'section': '24px',
         'dot': '10px',
         'band': '24px',
+        'logo': '77px',
+        '1.5': '6px',
       },
       // fontSize: Cỡ chữ dùng chung (kèm lineHeight)
       // - 10: chữ nhỏ cho badge/caption
@@ -65,6 +73,7 @@ module.exports = {
       fontSize: {
         18: ['18px', { lineHeight: '24px' }],
         10: ['10px', { lineHeight: '14px' }],
+        'xs-tight': ['12px', { lineHeight: '18px' }],
       },
       // maxWidth: chuẩn hóa giới hạn độ rộng dùng chung
       // - chip: dùng cho text ngắn bị cắt (ví dụ location chip trong StickyHeader)
