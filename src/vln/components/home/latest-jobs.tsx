@@ -40,6 +40,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderColor: '#E3E3E5',
   },
+  logoImage: {
+    width: '100%',
+    height: '100%',
+  },
 });
 
 export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress: (id: string) => void; jobTypeLabel: string }) => {
@@ -52,6 +56,22 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemD
   const handlePress = useCallback(() => {
     onPress(String(job.id));
   }, [onPress, job.id]);
+
+  const getIndustryIcon = useCallback((name: string) => {
+    const lower = (name || '').toLowerCase();
+    if (lower.includes('bán hàng')) return 'ShoppingBag';
+    if (lower.includes('tài xế') || lower.includes('lái xe')) return 'Car';
+    if (lower.includes('shipper') || lower.includes('giao hàng')) return 'Bike';
+    if (lower.includes('công nhân') || lower.includes('lao động')) return 'HardHat';
+    if (lower.includes('bảo vệ') || lower.includes('an ninh')) return 'Shield';
+    if (lower.includes('kế toán') || lower.includes('kiểm toán')) return 'Calculator';
+    if (lower.includes('hành chính') || lower.includes('văn phòng')) return 'FileText';
+    if (lower.includes('it') || lower.includes('phần mềm') || lower.includes('lập trình')) return 'Code';
+    if (lower.includes('marketing') || lower.includes('truyền thông')) return 'Megaphone';
+    if (lower.includes('xây dựng') || lower.includes('kiến trúc')) return 'Hammer';
+    if (lower.includes('dịch vụ') || lower.includes('phục vụ')) return 'Coffee';
+    return 'Briefcase';
+  }, []);
 
   const getTimeAgo = useMemo(() => {
     const dateString = job.created_at;
@@ -92,6 +112,10 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemD
     borderColor: serviceDisplay.borderColor,
   }), [serviceDisplay.background, serviceDisplay.borderColor]);
 
+  const logoUri = job.company_image || job.company_logo || '';
+  const fallbackImageUri = job.images && job.images.length > 0 ? job.images[0] : '';
+  const industryIconName = getIndustryIcon(jobTypeLabel);
+
   return (
     <TouchableOpacity
       className="p-4 rounded-sz-sm border mb-3"
@@ -100,22 +124,17 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemD
     >
       <View className="flex-row gap-sm mb-2 items-start">
         <View className="w-sz-logo h-sz-logo rounded-sz-xs border border-background-border overflow-hidden bg-white items-center justify-center">
-          {job.company_logo ? (
-            <Image 
-              source={{ uri: job.company_logo }} 
-              className="w-pc-full h-pc-full" 
-              contentFit="contain"
-              transition={200}
-            />
-          ) : job.images && job.images.length > 0 ? (
-            <Image 
-              source={{ uri: job.images[0] }} 
-              className="w-pc-full h-pc-full" 
-              contentFit="cover"
+          {isCompany && (logoUri || fallbackImageUri) ? (
+            <Image
+              source={{ uri: logoUri || fallbackImageUri }}
+              style={styles.logoImage}
+              contentFit={logoUri ? "contain" : "cover"}
               transition={200}
             />
           ) : (
-            <Icon name="Briefcase" size={32} color={colors.lighter} />
+            <View className="w-pc-full h-pc-full items-center justify-center bg-background-tint">
+              <Icon name={industryIconName} size={32} color={colors.primary} />
+            </View>
           )}
         </View>
 

@@ -36,6 +36,7 @@ export interface JobListItemDto {
   uniqueKey?: string;
   uniqueIndex?: number
   company_name?: string;
+  company_image?: string;
   company_logo?: string;
   salary?: string;
   location?: string;
