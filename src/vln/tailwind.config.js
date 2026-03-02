@@ -51,6 +51,7 @@ module.exports = {
       // - logo: Kích thước chuẩn cho logo công ty (77px)
       // - dot: Khoảng cách giữa các chấm phân trang banner
       // - band: Chiều cao dải phân cách xám giữa các section
+      // - gap-xs: Khoảng cách siêu nhỏ (6px) dùng cho các chấm indicator
       spacing: {
         gutter: '16px',
         'gutter-sm': '12px',
@@ -58,11 +59,11 @@ module.exports = {
         'badge-gap': '2px',
         'badge': '10px',
         'gap-sm': '8px',
+        'gap-xs': '6px',
         'section': '24px',
         'dot': '10px',
         'band': '24px',
         'logo': '77px',
-        '1.5': '6px',
       },
       // fontSize: Cỡ chữ và chiều cao dòng (lineHeight) chuẩn
       // - 10: Chữ rất nhỏ dùng cho nhãn (Hot/Gấp)

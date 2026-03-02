@@ -140,7 +140,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
       />
 
       <View className="flex-row justify-center items-center py-3">
-        <View className="flex-row gap-1.5">
+        <View className="flex-row gap-gap-xs">
           {Array.from({ length: totalPages }).map((_, index) => (
             <View
               key={index}
