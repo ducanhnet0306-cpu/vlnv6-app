@@ -1,19 +1,42 @@
-export type ServiceTypeDisplay = number;
-
-export const SERVICE_DISPLAY = {
-    HIGHT: 9016, // Cao cap
-    PROFESSIONAL: 9008, // Chuyen nghiep
-    STANDARD: 9004, // Tieu chuan
-    SAVE: 9002, // Tiet kiem
-    FREE: 9001, // Hien thi - Mien phi
+export const SERVICE_ADDON = {
     PIN: 10016, // Ghim đầu trang
     TREAT: 10008, // Đãi ngộ
     OUTSTANDING: 10004, // Tiêu đề Nổi bật
     HOT: 10002, //Hot
     URGENT: 10001 // Tuyển gấp
+};
+
+export type ServiceTypeAddon = (typeof SERVICE_ADDON)[keyof typeof SERVICE_ADDON];
+
+export const getServiceCardAddon = (types: number[] = []) => {
+    const hasTreat = types?.includes(SERVICE_ADDON.TREAT);
+    const isOutstanding = types?.includes(SERVICE_ADDON.OUTSTANDING);
+    const isPin = types?.includes(SERVICE_ADDON.PIN);
+    const isHot = types?.includes(SERVICE_ADDON.HOT);
+    const isUrgent = types?.includes(SERVICE_ADDON.URGENT);
+    return {
+        hasTreat,
+        isOutstanding,
+        isPin,
+        isHot,
+        isUrgent
+    };
+};
+
+export const SERVICE_DISPLAY = {
+    OUTSTANDING: 9032, // Nổi bật
+    HIGHT: 9016, //Cao cấp
+    PROFESSIONAL: 9008, //Chuyên nghiêp
+    STANDARD: 9004, //Tiểu chuẩn
+    SAVE: 9002, //Tiết kiếm
+    FREE: 9001 //Hiển thị - Miễn phí
 } as const;
 
-export const getServiceCardDisplay = (types: ServiceTypeDisplay[] = []) => {
+export type ServiceTypeDisplay =
+    (typeof SERVICE_DISPLAY)[keyof typeof SERVICE_DISPLAY];
+
+
+export const getServiceCardDisplay = (types: number[] = []) => {
     if (types.includes(SERVICE_DISPLAY.OUTSTANDING)) {
         return {
             background: '#F5FCFF',

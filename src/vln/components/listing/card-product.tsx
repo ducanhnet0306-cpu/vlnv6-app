@@ -1,19 +1,19 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
+import { View, Text, TouchableOpacity, StyleSheet, Pressable } from 'react-native'
 import { Image } from 'expo-image'
-import { useRouter } from 'expo-router'
 import { Icon } from '../ui/icon'
 import { BlingFill } from '../icons/bling-fill'
 import { LightningFill } from '../icons/lightning-fill'
 import { PinIcon } from '../icons/pin-icon'
 import { JobItem } from '@/types/job-dto'
-import { getServiceCardDisplay, SERVICE_DISPLAY } from '@/constants/service-display'
+import { getServiceCardAddon, getServiceCardDisplay } from '@/constants/service-display'
 import ActionBar from '@/components/ui/action-bar'
+import { toast } from '../ui/toast'
 
 export interface CardProductProps {
     jobCard: JobItem
     onCardPress?: () => void
-    jobTypeNameById?: Map<number, string>
+    jobTypeNameById?: Map<number, string>,
 }
 
 // Badge Hot and Urgent
@@ -41,52 +41,39 @@ function BenefitItem({ text }: { text: string }) {
     )
 }
 
+// Default logo company
+const DEFAULT_LOGO = require('@/assets/images/default-logo-business.png')
+
 // Main component
 const CardProduct: React.FC<CardProductProps> = ({
     jobCard,
     onCardPress,
     jobTypeNameById,
 }) => {
-    const router = useRouter()
-
-    // Handle card press - navigate to job detail
-    const handleCardPress = () => {
-        if (onCardPress) {
-            onCardPress()
-        } else {
-            const paths = jobCard.url.split('/')
-            router.push({
-                pathname: '/jobs/[jobtype]/[detail]',
-                params: { jobtype: jobCard.job_types?.[0] ?? paths[1], detail: jobCard.id ?? paths[2], id: jobCard.id }
-            })
-        }
-    }
-
-    // Note: calling is handled by ActionBar; keep onCardPress for navigation
-
     // Format salary
-    const formattedSalary = jobCard.price_display
-        ? jobCard.price_display
-        : (jobCard.price > 0)
-            ? `${jobCard.price} đồng`
-            : 'Thỏa thuận'
+    const formattedSalary = React.useMemo(() => {
+        if (jobCard.price_display) return jobCard.price_display
+        if (jobCard.price != null && jobCard.price > 0)
+            return `${jobCard.price.toLocaleString('vi-VN')} đồng`
+        return 'Thỏa thuận'
+    }, [jobCard.price_display, jobCard.price])
 
-    const serviceTypes = jobCard.service_ids || []
     const serviceDisplay = getServiceCardDisplay(jobCard.service_ids || [])
-    const hasHot = serviceTypes.includes(SERVICE_DISPLAY.HOT)
-    const hasUrgent = serviceTypes.includes(SERVICE_DISPLAY.URGENT)
+
+    const serviceAddons = getServiceCardAddon(jobCard.service_ids || [])
+
+    const isPin = serviceDisplay?.isPin || serviceAddons?.isPin || false;
 
     const logoSource = React.useMemo(() => {
-        const defaultLogo = require('@/assets/images/default-logo-business.png')
-        if (jobCard.is_company === false) return defaultLogo
+        if (jobCard.is_company === false) return DEFAULT_LOGO
         const img = jobCard.company_image
-        if (!img) return defaultLogo
+        if (!img) return DEFAULT_LOGO
         if (typeof img === 'string') {
             const url = img.trim()
-            return url ? { uri: url } : defaultLogo
+            return url ? { uri: url } : DEFAULT_LOGO
         }
         if (typeof img === 'number') return img
-        return defaultLogo
+        return DEFAULT_LOGO
     }, [jobCard.company_image, jobCard.is_company])
 
     const jobCategory = React.useMemo(() => {
@@ -100,25 +87,29 @@ const CardProduct: React.FC<CardProductProps> = ({
 
     return (
         <TouchableOpacity
+            accessibilityRole="button"
             className="border rounded-[8px] p-[16px] gap-[16px]"
-            style={{ backgroundColor: serviceDisplay.background, borderColor: serviceDisplay.borderColor }}
-            onPress={handleCardPress}
+            style={[
+                { borderColor: serviceDisplay.borderColor, backgroundColor: serviceDisplay.background },
+            ]}
+            onPress={onCardPress}
             activeOpacity={0.8}
         >
             {/* Pin Icon */}
-            {serviceDisplay.isPin && (
-                <TouchableOpacity
+            {isPin && (
+                <Pressable
                     className="absolute top-[-1px] right-[-1px] w-[48px] h-[48px] items-center justify-center rounded-tr-[7px] rounded-bl-[13px] p-[4px] z-10"
-                    activeOpacity={0.8}
+                    hitSlop={8}
+                    onPress={() => toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.')}
                 >
                     <View className="w-[32px] h-[32px]">
                         <PinIcon width={32} height={32} color="#C2E1FF" />
                     </View>
-                </TouchableOpacity>
+                </Pressable>
             )}
 
             {/* Content wrapper */}
-            <View className="gap-[12px]" style={{ paddingRight: serviceDisplay.isPin ? 15 : 0 }}>
+            <View className="gap-[12px]">
                 {/* Header: Logo + Title + Badges */}
                 <View className="flex-row gap-[8px]">
                     {/* Logo company */}
@@ -130,12 +121,20 @@ const CardProduct: React.FC<CardProductProps> = ({
                     <View className="flex-1 gap-[8px]">
                         {/* Badges row */}
                         <View className="flex-row gap-[8px]">
-                            {hasHot && <Badge type="hot" />}
-                            {hasUrgent && <Badge type="urgent" />}
+                            {serviceAddons?.isHot && <Badge type="hot" />}
+                            {serviceAddons?.isUrgent && <Badge type="urgent" />}
                         </View>
 
                         {/* Job Title - 2 lines max */}
-                        <Text numberOfLines={2} className="text-[16px] font-bold text-black flex-1" style={styles.lineHeightLarge}>
+                        <Text
+                            numberOfLines={2}
+                            className="text-[16px] font-bold text-black flex-1"
+                            style={[
+                                styles.lineHeightLarge,
+                                (serviceDisplay.isPin && !serviceAddons?.isHot && !serviceAddons?.isUrgent) ? styles.titlePinWidth : styles.titleFullWidth,
+                                serviceAddons?.isOutstanding ? styles.titleOutstanding : undefined,
+                            ]}
+                        >
                             {jobCard.title}
                         </Text>
                     </View>
@@ -181,7 +180,7 @@ const CardProduct: React.FC<CardProductProps> = ({
                 </View>
 
                 {/* Benefits */}
-                {Array.isArray(jobCard.benefits) && jobCard.benefits.length > 0 && (
+                {Array.isArray(jobCard.benefits) && jobCard.benefits.length > 0 && serviceAddons?.hasTreat && (
                     <View className="border-t-[0.5px] border-[#BFBFBF] pt-2 gap-[4px]">
                         {jobCard.benefits.slice(0, 3).map((benefit, index) => (
                             <BenefitItem key={`benefit-${index}`} text={benefit} />
@@ -190,11 +189,11 @@ const CardProduct: React.FC<CardProductProps> = ({
                 )}
 
                 {/* Action Bar (Apply + Call) */}
-                <ActionBar
+                {serviceDisplay.showContact && <ActionBar
                     phone={jobCard.phone || jobCard.phone_display}
                     classifiedId={Number(jobCard.id) || undefined}
-                    onApply={handleCardPress}
-                />
+                    onApply={onCardPress}
+                />}
             </View>
         </TouchableOpacity>
     )
@@ -211,5 +210,15 @@ const styles = StyleSheet.create({
         width: '100%',
         height: '100%',
         borderRadius: 4,
+    }
+    ,
+    titlePinWidth: {
+        width: '92%'
+    },
+    titleFullWidth: {
+        width: '100%'
+    },
+    titleOutstanding: {
+        color: '#BF1D28'
     }
 })

@@ -60,6 +60,7 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
 
   const { data: filterConfigData } = useGetJobFilterConfig();
   const { data: filtersData } = useGetJobFilters();
+  
   // Tao query params theo filter hien tai.
   const { filterParams, hasFilterParams } = buildJobListParams(
     baseParams,
@@ -115,12 +116,19 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
 
   // Dieu huong sang man chi tiet voi danh sach hien tai.
   const navigateToJobDetail = useCallback((job: JobItem, index: number) => {
-    const paths = job.url.split('/');
+    const paths = job.url?.split('/') ?? []
+    const jobtype = job.job_types?.[0] ?? paths[1]
+    const detail = job.id ?? paths[2]
+
+    if (!jobtype || !detail) {
+      console.warn('CardProduct: missing navigation params', job)
+      return
+    }
 
     router.push({
       pathname: '/jobs/[jobtype]/[detail]',
-      params: { jobtype: paths[1], detail: paths[2], id: job.id, offset: job.uniqueIndex ?? index }
-    });
+      params: { jobtype, detail, id: job.id, offset: job.uniqueIndex ?? index }
+    })
   }, [router]);
 
   const renderListItem = useCallback(({ item, index }: { item: JobItem; index: number }) => (
