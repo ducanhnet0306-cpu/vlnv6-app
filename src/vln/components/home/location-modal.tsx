@@ -48,13 +48,13 @@ export const LocationModal: React.FC<LocationModalProps> = ({
             <View className="flex-row items-center gap-1">
               {showDistricts ? (
                 <TouchableOpacity className="pr-1 py-1" onPress={onBackToCities}>
-                  <Icon name="ChevronLeft" size={18} color="#666" />
+                  <Icon name="ChevronLeft" size={18} color={colors.cement} />
                 </TouchableOpacity>
               ) : null}
               <Text className="text-base font-bold text-text-dark">{showDistricts ? 'Chọn khu vực' : 'Chọn tỉnh/thành'}</Text>
             </View>
             <TouchableOpacity onPress={onClose}>
-              <Icon name="X" size={18} color="#666" />
+              <Icon name="X" size={18} color={colors.cement} />
             </TouchableOpacity>
           </View>
           <View className="border border-background-divider rounded-lg">
@@ -68,7 +68,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                     onPress={onSelectAllDistricts}
                     className="flex-row items-center justify-between px-4 py-3 border-b border-background-divider"
                   >
-                    <Text className="text-sm text-gray-700">Tất cả quận/huyện</Text>
+                    <Text className="text-sm text-text-dark">Tất cả quận/huyện</Text>
                     {selectedCity?.id === activeCity?.id && !selectedDistrict ? (
                       <Icon name="Check" size={16} color={colors.primary} />
                     ) : null}
@@ -78,7 +78,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                     onPress={onSelectNational}
                     className="flex-row items-center justify-between px-4 py-3 border-b border-background-divider"
                   >
-                    <Text className="text-sm text-gray-700">Toàn Quốc</Text>
+                    <Text className="text-sm text-text-dark">Toàn Quốc</Text>
                     {!selectedCity ? <Icon name="Check" size={16} color={colors.primary} /> : null}
                   </TouchableOpacity>
                 )
@@ -88,7 +88,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                   onPress={() => (showDistricts ? onSelectDistrict(item) : onSelectCity(item))}
                   className={`flex-row items-center justify-between px-4 py-3 ${index < ((showDistricts ? activeDistricts.length : cityOptions.length) || 0) - 1 ? 'border-b border-background-divider' : ''}`}
                 >
-                  <Text className="text-sm text-gray-700">{item.name}</Text>
+                  <Text className="text-sm text-text-dark">{item.name}</Text>
                   {showDistricts ? (
                     selectedDistrict?.id === item.id ? <Icon name="Check" size={16} color={colors.primary} /> : null
                   ) : selectedCity?.id === item.id ? (
@@ -98,7 +98,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
               )}
               ListEmptyComponent={
                 <View className="px-4 py-6 items-center">
-                  <Text className="text-sm text-gray-500">
+                  <Text className="text-sm text-text-subtle">
                     {isLoading ? 'Đang tải...' : (error?.message || (showDistricts ? 'Không có quận/huyện' : 'Không có dữ liệu'))}
                   </Text>
                 </View>

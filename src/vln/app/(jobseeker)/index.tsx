@@ -16,6 +16,7 @@ import { JobListItemDto } from '@/types/job-dto';
 import { PAGINATION, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import { jobService } from '@/services/job-service';
 import { transformListResponse } from '@/lib/utils/transfomer';
+import { normalizeJob } from '@/lib/utils/normalize-job';
 
 export default function JobSeekerHomeScreen() {
   const scrollToTopRef = useRef<(() => void) | null>(null);
@@ -42,105 +43,6 @@ export default function JobSeekerHomeScreen() {
     ],
     [limit]
   );
-  const normalize = (item: any): JobListItemDto => {
-    const getId = () => Number(item.id ?? item.classified_id ?? item.code ?? 0);
-    const getTitle = () => item.title ?? item.name ?? '';
-    const getCreatedAt = () =>
-      item.publish_at ??
-      item.created_at ??
-      item.createdAt ??
-      item.published_at ??
-      item.publish_time ??
-      item.updated_at ??
-      new Date().toISOString();
-    const getUpdatedAt = () =>
-      item.updated_at ?? item.updatedAt ?? item.modified_at ?? item.created_at ?? new Date().toISOString();
-    const getCompanyLogo = () => {
-      const logo = item.company_image ??
-        item.company_logo ??
-        item.companyLogo ??
-        item.org_logo ??
-        item.organization_logo ??
-        item.enterprise_logo ??
-        '';
-      if (!logo) return '';
-      if (typeof logo === 'string' && logo.startsWith('http')) return logo;
-      return `${process.env.EXPO_PUBLIC_API_URL || ''}${logo}`;
-    };
-    const getImages = () => {
-      let rawImages = [];
-      if (Array.isArray(item.images)) rawImages = item.images;
-      else if (Array.isArray(item.covers)) rawImages = item.covers;
-      else if (item.cover) rawImages = [item.cover];
-      else if (item.image) rawImages = [item.image];
-      else if (item.media_url) rawImages = [item.media_url];
-      
-      return rawImages.map((img: string) => {
-        if (!img || typeof img !== 'string') return img;
-        if (img.startsWith('http')) return img;
-        return `${process.env.EXPO_PUBLIC_API_URL || ''}${img}`;
-      });
-    };
-    const getCompanyName = () =>
-      item.company_name ??
-      item.companyName ??
-      item.org_name ??
-      item.organization_name ??
-      item.enterprise_name ??
-      '';
-    const getSalary = () =>
-      item.salary ??
-      item.salary_text ??
-      item.price_text ??
-      item.price_display ??
-      item.priceShow ??
-      '';
-    const getLocation = () =>
-      item.location ??
-      item.address ??
-      item.city_name ??
-      item.city ??
-      item.province_name ??
-      item.province ??
-      item.district_name ??
-      item.district ??
-      '';
-    const labels = Array.isArray(item.labels) ? item.labels : [];
-    const serviceIds = Array.isArray(item.service_ids)
-      ? item.service_ids
-      : item.service_id
-        ? [item.service_id]
-        : [];
-    const isUrgent = serviceIds.includes(7008) || serviceIds.includes(8) || Boolean(item.is_urgent ?? item.urgent);
-    const isHot = serviceIds.includes(7016) || Boolean(item.is_hot ?? item.hot);
-    const isCompany = item.is_company ?? item.isCompany ?? undefined;
-    const isPartner = item.is_partner ?? item.org?.is_partner ?? undefined;
-    return {
-      id: getId(),
-      title: getTitle(),
-      description: item.description ?? item.body ?? '',
-      price: Number(item.price ?? 0),
-      category_id: Number(item.category_id ?? item.categoryId ?? 0),
-      subcategory_id: Number(item.subcategory_id ?? item.sub_category_id ?? item.subcategoryId ?? 0),
-      category_ids: Array.isArray(item.category_ids) ? item.category_ids : undefined,
-      job_types: Array.isArray(item.job_types) ? item.job_types : undefined,
-      images: getImages(),
-      url: item.url ?? item.slug ?? item.path ?? '',
-      created_at: getCreatedAt(),
-      updated_at: getUpdatedAt(),
-      company_name: getCompanyName(),
-      company_logo: getCompanyLogo(),
-      salary: getSalary(),
-      location: getLocation(),
-      is_hot: isHot || labels.includes('hot'),
-      is_urgent: isUrgent || labels.includes('urgent'),
-      is_partner: typeof isPartner === 'boolean' ? isPartner : Boolean(item.is_partner),
-      is_company: typeof isCompany === 'boolean' ? isCompany : undefined,
-      service_id: typeof item.service_id === 'number' ? item.service_id : undefined,
-      service_ids: serviceIds,
-      labels,
-    };
-  };
   const queryFn = async ({ pageParam = 1 }: { pageParam: number }) => {
     const offset = (pageParam - 1) * limit;
     const data = await jobService.getLatestJobs<any>({
@@ -151,14 +53,14 @@ export default function JobSeekerHomeScreen() {
     });
     const items: any[] =
       Array.isArray(data?.items) ? data.items :
-      Array.isArray(data?.data?.items) ? data.data.items :
-      Array.isArray(data) ? data : [];
+        Array.isArray(data?.data?.items) ? data.data.items :
+          Array.isArray(data) ? data : [];
     const total: number =
       typeof data?.total === 'number' ? data.total :
-      typeof data?.data?.total === 'number' ? data.data.total :
-      items.length;
+        typeof data?.data?.total === 'number' ? data.data.total :
+          items.length;
     return transformListResponse<JobListItemDto>({
-      data: { items: items.map(normalize), total } as any,
+      data: { items: items.map(normalizeJob), total } as any,
       page: pageParam,
       pageSize: limit,
     });
@@ -178,7 +80,7 @@ export default function JobSeekerHomeScreen() {
   const showDistricts = !!activeCity;
   const locationName = selectedDistrict?.name || selectedCity?.name || 'Toàn Quốc';
 
-  const handleScroll = (scrollY: number) => {
+  const handleScroll = useCallback((scrollY: number) => {
 
     const isAboveHeader = scrollY <= headerThreshold;
     const stickyTrigger = searchButtonThreshold ?? industryThreshold ?? headerThreshold;
@@ -206,9 +108,17 @@ export default function JobSeekerHomeScreen() {
     } else if (scrollY <= scrollToTopTrigger && showScrollToTop) {
       setShowScrollToTop(false);
     }
-  };
+  }, [
+    forceHideStickyHeader,
+    headerThreshold,
+    industryThreshold,
+    scrollTopThreshold,
+    searchButtonThreshold,
+    showScrollToTop,
+    showStickyHeader,
+  ]);
 
-  const scrollToTop = () => {
+  const scrollToTop = useCallback(() => {
     setForceHideStickyHeader(true);
     setShowStickyHeader(false);
     setShowScrollToTop(false);
@@ -216,7 +126,7 @@ export default function JobSeekerHomeScreen() {
     if (scrollToTopRef.current) {
       scrollToTopRef.current();
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (!showScrollToTop) {
@@ -315,55 +225,59 @@ export default function JobSeekerHomeScreen() {
     router.push(`/jobs/[jobtype]?${searchParams.toString()}` as any);
   }, [selectedCity, selectedDistrict, searchKeyword, router]);
 
-  const renderHomeHeader = useCallback(() => (
-    <View
-      onLayout={(event) => {
-        const { y, height } = event.nativeEvent.layout;
-        headerTopYRef.current = y;
-        setHeaderThreshold(Math.max(0, y + height - 8));
-      }}
-    >
-      <HomeHeader
-        locationName={locationName}
-        onOpenLocation={openLocationModal}
-        keyword={searchKeyword}
-        onKeywordChange={setSearchKeyword}
-        onSearch={handleSearch}
-        onSearchButtonLayout={(event) => {
+  const renderHomeHeader = useCallback(
+    () => (
+      <View
+        onLayout={(event) => {
           const { y, height } = event.nativeEvent.layout;
-          setSearchButtonThreshold(Math.max(0, headerTopYRef.current + y + height * 0.3));
+          headerTopYRef.current = y;
+          setHeaderThreshold(Math.max(0, y + height - 8));
         }}
-        onIndustryHeaderLayout={(event) => {
-          const { y } = event.nativeEvent.layout;
-          setIndustryThreshold(Math.max(0, headerTopYRef.current + y));
-        }}
-      />
-    </View>
-  ), [locationName, openLocationModal, searchKeyword, handleSearch]);
+      >
+        <HomeHeader
+          locationName={locationName}
+          onOpenLocation={openLocationModal}
+          keyword={searchKeyword}
+          onKeywordChange={setSearchKeyword}
+          onSearch={handleSearch}
+          industries={quickLinks || []}
+          onSearchButtonLayout={(event) => {
+            const { y, height } = event.nativeEvent.layout;
+            setSearchButtonThreshold(Math.max(0, headerTopYRef.current + y + height * 0.3));
+          }}
+          onIndustryHeaderLayout={(event) => {
+            const { y } = event.nativeEvent.layout;
+            setIndustryThreshold(Math.max(0, headerTopYRef.current + y));
+          }}
+        />
+      </View>
+    ),
+    [handleSearch, locationName, openLocationModal, searchKeyword, quickLinks],
+  );
 
   const renderLatestJobsItem = useCallback(({ item, index }: { item: JobListItemDto; index: number }) => (
     <>
       {index === 0 && (
         <>
-        <View className="h-2xl bg-background-band" />
-        <View
-          className="bg-white px-lg pt-5 mb-2"
-          onLayout={(event) => {
-            const { y } = event.nativeEvent.layout;
-            setScrollTopThreshold(Math.max(0, y - 8));
-          }}
-        >
-          <View className="flex-row justify-between items-center">
-            <Text className="text-lg font-bold text-brand-deep">Việc làm mới nhất</Text>
-            <TouchableOpacity
-              className="flex-row items-center gap-1"
-              onPress={() => router.push(`/jobs/[jobtype]?jobtype=tat-ca-viec-lam&sort=latest` as any)}
-            >
-              <Text className="text-xs font-medium text-brand-bright">Xem tất cả</Text>
-              <Icon name="ChevronRight" size={12} color={colors.hyperlink} />
-            </TouchableOpacity>
+          <View className="h-2xl bg-background-band" />
+          <View
+            className="bg-white px-lg pt-5 mb-2"
+            onLayout={(event) => {
+              const { y } = event.nativeEvent.layout;
+              setScrollTopThreshold(Math.max(0, y - 8));
+            }}
+          >
+            <View className="flex-row justify-between items-center">
+              <Text className="text-lg font-bold text-brand-deep">Việc làm mới nhất</Text>
+              <TouchableOpacity
+                className="flex-row items-center gap-1"
+                onPress={() => router.push(`/jobs/[jobtype]?jobtype=tat-ca-viec-lam&sort=latest` as any)}
+              >
+                <Text className="text-xs font-medium text-brand-bright">Xem tất cả</Text>
+                <Icon name="ChevronRight" size={12} color={colors.hyperlink} />
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
         </>
       )}
       <View className="bg-white px-lg">
@@ -375,7 +289,7 @@ export default function JobSeekerHomeScreen() {
       </View>
       {index === 9 ? <View /> : null}
     </>
-  ), [router, jobTypeNameById, setScrollTopThreshold]);
+  ), [handleJobPress, jobTypeNameById, router, setScrollTopThreshold]);
 
   const keyExtractor = useCallback((item: any, index: number) => `${item.id}-${index}`, []);
 
@@ -387,6 +301,9 @@ export default function JobSeekerHomeScreen() {
       <StickyHeader
         visible={showStickyHeader && !forceHideStickyHeader}
         locationName={locationName}
+        keyword={searchKeyword}
+        onKeywordChange={setSearchKeyword}
+        onSearch={handleSearch}
         onOpenLocation={openLocationModal}
       />
 

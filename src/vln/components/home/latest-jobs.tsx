@@ -8,6 +8,8 @@ import { QuickLinkDto } from '@/types/filter-dto';
 import { getServiceCardDisplay } from '@/constants/service-display';
 import { commonStyles } from '@/constants/styles';
 import colors from '@/constants/colors';
+import { getIndustryIcon } from '@/lib/utils/icon';
+import { getTimeAgo as formatTimeAgo } from '@/lib/utils/date';
 
 export const buildJobTypeNameMap = (links: QuickLinkDto[] = []) => {
   const map = new Map<number, string>();
@@ -36,10 +38,6 @@ export const getJobTypeLabel = (job: JobListItemDto, map: Map<number, string>) =
 // LatestJobs component đã được tích hợp trực tiếp trong Home. Giữ lại JobCard và các utils dùng chung.
 
 const styles = StyleSheet.create({
-  cardDynamic: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#E3E3E5',
-  },
   logoImage: {
     width: '100%',
     height: '100%',
@@ -56,37 +54,7 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemD
     onPress(String(job.id));
   }, [onPress, job.id]);
 
-  const getIndustryIcon = useCallback((name: string) => {
-    const lower = (name || '').toLowerCase();
-    if (lower.includes('bán hàng')) return 'ShoppingBag';
-    if (lower.includes('tài xế') || lower.includes('lái xe')) return 'Car';
-    if (lower.includes('shipper') || lower.includes('giao hàng')) return 'Bike';
-    if (lower.includes('công nhân') || lower.includes('lao động')) return 'HardHat';
-    if (lower.includes('bảo vệ') || lower.includes('an ninh')) return 'Shield';
-    if (lower.includes('kế toán') || lower.includes('kiểm toán')) return 'Calculator';
-    if (lower.includes('hành chính') || lower.includes('văn phòng')) return 'FileText';
-    if (lower.includes('it') || lower.includes('phần mềm') || lower.includes('lập trình')) return 'Code';
-    if (lower.includes('marketing') || lower.includes('truyền thông')) return 'Megaphone';
-    if (lower.includes('xây dựng') || lower.includes('kiến trúc')) return 'Hammer';
-    if (lower.includes('dịch vụ') || lower.includes('phục vụ')) return 'Coffee';
-    return 'Briefcase';
-  }, []);
-
-  const getTimeAgo = useMemo(() => {
-    const dateString = job.created_at;
-    if (!dateString) return '';
-    const created = new Date(dateString);
-    const now = new Date();
-    const diff = Math.max(0, now.getTime() - created.getTime());
-    const sec = Math.floor(diff / 1000);
-    if (sec < 60) return `${sec} giây trước`;
-    const min = Math.floor(sec / 60);
-    if (min < 60) return `${min} phút trước`;
-    const hr = Math.floor(min / 60);
-    if (hr < 24) return `${hr} giờ trước`;
-    const day = Math.floor(hr / 24);
-    return `${day} ngày trước`;
-  }, [job.created_at]);
+  const timeAgo = useMemo(() => formatTimeAgo(job.created_at), [job.created_at]);
 
   const HotBadge = useCallback(() => (
     <View className="bg-status-hot px-[10px] h-[20px] rounded-sz-sm flex-row items-center gap-xxs translate-y-xs">
@@ -113,7 +81,7 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemD
 
   const logoUri = job.company_image || job.company_logo || '';
   const fallbackImageUri = job.images && job.images.length > 0 ? job.images[0] : '';
-  const industryIconName = getIndustryIcon(jobTypeLabel);
+  const industryIconName = getIndustryIcon(jobTypeLabel ?? '');
 
   return (
     <TouchableOpacity
@@ -195,7 +163,7 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemD
 
         <View className="flex-row items-center gap-sm">
           <Icon name="Clock" size={14} color={colors.darker} />
-          <Text className="text-xs text-text-muted">{getTimeAgo}</Text>
+        <Text className="text-xs text-text-muted">{timeAgo}</Text>
         </View>
       </View>
     </TouchableOpacity>

@@ -1,12 +1,12 @@
-import React, { useMemo } from 'react';
-import { ImageBackground, TouchableOpacity, TextInput, StyleSheet, LayoutChangeEvent } from 'react-native';
+import React from 'react';
+import { ImageBackground, TouchableOpacity, TextInput, LayoutChangeEvent } from 'react-native';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
-import { useGetFilterValues } from '@/hooks/services/use-filter-service';
 import { BannerSection } from '@/components/home/banner-section';
 import { IndustryList } from './industry-list';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import colors from '@/constants/colors';
+import { QuickLinkDto } from '@/types/filter-dto';
 
 interface HomeHeaderProps {
   locationName: string;
@@ -14,27 +14,29 @@ interface HomeHeaderProps {
   keyword: string;
   onKeywordChange: (value: string) => void;
   onSearch: () => void;
+  industries: QuickLinkDto[];
   onIndustryHeaderLayout?: (event: LayoutChangeEvent) => void;
   onSearchButtonLayout?: (event: LayoutChangeEvent) => void;
 }
 
-export const HomeHeader: React.FC<HomeHeaderProps> = ({ locationName, onOpenLocation, keyword, onKeywordChange, onSearch, onIndustryHeaderLayout, onSearchButtonLayout }) => {
-  const { data: quickLinks } = useGetFilterValues();
-  const industries = quickLinks || [];
+export const HomeHeader: React.FC<HomeHeaderProps> = ({
+  locationName,
+  onOpenLocation,
+  keyword,
+  onKeywordChange,
+  onSearch,
+  industries,
+  onIndustryHeaderLayout,
+  onSearchButtonLayout,
+}) => {
   const insets = useSafeAreaInsets();
-
-  const dynamicStyles = useMemo(() => StyleSheet.create({
-    container: {
-      paddingTop: insets.top + 10,
-    }
-  }), [insets.top]);
 
   return (
     <View>
       <ImageBackground
         source={require('@/assets/images/bg-home-screens.png')}
         className="w-full px-lg pb-2xl flex-col items-center gap-lg"
-        style={dynamicStyles.container}
+        style={{ paddingTop: insets.top + 10 }}
         resizeMode="cover"
       >
         <Text className="text-primary text-base font-bold text-center">Việc tìm đúng người. Người tìm đúng việc</Text>
