@@ -55,13 +55,31 @@ export default function JobSeekerHomeScreen() {
       new Date().toISOString();
     const getUpdatedAt = () =>
       item.updated_at ?? item.updatedAt ?? item.modified_at ?? item.created_at ?? new Date().toISOString();
+    const getCompanyLogo = () => {
+      const logo = item.company_image ??
+        item.company_logo ??
+        item.companyLogo ??
+        item.org_logo ??
+        item.organization_logo ??
+        item.enterprise_logo ??
+        '';
+      if (!logo) return '';
+      if (typeof logo === 'string' && logo.startsWith('http')) return logo;
+      return `${process.env.EXPO_PUBLIC_API_URL || ''}${logo}`;
+    };
     const getImages = () => {
-      if (Array.isArray(item.images)) return item.images;
-      if (Array.isArray(item.covers)) return item.covers;
-      if (item.cover) return [item.cover];
-      if (item.image) return [item.image];
-      if (item.media_url) return [item.media_url];
-      return [];
+      let rawImages = [];
+      if (Array.isArray(item.images)) rawImages = item.images;
+      else if (Array.isArray(item.covers)) rawImages = item.covers;
+      else if (item.cover) rawImages = [item.cover];
+      else if (item.image) rawImages = [item.image];
+      else if (item.media_url) rawImages = [item.media_url];
+      
+      return rawImages.map((img: string) => {
+        if (!img || typeof img !== 'string') return img;
+        if (img.startsWith('http')) return img;
+        return `${process.env.EXPO_PUBLIC_API_URL || ''}${img}`;
+      });
     };
     const getCompanyName = () =>
       item.company_name ??
@@ -69,13 +87,6 @@ export default function JobSeekerHomeScreen() {
       item.org_name ??
       item.organization_name ??
       item.enterprise_name ??
-      '';
-    const getCompanyLogo = () =>
-      item.company_logo ??
-      item.companyLogo ??
-      item.org_logo ??
-      item.organization_logo ??
-      item.enterprise_logo ??
       '';
     const getSalary = () =>
       item.salary ??
@@ -334,16 +345,16 @@ export default function JobSeekerHomeScreen() {
     <>
       {index === 0 && (
         <>
-        <View className="h-band bg-surface-band" />
+        <View className="h-2xl bg-background-band" />
         <View
-          className="bg-white px-gutter pt-5 mb-2"
+          className="bg-white px-lg pt-5 mb-2"
           onLayout={(event) => {
             const { y } = event.nativeEvent.layout;
             setScrollTopThreshold(Math.max(0, y - 8));
           }}
         >
           <View className="flex-row justify-between items-center">
-            <Text className="text-18 font-bold text-brand-deep">Việc làm mới nhất</Text>
+            <Text className="text-lg font-bold text-brand-deep">Việc làm mới nhất</Text>
             <TouchableOpacity
               className="flex-row items-center gap-1"
               onPress={() => router.push(`/jobs/[jobtype]?jobtype=tat-ca-viec-lam&sort=latest` as any)}
@@ -355,7 +366,7 @@ export default function JobSeekerHomeScreen() {
         </View>
         </>
       )}
-      <View className="bg-white px-gutter">
+      <View className="bg-white px-lg">
         <JobCard
           job={item}
           onPress={handleJobPress}
@@ -410,14 +421,14 @@ export default function JobSeekerHomeScreen() {
       />
 
       {showScrollToTop && (
-        <View className="absolute bottom-5 right-5 flex-row items-center gap-1 z-[1000]">
+        <View className="absolute bottom-5 right-5 flex-row items-center gap-1 z-header">
           {showScrollToTopHint && (
             <View className="bg-black/50 px-3 py-1.5 rounded-full">
               <Text className="text-white text-xs">Nhấn để quay về tin đầu tiên</Text>
             </View>
           )}
           <TouchableOpacity
-            className="w-[36px] h-[36px] rounded-full bg-white items-center justify-center border border-surface-border android:elevation-5"
+            className="w-sz-control-sm h-sz-control-sm rounded-pc-full bg-white items-center justify-center border border-background-border android:elevation-5"
             onPress={scrollToTop}
             activeOpacity={1}
           >

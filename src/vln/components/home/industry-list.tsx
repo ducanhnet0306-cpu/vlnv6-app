@@ -82,7 +82,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
       {pageItems.map((item, index) => (
         <TouchableOpacity
           key={item.id}
-          className={`flex-row items-center p-3 ${index < pageItems.length - 1 ? 'border-b border-surface-divider' : ''}`}
+          className={`flex-row items-center p-md ${index < pageItems.length - 1 ? 'border-b border-background-divider' : ''}`}
           onPress={() => {
             router.push({
               pathname: '/jobs/[jobtype]',
@@ -90,7 +90,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
             } as any);
           }}
         >
-          <View className="w-8 h-8 rounded-full bg-surface-tint items-center justify-center mr-3">
+          <View className="w-sz-icon-lg h-sz-icon-lg rounded-pc-full bg-background-tint items-center justify-center mr-sm">
             <Icon name={getIndustryIcon(item.name)} size={18} color={colors.primary} />
           </View>
           <Text className="flex-1 font-medium text-text-dark">{item.name}</Text>
@@ -111,43 +111,35 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
       className="bg-white rounded-xl overflow-hidden pt-4 pb-2"
       style={commonStyles.shadow.sm}
     >
-      <View className="flex-row justify-between items-center px-gutter mb-2">
+      <View className="flex-row justify-between items-center px-lg mb-2">
         <Text className="font-bold text-base text-text-dark">Việc theo ngành nghề</Text>
         <Text className="text-xs text-text-subtle">{currentPage}/{totalPages}</Text>
       </View>
-      <View className="h-px bg-surface-divider mx-gutter-sm mb-2" />
+      <View className="h-px bg-background-divider mx-md mb-2" />
 
       <FlatList
         data={industryPages}
         horizontal
-        snapToInterval={width - 32}
-        decelerationRate={0.8}
-        snapToAlignment="center"
-        removeClippedSubviews={true}
+        pagingEnabled
         showsHorizontalScrollIndicator={false}
         onScroll={handleScroll}
         scrollEventThrottle={16}
-        keyExtractor={keyExtractor}
+        keyExtractor={(_, index) => index.toString()}
         getItemLayout={(_, index) => ({
           length: width - 32,
           offset: (width - 32) * index,
           index,
         })}
         renderItem={renderPage}
-        initialNumToRender={1}
-        maxToRenderPerBatch={2}
-        windowSize={3}
       />
 
-      <View className="flex-row justify-center items-center py-3">
-        <View className="flex-row gap-gap-xs">
-          {Array.from({ length: totalPages }).map((_, index) => (
-            <View
-              key={index}
-              className={`h-1.5 rounded-full ${currentPage === index + 1 ? 'w-6 bg-primary' : 'w-1.5 bg-surface-dividerDark'}`}
-            />
-          ))}
-        </View>
+      <View className="flex-row justify-center mt-2 gap-sm">
+        {industryPages.map((_, index) => (
+          <View
+            key={index}
+            className={`h-1.5 rounded-full ${currentPage === index + 1 ? 'w-6 bg-primary' : 'w-1.5 bg-background-dividerDark'}`}
+          />
+        ))}
       </View>
 
       {showHint && (

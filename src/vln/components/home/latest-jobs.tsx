@@ -70,16 +70,16 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemD
   }, [job.created_at]);
 
   const HotBadge = useCallback(() => (
-    <View className="bg-status-hot px-badge h-[20px] rounded-lg flex-row items-center gap-badge-gap translate-y-[3px]">
+    <View className="bg-status-hot px-[10px] h-[20px] rounded-sz-sm flex-row items-center gap-xxs translate-y-xs">
       <Icon name="Sparkles" size={10} color={colors.white} fill={colors.white} />
-      <Text className="text-white text-10 font-bold" style={{ color: colors.white }}>Hot</Text>
+      <Text className="text-white text-tiny font-bold" style={{ color: colors.white }}>Hot</Text>
     </View>
   ), []);
 
   const UrgentBadge = useCallback(() => (
-    <View className="bg-status-urgent px-badge h-[20px] rounded-lg flex-row items-center gap-badge-gap translate-y-[3px]">
+    <View className="bg-status-urgent px-[10px] h-[20px] rounded-sz-sm flex-row items-center gap-xxs translate-y-xs">
       <Icon name="Zap" size={10} color={colors.warning} fill={colors.warning} />
-      <Text className="text-white text-10 font-bold" style={{ color: colors.white }}>Gấp</Text>
+      <Text className="text-white text-tiny font-bold" style={{ color: colors.white }}>Gấp</Text>
     </View>
   ), []);
 
@@ -94,24 +94,24 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemD
 
   return (
     <TouchableOpacity
-      className="p-4 rounded border mb-3"
+      className="p-4 rounded-sz-sm border mb-3"
       style={[commonStyles.cardBase, cardDynamicStyle]}
       onPress={handlePress}
     >
-      <View className="flex-row gap-3 mb-2 items-start">
-        <View className="w-logo h-logo rounded border border-surface-border overflow-hidden bg-white items-center justify-center">
-          {job.images && job.images.length > 0 ? (
-            <Image 
-              source={{ uri: job.images[0] }} 
-              className="w-full h-full" 
-              contentFit="cover"
-              transition={200}
-            />
-          ) : job.company_logo ? (
+      <View className="flex-row gap-sm mb-2 items-start">
+        <View className="w-sz-logo h-sz-logo rounded-sz-xs border border-background-border overflow-hidden bg-white items-center justify-center">
+          {job.company_logo ? (
             <Image 
               source={{ uri: job.company_logo }} 
-              className="w-full h-full" 
+              className="w-pc-full h-pc-full" 
               contentFit="contain"
+              transition={200}
+            />
+          ) : job.images && job.images.length > 0 ? (
+            <Image 
+              source={{ uri: job.images[0] }} 
+              className="w-pc-full h-pc-full" 
+              contentFit="cover"
               transition={200}
             />
           ) : (
@@ -156,22 +156,22 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemD
         </View>
       </View>
 
-      <View className="gap-2">
+      <View className="gap-sm">
         <Text className="text-status-dangerDeep font-bold text-base leading-6">{job.salary || 'Thỏa thuận'}</Text>
 
-        <View className="flex-row items-center gap-2">
+        <View className="flex-row items-center gap-sm">
           <Icon name="Briefcase" size={14} color={colors.darker} />
-          <Text className="text-xs-tight text-text-muted">{jobTypeLabel || 'Giúp việc, tạp vụ'}</Text>
+          <Text className="text-xs text-text-muted">{jobTypeLabel || 'Giúp việc, tạp vụ'}</Text>
         </View>
 
-        <View className="flex-row items-center gap-2">
+        <View className="flex-row items-center gap-sm">
           <Icon name="MapPin" size={14} color={colors.darker} />
-          <Text className="text-xs-tight text-text-muted" numberOfLines={1}>{job.location || 'Toàn quốc'}</Text>
+          <Text className="text-xs text-text-muted" numberOfLines={1}>{job.location || 'Toàn quốc'}</Text>
         </View>
 
-        <View className="flex-row items-center gap-2">
+        <View className="flex-row items-center gap-sm">
           <Icon name="Clock" size={14} color={colors.darker} />
-          <Text className="text-xs-tight text-text-muted">{getTimeAgo}</Text>
+          <Text className="text-xs text-text-muted">{getTimeAgo}</Text>
         </View>
       </View>
     </TouchableOpacity>

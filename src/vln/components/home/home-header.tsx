@@ -33,13 +33,13 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ locationName, onOpenLoca
     <View>
       <ImageBackground
         source={require('@/assets/images/bg-home-screens.png')}
-        className="w-full px-gutter pb-section flex-col items-center gap-gutter"
+        className="w-full px-lg pb-2xl flex-col items-center gap-lg"
         style={dynamicStyles.container}
         resizeMode="cover"
       >
         <Text className="text-primary text-base font-bold text-center">Việc tìm đúng người. Người tìm đúng việc</Text>
         
-        <View className="bg-white rounded-lg flex-row items-center h-12 px-3 w-full">
+        <View className="bg-white rounded-sz-sm flex-row items-center h-sz-control-md px-3 w-full">
           <TextInput 
             placeholder="Nhập tên công việc, công ty..."
             placeholderTextColor={colors.cement}
@@ -49,7 +49,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ locationName, onOpenLoca
             returnKeyType="search"
             onSubmitEditing={onSearch}
           />
-          <View className="w-px h-[60%] bg-surface-dividerDark mx-gutter-sm" />
+          <View className="w-px h-[60%] bg-background-dividerDark mx-md" />
           <TouchableOpacity className="flex-row items-center gap-1" onPress={onOpenLocation}>
             <Icon name="MapPin" size={16} color={colors.darker} />
             <Text className="text-text-dark text-sm font-medium">{locationName}</Text>
@@ -57,7 +57,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ locationName, onOpenLoca
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity className="bg-primary flex-row items-center justify-center py-3 rounded-lg gap-2 w-full" onLayout={onSearchButtonLayout} onPress={onSearch}>
+        <TouchableOpacity className="bg-primary flex-row items-center justify-center py-md rounded-sz-sm gap-2 w-full" onLayout={onSearchButtonLayout} onPress={onSearch}>
           <Icon name="Search" size={20} color={colors.white} />
           <Text className="text-white font-bold text-base">Tìm kiếm ngay</Text>
         </TouchableOpacity>

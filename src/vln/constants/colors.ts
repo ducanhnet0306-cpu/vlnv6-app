@@ -1,22 +1,67 @@
-const tintColorLight = '#004DCD';//'#2f95dc';
+const tintColorLight = '#004DCD';
 const tintColorDark = '#fff';
 
+/**
+ * PALETTE MÀU CHUẨN (Đồng bộ với tailwind.config.js)
+ */
 export default {
+  // Brand & Basic
   brand: '#004DCD',
   white: '#ffffff',
   black: '#000',
+  primary: '#004DCD',
+  secondary: '#6c757d',
+  transparent: 'transparent',
+
+  // Backgrounds & Surface (Thay thế cho surface)
+  background: {
+    main: '#ffffff',
+    border: '#E3E3E5',
+    divider: '#F0F0F0',
+    band: '#F5F7F9',
+    tint: '#F0F4FF',
+    gray: '#F3F4F6',
+  },
+
+  // Giữ surface cho tương thích ngược
+  surface: {
+    white: '#ffffff',
+    border: '#E3E3E5',
+    divider: '#F0F0F0',
+    band: '#F5F7F9',
+    tint: '#F0F4FF',
+    gray: '#F3F4F6',
+  },
+
+  // Text Colors
+  text: {
+    main: '#212325',
+    muted: '#64646D',
+    subtle: '#999999',
+    dark: '#333333',
+    darker: '#717375',
+    placeholder: '#A3A3A3',
+  },
+
+  // Status & Semantic Colors
+  status: {
+    hot: '#D90000',
+    urgent: '#007536',
+    danger: '#BF1D28',
+    success: '#28a745',
+    warning: '#FFA500',
+  },
+
+  // Legacy & Basic
   lightest: '#f5f7f9',
   lighter: '#ecedef',
   cement: '#b1b3b5',
   darker: '#717375',
   darkest: '#212325',
   default: '#000000',
-  primary: '#004DCD',
-  secondary: '#6c757d',
   success: '#28a745',
   danger: '#dc3545',
   warning: '#ffc107',
-  transparent: 'transparent',
   spinner: '#666',
   hyperlink: '#003082',
   heading: '#002999',
