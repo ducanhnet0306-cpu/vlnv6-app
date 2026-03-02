@@ -51,7 +51,6 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemD
   const isUrgent = Boolean(job.is_urgent);
   const isCompany = job.is_company !== false;
   const showCompany = Boolean(job.company_name && isCompany);
-  const showPartner = Boolean(job.is_partner && job.company_name);
 
   const handlePress = useCallback(() => {
     onPress(String(job.id));
@@ -164,12 +163,18 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemD
             </Text>
 
             {showCompany ? (
-              <Text className="text-sm mt-1 font-bold" numberOfLines={1}>
-                {showPartner ? <Text className="text-orange-500">Đối tác </Text> : null}
-                <Text className="text-text font-normal">
-                  {showPartner ? `| ${job.company_name}` : job.company_name}
+              <View className="flex-row items-center gap-xs mt-1 h-xl">
+                <Text className="text-xs font-bold text-status-partner">
+                  Đối tác
                 </Text>
-              </Text>
+                <View className="w-px h-sz-divider-sm bg-background-border" />
+                <Text
+                  className="flex-1 text-xs text-text"
+                  numberOfLines={1}
+                >
+                  {job.company_name}
+                </Text>
+              </View>
             ) : null}
           </View>
         </View>

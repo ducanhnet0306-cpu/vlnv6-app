@@ -49,6 +49,7 @@ module.exports = {
           danger: '#BF1D28',
           success: '#28a745',
           warning: '#FFA500',
+          partner: '#FF641E',
           // Alias tương thích ngược
           dangerDeep: '#BF1D28',
         },
@@ -96,6 +97,7 @@ module.exports = {
         'logo': '77px',
         'chip': '80px',
         'header': '56px',
+        'divider-sm': '14px',
         // Kích thước Icon (sz-icon-*)
         'icon-xs': '12px',
         'icon-sm': '16px',

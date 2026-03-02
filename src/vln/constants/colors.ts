@@ -50,6 +50,7 @@ export default {
     danger: '#BF1D28',
     success: '#28a745',
     warning: '#FFA500',
+    partner: '#FF641E',
   },
 
   // Legacy & Basic
