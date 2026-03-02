@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import colors from '@/constants/colors';
 
 export const commonStyles = {
+  // Style cơ bản cho thẻ JobCard
   cardBase: StyleSheet.create({
     card: {
       backgroundColor: colors.white,
@@ -9,6 +10,7 @@ export const commonStyles = {
     },
   }).card,
 
+  // Dải phân cách mảnh giữa các item
   dividerThin: StyleSheet.create({
     divider: {
       height: 1,
@@ -16,22 +18,23 @@ export const commonStyles = {
     },
   }).divider,
 
-  // Text base styles
+  // Các style cơ bản cho Text
   textBase: StyleSheet.create({
+    // Loại bỏ padding mặc định của font để căn giữa chuẩn hơn
     noFontPadding: {
       includeFontPadding: false,
       textAlignVertical: 'center',
     },
   }),
 
-  // Common Line Heights
+  // Định nghĩa độ giãn dòng (Line Height) chuẩn cho các loại Text
   lineHeight: StyleSheet.create({
-    tight: { lineHeight: 18 },
-    normal: { lineHeight: 24 },
-    loose: { lineHeight: 34 },
+    tight: { lineHeight: 18 },  // Dùng cho Text mô tả ngắn (12px)
+    normal: { lineHeight: 24 }, // Dùng cho tiêu đề công việc bình thường
+    loose: { lineHeight: 34 },  // Dùng cho tiêu đề khi có kèm nhãn Hot/Gấp
   }),
 
-  // Common Shadows
+  // Hệ thống bóng đổ (Shadow) chuẩn hóa cho Android/iOS
   shadow: StyleSheet.create({
     sm: {
       shadowColor: '#000',
@@ -43,6 +46,7 @@ export const commonStyles = {
   }),
 };
 
+// Hàm hỗ trợ tạo padding top an toàn cho các màn hình (Safe Area)
 export const createSafeTopPadding = (top: number) =>
   StyleSheet.create({
     container: { paddingTop: top },

@@ -9,12 +9,12 @@ module.exports = {
   theme: {
     extend: {
       // colors: Hệ màu dùng chung
-      // - brand: màu thương hiệu (chủ đạo, variant sâu/bright)
-      // - surface: màu nền và viền (white, border, divider, band cho dải phân tách section)
-      // - text: màu chữ chung (mặc định, muted, subtle, dark)
-      // - status: màu trạng thái (hot/gấp/cảnh báo sâu)
+      // - brand: Màu thương hiệu chính (deep: xanh đậm, bright: xanh sáng)
+      // - surface: Các màu nền, viền và dải phân cách (band: dải phân cách section, tint: nền nhẹ cho icon)
+      // - text: Hệ màu chữ (dark: tiêu đề, muted: mô tả, subtle: thông tin phụ, darker: icon/placeholder)
+      // - status: Các màu trạng thái (hot: đỏ gấp, urgent: xanh lá gấp, dangerDeep: giá lương)
       colors: {
-        primary: '#084ab9',
+        primary: '#084ab9', // Màu chính dùng cho button/action
         secondary: '#6c757d',
         brand: {
           DEFAULT: '#004DCD',
@@ -45,15 +45,12 @@ module.exports = {
           hot: '#D90000',
         },
       },
-      // spacing: Khoảng cách/padding/gap dùng chung
-      // - gutter: lề ngang container mặc định (px-gutter)
-      // - gutter-sm/gutter-lg: biến thể nhỏ/lớn
-      // - badge/badge-gap: padding và gap trong badge
-      // - gap-sm: khoảng cách nhỏ giữa icon/text (gap-gap-sm)
-      // - section: khoảng dưới section (pb-section)
-      // - dot: kích thước/khai báo tiện cho các chấm phân trang (gap-dot)
-      // - band: chiều cao dải phân tách giữa các khối (h-band)
-      // - logo: kích thước logo nhà tuyển dụng
+      // spacing: Khoảng cách, padding và kích thước dùng chung
+      // - gutter: Lề trái/phải mặc định của container (16px)
+      // - badge/badge-gap: Padding và khoảng cách trong các nhãn Hot/Gấp
+      // - logo: Kích thước chuẩn cho logo công ty (77px)
+      // - dot: Khoảng cách giữa các chấm phân trang banner
+      // - band: Chiều cao dải phân cách xám giữa các section
       spacing: {
         gutter: '16px',
         'gutter-sm': '12px',
@@ -67,9 +64,10 @@ module.exports = {
         'logo': '77px',
         '1.5': '6px',
       },
-      // fontSize: Cỡ chữ dùng chung (kèm lineHeight)
-      // - 10: chữ nhỏ cho badge/caption
-      // - 18: heading phụ/tiêu đề section
+      // fontSize: Cỡ chữ và chiều cao dòng (lineHeight) chuẩn
+      // - 10: Chữ rất nhỏ dùng cho nhãn (Hot/Gấp)
+      // - 18: Tiêu đề các khối/section lớn
+      // - xs-tight: Chữ nhỏ cho mô tả công việc (12px, lineHeight 18px)
       fontSize: {
         18: ['18px', { lineHeight: '24px' }],
         10: ['10px', { lineHeight: '14px' }],
