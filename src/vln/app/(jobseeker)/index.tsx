@@ -81,41 +81,37 @@ export default function JobSeekerHomeScreen() {
   const locationName = selectedDistrict?.name || selectedCity?.name || 'Toàn Quốc';
 
   const handleScroll = useCallback((scrollY: number) => {
-
     const isAboveHeader = scrollY <= headerThreshold;
     const stickyTrigger = searchButtonThreshold ?? industryThreshold ?? headerThreshold;
     const scrollToTopTrigger = scrollTopThreshold ?? 500;
+
     if (forceHideStickyHeader && isAboveHeader) {
       setForceHideStickyHeader(false);
     }
 
     if (forceHideStickyHeader) {
-      if (showStickyHeader) {
-        setShowStickyHeader(false);
-      }
+      setShowStickyHeader(false);
       return;
     }
 
-    if (scrollY >= stickyTrigger && !showStickyHeader) {
-      setShowStickyHeader(true);
-    } else if (scrollY < stickyTrigger && showStickyHeader) {
-      setShowStickyHeader(false);
-    }
+    setShowStickyHeader((prev) => {
+      if (scrollY >= stickyTrigger && !prev) return true;
+      if (scrollY < stickyTrigger && prev) return false;
+      return prev;
+    });
 
     // Show scroll to top button when scrolled deep (e.g. 500px)
-    if (scrollY > scrollToTopTrigger && !showScrollToTop) {
-      setShowScrollToTop(true);
-    } else if (scrollY <= scrollToTopTrigger && showScrollToTop) {
-      setShowScrollToTop(false);
-    }
+    setShowScrollToTop((prev) => {
+      if (scrollY > scrollToTopTrigger && !prev) return true;
+      if (scrollY <= scrollToTopTrigger && prev) return false;
+      return prev;
+    });
   }, [
     forceHideStickyHeader,
     headerThreshold,
     industryThreshold,
     scrollTopThreshold,
     searchButtonThreshold,
-    showScrollToTop,
-    showStickyHeader,
   ]);
 
   const scrollToTop = useCallback(() => {
@@ -316,6 +312,9 @@ export default function JobSeekerHomeScreen() {
         enablePullToRefresh={true}
         removeClippedSubviews={false}
         windowSize={15}
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        updateCellsBatchingPeriod={50}
         onRefresh={() => {
           // Only refetch jobs; do not touch banners
         }}

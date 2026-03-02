@@ -9,7 +9,8 @@ import { useRouter } from 'expo-router';
 import { commonStyles } from '@/constants/styles';
 import { getIndustryIcon } from '@/lib/utils/icon';
 
-const { width } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const PAGE_WIDTH = SCREEN_WIDTH - 32;
 const ITEMS_PER_PAGE = 5;
 
 interface IndustryListProps {
@@ -23,21 +24,26 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
   const hintOpacity = useSharedValue(0);
 
   useEffect(() => {
+    // Chạy animation gợi ý với số lần lặp hữu hạn để tránh chạy vô hạn trong nền
     hintOpacity.value = withRepeat(
       withSequence(
         withTiming(1, { duration: 500 }),
         withTiming(0, { duration: 500 })
       ),
-      -1,
+      5,
       true
     );
 
     const timer = setTimeout(() => {
       setShowHint(false);
+      hintOpacity.value = 0;
     }, 5000);
 
-    return () => clearTimeout(timer);
-  }, []);
+    return () => {
+      clearTimeout(timer);
+      hintOpacity.value = 0;
+    };
+  }, [hintOpacity]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: hintOpacity.value,
@@ -55,8 +61,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
 
   const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const contentOffsetX = event.nativeEvent.contentOffset.x;
-    const pageWidth = width - 32;
-    const newPage = Math.round(contentOffsetX / pageWidth) + 1;
+    const newPage = Math.round(contentOffsetX / PAGE_WIDTH) + 1;
     if (newPage !== currentPage && newPage >= 1 && newPage <= totalPages) {
       setCurrentPage(newPage);
     }
@@ -111,8 +116,8 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
         scrollEventThrottle={16}
         keyExtractor={(_, index) => index.toString()}
         getItemLayout={(_, index) => ({
-          length: width - 32,
-          offset: (width - 32) * index,
+          length: PAGE_WIDTH,
+          offset: PAGE_WIDTH * index,
           index,
         })}
         renderItem={renderPage}
@@ -143,6 +148,6 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
 
 const styles = StyleSheet.create({
   pageContainer: {
-    width: width - 32,
+    width: PAGE_WIDTH,
   },
 });

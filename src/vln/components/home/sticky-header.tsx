@@ -36,7 +36,7 @@ export const StickyHeader: React.FC<StickyHeaderProps> = ({
           <TextInput
             placeholder="Nhập tên công việc, công ty..."
             placeholderTextColor={colors.cement}
-            className="flex-1 h-full text-sm text-black"
+            className="flex-1 h-full text-sm text-text-dark"
             value={keyword}
             onChangeText={onKeywordChange}
             returnKeyType="search"

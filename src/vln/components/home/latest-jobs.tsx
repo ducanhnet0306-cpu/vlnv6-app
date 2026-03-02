@@ -44,6 +44,20 @@ const styles = StyleSheet.create({
   },
 });
 
+const HotBadge: React.FC = () => (
+  <View className="bg-status-hot px-[10px] h-[20px] rounded-sz-sm flex-row items-center gap-xxs translate-y-xs">
+    <Icon name="Sparkles" size={10} color={colors.white} fill={colors.white} />
+    <Text className="text-white text-tiny font-bold" style={{ color: colors.white }}>Hot</Text>
+  </View>
+);
+
+const UrgentBadge: React.FC = () => (
+  <View className="bg-status-urgent px-[10px] h-[20px] rounded-sz-sm flex-row items-center gap-xxs translate-y-xs">
+    <Icon name="Zap" size={10} color={colors.warning} fill={colors.warning} />
+    <Text className="text-white text-tiny font-bold" style={{ color: colors.white }}>Gấp</Text>
+  </View>
+);
+
 export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress: (id: string) => void; jobTypeLabel: string }) => {
   const isHot = Boolean(job.is_hot);
   const isUrgent = Boolean(job.is_urgent);
@@ -55,20 +69,6 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemD
   }, [onPress, job.id]);
 
   const timeAgo = useMemo(() => formatTimeAgo(job.created_at), [job.created_at]);
-
-  const HotBadge = useCallback(() => (
-    <View className="bg-status-hot px-[10px] h-[20px] rounded-sz-sm flex-row items-center gap-xxs translate-y-xs">
-      <Icon name="Sparkles" size={10} color={colors.white} fill={colors.white} />
-      <Text className="text-white text-tiny font-bold" style={{ color: colors.white }}>Hot</Text>
-    </View>
-  ), []);
-
-  const UrgentBadge = useCallback(() => (
-    <View className="bg-status-urgent px-[10px] h-[20px] rounded-sz-sm flex-row items-center gap-xxs translate-y-xs">
-      <Icon name="Zap" size={10} color={colors.warning} fill={colors.warning} />
-      <Text className="text-white text-tiny font-bold" style={{ color: colors.white }}>Gấp</Text>
-    </View>
-  ), []);
 
   const hasBadges = isHot || isUrgent;
   const serviceTypes = job.service_ids ?? (typeof job.service_id === 'number' ? [job.service_id] : []);
