@@ -1,60 +1,56 @@
 import React, { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import { View, TouchableOpacity, Text, ScrollView } from 'react-native';
-import JobList from '@/components/listing/job-list';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useShallow } from 'zustand/react/shallow';
+import JobList from '@/components/listing/job-list';
 import { SearchHeader } from '@/components/listing/search-header';
 import { FilterModal } from '@/components/listing/filter-modal';
 import { LocationFilterModal } from '@/components/listing/location-filter-modal';
 import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFilterStore } from '@/store/use-filter-store';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
 import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
-import { useShallow } from 'zustand/react/shallow';
+import { useFilterStore } from '@/store/use-filter-store';
+
+interface AppliedFilters {
+  industry?: string;
+  salary?: string;
+  jobType?: string;
+  educationLevel?: string[];
+  experience?: string[];
+}
+
+// Hằng số params
+const LISTING_PARAMS = {
+  category_id: DEFAULT_CATEGORY_ID,
+  subcategory_id: DEFAULT_SUBCATEGORY_ID,
+} as const;
 
 export default function JobListingScreen() {
   const router = useRouter();
+
+  // Chỉ dùng useShallow cho reactive state — actions là stable ref, lấy trực tiếp
+  const { selectedLocation, appliedFilters } = useFilterStore(
+    useShallow((state) => ({
+      selectedLocation: state.selectedLocation,
+      appliedFilters: state.appliedFilters as AppliedFilters | null,
+    })),
+  );
+
   const {
-    selectedLocation,
-    appliedFilters,
-    filterModalVisible,
-    locationModalVisible,
     resetLocation,
     setAppliedFilters,
-    setFilterModalVisible,
-    setLocationModalVisible,
     removeFilter,
     setLocationSelection,
     setSortBy,
     setSearchKeyword,
     setSelectedIndustry,
     resetFilters,
-  } = useFilterStore(useShallow((state) => ({
-    selectedLocation: state.selectedLocation,
-    appliedFilters: state.appliedFilters,
-    filterModalVisible: state.filterModalVisible,
-    locationModalVisible: state.locationModalVisible,
-    resetLocation: state.resetLocation,
-    setAppliedFilters: state.setAppliedFilters,
-    setFilterModalVisible: state.setFilterModalVisible,
-    setLocationModalVisible: state.setLocationModalVisible,
-    removeFilter: state.removeFilter,
-    setLocationSelection: state.setLocationSelection,
-    setSortBy: state.setSortBy,
-    setSearchKeyword: state.setSearchKeyword,
-    setSelectedIndustry: state.setSelectedIndustry,
-    resetFilters: state.resetFilters,
-  })));
+  } = useFilterStore.getState();
 
-  const [salaryModalVisible, setSalaryModalVisible] = useState(false);
-  const [industryModalVisible, setIndustryModalVisible] = useState(false);
-  const [jobTypeModalVisible, setJobTypeModalVisible] = useState(false);
-
-  const listingParams = useMemo(() => ({
-    category_id: DEFAULT_CATEGORY_ID,
-    subcategory_id: DEFAULT_SUBCATEGORY_ID,
-  }), []);
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
+  const [locationModalVisible, setLocationModalVisible] = useState(false);
 
   const { sort, cityId, cityName, districtId, districtName, keyword, industryName } = useLocalSearchParams<{
     sort?: string;
@@ -66,8 +62,10 @@ export default function JobListingScreen() {
     industryName?: string;
   }>();
 
+  // Ref xử lý trùng khi industryName từ URL params thay đổi
   const processedIndustryRef = useRef<string | null>(null);
 
+  // Đồng bộ industryName từ URL params vào filter store (chỉ xử lý khi giá trị thực sự thay đổi)
   useEffect(() => {
     if (industryName && industryName !== processedIndustryRef.current) {
       processedIndustryRef.current = industryName;
@@ -75,11 +73,12 @@ export default function JobListingScreen() {
       setSelectedIndustry(industryName);
       setAppliedFilters({
         ...(currentAppliedFilters ?? {}),
-        industry: industryName
+        industry: industryName,
       });
     }
-  }, [industryName]);
+  }, [industryName, setSelectedIndustry, setAppliedFilters]);
 
+  // Đồng bộ tham số sắp xếp từ URL params: 'latest' → '1', 'default' → '0' 
   useEffect(() => {
     if (sort === 'latest') {
       setSortBy('1');
@@ -90,6 +89,7 @@ export default function JobListingScreen() {
     }
   }, [setSortBy, sort]);
 
+  // Đồng bộ thông tin địa điểm (tỉnh/thành, quận/huyện) từ URL params vào store 
   useEffect(() => {
     if (cityId || districtId || cityName || districtName) {
       setLocationSelection({
@@ -101,20 +101,24 @@ export default function JobListingScreen() {
     }
   }, [cityId, cityName, districtId, districtName, setLocationSelection]);
 
+  // Đồng bộ từ khóa tìm kiếm từ URL params vào store
   useEffect(() => {
     if (typeof keyword === 'string' && keyword.trim()) {
       setSearchKeyword(keyword);
     }
   }, [keyword, setSearchKeyword]);
 
-  const handleSearch = useCallback((keyword: string) => {
-    setSearchKeyword(keyword);
+  // Xử lý tìm kiếm khi người dùng nhập từ khóa trên thanh SearchHeader 
+  const handleSearch = useCallback((searchText: string) => {
+    setSearchKeyword(searchText);
   }, [setSearchKeyword]);
 
-  const handleFilterApply = useCallback((filters: any) => {
+  // Xử lý khi người dùng xác nhận áp dụng bộ lọc từ FilterModal 
+  const handleFilterApply = useCallback((filters: AppliedFilters) => {
     setAppliedFilters(filters);
   }, [setAppliedFilters]);
 
+  // Xử lý khi người dùng xác nhận chọn địa điểm từ LocationFilterModal.
   const handleLocationApply = useCallback((location: {
     provinceName?: string;
     provinceId?: number | null;
@@ -134,7 +138,7 @@ export default function JobListingScreen() {
     });
   }, [resetLocation, setLocationSelection]);
 
-  // Hàm tạo danh sách filter được chọn
+  // Tạo danh sách tag hiển thị các bộ lọc đang áp dụng (ngành, lương, loại hình, học vấn, kinh nghiệm).
   const selectedFilterTags = useMemo(() => {
     const af = appliedFilters;
     if (!af) return [];
@@ -147,33 +151,32 @@ export default function JobListingScreen() {
     return tags;
   }, [appliedFilters]);
 
-  // Hàm xử lý click vào tag filter để mở modal
-  const handleFilterTagPress = useCallback((type: string) => {
-    if (type === 'salary') setSalaryModalVisible(true);
-    else if (type === 'industry') setIndustryModalVisible(true);
-    else if (type === 'jobType') setJobTypeModalVisible(true);
-  }, [setSalaryModalVisible, setIndustryModalVisible, setJobTypeModalVisible]);
+  // Mở FilterModal khi người dùng nhấn vào một tag filter đã chọn 
+  const handleFilterTagPress = useCallback((_type: string) => {
+    setFilterModalVisible(true);
+  }, [setFilterModalVisible]);
 
-  // Hàm đếm số lượng bộ lọc đã chọn
+  // Số lượng bộ lọc đang áp dụng — hiển thị badge trên nút "Lọc" 
   const filterCount = useMemo(() => selectedFilterTags.length, [selectedFilterTags]);
 
+  // Quay về trang chủ, đồng thời reset toàn bộ bộ lọc và địa điểm 
   const handleBackHome = useCallback(() => {
     resetLocation();
     resetFilters();
     router.replace('/');
   }, [resetLocation, resetFilters, router]);
 
-  // Cleanup khi component unmount
+  // Đóng FilterModal 
+  const handleCloseFilter = useCallback(() => setFilterModalVisible(false), []);
+  // Đóng LocationFilterModal 
+  const handleCloseLocation = useCallback(() => setLocationModalVisible(false), []);
+
+  // Cleanup reset ref khi component unmount tránh memory leak
   useEffect(() => {
     return () => {
-      setFilterModalVisible(false);
-      setLocationModalVisible(false);
-      setSalaryModalVisible(false);
-      setIndustryModalVisible(false);
-      setJobTypeModalVisible(false);
       processedIndustryRef.current = null;
     };
-  }, [setFilterModalVisible, setLocationModalVisible, setSalaryModalVisible, setIndustryModalVisible, setJobTypeModalVisible]);
+  }, []);
 
   return (
     <>
@@ -183,7 +186,6 @@ export default function JobListingScreen() {
         <View className="flex-1 gap-3">
           {/* Khu vực 1: Tìm kiếm, lọc, thẻ lọc */}
           <View className="py-3 gap-3 bg-white overflow-hidden">
-            {/* Thanh tìm kiếm */}
             <View className="px-4 flex-row items-center gap-2">
               <TouchableOpacity
                 className="w-9 h-9 items-center justify-center"
@@ -261,21 +263,20 @@ export default function JobListingScreen() {
 
           {/* Khu vực 2: Sắp xếp và danh sách việc */}
           <View className=" bg-white overflow-hidden flex-1">
-            {/* Danh sách việc làm */}
-            <JobList params={listingParams} />
+            <JobList params={LISTING_PARAMS} />
           </View>
         </View>
 
         {/* Các modal filter */}
         <FilterModal
           visible={filterModalVisible}
-          onClose={() => setFilterModalVisible(false)}
+          onClose={handleCloseFilter}
           onApply={handleFilterApply}
         />
 
         <LocationFilterModal
           visible={locationModalVisible}
-          onClose={() => setLocationModalVisible(false)}
+          onClose={handleCloseLocation}
           onApply={handleLocationApply}
         />
       </SafeAreaView>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Dimensions, FlatList, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet, useWindowDimensions } from 'react-native';
 import { View } from '@/components/ui/themed';
 import { useLocalSearchParams, Stack, useNavigation } from 'expo-router';
 import { useJobStore } from '@/store/use-job-store';
@@ -7,36 +7,39 @@ import JobDetail from '@/components/listing/job-detail';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const getJobId = (slug: string) => {
-  if (!slug) return 0;
+/* Trích job-id từ slug URL, luôn trả về string */
+const getJobId = (slug: string): string => {
+  if (!slug) return '0';
   const match = slug.match(/-id(\d+)(?=[?#]|$)/);
   return match ? match[1] : '0';
 };
 
-const { width: PAGE_WIDTH, height: PAGE_HEIGHT } = Dimensions.get('window');
-
 export default function JobDetailScreen() {
-  const { detail, id } = useLocalSearchParams();
+  const { detail } = useLocalSearchParams();
   const { jobs } = useJobStore();
   const navigation = useNavigation();
+  const { width: pageWidth } = useWindowDimensions();
 
-  // an bottom bar di khi vao trang detail
+  // Ẩn bottom tab bar khi vào trang detail, khôi phục khi rời
   useEffect(() => {
     const tabNavigator = navigation.getParent();
+    // Lưu style cũ để restore chính xác
+    const prevStyle = (tabNavigator as any)?.options?.tabBarStyle;
     tabNavigator?.setOptions({ tabBarStyle: { display: 'none' } });
     return () => {
-      tabNavigator?.setOptions({
-        tabBarStyle: undefined,
-      });
+      tabNavigator?.setOptions({ tabBarStyle: prevStyle });
     };
   }, [navigation]);
 
-  const currentJobId = getJobId(detail as string);
+  // Memoize currentJobId theo param `detail`
+  const currentJobId = useMemo(() => getJobId(detail as string), [detail]);
 
   const initialIndex = useMemo(() => {
     if (!jobs?.length) return 0;
     const idx = jobs.findIndex((j) => String(j.id) === currentJobId);
-    return idx >= 0 ? idx : 0;
+    // Clamp để tránh FlatList throw khi index vượt phạm vi
+    const safeIdx = idx >= 0 ? idx : 0;
+    return Math.min(safeIdx, (jobs?.length ?? 1) - 1);
   }, [jobs, currentJobId]);
 
   const jobList = useMemo(() => jobs ?? [], [jobs]);
@@ -45,11 +48,11 @@ export default function JobDetailScreen() {
 
   const renderItem = useCallback(
     ({ item }: { item: (typeof jobList)[number] }) => (
-      <View style={styles.card}>
+      <View style={[styles.card, { width: pageWidth }]}>
         <JobDetail jobId={String(item.id)} />
       </View>
     ),
-    [id],
+    [pageWidth],
   );
 
   const keyExtractor = useCallback(
@@ -59,24 +62,26 @@ export default function JobDetailScreen() {
 
   const getItemLayout = useCallback(
     (_: any, index: number) => ({
-      length: PAGE_WIDTH,
-      offset: PAGE_WIDTH * index,
+      length: pageWidth,
+      offset: pageWidth * index,
       index,
     }),
-    [],
+    [pageWidth],
   );
 
-  // Dự phòng trường hợp không có job nào 
+  // Dự phòng trường hợp không có job nào trong store
   if (!jobList.length) {
     return (
       <>
         <Stack.Screen options={{ headerShown: false }} />
         <StatusBar style="dark" />
-        <View style={styles.container}>
-          <View style={styles.card}>
-            <JobDetail jobId={String(currentJobId)} />
+        <SafeAreaView className="flex-1" edges={['top']}>
+          <View style={styles.container}>
+            <View style={[styles.card, { width: pageWidth }]}>
+              <JobDetail jobId={String(currentJobId)} />
+            </View>
           </View>
-        </View>
+        </SafeAreaView>
       </>
     );
   }
@@ -100,6 +105,7 @@ export default function JobDetailScreen() {
             initialNumToRender={1}
             maxToRenderPerBatch={2}
             windowSize={3}
+            removeClippedSubviews
           />
         </View>
       </SafeAreaView>
@@ -114,7 +120,6 @@ const styles = StyleSheet.create({
   },
   card: {
     flex: 1,
-    width: PAGE_WIDTH,
     backgroundColor: 'white',
   },
 });

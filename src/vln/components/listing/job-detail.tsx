@@ -81,9 +81,10 @@ export default function JobDetail({ jobId }: { jobId: string }) {
     [org?.logo]
   );
 
+  // Tính toán quy mô công ty dựa trên org_size của org, mapping với commonConfig đã load
   const orgSizeName = useMemo(() => {
     if (!commonConfig || !org?.org_size) return undefined;
-    const list = (commonConfig as any).org_industries as Array<{ id?: number; name?: string }> | undefined;
+    const list = (commonConfig as any).org_sizes as Array<{ id?: number; name?: string }> | undefined;
     if (!Array.isArray(list)) return undefined;
     return list.find((it) => Number(it?.id) === Number(org.org_size))?.name || undefined;
   }, [commonConfig, org?.org_size]);
@@ -114,7 +115,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
     return names.length ? names.join(', ') : 'Đang cập nhật';
   }, [commonConfig, job?.job_types?.join(',')]);
 
-  // Gom tất cả derived display text vào 1 useMemo — tránh tính lại mỗi render
+  // Gom tất cả derived display text vào 1 useMemo 
   const displayTexts = useMemo(
     () => ({
       address: org?.address || job?.merge_address || 'Đang cập nhật',
@@ -131,8 +132,10 @@ export default function JobDetail({ jobId }: { jobId: string }) {
     [org, job]
   );
 
+  // Mô tả công việc
   const source = useMemo(() => ({ html: job?.body || '' }), [job?.body]);
 
+  // Lấy danh sách ảnh nơi làm việc từ job.images
   const images = useMemo(() => {
     if (!job?.images) return [];
     return job.images
@@ -140,10 +143,12 @@ export default function JobDetail({ jobId }: { jobId: string }) {
       .filter(Boolean) as string[];
   }, [job?.images]);
 
+  // Xử lý khi người dùng nhấn "Xem công ty"
   const handleViewCompany = useCallback(() => {
     toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.');
   }, []);
 
+  // Xử lý khi người dùng nhấn nút báo cáo tin đăng
   const handleReport = useCallback(() => {
     toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.');
   }, []);
