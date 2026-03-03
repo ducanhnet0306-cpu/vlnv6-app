@@ -13,6 +13,12 @@ interface ActionBarProps {
 
 export default function ActionBar({ phone, classifiedId, onApply }: ActionBarProps) {
     const [isLoading, setIsLoading] = useState(false);
+    const [isLiked, setIsLiked] = useState(false);
+
+    const handleApply = useCallback(() => {
+        if (onApply) onApply();
+        else toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.');
+    }, [onApply]);
 
     const handleCall = useCallback(async () => {
         if (!phone && !classifiedId) return;
@@ -39,24 +45,34 @@ export default function ActionBar({ phone, classifiedId, onApply }: ActionBarPro
         }
     }, [phone, classifiedId]);
 
+    const handleLike = useCallback(() => {
+        setIsLiked((prev) => !prev);
+        toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.');
+    }, [isLiked]);
+
     return (
-        <View className="flex-row items-center gap-2">
+        <View className="flex-row items-center justify-between gap-2 w-full">
             <Pressable
-                className="bg-[#0037CD] rounded-lg py-[10px] px-4 w-[88%] self-stretch items-center"
-                onPress={() => (onApply ? onApply() : toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.'))}
+                className="bg-[#38AE96] rounded-3xl py-[10px] px-4 w-[75%] self-stretch items-center"
+                onPress={handleApply}
             >
                 <Text className="text-white font-semibold text-sm">Ứng tuyển</Text>
             </Pressable>
+
             <Pressable
-                className="flex-1 flex-row items-center justify-center gap-2 border border-[#0037CD] rounded-lg py-[10px] px-4"
+                className="flex-row items-center justify-center gap-2 border border-[#38AE96] rounded-full py-[10px] px-[10px]"
                 onPress={handleCall}
                 disabled={isLoading}
             >
-                {isLoading ? (
-                    <ActivityIndicator size={16} color="#0037CD" />
-                ) : (
-                    <Icon name="Phone" size={16} color="#0037CD" />
-                )}
+                <Icon name="Phone" size={16} color="#38AE96" />
+            </Pressable>
+
+            <Pressable
+                className="flex-row items-center justify-center gap-2 border border-[#38AE96] rounded-full py-[10px] px-[10px]"
+                onPress={handleLike}
+                disabled={isLoading}
+            >
+                <Icon name="Heart" size={16} color={isLiked ? "#FF0000" : "#38AE96"} />
             </Pressable>
         </View>
     );
