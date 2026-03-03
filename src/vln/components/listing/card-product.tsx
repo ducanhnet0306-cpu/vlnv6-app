@@ -22,7 +22,7 @@ function Badge({ type }: { type: 'hot' | 'urgent' }) {
     return (
         <View className={`flex-row items-center justify-center px-[10px] h-[20px] rounded-[8px] gap-[2px] ${isHot ? 'bg-[#d90000]' : 'bg-[#017a35]'}`}>
             {isHot ? (<BlingFill width={12} height={12} color="#ffffff" />) : (<LightningFill width={6} height={12} />)}
-            <Text className="text-white font-bold text-[12px]">
+            <Text className="text-white font-bold text-[12px]" style={{ color: '#ffffff' }}>
                 {isHot ? 'Hot' : 'Gấp'}
             </Text>
         </View>

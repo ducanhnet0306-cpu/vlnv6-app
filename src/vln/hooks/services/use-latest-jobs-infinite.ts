@@ -38,6 +38,11 @@ export const useGetLatestJobsInfinite = (limit: number = PAGINATION.HOME_NEW_JOB
         if (!data) {
           return { pages: [], pageParams: [], items: [] };
         }
+        const normalizeUrl = (raw: string) => {
+          if (!raw) return '';
+          if (/^https?:\/\//i.test(raw)) return raw;
+          return `${process.env.EXPO_PUBLIC_API_URL || ''}${raw}`;
+        };
         const normalize = (item: any): JobListItemDto => {
           const getId = () => Number(item.id ?? item.classified_id ?? item.code ?? 0);
           const getTitle = () => item.title ?? item.name ?? '';
@@ -66,13 +71,17 @@ export const useGetLatestJobsInfinite = (limit: number = PAGINATION.HOME_NEW_JOB
             item.organization_name ??
             item.enterprise_name ??
             '';
-          const getCompanyLogo = () =>
+          const getCompanyImage = () =>
+            item.company_image ??
+            item.companyImage ??
             item.company_logo ??
             item.companyLogo ??
             item.org_logo ??
             item.organization_logo ??
             item.enterprise_logo ??
             '';
+          const getCompanyLogo = () =>
+            normalizeUrl(getCompanyImage());
           const getSalary = () =>
             item.salary ??
             item.salary_text ??
@@ -109,11 +118,12 @@ export const useGetLatestJobsInfinite = (limit: number = PAGINATION.HOME_NEW_JOB
             subcategory_id: Number(item.subcategory_id ?? item.sub_category_id ?? item.subcategoryId ?? 0),
             category_ids: Array.isArray(item.category_ids) ? item.category_ids : undefined,
             job_types: Array.isArray(item.job_types) ? item.job_types : undefined,
-            images: getImages(),
+            images: getImages().map((img: string) => normalizeUrl(typeof img === 'string' ? img : '')),
             url: item.url ?? item.slug ?? item.path ?? '',
             created_at: getCreatedAt(),
             updated_at: getUpdatedAt(),
             company_name: getCompanyName(),
+            company_image: normalizeUrl(getCompanyImage()),
             company_logo: getCompanyLogo(),
             salary: getSalary(),
             location: getLocation(),
