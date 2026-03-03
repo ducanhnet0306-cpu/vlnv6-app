@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import { View, TouchableOpacity, Text, ScrollView } from 'react-native';
 import JobList from '@/components/listing/job-list';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
@@ -6,9 +6,9 @@ import { SearchHeader } from '@/components/listing/search-header';
 import { FilterModal } from '@/components/listing/filter-modal';
 import { LocationFilterModal } from '@/components/listing/location-filter-modal';
 import { Icon } from '@/components/ui/icon';
+import colors from '@/constants/colors';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFilterStore } from '@/store/use-filter-store';
-import { useCommonStore } from '@/store/use-comon-store';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
 import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import { useShallow } from 'zustand/react/shallow';
@@ -47,26 +47,14 @@ export default function JobListingScreen() {
     resetFilters: state.resetFilters,
   })));
 
-  const {
-    salaryModalVisible,
-    industryModalVisible,
-    jobTypeModalVisible,
-    setSalaryModalVisible,
-    setIndustryModalVisible,
-    setJobTypeModalVisible,
-  } = useCommonStore(useShallow((state) => ({
-    salaryModalVisible: state.salaryModalVisible,
-    industryModalVisible: state.industryModalVisible,
-    jobTypeModalVisible: state.jobTypeModalVisible,
-    setSalaryModalVisible: state.setSalaryModalVisible,
-    setIndustryModalVisible: state.setIndustryModalVisible,
-    setJobTypeModalVisible: state.setJobTypeModalVisible,
-  })));
+  const [salaryModalVisible, setSalaryModalVisible] = useState(false);
+  const [industryModalVisible, setIndustryModalVisible] = useState(false);
+  const [jobTypeModalVisible, setJobTypeModalVisible] = useState(false);
 
-  const listingParams = {
+  const listingParams = useMemo(() => ({
     category_id: DEFAULT_CATEGORY_ID,
-    subcategory_id: DEFAULT_SUBCATEGORY_ID
-  };
+    subcategory_id: DEFAULT_SUBCATEGORY_ID,
+  }), []);
 
   const { sort, cityId, cityName, districtId, districtName, keyword, industryName } = useLocalSearchParams<{
     sort?: string;
@@ -90,7 +78,7 @@ export default function JobListingScreen() {
         industry: industryName
       });
     }
-  }, [industryName]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [industryName]);
 
   useEffect(() => {
     if (sort === 'latest') {
@@ -119,15 +107,15 @@ export default function JobListingScreen() {
     }
   }, [keyword, setSearchKeyword]);
 
-  const handleSearch = (keyword: string) => {
+  const handleSearch = useCallback((keyword: string) => {
     setSearchKeyword(keyword);
-  };
+  }, [setSearchKeyword]);
 
-  const handleFilterApply = (filters: any) => {
+  const handleFilterApply = useCallback((filters: any) => {
     setAppliedFilters(filters);
-  };
+  }, [setAppliedFilters]);
 
-  const handleLocationApply = (location: {
+  const handleLocationApply = useCallback((location: {
     provinceName?: string;
     provinceId?: number | null;
     districtName?: string | null;
@@ -144,52 +132,48 @@ export default function JobListingScreen() {
       districtName: location.districtName ?? null,
       districtId: location.districtId ?? null,
     });
-  }
+  }, [resetLocation, setLocationSelection]);
 
   // Hàm tạo danh sách filter được chọn
-  const getSelectedFilterTags = () => {
-    if (!appliedFilters) return [];
-
-    const tags = [];
-    if (appliedFilters.industry && appliedFilters.industry !== 'Tất cả') {
-      tags.push({ label: appliedFilters.industry, type: 'industry' });
-    }
-    if (appliedFilters.salary && appliedFilters.salary !== 'Tất cả') {
-      tags.push({ label: getSalaryDisplay(appliedFilters.salary, appliedFilters.salary), type: 'salary' });
-    }
-    if (appliedFilters.jobType && appliedFilters.jobType !== 'Tất cả') {
-      tags.push({ label: appliedFilters.jobType, type: 'jobType' });
-    }
-    if (appliedFilters.educationLevel && appliedFilters.educationLevel.length > 0) {
-      appliedFilters.educationLevel.forEach((item: string) => {
-        tags.push({ label: item, type: 'education' });
-      });
-    }
-    if (appliedFilters.experience && appliedFilters.experience.length > 0) {
-      appliedFilters.experience.forEach((item: string) => {
-        tags.push({ label: item, type: 'experience' });
-      });
-    }
+  const selectedFilterTags = useMemo(() => {
+    const af = appliedFilters;
+    if (!af) return [];
+    const tags: { label: string; type: string }[] = [];
+    if (af.industry && af.industry !== 'Tất cả') tags.push({ label: af.industry, type: 'industry' });
+    if (af.salary && af.salary !== 'Tất cả') tags.push({ label: getSalaryDisplay(af.salary, af.salary), type: 'salary' });
+    if (af.jobType && af.jobType !== 'Tất cả') tags.push({ label: af.jobType, type: 'jobType' });
+    if (af.educationLevel && af.educationLevel.length > 0) af.educationLevel.forEach((it: string) => tags.push({ label: it, type: 'education' }));
+    if (af.experience && af.experience.length > 0) af.experience.forEach((it: string) => tags.push({ label: it, type: 'experience' }));
     return tags;
-  };
+  }, [appliedFilters]);
 
   // Hàm xử lý click vào tag filter để mở modal
-  const handleFilterTagPress = (type: string) => {
+  const handleFilterTagPress = useCallback((type: string) => {
     if (type === 'salary') setSalaryModalVisible(true);
     else if (type === 'industry') setIndustryModalVisible(true);
     else if (type === 'jobType') setJobTypeModalVisible(true);
-  };
+  }, [setSalaryModalVisible, setIndustryModalVisible, setJobTypeModalVisible]);
 
   // Hàm đếm số lượng bộ lọc đã chọn
-  const getFilterCount = () => {
-    return getSelectedFilterTags().length;
-  };
+  const filterCount = useMemo(() => selectedFilterTags.length, [selectedFilterTags]);
 
-  const handleBackHome = () => {
+  const handleBackHome = useCallback(() => {
     resetLocation();
     resetFilters();
     router.replace('/');
-  };
+  }, [resetLocation, resetFilters, router]);
+
+  // Cleanup khi component unmount
+  useEffect(() => {
+    return () => {
+      setFilterModalVisible(false);
+      setLocationModalVisible(false);
+      setSalaryModalVisible(false);
+      setIndustryModalVisible(false);
+      setJobTypeModalVisible(false);
+      processedIndustryRef.current = null;
+    };
+  }, [setFilterModalVisible, setLocationModalVisible, setSalaryModalVisible, setIndustryModalVisible, setJobTypeModalVisible]);
 
   return (
     <>
@@ -205,7 +189,7 @@ export default function JobListingScreen() {
                 className="w-9 h-9 items-center justify-center"
                 onPress={handleBackHome}
               >
-                <Icon name="ChevronLeft" size={22} color="#111111" strokeWidth={2.5} />
+                <Icon name="ChevronLeft" size={22} color={colors.darkest} strokeWidth={2.5} />
               </TouchableOpacity>
               <View className="flex-1">
                 <SearchHeader onSearch={handleSearch} />
@@ -216,50 +200,50 @@ export default function JobListingScreen() {
             <View className="px-4 flex-row items-center gap-2">
               <View className="relative">
                 <TouchableOpacity
-                  className={`flex-row items-center gap-1 px-3 py-2 rounded-lg border ${getFilterCount() > 0
-                    ? 'bg-[#e8f0f9] border-[#084ab9]'
-                    : 'bg-white border-[#e3e3e5]'
+                  className={`flex-row items-center gap-1 px-3 py-2 rounded-lg border ${filterCount > 0
+                    ? 'bg-background-tint border-primary'
+                    : 'bg-white border-background-border'
                     }`}
                   onPress={() => setFilterModalVisible(true)}
                 >
-                  <Icon name="Filter" size={16} color={getFilterCount() > 0 ? '#084ab9' : '#212325'} />
-                  <Text className={`text-[14px] ${getFilterCount() > 0 ? 'text-[#084ab9]' : 'text-[#212325]'
+                  <Icon name="Filter" size={16} color={filterCount > 0 ? colors.primary : colors.text.main} />
+                  <Text className={`text-sm ${filterCount > 0 ? 'text-primary' : 'text-text-main'
                     }`}>Lọc</Text>
                 </TouchableOpacity>
-                {getFilterCount() > 0 && (
+                {filterCount > 0 && (
                   <View className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full items-center justify-center">
-                    <Text className="text-white text-[11px] font-bold">{getFilterCount()}</Text>
+                    <Text className="text-white text-[11px] font-bold">{filterCount}</Text>
                   </View>
                 )}
               </View>
-              <View className="w-[1px] h-4 bg-[#e3e3e5]" />
+              <View className="w-[1px] h-4 bg-background-border" />
               <TouchableOpacity
-                className="flex-row items-center gap-1 px-3 py-2 rounded-lg border border-[#e3e3e5] bg-white self-stretch"
+                className="flex-row items-center gap-1 px-3 py-2 rounded-lg border border-background-border bg-white self-stretch"
                 onPress={() => setLocationModalVisible(true)}
               >
-                <Icon name="MapPin" size={16} color="#212325" />
-                <Text className="text-[14px] text-[#212325]" numberOfLines={1}>
+                <Icon name="MapPin" size={16} color={colors.text.main} />
+                <Text className="text-sm text-text-main" numberOfLines={1}>
                   Địa điểm: <Text className="font-semibold">{selectedLocation}</Text>
                 </Text>
-                <Icon name="ChevronDown" size={14} color="#212325" />
+                <Icon name="ChevronDown" size={14} color={colors.text.main} />
               </TouchableOpacity>
             </View>
 
             {/* Hiển thị bộ lọc đã chọn */}
-            {getSelectedFilterTags().length > 0 && (
+            {selectedFilterTags.length > 0 && (
               <View className="px-4">
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                   <View className="flex-row gap-2">
-                    {getSelectedFilterTags().map((filter, index) => (
+                    {selectedFilterTags.map((filter, index) => (
                       <View
                         key={`${filter.type}-${index}`}
-                        className="flex-row items-center px-3 py-1 bg-[#f0f0f0] rounded-full border border-[#e3e3e5]"
+                        className="flex-row items-center px-3 py-1 bg-background-gray rounded-full border border-background-border"
                       >
                         <TouchableOpacity
                           onPress={() => handleFilterTagPress(filter.type)}
                           className="flex-1"
                         >
-                          <Text className="text-[12px] text-[#212325]">{filter.label}</Text>
+                          <Text className="text-xs text-text-main">{filter.label}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                           onPress={() => removeFilter(filter.type, filter.label)}

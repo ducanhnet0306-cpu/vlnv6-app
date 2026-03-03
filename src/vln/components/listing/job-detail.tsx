@@ -46,7 +46,7 @@ const InfoRow = React.memo(function InfoRow({ icon, label, value }: InfoRowProps
 const LoadingView = () => (
   <View className="flex-1 bg-white items-center justify-center">
     <ActivityIndicator size="large" color="#0037CD" />
-    <Text className="text-sm text-[#717375] mt-3">Đang tải dữ liệu...</Text>
+    <Text className="text-sm text-text-darker mt-3">Đang tải dữ liệu...</Text>
   </View>
 );
 
@@ -57,7 +57,7 @@ const ErrorView = React.memo(function ErrorView({ onRetry }: ErrorViewProps) {
   return (
     <View className="flex-1 bg-white items-center justify-center gap-3">
       <Icon name="AlertCircle" size={40} color={colors.cement} />
-      <Text className="text-sm text-[#717375]">Không thể tải dữ liệu. Vui lòng thử lại.</Text>
+      <Text className="text-sm text-text-darker">Không thể tải dữ liệu. Vui lòng thử lại.</Text>
       <TouchableOpacity onPress={onRetry} className="px-4 py-2 bg-[#0037CD] rounded-lg">
         <Text className="text-white text-sm font-bold">Thử lại</Text>
       </TouchableOpacity>
@@ -176,26 +176,26 @@ export default function JobDetail({ jobId }: { jobId: string }) {
           style={styles.heroShadow}
         >
           <View className="flex-col flex-1 gap-2 items-start self-stretch">
-            <Text className="flex-1 text-base font-bold text-[#212325]" numberOfLines={3}>
+            <Text className="flex-1 text-base font-bold text-text-main" numberOfLines={3}>
               {job.title}
             </Text>
 
-            <Text className="text-[#64646D] text-base" numberOfLines={1}>
+            <Text className="text-text-muted text-base" numberOfLines={1}>
               {displayTexts.company}
             </Text>
 
-            <Text className="text-[#BF1D28] text-base font-bold">{displayTexts.price}</Text>
+            <Text className="text-status-danger text-base font-bold">{displayTexts.price}</Text>
 
             <View className="flex-row items-center gap-3">
               <View className="flex-row items-center gap-1">
                 <Icon name="Clock" size={14} color={colors.default} />
-                <Text size="xs" className="text-[#595959] text-[12px]">
+                <Text size="xs" className="text-[#595959] text-xs">
                   {displayTexts.updated}
                 </Text>
               </View>
               <View className="flex-row items-center gap-1">
                 <Icon name="MapPin" size={14} color={colors.default} />
-                <Text size="xs" className="text-[#595959] text-[12px]" numberOfLines={1}>
+                <Text size="xs" className="text-[#595959] text-xs" numberOfLines={1}>
                   {displayTexts.location}
                 </Text>
               </View>
@@ -204,7 +204,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
         </View>
 
         {/* Divider */}
-        <View className="h-2 bg-[#f5f7f9]" />
+        <View className="h-2 bg-background-band" />
 
         {/* Basic info */}
         <View className="px-4 py-4 bg-white border-b border-[#cfd1d6]">
@@ -256,12 +256,12 @@ export default function JobDetail({ jobId }: { jobId: string }) {
           <View className="p-4 bg-[#F8F4FF] gap-2">
             <View className="flex-row items-center gap-2">
               <HuyChuongIcon width={24} height={24} />
-              <Text className="text-sm font-bold text-[#212325]">Đãi ngộ hấp dẫn</Text>
+              <Text className="text-sm font-bold text-text-main">Đãi ngộ hấp dẫn</Text>
             </View>
             <View className="flex-col">
               {job.benefits_display.map((benefit, index) => (
                 <View key={`benefit-${index}-${benefit}`} className="flex-row items-start gap-2 py-1">
-                  <View className="w-1 h-1 rounded-full bg-[#717375] mt-2" />
+                  <View className="w-1 h-1 rounded-full bg-text-darker mt-2" />
                   <Text className="text-[#000] text-sm flex-1">{benefit}</Text>
                 </View>
               ))}
@@ -277,7 +277,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
 
         {/* Workplace */}
         <View className="p-4 bg-white border-b border-[#e5e7eb] gap-4">
-          <Text className="text-base font-bold text-[#212325]">Mô tả nơi làm việc</Text>
+          <Text className="text-base font-bold text-text-main">Mô tả nơi làm việc</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             {images.length > 0 ? (
               images.map((uri, index) => (
@@ -289,7 +289,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
                 />
               ))
             ) : (
-              <View className="w-[140px] h-[105px] rounded-lg mr-2.5 items-center justify-center bg-[#f5f7f9] border border-[#e5e7eb]">
+              <View className="w-[140px] h-[105px] rounded-lg mr-2.5 items-center justify-center bg-background-band border border-[#e5e7eb]">
                 <Icon name="Camera" size={20} color={colors.cement} />
                 <Text size="xs" className="text-[#b1b3b5] mt-1.5">
                   Chưa có ảnh

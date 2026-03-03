@@ -46,11 +46,11 @@ const SelectionModalComponent: React.FC<SelectionModalProps> = ({
                 <Pressable className="h-[6%]" onPress={onClose} />
                 <SafeModal
                     header={(
-                        <View className="flex-row items-center justify-between py-4 border-b border-[#e3e3e5]">
+                        <View className="flex-row items-center justify-between py-4 border-b border-background-border">
                             <TouchableOpacity onPress={onClose} className="w-[24px]">
                                 <Icon name="ChevronLeft" size={24} color="#212325" />
                             </TouchableOpacity>
-                            <Text className="flex-1 text-center text-[18px] font-bold text-[#212325]">{title}</Text>
+                            <Text className="flex-1 text-center text-[18px] font-bold text-text-main">{title}</Text>
                             <View className="w-[24px]" />
                         </View>
                     )}
@@ -60,7 +60,7 @@ const SelectionModalComponent: React.FC<SelectionModalProps> = ({
                         <View className="flex-row items-center bg-[#f5f5f5] rounded-lg px-3">
                             <Icon name="Search" size={20} color="#64646d" />
                             <TextInput
-                                className="flex-1 ml-2 text-[14px] text-[#212325]"
+                                className="flex-1 ml-2 text-sm text-text-main"
                                 placeholder={searchPlaceholder}
                                 placeholderTextColor="#64646d"
                                 value={searchQuery}
@@ -83,10 +83,10 @@ const SelectionModalComponent: React.FC<SelectionModalProps> = ({
                             const isSelected = item === selectedItem;
                             return (
                                 <TouchableOpacity
-                                    className="flex-row items-center justify-between px-4 py-3 border-b border-[#e3e3e5]"
+                                    className="flex-row items-center justify-between px-4 py-3 border-b border-background-border"
                                     onPress={() => handleSelectItem(item)}
                                 >
-                                    <Text className={`text-[14px] ${isSelected ? 'text-[#084ab9] font-semibold' : 'text-[#212325]'}`}>
+                                    <Text className={`text-sm ${isSelected ? 'text-primary font-semibold' : 'text-text-main'}`}>
                                         {item}
                                     </Text>
                                     {isSelected && (

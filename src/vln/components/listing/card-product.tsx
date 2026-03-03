@@ -20,9 +20,9 @@ export interface CardProductProps {
 function Badge({ type }: { type: 'hot' | 'urgent' }) {
     const isHot = type === 'hot'
     return (
-        <View className={`flex-row items-center justify-center px-[10px] h-[20px] rounded-[8px] gap-[2px] ${isHot ? 'bg-[#d90000]' : 'bg-[#017a35]'}`}>
+        <View className={`flex-row items-center justify-center px-[10px] h-5 rounded-lg gap-0.5 ${isHot ? 'bg-[#d90000]' : 'bg-[#017a35]'}`}>
             {isHot ? (<BlingFill width={12} height={12} color="#ffffff" />) : (<LightningFill width={6} height={12} />)}
-            <Text className="text-white font-bold text-[12px]" style={{ color: '#ffffff' }}>
+            <Text className="text-white font-bold text-xs" style={{ color: '#ffffff' }}>
                 {isHot ? 'Hot' : 'Gấp'}
             </Text>
         </View>
@@ -32,9 +32,9 @@ function Badge({ type }: { type: 'hot' | 'urgent' }) {
 // Danh sách lợi ích
 function BenefitItem({ text }: { text: string }) {
     return (
-        <View className="flex-row items-center gap-[8px] w-full">
-            <View className="w-[6px] h-[6px] rounded-full bg-[#bf1d28]" />
-            <Text numberOfLines={1} className="flex-1 text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>
+        <View className="flex-row items-center gap-2 w-full">
+            <View className="w-[6px] h-[6px] rounded-full bg-status-danger" />
+            <Text numberOfLines={1} className="flex-1 text-[12px] text-text-muted" style={styles.lineHeightSmall}>
                 {text}
             </Text>
         </View>
@@ -88,7 +88,7 @@ const CardProduct: React.FC<CardProductProps> = ({
     return (
         <TouchableOpacity
             accessibilityRole="button"
-            className="border rounded-[8px] p-[16px] gap-[16px]"
+            className="border rounded-lg p-4 gap-4"
             style={[
                 { borderColor: serviceDisplay.borderColor, backgroundColor: serviceDisplay.background },
             ]}
@@ -109,18 +109,18 @@ const CardProduct: React.FC<CardProductProps> = ({
             )}
 
             {/* Content wrapper */}
-            <View className="gap-[12px]">
+            <View className="gap-3">
                 {/* Header: Logo + Title + Badges */}
-                <View className="flex-row gap-[8px]">
+                <View className="flex-row gap-2">
                     {/* Logo company */}
-                    <View className="w-[80px] h-[80px] bg-white border border-[#dadcdf] rounded-[4px] p-[4px] overflow-hidden flex-shrink-0">
+                    <View className="w-20 h-20 bg-white border border-background-border rounded p-1 overflow-hidden flex-shrink-0">
                         <Image source={logoSource} style={styles.imageLogo} contentFit="cover" />
                     </View>
 
                     {/* Right side: Badges + Title */}
-                    <View className="flex-1 gap-[8px]">
+                    <View className="flex-1 gap-2">
                         {/* Badges row */}
-                        <View className="flex-row gap-[8px]">
+                        <View className="flex-row gap-2">
                             {serviceAddons?.isHot && <Badge type="hot" />}
                             {serviceAddons?.isUrgent && <Badge type="urgent" />}
                         </View>
@@ -142,46 +142,46 @@ const CardProduct: React.FC<CardProductProps> = ({
 
                 {/* Company Name */}
                 {jobCard.company_name && jobCard.is_company !== false && (
-                    <View className="flex-row items-center gap-[4px] h-[20px]">
-                        <Text className="text-[13px] font-bold text-[#ff641e]">Đối tác</Text>
-                        <View className="h-[16px] w-[1px] bg-[#dadcdf]" />
-                        <Text numberOfLines={1} className="flex-1 text-[13px] text-[#212325]" style={styles.lineHeightMedium}>
+                    <View className="flex-row items-center gap-1 h-5">
+                        <Text className="text-[13px] font-bold text-status-partner">Đối tác</Text>
+                        <View className="h-4 w-[1px] bg-[#dadcdf]" />
+                        <Text numberOfLines={1} className="flex-1 text-[13px] text-text-main" style={styles.lineHeightMedium}>
                             {jobCard.company_name}
                         </Text>
                     </View>
                 )}
 
                 {/* Job Category & Location & Salary & Time Posted */}
-                <View className="gap-[8px]">
+                <View className="gap-2">
                     {/* Salary */}
-                    <Text className="text-[16px] font-bold text-[#CF1322]" style={styles.lineHeightLarge}>
+                    <Text className="text-base font-bold text-[#CF1322]" style={styles.lineHeightLarge}>
                         {formattedSalary}
                     </Text>
 
                     {/* Category */}
-                    <View className="flex-row items-center gap-[4px]">
+                    <View className="flex-row items-center gap-1">
                         <Icon name="BriefcaseBusiness" size={16} color="#64646d" />
-                        <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{jobCategory}</Text>
+                        <Text className="text-xs text-text-muted" style={styles.lineHeightSmall}>{jobCategory}</Text>
                     </View>
 
                     {/* Location */}
-                    <View className="flex-row items-center gap-[4px]">
+                    <View className="flex-row items-center gap-1">
                         <Icon name="MapPin" size={16} color="#64646d" />
-                        <Text numberOfLines={1} className="flex-1 text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>
+                        <Text numberOfLines={1} className="flex-1 text-xs text-text-muted" style={styles.lineHeightSmall}>
                             {jobCard.location}
                         </Text>
                     </View>
 
                     {/* Time Posted */}
-                    <View className="flex-row items-center gap-[4px]">
+                    <View className="flex-row items-center gap-1">
                         <Icon name="Clock" size={16} color="#64646d" />
-                        <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{jobCard.publish_display}</Text>
+                        <Text className="text-xs text-text-muted" style={styles.lineHeightSmall}>{jobCard.publish_display}</Text>
                     </View>
                 </View>
 
                 {/* Benefits */}
                 {Array.isArray(jobCard.benefits) && jobCard.benefits.length > 0 && serviceAddons?.hasTreat && (
-                    <View className="border-t-[0.5px] border-[#BFBFBF] pt-2 gap-[4px]">
+                    <View className="border-t-[0.5px] border-border-muted pt-2 gap-1">
                         {jobCard.benefits.slice(0, 3).map((benefit, index) => (
                             <BenefitItem key={`benefit-${index}`} text={benefit} />
                         ))}

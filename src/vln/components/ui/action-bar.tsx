@@ -53,14 +53,14 @@ export default function ActionBar({ phone, classifiedId, onApply }: ActionBarPro
     return (
         <View className="flex-row items-center justify-between gap-2 w-full">
             <Pressable
-                className="bg-[#38AE96] rounded-3xl py-[10px] px-4 w-[75%] self-stretch items-center"
+                className="bg-[#38AE96] rounded-3xl py-2 px-4 w-[75%] self-stretch items-center"
                 onPress={handleApply}
             >
                 <Text className="text-white font-semibold text-sm">Ứng tuyển</Text>
             </Pressable>
 
             <Pressable
-                className="flex-row items-center justify-center gap-2 border border-[#38AE96] rounded-full py-[10px] px-[10px]"
+                className="flex-row items-center justify-center gap-2 border border-[#38AE96] rounded-full py-2 px-2"
                 onPress={handleCall}
                 disabled={isLoading}
             >
@@ -68,7 +68,7 @@ export default function ActionBar({ phone, classifiedId, onApply }: ActionBarPro
             </Pressable>
 
             <Pressable
-                className="flex-row items-center justify-center gap-2 border border-[#38AE96] rounded-full py-[10px] px-[10px]"
+                className="flex-row items-center justify-center gap-2 border border-[#38AE96] rounded-full py-2 px-2"
                 onPress={handleLike}
                 disabled={isLoading}
             >

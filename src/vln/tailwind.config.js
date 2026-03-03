@@ -25,6 +25,7 @@ module.exports = {
           DEFAULT: '#ffffff',
           main: '#ffffff',
           border: '#E3E3E5',
+          surface: '#E5E7EB',
           divider: '#F0F0F0',
           dividerDark: '#E3E3E5',
           band: '#F5F7F9', // Dải phân cách giữa các section lớn
@@ -52,6 +53,15 @@ module.exports = {
           partner: '#FF641E',
           // Alias tương thích ngược
           dangerDeep: '#BF1D28',
+        },
+        // Màu viền (nhân bản từ background để dùng cho border-*)
+        // Sử dụng tên rõ ràng: DEFAULT, surface, divider, muted, subtle
+        border: {
+          DEFAULT: '#E3E3E5',     // same as background.border
+          surface: '#E5E7EB',     // same as background.surface (deeper border/background)
+          divider: '#F0F0F0',     // same as background.divider (light divider)
+          muted: '#BFBFBF',       // neutral muted border
+          subtle: '#CFD1D6',      // subtle border tone
         },
       },
 
@@ -154,10 +164,10 @@ module.exports = {
   },
   plugins: [
     // PLUGIN TỰ ĐỘNG TẠO CLASS TỪ PERCENT VÀ PIXELS CHO W, H, ROUNDED, MIN/MAX
-    function({ matchUtilities, theme }) {
+    function ({ matchUtilities, theme }) {
       // 1. Nhóm Percent (%) -> pc-*
       matchUtilities(
-        { 
+        {
           'pc': (value) => ({ width: value, height: value }), // pc-full (Đặt cả W và H)
           'w-pc': (value) => ({ width: value }),              // w-pc-full
           'h-pc': (value) => ({ height: value }),             // h-pc-full
@@ -172,7 +182,7 @@ module.exports = {
 
       // 2. Nhóm Pixels (px) -> sz-*
       matchUtilities(
-        { 
+        {
           'sz': (value) => ({ width: value, height: value }), // sz-80 (Đặt cả W và H)
           'w-sz': (value) => ({ width: value }),              // w-sz-logo
           'h-sz': (value) => ({ height: value }),             // h-sz-header

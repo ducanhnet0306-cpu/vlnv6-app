@@ -47,7 +47,7 @@ const RadioSelectionModalComponent: React.FC<RadioSelectionModalProps> = ({
 
                 <SafeModal
                     header={(
-                        <View className="flex-row items-center justify-between py-4 border-b border-[#e3e3e5]">
+                        <View className="flex-row items-center justify-between py-4 border-b border-background-border">
                             <TouchableOpacity onPress={onClose} className="w-[24px]">
                                 <Icon name="ChevronLeft" size={24} color="#212325" />
                             </TouchableOpacity>
@@ -56,18 +56,18 @@ const RadioSelectionModalComponent: React.FC<RadioSelectionModalProps> = ({
                         </View>
                     )}
                     footer={(
-                        <View className="flex-row gap-3 py-3 border-t border-[#e3e3e5]">
+                        <View className="flex-row gap-3 py-3 border-t border-background-border">
                             <TouchableOpacity
-                                className="flex-1 py-3 rounded-lg border border-[#e3e3e5] items-center"
+                                className="flex-1 py-3 rounded-lg border border-background-border items-center"
                                 onPress={handleReset}
                             >
-                                <Text className="text-[14px] font-semibold text-[#212325]">Đặt lại</Text>
+                                <Text className="text-sm font-semibold text-text-main">Đặt lại</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
-                                className="flex-1 py-3 rounded-lg bg-[#084ab9] items-center"
+                                className="flex-1 py-3 rounded-lg bg-primary items-center"
                                 onPress={handleApply}
                             >
-                                <Text className="text-[14px] font-semibold text-white">
+                                <Text className="text-sm font-semibold text-white">
                                     Áp dụng {selectedValue ? '(1)' : ''}
                                 </Text>
                             </TouchableOpacity>
@@ -92,13 +92,13 @@ const RadioSelectionModalComponent: React.FC<RadioSelectionModalProps> = ({
                                     className="flex-row items-center py-3"
                                     onPress={() => setSelectedValue(item)}
                                 >
-                                    <View className={`w-5 h-5 rounded-full border-2 mr-3 items-center justify-center ${isSelected ? 'border-[#084ab9]' : 'border-[#e3e3e5]'
+                                    <View className={`w-5 h-5 rounded-full border-2 mr-3 items-center justify-center ${isSelected ? 'border-primary' : 'border-background-border'
                                         }`}>
                                         {isSelected && (
-                                            <View className="w-3 h-3 rounded-full bg-[#084ab9]" />
+                                            <View className="w-3 h-3 rounded-full bg-primary" />
                                         )}
                                     </View>
-                                    <Text className="text-[14px] text-[#212325]">{item}</Text>
+                                    <Text className="text-sm text-text-main">{item}</Text>
                                 </TouchableOpacity>
                             );
                         }}

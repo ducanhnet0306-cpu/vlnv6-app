@@ -41,12 +41,12 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
     <>
       {/* Ô tìm kiếm - nhấn để mở hộp thoại */}
       <TouchableOpacity
-        className="bg-white py-2.5 px-3 rounded-lg border border-[#e3e3e5] flex-row items-center"
+        className="bg-white py-2.5 px-3 rounded-lg border border-background-border flex-row items-center"
         onPress={() => setSearchModalVisible(true)}
         activeOpacity={0.7}
       >
         <Icon name="Search" size={20} color="#64646d" />
-        <Text className="flex-1 ml-2 text-[14px] text-[#9e9ea7]">
+        <Text className="flex-1 ml-2 text-sm text-text-placeholder">
           {searchKeyword || placeholder}
         </Text>
       </TouchableOpacity>
@@ -60,11 +60,11 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
       >
         <SafeModal
           header={(
-            <View className="flex-row items-center py-3 border-b border-[#e3e3e5]">
+            <View className="flex-row items-center py-3 border-b border-background-border">
               <View className="flex-1 flex-row items-center bg-[#f5f5f5] px-3 py-2 rounded-lg">
                 <Icon name="Search" size={20} color="#64646d" />
                 <TextInput
-                  className="flex-1 ml-2 text-[14px]"
+                  className="flex-1 ml-2 text-sm text-text-main"
                   placeholder={placeholder}
                   value={localKeyword}
                   onChangeText={setLocalKeyword}

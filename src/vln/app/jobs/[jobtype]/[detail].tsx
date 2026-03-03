@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Dimensions, FlatList, StyleSheet } from 'react-native';
 import { View } from '@/components/ui/themed';
-import { useLocalSearchParams, Stack, useRouter, useNavigation } from 'expo-router';
+import { useLocalSearchParams, Stack, useNavigation } from 'expo-router';
 import { useJobStore } from '@/store/use-job-store';
 import JobDetail from '@/components/listing/job-detail';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const getJobId = (slug: string) => {
+  if (!slug) return 0;
   const match = slug.match(/-id(\d+)(?=[?#]|$)/);
   return match ? match[1] : '0';
 };
@@ -17,7 +18,6 @@ const { width: PAGE_WIDTH, height: PAGE_HEIGHT } = Dimensions.get('window');
 export default function JobDetailScreen() {
   const { detail, id } = useLocalSearchParams();
   const { jobs } = useJobStore();
-  const router = useRouter();
   const navigation = useNavigation();
 
   // an bottom bar di khi vao trang detail
@@ -49,7 +49,7 @@ export default function JobDetailScreen() {
         <JobDetail jobId={String(item.id)} />
       </View>
     ),
-    [],
+    [id],
   );
 
   const keyExtractor = useCallback(
@@ -66,7 +66,7 @@ export default function JobDetailScreen() {
     [],
   );
 
-  // Fallback if no jobs in store
+  // Dự phòng trường hợp không có job nào 
   if (!jobList.length) {
     return (
       <>
@@ -74,7 +74,7 @@ export default function JobDetailScreen() {
         <StatusBar style="dark" />
         <View style={styles.container}>
           <View style={styles.card}>
-            <JobDetail jobId={currentJobId} />
+            <JobDetail jobId={String(currentJobId)} />
           </View>
         </View>
       </>

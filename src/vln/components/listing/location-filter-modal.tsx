@@ -132,24 +132,24 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
     >
       <SafeModal
         header={(
-          <View className="flex-row items-center justify-between py-4 border-b border-[#e3e3e5]">
+          <View className="flex-row items-center justify-between py-4 border-b border-background-border">
             <View className="flex-1" />
-            <Text className="flex-1 text-center text-[18px] font-bold text-[#212325]">Địa điểm</Text>
+            <Text className="flex-1 text-center text-lg font-bold text-text-main">Địa điểm</Text>
             <TouchableOpacity onPress={onClose} className="flex-1 items-end">
               <Icon name="X" size={24} color="#212325" />
             </TouchableOpacity>
           </View>
         )}
         footer={(
-          <View className="flex-row gap-3 py-3 border-t border-[#e3e3e5]">
+          <View className="flex-row gap-3 py-3 border-t border-background-border">
             <TouchableOpacity
-              className="flex-1 py-3 rounded-lg border border-[#e3e3e5] items-center"
+              className="flex-1 py-3 rounded-lg border border-background-border items-center"
               onPress={handleReset}
             >
-              <Text className="text-[14px] font-semibold text-[#212325]">Đặt lại</Text>
+              <Text className="text-[14px] font-semibold text-text-main">Đặt lại</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 py-3 rounded-lg bg-[#084ab9] items-center"
+              className="flex-1 py-3 rounded-lg bg-primary items-center"
               onPress={handleApply}
             >
               <Text className="text-[14px] font-semibold text-white">Áp dụng</Text>
@@ -173,18 +173,18 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
             <>
               {/* Chọn tỉnh/thành */}
               <TouchableOpacity
-                className="flex-row items-center justify-between py-3 mb-3 border border-[#e3e3e5]"
+                className="flex-row items-center justify-between py-3 mb-3 border border-background-border"
                 onPress={() => setProvinceModalVisible(true)}
               >
                 <View className="flex-1 ml-3">
-                  <Text className="text-[14px] text-[#212325]">{selectedProvinceName || 'Tỉnh/Thành'}</Text>
+                  <Text className="text-sm text-text-main">{selectedProvinceName || 'Tỉnh/Thành'}</Text>
                 </View>
                 <Icon name="ChevronRight" size={20} color="#64646d" />
               </TouchableOpacity>
 
               {/* Chọn quận/huyện */}
               <TouchableOpacity
-                className={`flex-row items-center justify-between py-3 border ${selectedProvinceName === 'Toàn quốc' || !selectedProvinceName ? 'border-[#e3e3e5] bg-[#f5f5f5]' : 'border-[#e3e3e5]'
+                className={`flex-row items-center justify-between py-3 border ${selectedProvinceName === 'Toàn quốc' || !selectedProvinceName ? 'border-background-border bg-[#f5f5f5]' : 'border-background-border'
                   }`}
                 onPress={() => {
                   if (selectedProvinceName && selectedProvinceName !== 'Toàn quốc') {
@@ -194,7 +194,7 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
                 disabled={selectedProvinceName === 'Toàn quốc' || !selectedProvinceName}
               >
                 <View className="flex-1 ml-3">
-                  <Text className={`text-[14px] ${selectedProvinceName === 'Toàn quốc' || !selectedProvinceName ? 'text-[#c4c4c4]' : 'text-[#212325]'
+                  <Text className={`text-sm ${selectedProvinceName === 'Toàn quốc' || !selectedProvinceName ? 'text-[#c4c4c4]' : 'text-text-main'
                     }`}>
                     {selectedDistrictName || 'Quận/Huyện'}
                   </Text>
