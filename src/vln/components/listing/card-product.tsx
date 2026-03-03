@@ -50,14 +50,6 @@ const CardProduct: React.FC<CardProductProps> = ({
     onCardPress,
     jobTypeNameById,
 }) => {
-    // Format salary
-    const formattedSalary = React.useMemo(() => {
-        if (jobCard.price_display) return jobCard.price_display
-        if (jobCard.price != null && jobCard.price > 0)
-            return `${jobCard.price.toLocaleString('vi-VN')} đồng`
-        return 'Thỏa thuận'
-    }, [jobCard.price_display, jobCard.price])
-
     const serviceDisplay = getServiceCardDisplay(jobCard.service_ids || [])
 
     const serviceAddons = getServiceCardAddon(jobCard.service_ids || [])
@@ -98,7 +90,7 @@ const CardProduct: React.FC<CardProductProps> = ({
             {/* Pin Icon */}
             {isPin && (
                 <Pressable
-                    className="absolute top-[-1px] right-[-1px] w-[48px] h-[48px] items-center justify-center rounded-tr-[7px] rounded-bl-[13px] p-[4px] z-10"
+                    className="absolute top-[-1px] right-[-1px] w-12 h-12 items-center justify-center rounded-tr-[7px] rounded-bl-[13px] p-1 z-10"
                     hitSlop={8}
                     onPress={() => toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.')}
                 >
@@ -155,7 +147,7 @@ const CardProduct: React.FC<CardProductProps> = ({
                 <View className="gap-2">
                     {/* Salary */}
                     <Text className="text-base font-bold text-[#CF1322]" style={styles.lineHeightLarge}>
-                        {formattedSalary}
+                        {jobCard.price_display}
                     </Text>
 
                     {/* Category */}

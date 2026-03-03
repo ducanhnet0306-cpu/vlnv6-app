@@ -14,6 +14,7 @@ import { PAGINATION, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/const
 import { buildJobTypeNameMap } from '@/lib/utils/job-list';
 import { useShallow } from 'zustand/react/shallow';
 import { SortDropdown } from './sort-dropdown';
+import { toast } from '../ui/toast';
 
 interface JobListItemProps {
   item: JobItem;
@@ -60,7 +61,7 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
 
   const { data: filterConfigData } = useGetJobFilterConfig();
   const { data: filtersData } = useGetJobFilters();
-  
+
   // Tao query params theo filter hien tai.
   const { filterParams, hasFilterParams } = buildJobListParams(
     baseParams,
@@ -98,18 +99,18 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
       };
 
       const resp = await jobService.getJobs<JobListApiResponse>(apiParams);
-      if (!resp) return { items: [], hasMore: false, nextPage: undefined, total: 0 };
+      if (!resp) return { items: [], hasMore: false, nextPage: null, total: 0 };
       return {
         items: resp.items || [],
         hasMore: !!resp.has_next,
-        nextPage: resp.has_next ? pageParam + listingPagingDefaults.limit : undefined,
+        nextPage: resp.has_next ? pageParam + listingPagingDefaults.limit : null,
         total: resp.total,
       };
     },
     [sortBy, filterParams, hasFilterParams, listingPagingDefaults]
   );
 
-  // queryKey sẽ gồm sortBy và filterParams để đảm bảo refetch đúng
+  // QueryKey sẽ gồm sortBy và filterParams để đảm bảo refetch đúng.
   const queryKey = useMemo(
     () => ['jobs', sortBy, filterParams, hasFilterParams],
     [sortBy, filterParams, hasFilterParams]);
@@ -117,11 +118,15 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
   // Dieu huong sang man chi tiet voi danh sach hien tai.
   const navigateToJobDetail = useCallback((job: JobItem, index: number) => {
     const paths = job.url?.split('/') ?? []
+    if (paths.length < 2) {
+      toast.error('Không thể mở chi tiết tin đăng. Vui lòng thử lại sau.')
+      return
+    }
     const jobtype = job.job_types?.[0] ?? paths[1]
     const detail = job.id ?? paths[2]
 
     if (!jobtype || !detail) {
-      console.warn('CardProduct: missing navigation params', job)
+      toast.error('Không thể mở chi tiết tin đăng. Vui lòng thử lại sau.')
       return
     }
 
