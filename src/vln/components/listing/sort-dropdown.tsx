@@ -60,7 +60,6 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) =
                                 key={option.value}
                                 className={`px-4 py-3 ${option.value === value ? 'bg-background-band' : ''}`}
                                 onPress={() => {
-                                    console.log('SortDropdown: selected ->', option.value, option.label);
                                     onChange(option.value);
                                     setSortDropdownOpen(false);
                                 }}
