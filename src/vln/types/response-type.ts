@@ -1,7 +1,7 @@
 export interface ListResponse<T> {
   items: T[];
   hasMore: boolean;
-  nextPage?: number;
+  nextPage?: number | null;
   totalPage?: number;
   total?: number;
 }

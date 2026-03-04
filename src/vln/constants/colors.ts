@@ -57,7 +57,7 @@ export default {
   lightest: '#f5f7f9',
   lighter: '#ecedef',
   cement: '#b1b3b5',
-  darker: '#717375',
+  darker: '#595959',
   darkest: '#212325',
   default: '#000000',
   success: '#28a745',

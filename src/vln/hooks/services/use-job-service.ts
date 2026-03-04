@@ -1,10 +1,10 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { PAGINATION } from '@/constants/api';
 import { jobService, GetJobFeedParams, GetJobsParams, GetTopAdsParams } from '@/services/job-service';
-import { JobDto, JobListApiResponse, JobListItemDto } from '@/types/job-dto';
+import { JobListApiResponse, JobItem, JobPostDetailDto } from '@/types/job-dto';
 
 export type GetJobsResponse = {
-  items: JobListItemDto[];
+  items: JobItem[];
   total: number;
 }
 
@@ -64,7 +64,7 @@ export const useInfiniteJobs = (params: GetJobsParams, enabled = true) => {
 export const useGetJob = (id: string) => {
   return useQuery({
     queryKey: ['jobs-detail', id],
-    queryFn: () => jobService.getJobById<JobDto>(id),
+    queryFn: () => jobService.getJobById<JobPostDetailDto>(id),
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 30 * 60 * 1000, // 30 minutes
     refetchOnWindowFocus: false,

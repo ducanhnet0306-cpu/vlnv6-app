@@ -1,48 +1,41 @@
 import React, { useCallback, useMemo } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet } from 'react-native';
-import { Text, View } from '@/components/ui/themed';
+import { StyleSheet } from 'react-native';
+import { View } from '@/components/ui/themed';
 import { useRouter } from 'expo-router';
 import { GetJobsParams } from '@/services/job-service';
-import {
-  useInfiniteEnterpriseJobs,
-  useInfiniteJobs,
-  useInfiniteLatestJobs,
-  useInfiniteTopAdsJobs
-} from '@/hooks/services/use-job-service';
 import { useGetJobFilterConfig, useGetJobFilters } from '@/hooks/services/use-filter-service';
 import { useJobStore } from '@/store/use-job-store';
 import { useFilterStore } from '@/store/use-filter-store';
-import { CardProductType, JobItem, JobListItemDto } from '@/types/job-dto';
+import { JobItem, JobListApiResponse } from '@/types/job-dto';
 import CardProduct from './card-product';
-import { Icon } from '../ui/icon';
-import { LISTING_FEED_PARAMS, PAGINATION, SITE_ID, TOP_ADS_CATEGORY_ID, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
-import { buildJobTypeNameMap, mapJobItemToCardProduct } from '@/lib/utils/job-list';
+import InfinityScrollList from '@/components/ui/infinity-scroll-list';
+import { jobService } from '@/services/job-service';
+import { PAGINATION, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
+import { buildJobTypeNameMap } from '@/lib/utils/job-list';
 import { useShallow } from 'zustand/react/shallow';
 import { SortDropdown } from './sort-dropdown';
+import { toast } from '../ui/toast';
 
 interface JobListItemProps {
-  item: JobItem | JobListItemDto;
+  item: JobItem;
   index: number;
   jobTypeNameById: Map<number, string>;
-  onPress: (job: CardProductType, index: number) => void;
+  onPress: (job: JobItem, index: number) => void;
 }
 
 // Render 1 item trong danh sach viec lam.
-const JobListItem = React.memo(({ item, index, jobTypeNameById, onPress }: JobListItemProps) => {
-  // Chuyen item API sang props cua card moi item.
-  const jobCard = useMemo(() => mapJobItemToCardProduct(item, jobTypeNameById), [item, jobTypeNameById]);
+const JobListItem = React.memo(function JobListItem({
+  item,
+  index,
+  jobTypeNameById,
+  onPress,
+}: JobListItemProps) {
 
-  // Xu ly khi nhan vao the job card.
   const handlePress = useCallback(() => {
-    onPress(jobCard, index);
-  }, [jobCard, index, onPress]);
+    onPress(item, index);
+  }, [item, index, onPress]);
 
-  return (
-    <CardProduct
-      jobCard={jobCard}
-      onCardPress={handlePress}
-    />
-  );
+  return <CardProduct jobCard={item} onCardPress={handlePress} jobTypeNameById={jobTypeNameById} />;
 });
 
 // Danh sach viec lam chinh voi filter + sort + pagination.
@@ -66,14 +59,9 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
     location: state.location,
   })));
 
-  const isDefault = sortBy === '0';
-  const isLatest = sortBy === '1';
-  const isEnterprise = sortBy === '4';
-  const isTopAds = sortBy === '5';
-  const isSalaryDesc = sortBy === '6';
-
   const { data: filterConfigData } = useGetJobFilterConfig();
   const { data: filtersData } = useGetJobFilters();
+
   // Tao query params theo filter hien tai.
   const { filterParams, hasFilterParams } = buildJobListParams(
     baseParams,
@@ -87,119 +75,68 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
     }
   );
 
-  // Neu co filter va dang o che do mac dinh thi su dung listing da loc.
-  const shouldUseFilteredListing = hasFilterParams && isDefault;
-
-  // Bo loc danh muc mac dinh khi khong co filter nguoi dung.
-  const defaultCategoryFilter = {
+  // Tham so phan trang mac dinh cho listing thong thuong.
+  const listingPagingDefaults = useMemo(() => ({
     category_id: DEFAULT_CATEGORY_ID,
     subcategory_id: DEFAULT_SUBCATEGORY_ID,
-  };
-
-  // Tham so phan trang mac dinh cho danh sach feed (latest/top/enterprise).
-  const feedPagingDefaults = LISTING_FEED_PARAMS;
-
-  // Tham so phan trang mac dinh cho listing thong thuong.
-  const listingPagingDefaults = {
     limit: PAGINATION.LISTING_FEED_LIMIT,
-    offset: PAGINATION.LISTING_FEED_OFFSET,
-  };
+  }), []);
 
-  // Params cuoi cung cho query listing thong thuong.
-  const listingQueryParams = {
-    ...filterParams,
-    ...listingPagingDefaults,
-  };
-
-  // Params cho tab latest: uu tien filter nguoi dung, neu khong co thi dung mac dinh.
-  const latestParams = hasFilterParams
-    ? { ...filterParams, ...feedPagingDefaults }
-    : { ...defaultCategoryFilter, ...feedPagingDefaults };
-
-  // Params cho tab enterprise: uu tien filter nguoi dung, neu khong co thi dung mac dinh.
-  const enterpriseParams = hasFilterParams
-    ? { ...filterParams, ...feedPagingDefaults }
-    : { ...defaultCategoryFilter, ...feedPagingDefaults };
-
-  // Tao cac query cho tung loai viec lam; chi 1 query hoat dong tai 1 thoi diem.
-  const defaultJobsQuery = useInfiniteJobs(listingQueryParams, isDefault || shouldUseFilteredListing);
-  const latestJobsQuery = useInfiniteLatestJobs(latestParams, isLatest);
-  const enterpriseJobsQuery = useInfiniteEnterpriseJobs(enterpriseParams, isEnterprise);
-  const topAdsJobsQuery = useInfiniteTopAdsJobs(
-    { site_id: SITE_ID, category_id: TOP_ADS_CATEGORY_ID, page_type: 'home', ...feedPagingDefaults },
-    isTopAds
-  );
   const { setJobs } = useJobStore(useShallow((state) => ({
     setJobs: state.setJobs,
   })));
 
   const jobTypeNameById = useMemo(() => buildJobTypeNameMap(filtersData), [filtersData]);
 
-  // Chon query dang hoat dong theo sort hien tai.
-  const activeJobsQuery = isLatest
-    ? latestJobsQuery
-    : isEnterprise
-      ? enterpriseJobsQuery
-      : isTopAds
-        ? topAdsJobsQuery
-        : defaultJobsQuery;
+  // Tạo queryFn duy nhất, chọn đúng API theo sortBy
+  const queryFn = useCallback(
+    async ({ pageParam = 0 }: { pageParam: number }) => {
+      const apiParams: GetJobsParams = {
+        ...listingPagingDefaults,
+        ...(hasFilterParams ? filterParams : {}),
+        offset: pageParam,
+        ...(sortBy !== undefined ? { job_sort: sortBy } : {}),
+      };
 
-  // Gop tat ca page thanh 1 danh sach de render.
-  const activeJobs = useMemo(() => {
-    const pages = (activeJobsQuery.data?.pages ?? []) as Array<{ items?: Array<JobItem | JobListItemDto> } | null>;
-    return pages.flatMap((page) => page?.items || []);
-  }, [activeJobsQuery.data]);
+      const resp = await jobService.getJobs<JobListApiResponse>(apiParams);
+      if (!resp) return { items: [], hasMore: false, nextPage: null, total: 0 };
+      return {
+        items: resp.items || [],
+        hasMore: !!resp.has_next,
+        nextPage: resp.has_next ? pageParam + listingPagingDefaults.limit : null,
+        total: resp.total,
+      };
+    },
+    [sortBy, filterParams, hasFilterParams, listingPagingDefaults]
+  );
 
-  const isJobsLoading = activeJobsQuery.isLoading || (activeJobsQuery.isFetching && activeJobs.length === 0);
-
-  // Loc them o client tren du lieu server.
-  const filteredJobs = useMemo(() => activeJobs.filter((item) => {
-    if (filterParams.city_id && 'city_id' in item && item.city_id !== filterParams.city_id) return false;
-    if (filterParams.district_id && 'district_id' in item && item.district_id !== filterParams.district_id) return false;
-    if (filterParams.job_type && 'job_types' in item && !item.job_types?.includes(filterParams.job_type)) return false;
-    if (filterParams.contract_type && 'contract_type' in item && (item as any).contract_type !== filterParams.contract_type) return false;
-    if (filterParams.education && 'education' in item && (item as any).education?.toString() !== filterParams.education) return false;
-    if (filterParams.experience && 'experience' in item && (item as any).experience?.toString() !== filterParams.experience) return false;
-    if ((filterParams.salary_from || filterParams.salary_to) && 'price' in item) {
-      const price = item.price || 0;
-      if (filterParams.salary_from && price < filterParams.salary_from) return false;
-      if (filterParams.salary_to && price > filterParams.salary_to) return false;
-    }
-    return true;
-  }), [activeJobs, filterParams]);
-
-  // Chi sort o client khi chon sap xep luong giam dan.
-  const sortedJobs = useMemo(() => {
-    let result = filteredJobs;
-    if (isSalaryDesc) {
-      result = [...filteredJobs].sort((a, b) => {
-        const aPrice = 'price' in a ? a.price || 0 : 0;
-        const bPrice = 'price' in b ? b.price || 0 : 0;
-        return bPrice - aPrice;
-      });
-    }
-    return result;
-  }, [filteredJobs, isSalaryDesc]);
+  // QueryKey sẽ gồm sortBy và filterParams để đảm bảo refetch đúng.
+  const queryKey = useMemo(
+    () => ['jobs', sortBy, filterParams, hasFilterParams],
+    [sortBy, filterParams, hasFilterParams]);
 
   // Dieu huong sang man chi tiet voi danh sach hien tai.
-  const navigateToJobDetail = useCallback((job: CardProductType, index: number) => {
-    setJobs(sortedJobs);
-    const paths = job.url.split('/');
+  const navigateToJobDetail = useCallback((job: JobItem, index: number) => {
+    const paths = job.url?.split('/') ?? []
+    if (paths.length < 2) {
+      toast.error('Không thể mở chi tiết tin đăng. Vui lòng thử lại sau.')
+      return
+    }
+    const jobtype = job.job_types?.[0] ?? paths[1]
+    const detail = job.id ?? paths[2]
+
+    if (!jobtype || !detail) {
+      toast.error('Không thể mở chi tiết tin đăng. Vui lòng thử lại sau.')
+      return
+    }
+
     router.push({
       pathname: '/jobs/[jobtype]/[detail]',
-      params: { jobtype: paths[1], detail: paths[2], id: job.id, offset: job.uniqueIndex ?? index}
-    });
-  }, [router, setJobs, sortedJobs]);
+      params: { jobtype, detail, id: job.id, offset: job.uniqueIndex ?? index }
+    })
+  }, [router]);
 
-  // Tai them du lieu khi cuon gan cuoi danh sach.
-  const handleEndReached = useCallback(() => {
-    if (activeJobsQuery.hasNextPage && !activeJobsQuery.isFetchingNextPage) {
-      activeJobsQuery.fetchNextPage();
-    }
-  }, [activeJobsQuery]);
-
-  // Render tung item trong FlatList.
-  const renderItem = useCallback(({ item, index }: { item: JobItem | JobListItemDto; index: number }) => (
+  const renderListItem = useCallback(({ item, index }: { item: JobItem; index: number }) => (
     <JobListItem
       item={item}
       index={index}
@@ -208,60 +145,27 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
     />
   ), [jobTypeNameById, navigateToJobDetail]);
 
-  if (isJobsLoading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator size="large" color="#084ab9" />
-        <Text className="mt-3 text-[14px] text-[#64646d]">Đang tải dữ liệu...</Text>
-      </View>
-    );
-  }
+  const handleDataLoaded = useCallback(
+    (data: JobItem[]) => setJobs(data),
+    [setJobs]
+  );
 
   return (
     <View className="flex-1 bg-white">
+      <View style={styles.sortRow}>
+        <SortDropdown value={sortBy} onChange={setSortBy} />
+      </View>
 
-      {/* Danh sach the viec lam */}
-      <FlatList
-        data={sortedJobs}
-        keyExtractor={(item, index) => `${item.id}-${index}`}
-        renderItem={renderItem}
-        onEndReached={handleEndReached}
-        onEndReachedThreshold={0.4}
-        showsVerticalScrollIndicator={false}
-        initialNumToRender={15}
-        maxToRenderPerBatch={15}
-        windowSize={5}
-        updateCellsBatchingPeriod={16}
-        removeClippedSubviews
+      <InfinityScrollList<JobItem>
+        headerShown={false}
         contentContainerStyle={styles.container}
-        ListHeaderComponentStyle={styles.header}
-        ListHeaderComponent={
-          <View className=" bg-white flex-row items-center justify-end">
-            <SortDropdown value={sortBy} onChange={setSortBy} />
-          </View>
-        }
-        ListEmptyComponent={
-          hasFilterParams ? (
-            <View className="py-12 items-center">
-              <View className="w-full rounded-[16px] border border-[#e3e3e5] bg-[#f9fafb] p-[16px] items-center">
-                <View className="w-[56px] h-[56px] rounded-full bg-white border border-[#e3e3e5] items-center justify-center">
-                  <Icon name="Search" size={24} color="#084ab9" />
-                </View>
-                <Text className="mt-[12px] text-[16px] font-bold text-[#212325]">Không có kết quả phù hợp</Text>
-                <Text className="mt-[4px] text-[13px] text-[#64646d] text-center">
-                  Vui lòng thay đổi bộ lọc hoặc mở rộng tiêu chí tìm kiếm.
-                </Text>
-              </View>
-            </View>
-          ) : null
-        }
-        ListFooterComponent={
-          activeJobsQuery.isFetchingNextPage ? (
-            <View className="py-4 items-center">
-              <ActivityIndicator size="small" color="#084ab9" />
-            </View>
-          ) : null
-        }
+        ItemSeparatorComponent={() => <View style={styles.itemSeparator} />}
+        filters={filterParams}
+        queryKey={queryKey}
+        queryFn={queryFn}
+        renderItem={renderListItem}
+        keyExtractor={(item: any, index: number) => `${item.id}-${index}`}
+        onDataLoaded={handleDataLoaded}
       />
     </View>
   );
@@ -277,4 +181,16 @@ const styles = StyleSheet.create({
     zIndex: 50,
     elevation: 50,
   },
+  itemSeparator: {
+    height: 16,
+  },
+  sortRow: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 8,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    flexDirection: 'row',
+    backgroundColor: '#ffffff'
+  }
 });

@@ -1,83 +1,125 @@
-import React from 'react';
-import { Dimensions, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { FlatList, StyleSheet, useWindowDimensions } from 'react-native';
 import { View } from '@/components/ui/themed';
-import { useLocalSearchParams, Stack } from 'expo-router';
+import { useLocalSearchParams, Stack, useNavigation } from 'expo-router';
 import { useJobStore } from '@/store/use-job-store';
 import JobDetail from '@/components/listing/job-detail';
-import Carousel from 'react-native-reanimated-carousel';
 import { StatusBar } from 'expo-status-bar';
-import { useShallow } from 'zustand/react/shallow';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-const getJobId = (slug: string) => {
+/* Trích job-id từ slug URL, luôn trả về string */
+const getJobId = (slug: string): string => {
+  if (!slug) return '0';
   const match = slug.match(/-id(\d+)(?=[?#]|$)/);
   return match ? match[1] : '0';
 };
 
-const { width: PAGE_WIDTH, height: PAGE_HEIGHT } = Dimensions.get('window');
-
 export default function JobDetailScreen() {
-  const { detail, offset } = useLocalSearchParams();
-  const { jobs } = useJobStore(useShallow((state) => ({
-    jobs: state.jobs,
-  })));
+  const { detail } = useLocalSearchParams();
+  const { jobs } = useJobStore();
+  const navigation = useNavigation();
+  const { width: pageWidth } = useWindowDimensions();
+
+  // Ẩn bottom tab bar khi vào trang detail, khôi phục khi rời
+  useEffect(() => {
+    const tabNavigator = navigation.getParent();
+    // Lưu style cũ để restore chính xác
+    const prevStyle = (tabNavigator as any)?.options?.tabBarStyle;
+    tabNavigator?.setOptions({ tabBarStyle: { display: 'none' } });
+    return () => {
+      tabNavigator?.setOptions({ tabBarStyle: prevStyle });
+    };
+  }, [navigation]);
+
+  // Memoize currentJobId theo param `detail`
+  const currentJobId = useMemo(() => getJobId(detail as string), [detail]);
+
+  const initialIndex = useMemo(() => {
+    if (!jobs?.length) return 0;
+    const idx = jobs.findIndex((j) => String(j.id) === currentJobId);
+    // Clamp để tránh FlatList throw khi index vượt phạm vi
+    const safeIdx = idx >= 0 ? idx : 0;
+    return Math.min(safeIdx, (jobs?.length ?? 1) - 1);
+  }, [jobs, currentJobId]);
+
+  const jobList = useMemo(() => jobs ?? [], [jobs]);
+
+  const flatListRef = useRef<FlatList>(null);
+
+  const renderItem = useCallback(
+    ({ item }: { item: (typeof jobList)[number] }) => (
+      <View style={[styles.card, { width: pageWidth }]}>
+        <JobDetail jobId={String(item.id)} />
+      </View>
+    ),
+    [pageWidth],
+  );
+
+  const keyExtractor = useCallback(
+    (item: (typeof jobList)[number]) => String(item.id),
+    [],
+  );
+
+  const getItemLayout = useCallback(
+    (_: any, index: number) => ({
+      length: pageWidth,
+      offset: pageWidth * index,
+      index,
+    }),
+    [pageWidth],
+  );
+
+  // Dự phòng trường hợp không có job nào trong store
+  if (!jobList.length) {
+    return (
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <StatusBar style="dark" />
+        <SafeAreaView className="flex-1" edges={['top']}>
+          <View style={styles.container}>
+            <View style={[styles.card, { width: pageWidth }]}>
+              <JobDetail jobId={String(currentJobId)} />
+            </View>
+          </View>
+        </SafeAreaView>
+      </>
+    );
+  }
 
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" />
-      <View style={styles.container}>
-        <Carousel
-          loop={false}
-          width={PAGE_WIDTH}
-          height={PAGE_HEIGHT}
-          style={styles.carousel}
-          data={jobs || []}
-          defaultIndex={Number(offset)}
-
-          mode="parallax"
-          modeConfig={{
-            parallaxScrollingScale: 1,      // Không thu nhỏ trang hiện tại (giữ 1 để giống Stack)
-            parallaxScrollingOffset: 32,    // Khoảng cách lộ diện của trang kế tiếp (0 = khít nhau)
-            parallaxAdjacentItemScale: 0.5, // Độ mờ của trang kế bên (tùy chỉnh)
-          }}
-          renderItem={({ item }) => (
-            <View style={styles.card}>
-              <JobDetail jobId={getJobId(item.url)} />
-            </View>
-          )}
-          windowSize={3}
-        />
-      </View>
+      <SafeAreaView className="flex-1" edges={['top']}>
+        <View style={styles.container}>
+          <FlatList
+            ref={flatListRef}
+            data={jobList}
+            renderItem={renderItem}
+            keyExtractor={keyExtractor}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            initialScrollIndex={initialIndex}
+            getItemLayout={getItemLayout}
+            initialNumToRender={1}
+            maxToRenderPerBatch={2}
+            windowSize={3}
+            removeClippedSubviews
+          />
+        </View>
+      </SafeAreaView>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  carousel: {
-    width: PAGE_WIDTH
-  },
   container: {
     flex: 1,
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
-    padding: 10,
+    backgroundColor: 'white',
   },
   card: {
     flex: 1,
     backgroundColor: 'white',
-    borderRadius: 0, // Để 0 nếu muốn full màn hình giống Stack thật
-    shadowColor: '#000',
-    shadowOffset: { width: -2, height: 0 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 5,
-  }
+  },
 });

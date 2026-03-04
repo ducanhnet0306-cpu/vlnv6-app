@@ -1,28 +1,28 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, Linking, StyleSheet } from 'react-native'
+import { View, Text, TouchableOpacity, StyleSheet, Pressable } from 'react-native'
 import { Image } from 'expo-image'
-import { useRouter } from 'expo-router'
 import { Icon } from '../ui/icon'
 import { BlingFill } from '../icons/bling-fill'
 import { LightningFill } from '../icons/lightning-fill'
-import { NganhNgheIcon } from '../icons/nganh-nghe'
 import { PinIcon } from '../icons/pin-icon'
-import { CardProductType } from '@/types/job-dto'
-import { getServiceCardDisplay, SERVICE_DISPLAY } from '@/constants/service-display'
+import { JobItem } from '@/types/job-dto'
+import { getServiceCardAddon, getServiceCardDisplay } from '@/constants/service-display'
+import ActionBar from '@/components/ui/action-bar'
+import { toast } from '../ui/toast'
 
 export interface CardProductProps {
-    jobCard: CardProductType
+    jobCard: JobItem
     onCardPress?: () => void
-    onCallPress?: () => void
+    jobTypeNameById?: Map<number, string>,
 }
 
 // Badge Hot and Urgent
 function Badge({ type }: { type: 'hot' | 'urgent' }) {
     const isHot = type === 'hot'
     return (
-        <View className={`flex-row items-center justify-center px-[10px] h-[20px] rounded-[8px] gap-[2px] ${isHot ? 'bg-[#d90000]' : 'bg-[#017a35]'}`}>
+        <View className={`flex-row items-center justify-center px-[10px] h-5 rounded-lg gap-0.5 ${isHot ? 'bg-[#d90000]' : 'bg-[#017a35]'}`}>
             {isHot ? (<BlingFill width={12} height={12} color="#ffffff" />) : (<LightningFill width={6} height={12} />)}
-            <Text className="text-white font-bold text-[12px]" style={{ color: '#ffffff' }}>
+            <Text className="text-white font-bold text-xs" style={{ color: '#ffffff' }}>
                 {isHot ? 'Hot' : 'Gấp'}
             </Text>
         </View>
@@ -32,189 +32,160 @@ function Badge({ type }: { type: 'hot' | 'urgent' }) {
 // Danh sách lợi ích
 function BenefitItem({ text }: { text: string }) {
     return (
-        <View className="flex-row items-center gap-[8px] w-full">
-            <View className="w-[6px] h-[6px] rounded-full bg-[#bf1d28]" />
-            <Text numberOfLines={1} className="flex-1 text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>
+        <View className="flex-row items-center gap-2 w-full">
+            <View className="w-[6px] h-[6px] rounded-full bg-status-danger" />
+            <Text numberOfLines={1} className="flex-1 text-[12px] text-text-muted" style={styles.lineHeightSmall}>
                 {text}
             </Text>
         </View>
     )
 }
 
+// Default logo company
+const DEFAULT_LOGO = require('@/assets/images/default-logo-business.png')
+
 // Main component
 const CardProduct: React.FC<CardProductProps> = ({
     jobCard,
     onCardPress,
-    onCallPress,
+    jobTypeNameById,
 }) => {
-    const router = useRouter()
+    const serviceDisplay = getServiceCardDisplay(jobCard.service_ids || [])
 
-    // Handle card press - navigate to job detail
-    const handleCardPress = () => {
-        if (onCardPress) {
-            onCardPress()
-        } else {
-            const paths = jobCard.url.split('/')
-            router.push({
-                pathname: '/jobs/[jobtype]/[detail]',
-                params: { jobtype: paths[1], detail: paths[2], id: jobCard.id }
-            })
+    const serviceAddons = getServiceCardAddon(jobCard.service_ids || [])
+
+    const isPin = serviceDisplay?.isPin || serviceAddons?.isPin || false;
+
+    const logoSource = React.useMemo(() => {
+        if (jobCard.is_company === false) return DEFAULT_LOGO
+        const img = jobCard.company_image
+        if (!img) return DEFAULT_LOGO
+        if (typeof img === 'string') {
+            const url = img.trim()
+            return url ? { uri: url } : DEFAULT_LOGO
         }
-    }
+        if (typeof img === 'number') return img
+        return DEFAULT_LOGO
+    }, [jobCard.company_image, jobCard.is_company])
 
-    // Handle call button click
-    const handleCallPress = () => {
-        const dialNumber = jobCard.phoneDial || jobCard.phoneNumber.replace(/[^0-9+]/g, '')
-        if (onCallPress) {
-            onCallPress()
-        } else {
-            if (dialNumber) {
-                Linking.openURL(`tel:${dialNumber}`)
-            }
-        }
-    }
-
-    // Format salary
-    const formattedSalary = jobCard.priceDisplay
-        ? jobCard.priceDisplay
-        : (jobCard.salaryMin > 0 || jobCard.salaryMax > 0)
-            ? `${jobCard.salaryMin} - ${jobCard.salaryMax} triệu/ tháng`
-            : 'Thỏa thuận'
-
-    const serviceDisplay = getServiceCardDisplay(jobCard.serviceTypes)
-    const serviceTypes = jobCard.serviceTypes || []
-    const hasHot = serviceTypes.includes(SERVICE_DISPLAY.HOT)
-    const hasUrgent = serviceTypes.includes(SERVICE_DISPLAY.URGENT)
+    const jobCategory = React.useMemo(() => {
+        const types = jobCard.job_types || [];
+        if (!types || types.length === 0) return '';
+        return types
+            .map((id) => jobTypeNameById?.get(id) ?? '')
+            .filter((name) => !!name)
+            .join(', ');
+    }, [jobCard.job_types, jobTypeNameById]);
 
     return (
         <TouchableOpacity
-            className="border rounded-[8px] p-[16px] gap-[16px]"
-            style={{ backgroundColor: serviceDisplay.background, borderColor: serviceDisplay.borderColor }}
-            onPress={handleCardPress}
+            accessibilityRole="button"
+            className="border rounded-lg p-4 gap-4"
+            style={[
+                { borderColor: serviceDisplay.borderColor, backgroundColor: serviceDisplay.background },
+            ]}
+            onPress={onCardPress}
             activeOpacity={0.8}
         >
             {/* Pin Icon */}
-            {serviceDisplay.isPin && (
-                <TouchableOpacity
-                    className="absolute top-[-1px] right-[-1px] w-[48px] h-[48px] items-center justify-center rounded-tr-[7px] rounded-bl-[13px] p-[4px] z-10"
-                    activeOpacity={0.8}
+            {isPin && (
+                <Pressable
+                    className="absolute top-[-1px] right-[-1px] w-12 h-12 items-center justify-center rounded-tr-[7px] rounded-bl-[13px] p-1 z-10"
+                    hitSlop={8}
+                    onPress={() => toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.')}
                 >
                     <View className="w-[32px] h-[32px]">
                         <PinIcon width={32} height={32} color="#C2E1FF" />
                     </View>
-                </TouchableOpacity>
+                </Pressable>
             )}
 
             {/* Content wrapper */}
-            <View className="gap-[8px]">
+            <View className="gap-3">
                 {/* Header: Logo + Title + Badges */}
-                <View className="flex-row gap-[8px]">
+                <View className="flex-row gap-2">
                     {/* Logo company */}
-                    <View className="w-[80px] h-[80px] bg-white border border-[#dadcdf] rounded-[4px] p-[4px] overflow-hidden flex-shrink-0">
-                        <Image
-                            source={
-                                !jobCard.companyName || jobCard.isCompany === false
-                                    ? require(`@/assets/images/default-logo-business.png`)
-                                    : typeof jobCard.companyLogo === 'string' && jobCard.companyLogo
-                                        ? { uri: jobCard.companyLogo }
-                                        : typeof jobCard.companyLogo === 'number'
-                                            ? jobCard.companyLogo
-                                            : require(`@/assets/images/default-logo-business.png`)
-                            }
-                            style={styles.imageLogo}
-                            contentFit="cover"
-                        />
+                    <View className="w-20 h-20 bg-white border border-background-border rounded p-1 overflow-hidden flex-shrink-0">
+                        <Image source={logoSource} style={styles.imageLogo} contentFit="cover" />
                     </View>
 
                     {/* Right side: Badges + Title */}
-                    <View className="flex-1 gap-[8px]">
+                    <View className="flex-1 gap-2">
                         {/* Badges row */}
-                        <View className="flex-row gap-[8px]">
-                            {hasHot && <Badge type="hot" />}
-                            {hasUrgent && <Badge type="urgent" />}
+                        <View className="flex-row gap-2">
+                            {serviceAddons?.isHot && <Badge type="hot" />}
+                            {serviceAddons?.isUrgent && <Badge type="urgent" />}
                         </View>
 
                         {/* Job Title - 2 lines max */}
-                        <Text numberOfLines={2} className="text-[16px] font-bold text-black flex-1" style={styles.lineHeightLarge}>
-                            {jobCard.jobTitle}
+                        <Text
+                            numberOfLines={2}
+                            className="text-[16px] font-bold text-black flex-1"
+                            style={[
+                                styles.lineHeightLarge,
+                                (serviceDisplay.isPin && !serviceAddons?.isHot && !serviceAddons?.isUrgent) ? styles.titlePinWidth : styles.titleFullWidth,
+                                serviceAddons?.isOutstanding ? styles.titleOutstanding : undefined,
+                            ]}
+                        >
+                            {jobCard.title}
                         </Text>
                     </View>
                 </View>
 
                 {/* Company Name */}
-                {jobCard.companyName && jobCard.isCompany !== false && (
-                    <View className="flex-row items-center gap-[4px] h-[20px]">
-                        <Text className="text-[13px] font-bold text-[#ff641e]">Đối tác</Text>
-                        <View className="h-[16px] w-[1px] bg-[#dadcdf]" />
-                        <Text numberOfLines={1} className="flex-1 text-[13px] text-[#212325]" style={styles.lineHeightMedium}>
-                            {jobCard.companyName}
+                {jobCard.company_name && jobCard.is_company !== false && (
+                    <View className="flex-row items-center gap-1 h-5">
+                        <Text className="text-[13px] font-bold text-status-partner">Đối tác</Text>
+                        <View className="h-4 w-[1px] bg-[#dadcdf]" />
+                        <Text numberOfLines={1} className="flex-1 text-[13px] text-text-main" style={styles.lineHeightMedium}>
+                            {jobCard.company_name}
                         </Text>
                     </View>
                 )}
 
-                {/* Salary */}
-                <Text className="text-[16px] font-bold text-[#bf1d28]" style={styles.lineHeightLarge}>
-                    {formattedSalary}
-                </Text>
+                {/* Job Category & Location & Salary & Time Posted */}
+                <View className="gap-2">
+                    {/* Salary */}
+                    <Text className="text-base font-bold text-[#CF1322]" style={styles.lineHeightLarge}>
+                        {jobCard.price_display}
+                    </Text>
 
-                {/* Job Category & Location */}
-                <View className="gap-[8px]">
                     {/* Category */}
-                    <View className="flex-row items-center gap-[4px]">
+                    <View className="flex-row items-center gap-1">
                         <Icon name="BriefcaseBusiness" size={16} color="#64646d" />
-                        <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{jobCard.jobCategory}</Text>
+                        <Text className="text-xs text-text-muted" style={styles.lineHeightSmall}>{jobCategory}</Text>
                     </View>
 
                     {/* Location */}
-                    <View className="flex-row items-center gap-[4px]">
+                    <View className="flex-row items-center gap-1">
                         <Icon name="MapPin" size={16} color="#64646d" />
-                        <Text numberOfLines={1} className="flex-1 text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>
+                        <Text numberOfLines={1} className="flex-1 text-xs text-text-muted" style={styles.lineHeightSmall}>
                             {jobCard.location}
                         </Text>
                     </View>
+
+                    {/* Time Posted */}
+                    <View className="flex-row items-center gap-1">
+                        <Icon name="Clock" size={16} color="#64646d" />
+                        <Text className="text-xs text-text-muted" style={styles.lineHeightSmall}>{jobCard.publish_display}</Text>
+                    </View>
                 </View>
 
-                {/* Divider */}
-                <View className="h-[1px] bg-[#e3e3e5]" />
-
                 {/* Benefits */}
-                {jobCard.benefits.length > 0 && (
-                    <View className="gap-[4px]">
+                {Array.isArray(jobCard.benefits) && jobCard.benefits.length > 0 && serviceAddons?.hasTreat && (
+                    <View className="border-t-[0.5px] border-border-muted pt-2 gap-1">
                         {jobCard.benefits.slice(0, 3).map((benefit, index) => (
                             <BenefitItem key={`benefit-${index}`} text={benefit} />
                         ))}
                     </View>
                 )}
-            </View>
 
-            {/* Action Buttons */}
-            <View className="flex-row gap-[8px]">
-                {/* Apply Button */}
-                <TouchableOpacity
-                    className="flex-1 bg-[#084ab9] rounded-[8px] px-[12px] py-[5.5px] items-center justify-center"
-                    onPress={handleCardPress}
-                    activeOpacity={0.8}
-                >
-                    <Text className="text-[14px] font-bold text-white" style={styles.lineHeightTiny}>Ứng tuyển</Text>
-                </TouchableOpacity>
-
-                {/* Call Button */}
-                {!!jobCard.phoneNumber && (
-                    <TouchableOpacity
-                        className="flex-1 border border-[#084AB9] rounded-[8px] px-[12px] py-[5.5px] flex-row items-center justify-center gap-[8px]"
-                        onPress={handleCallPress}
-                        activeOpacity={0.8}
-                    >
-                        <Icon name="Phone" size={17} color="#084AB9" />
-                        <Text className="text-[14px] font-bold text-[#084AB9]" style={styles.lineHeightTiny}>{jobCard.phoneNumber}</Text>
-                    </TouchableOpacity>
-                )}
-            </View>
-
-            {/* Time Posted */}
-            <View className="flex-row items-center justify-end gap-[4px]">
-                <Icon name="Clock" size={16} color="#64646d" />
-                <Text className="text-[12px] text-[#64646d]" style={styles.lineHeightSmall}>{jobCard.postedTime}</Text>
+                {/* Action Bar (Apply + Call) */}
+                {serviceDisplay.showContact && <ActionBar
+                    phone={jobCard.phone || jobCard.phone_display}
+                    classifiedId={Number(jobCard.id) || undefined}
+                    onApply={onCardPress}
+                />}
             </View>
         </TouchableOpacity>
     )
@@ -231,5 +202,15 @@ const styles = StyleSheet.create({
         width: '100%',
         height: '100%',
         borderRadius: 4,
+    }
+    ,
+    titlePinWidth: {
+        width: '92%'
+    },
+    titleFullWidth: {
+        width: '100%'
+    },
+    titleOutstanding: {
+        color: '#BF1D28'
     }
 })

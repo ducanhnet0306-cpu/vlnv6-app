@@ -71,6 +71,11 @@ import {
   ChevronsLeft,
   Hand,
   BriefcaseBusiness,
+  GraduationCap,
+  CalendarDays,
+  VenusAndMars,
+  Layers,
+  UsersRound
 } from 'lucide-react-native';
 import colors from '@/constants/colors';
 
@@ -157,6 +162,11 @@ const iconRegistry = {
   Briefcase,
   UserRound,
   BriefcaseBusiness,
+  GraduationCap,
+  CalendarDays,
+  VenusAndMars,
+  Layers,
+  UsersRound
 } as const;
 
 export type IconName = keyof typeof iconRegistry;

@@ -19,6 +19,7 @@ import { getDeviceInfo } from '@/lib/utils/device-info';
 import useAppUpdate from '@/hooks/use-app-update';
 import { userService } from '@/services/user-service';
 import { StatusBar } from "expo-status-bar";
+import { ToastProvider } from '@/components/ui/toast';
 
 export {
   ErrorBoundary,
@@ -129,6 +130,7 @@ function RootLayoutNav() {
               />
             </Stack>
           </AuthGuard>
+          <ToastProvider />
         </QueryClientProvider >
       </SafeAreaProvider>
     </GestureHandlerRootView>

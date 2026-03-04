@@ -3,9 +3,8 @@ import { Pressable, StyleSheet, TouchableOpacity } from 'react-native';
 import { Text, View } from '@/components/ui/themed';
 import { Icon } from '../ui/icon';
 import { useCommonStore } from '@/store/use-comon-store';
-import { useGetJobFilterConfig } from '@/hooks/services/use-filter-service';
-import { FILTER_ID_SORT } from '@/constants/filter';
 import { useShallow } from 'zustand/react/shallow';
+import { useGetCommonConfig } from '@/hooks/services/use-common-config-service';
 
 interface SortDropdownProps {
     value: string;
@@ -17,24 +16,23 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) =
         sortDropdownOpen: state.sortDropdownOpen,
         setSortDropdownOpen: state.setSortDropdownOpen,
     })));
-    const { data: filterConfigData } = useGetJobFilterConfig();
+    const { data: filterConfigData } = useGetCommonConfig();
 
-    const configRoot = (filterConfigData as any)?.filters
-        ? (filterConfigData as any)
-        : (filterConfigData as any)?.data?.filters
-            ? (filterConfigData as any).data
-            : null;
+    const rawJobSort = (filterConfigData as any)?.job_sort ?? [];
 
-    const filterMap = configRoot?.filters && typeof configRoot.filters === 'object' ? configRoot.filters : {};
-    const sortConfig = filterMap[FILTER_ID_SORT.toString()] || filterMap[FILTER_ID_SORT] || null;
-    const sortItems = Array.isArray(sortConfig?.items) ? sortConfig.items : [];
+    const sortItems = React.useMemo(() => {
+        if (Array.isArray(rawJobSort) && rawJobSort.length > 0) return rawJobSort;
+        return [];
+    }, [filterConfigData]);
 
-    const options: { value: string; label: string }[] = sortItems.map((item: { id?: number; name?: string }) => ({
-        value: item?.id !== undefined ? item.id.toString() : '',
-        label: item?.name || ''
-    })).filter((item: { value: string; label: string }) => item.value && item.label);
+    const options: { value: string; label: string }[] = React.useMemo(() =>
+        sortItems
+            .map((item) => ({ value: item?.id !== undefined ? String(item.id) : '', label: item?.name || '' }))
+            .filter((it) => it.value && it.label),
+        [sortItems]
+    );
 
-    const selectedLabel = options.find(opt => opt.value === value)?.label || options[0]?.label || 'Sắp xếp';
+    const selectedLabel = React.useMemo(() => options.find((opt) => opt.value === value)?.label || options[0]?.label || 'Sắp xếp', [options, value]);
     const selectedLabelColor = '#084ab9';
 
     return (
@@ -43,7 +41,7 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) =
                 className="flex-row items-center gap-1 py-1"
                 onPress={() => setSortDropdownOpen(!sortDropdownOpen)}
             >
-                <Text className="text-[14px] text-[#212325]">
+                <Text className="text-sm text-text-main">
                     Sắp xếp tin theo: <Text className="font-semibold" style={{ color: selectedLabelColor }}>{selectedLabel}</Text>
                 </Text>
                 <Icon name={sortDropdownOpen ? 'ChevronUp' : 'ChevronDown'} size={16} color="#212325" />
@@ -56,17 +54,17 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) =
                         style={{ top: -1000, left: -1000, width: 10000, height: 10000 }}
                         onPress={() => setSortDropdownOpen(false)}
                     />
-                    <View className="absolute top-full right-0 mt-1 bg-white rounded-lg border border-[#e3e3e5] shadow-lg z-50 min-w-[180px]">
+                    <View className="absolute top-full right-0 mt-1 bg-white rounded-lg border border-background-border shadow-lg z-50 min-w-[180px]">
                         {options.map((option) => (
                             <TouchableOpacity
                                 key={option.value}
-                                className={`px-4 py-3 ${option.value === value ? 'bg-[#f5f5f5]' : ''}`}
+                                className={`px-4 py-3 ${option.value === value ? 'bg-background-band' : ''}`}
                                 onPress={() => {
                                     onChange(option.value);
                                     setSortDropdownOpen(false);
                                 }}
                             >
-                                <Text className={`text-[14px] ${option.value === value ? 'text-[#212325] font-semibold' : 'text-[#212325]'
+                                <Text className={`text-sm ${option.value === value ? 'text-text-main font-semibold' : 'text-text-main'
                                     }`}>
                                     {option.label}
                                 </Text>

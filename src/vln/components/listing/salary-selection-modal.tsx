@@ -111,7 +111,7 @@ const SalarySelectionModalComponent: React.FC<SalarySelectionModalProps> = ({
 
                 <SafeModal
                     header={(
-                        <View className="flex-row items-center justify-between py-4 border-b border-[#e3e3e5]">
+                        <View className="flex-row items-center justify-between py-4 border-b border-background-border">
                             <TouchableOpacity onPress={onClose} className="w-[24px]">
                                 <Icon name="ChevronLeft" size={24} color="#212325" />
                             </TouchableOpacity>
@@ -120,15 +120,15 @@ const SalarySelectionModalComponent: React.FC<SalarySelectionModalProps> = ({
                         </View>
                     )}
                     footer={(
-                        <View className="flex-row gap-3 py-3 border-t border-[#e3e3e5]">
+                        <View className="flex-row gap-3 py-3 border-t border-background-border">
                             <TouchableOpacity
-                                className="flex-1 py-3 rounded-lg border border-[#e3e3e5] items-center"
+                                className="flex-1 py-3 rounded-lg border border-background-border items-center"
                                 onPress={handleReset}
                             >
                                 <Text className="text-[14px] font-semibold text-[#212325]">Đặt lại</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
-                                className="flex-1 py-3 rounded-lg bg-[#084ab9] items-center"
+                                className="flex-1 py-3 rounded-lg bg-primary items-center"
                                 onPress={handleApply}
                             >
                                 <Text className="text-[14px] font-semibold text-white">
@@ -143,9 +143,9 @@ const SalarySelectionModalComponent: React.FC<SalarySelectionModalProps> = ({
                         <View className="flex-1 px-4 py-4">
                             <View className="flex-row gap-3 mb-2">
                                 <View className="flex-1">
-                                    <Text className="text-[12px] text-[#64646d] mb-2">Lương tối thiểu</Text>
+                                    <Text className="text-xs text-text-muted mb-2">Lương tối thiểu</Text>
                                     <TextInput
-                                        className="px-3 py-2 border border-[#e3e3e5] rounded-lg text-[14px]"
+                                        className="px-3 py-2 border border-background-border rounded-lg text-sm"
                                         placeholder="3.000.000"
                                         keyboardType="numeric"
                                         value={salaryMinInput}
@@ -153,9 +153,9 @@ const SalarySelectionModalComponent: React.FC<SalarySelectionModalProps> = ({
                                     />
                                 </View>
                                 <View className="flex-1">
-                                    <Text className="text-[12px] text-[#64646d] mb-2">Lương tối đa</Text>
+                                    <Text className="text-xs text-text-muted mb-2">Lương tối đa</Text>
                                     <TextInput
-                                        className="px-3 py-2 border border-[#e3e3e5] rounded-lg text-[14px]"
+                                        className="px-3 py-2 border border-background-border rounded-lg text-sm"
                                         placeholder="5.000.000"
                                         keyboardType="numeric"
                                         value={salaryMaxInput}
@@ -165,12 +165,12 @@ const SalarySelectionModalComponent: React.FC<SalarySelectionModalProps> = ({
                             </View>
 
                             {getSummaryText() && (
-                                <Text className="text-[12px] text-[#64646d] mb-2">
+                                <Text className="text-xs text-text-muted mb-2">
                                     {getSummaryText()}
                                 </Text>
                             )}
 
-                            <Text className="text-[12px] text-[#64646d]">Chưa có dữ liệu mức lương.</Text>
+                            <Text className="text-xs text-text-muted">Chưa có dữ liệu mức lương.</Text>
                         </View>
                     ) : (
                         <FlatList
@@ -186,9 +186,9 @@ const SalarySelectionModalComponent: React.FC<SalarySelectionModalProps> = ({
                                 <View className="px-4 py-4">
                                     <View className="flex-row gap-3 mb-2">
                                         <View className="flex-1">
-                                            <Text className="text-[12px] text-[#64646d] mb-2">Lương tối thiểu</Text>
+                                            <Text className="text-[12px] text-text-muted mb-2">Lương tối thiểu</Text>
                                             <TextInput
-                                                className="px-3 py-2 border border-[#e3e3e5] rounded-lg text-[14px]"
+                                                className="px-3 py-2 border border-background-border rounded-lg text-[14px]"
                                                 placeholder="3.000.000"
                                                 keyboardType="numeric"
                                                 value={salaryMinInput}
@@ -196,9 +196,9 @@ const SalarySelectionModalComponent: React.FC<SalarySelectionModalProps> = ({
                                             />
                                         </View>
                                         <View className="flex-1">
-                                            <Text className="text-[12px] text-[#64646d] mb-2">Lương tối đa</Text>
+                                            <Text className="text-[12px] text-text-muted mb-2">Lương tối đa</Text>
                                             <TextInput
-                                                className="px-3 py-2 border border-[#e3e3e5] rounded-lg text-[14px]"
+                                                className="px-3 py-2 border border-background-border rounded-lg text-[14px]"
                                                 placeholder="5.000.000"
                                                 keyboardType="numeric"
                                                 value={salaryMaxInput}
@@ -208,7 +208,7 @@ const SalarySelectionModalComponent: React.FC<SalarySelectionModalProps> = ({
                                     </View>
 
                                     {getSummaryText() && (
-                                        <Text className="text-[12px] text-[#64646d] mb-2">
+                                        <Text className="text-[12px] text-text-muted mb-2">
                                             {getSummaryText()}
                                         </Text>
                                     )}
@@ -219,13 +219,13 @@ const SalarySelectionModalComponent: React.FC<SalarySelectionModalProps> = ({
                                     className="flex-row items-center px-4 py-3"
                                     onPress={() => handleRangeSelect(item)}
                                 >
-                                    <View className={`w-5 h-5 rounded-full border-2 mr-3 items-center justify-center ${salarySelectedRange === item.label ? 'border-[#084ab9]' : 'border-[#e3e3e5]'
+                                    <View className={`w-5 h-5 rounded-full border-2 mr-3 items-center justify-center ${salarySelectedRange === item.label ? 'border-primary' : 'border-background-border'
                                         }`}>
                                         {salarySelectedRange === item.label && (
-                                            <View className="w-3 h-3 rounded-full bg-[#084ab9]" />
+                                            <View className="w-3 h-3 rounded-full bg-primary" />
                                         )}
                                     </View>
-                                    <Text className="text-[14px] text-[#212325]">
+                                    <Text className="text-sm text-text-main">
                                         {item.label}
                                     </Text>
                                 </TouchableOpacity>

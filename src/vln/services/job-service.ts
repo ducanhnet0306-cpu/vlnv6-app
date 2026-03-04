@@ -15,10 +15,11 @@ export interface GetJobsParams {
   salary_to?: number;
   offset?: number;
   limit?: number;
-  t?:Date; 
+  t?: Date;
   keyword?: string;
   is_hot?: boolean;
   is_urgent?: boolean;
+  is_company?: boolean;
 }
 
 export interface GetJobFeedParams {
@@ -34,6 +35,7 @@ export interface GetJobFeedParams {
   experience?: string;
   salary_from?: number;
   salary_to?: number;
+  is_company?: boolean;
 }
 
 export interface GetTopAdsParams {
@@ -56,7 +58,7 @@ const publicJobGet = async <T>(url: string): Promise<T | null> => {
 
 export const jobService = {
   getJobs: async <T>(params: GetJobsParams): Promise<T | null> => {
-    return await publicListingGet(`${API_ENDPOINTS.CLASSIFIED.LISTING}${createQueryString(params)}`);
+    return await publicJobGet(`${API_ENDPOINTS.CLASSIFIED.LISTING}${createQueryString(params)}`);
   },
   getJobById: async <T>(id: string): Promise<T | null> => {
     return await publicListingGet(API_ENDPOINTS.CLASSIFIED.DETAIL(id));
@@ -70,5 +72,5 @@ export const jobService = {
   getTopAdsJobs: async <T>(params: GetTopAdsParams): Promise<T | null> => {
     return await publicListingGet(`${API_ENDPOINTS.CLASSIFIED.TOP_ADS}${createQueryString(params)}`);
   },
-  
+
 };

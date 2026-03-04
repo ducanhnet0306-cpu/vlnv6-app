@@ -257,8 +257,23 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         const cityId = location?.province?.id ?? undefined;
         const districtId = location?.district?.id ?? undefined;
 
+        const {
+            job_type: _job_type,
+            contract_type: _contract_type,
+            category_id: _category_id,
+            subcategory_id: _subcategory_id,
+            city_id: _city_id,
+            district_id: _district_id,
+            education: _education,
+            experience: _experience,
+            salary_from: _salary_from,
+            salary_to: _salary_to,
+            keyword: _keyword,
+            ...restParams
+        } = params;
+
         const filterParams: GetJobsParams = {
-            ...params,
+            ...restParams,
             city_id: districtId ? undefined : cityId,
             district_id: districtId,
             job_type: selectedIndustryId,
