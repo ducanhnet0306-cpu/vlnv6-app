@@ -1,4 +1,4 @@
-import PointerSvg from "@/assets/images/pointer.svg";
+import PointerSvg from "@/assets/images/pointer-icon.svg";
 import { IconProps } from "./icon-props";
 import React from "react";
 

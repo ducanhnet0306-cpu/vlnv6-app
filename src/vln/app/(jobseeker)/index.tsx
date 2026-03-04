@@ -17,6 +17,36 @@ import { PAGINATION, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/const
 import { jobService } from '@/services/job-service';
 import { transformListResponse } from '@/lib/utils/transfomer';
 import { normalizeJob } from '@/lib/utils/normalize-job';
+import { useFilterStore } from '@/store/use-filter-store';
+
+const DEFAULT_JOBTYPE_SLUG = 'tat-ca-viec-lam';
+
+const buildJobDetailParams = (job: JobListItemDto) => {
+  const rawUrl = job.url ?? '';
+  const normalizedUrl = rawUrl.replace(/^https?:\/\/[^/]+/i, '');
+  const segments = normalizedUrl.split('/').filter(Boolean);
+  const urlDetail = segments.length ? segments[segments.length - 1] : undefined;
+  const urlJobtype = segments.length > 1 ? segments[segments.length - 2] : undefined;
+
+  const stripQueryHash = (value?: string) => value?.split('?')[0].split('#')[0];
+  let detail = stripQueryHash(urlDetail);
+  const fallbackId = job.id ? String(job.id) : undefined;
+
+  if (detail) {
+    if (/^\d+$/.test(detail)) {
+      detail = `job-id${detail}`;
+    } else if (!/-id\d+/.test(detail) && fallbackId) {
+      detail = `job-id${fallbackId}`;
+    }
+  } else if (fallbackId) {
+    detail = `job-id${fallbackId}`;
+  }
+
+  return {
+    jobtype: urlJobtype || DEFAULT_JOBTYPE_SLUG,
+    detail,
+  };
+};
 
 export default function JobSeekerHomeScreen() {
   const scrollToTopRef = useRef<(() => void) | null>(null);
@@ -155,24 +185,39 @@ export default function JobSeekerHomeScreen() {
     setActiveCity(null);
   };
 
-  const handleJobPress = useCallback((id: string) => {
-    router.push(`/jobs/detail/${id}/job` as any);
+  const handleJobPress = useCallback((job: JobListItemDto) => {
+    const { jobtype, detail } = buildJobDetailParams(job);
+    if (!detail) return;
+    router.push({
+      pathname: '/jobs/[jobtype]/[detail]',
+      params: { jobtype, detail, id: job.id },
+    });
   }, [router]);
 
-  const handleSearch = useCallback(() => {
+  const handleSearch = useCallback((keywordInput: string = '') => {
+    const normalizedKeyword = keywordInput.trim();
+    setSearchKeyword(normalizedKeyword);
+    useFilterStore.getState().setSearchKeyword(normalizedKeyword);
+
     const cityId = selectedCity?.id;
     const districtId = selectedDistrict?.id;
     const cityName = selectedCity?.name;
     const districtName = selectedDistrict?.name;
-    const searchParams = new URLSearchParams();
-    searchParams.set('jobtype', 'tat-ca-viec-lam');
-    if (searchKeyword) searchParams.set('keyword', searchKeyword);
-    if (cityId) searchParams.set('cityId', String(cityId));
-    if (cityName) searchParams.set('cityName', cityName);
-    if (districtId) searchParams.set('districtId', String(districtId));
-    if (districtName) searchParams.set('districtName', districtName);
-    router.push(`/jobs/[jobtype]?${searchParams.toString()}` as any);
-  }, [selectedCity, selectedDistrict, searchKeyword, router]);
+    const params: Record<string, string> = {
+      jobtype: DEFAULT_JOBTYPE_SLUG,
+    };
+
+    if (normalizedKeyword) params.keyword = normalizedKeyword;
+    if (cityId) params.cityId = String(cityId);
+    if (cityName) params.cityName = cityName;
+    if (districtId) params.districtId = String(districtId);
+    if (districtName) params.districtName = districtName;
+
+    router.push({
+      pathname: '/jobs/[jobtype]',
+      params,
+    } as any);
+  }, [selectedCity, selectedDistrict, router]);
 
   const renderHomeHeader = useCallback(
     () => (
@@ -184,10 +229,7 @@ export default function JobSeekerHomeScreen() {
         }}
       >
         <HomeHeader
-          locationName={locationName}
-          onOpenLocation={openLocationModal}
-          keyword={searchKeyword}
-          onKeywordChange={setSearchKeyword}
+          defaultKeyword={searchKeyword}
           onSearch={handleSearch}
           industries={quickLinks || []}
           onSearchButtonLayout={(event) => {
@@ -201,7 +243,7 @@ export default function JobSeekerHomeScreen() {
         />
       </View>
     ),
-    [handleSearch, locationName, openLocationModal, searchKeyword, quickLinks],
+    [handleSearch, searchKeyword, quickLinks],
   );
 
   const renderLatestJobsItem = useCallback(({ item, index }: { item: JobListItemDto; index: number }) => (
@@ -214,7 +256,7 @@ export default function JobSeekerHomeScreen() {
               <Text className="text-lg font-bold text-brand-deep">Việc làm mới nhất</Text>
               <TouchableOpacity
                 className="flex-row items-center gap-1"
-                onPress={() => router.push(`/jobs/[jobtype]?jobtype=tat-ca-viec-lam&sort=latest` as any)}
+                onPress={() => router.push(`/jobs/[jobtype]?jobtype=${DEFAULT_JOBTYPE_SLUG}&sort=latest` as any)}
               >
                 <Text className="text-xs font-medium text-brand-bright">Xem tất cả</Text>
                 <Icon name="ChevronRight" size={12} color={colors.hyperlink} />
@@ -239,15 +281,12 @@ export default function JobSeekerHomeScreen() {
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar style="light" />
+      <StatusBar style="dark" hidden={false} translucent backgroundColor="transparent" />
 
       <StickyHeader
         visible={showStickyHeader && !forceHideStickyHeader}
-        locationName={locationName}
         keyword={searchKeyword}
-        onKeywordChange={setSearchKeyword}
         onSearch={handleSearch}
-        onOpenLocation={openLocationModal}
       />
 
       <InfinityScrollListHome

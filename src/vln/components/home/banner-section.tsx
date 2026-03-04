@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Dimensions, Image, LayoutAnimation, Platform, UIManager } from 'react-native';
+import { Dimensions, Image, LayoutAnimation, Platform, StyleSheet, UIManager } from 'react-native';
 import { View } from '@/components/ui/themed';
 import Carousel from 'react-native-reanimated-carousel';
 import { useGetBanners } from '@/hooks/services/use-banner-service';
@@ -7,12 +7,40 @@ import { API_ENDPOINTS } from '@/constants/api';
 import { BannerDto } from '@/types/banner-dto';
 
 const { width } = Dimensions.get('window');
+const DOT_SIZE = 6;
+const DOT_ACTIVE_WIDTH = 19;
+const DOT_GAP = 4;
+const DOT_RADIUS = 999;
+const DOT_ACTIVE_COLOR = '#084AB9';
+const DOT_INACTIVE_COLOR = 'rgba(177, 179, 181, 0.5)';
 
 if (Platform.OS === 'android') {
   if (UIManager.setLayoutAnimationEnabledExperimental) {
     UIManager.setLayoutAnimationEnabledExperimental(true);
   }
 }
+
+const styles = StyleSheet.create({
+  dotsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  dot: {
+    height: DOT_SIZE,
+    borderRadius: DOT_RADIUS,
+  },
+  dotInactive: {
+    width: DOT_SIZE,
+    backgroundColor: DOT_INACTIVE_COLOR,
+  },
+  dotActive: {
+    width: DOT_ACTIVE_WIDTH,
+    backgroundColor: DOT_ACTIVE_COLOR,
+  },
+  dotSpacing: {
+    marginRight: DOT_GAP,
+  },
+});
 
 export const BannerSection = () => {
   const { data: banners, isLoading } = useGetBanners(API_ENDPOINTS.BANNER.HOME_CODE);
@@ -55,11 +83,15 @@ export const BannerSection = () => {
         )}
       />
       <View className="absolute bottom-sm w-full flex-row justify-center items-center">
-        <View className="flex-row gap-md">
+        <View style={styles.dotsContainer}>
           {banners.map((_, index) => (
             <View
               key={index}
-              className={`h-1.5 rounded-full ${activeSlide === index ? 'w-6 bg-primary' : 'w-1.5 bg-background-dividerDark'}`}
+              style={[
+                styles.dot,
+                activeSlide === index ? styles.dotActive : styles.dotInactive,
+                index === banners.length - 1 ? null : styles.dotSpacing,
+              ]}
             />
           ))}
         </View>

@@ -1,55 +1,60 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { TouchableOpacity, TextInput } from 'react-native';
-import { View, Text } from '@/components/ui/themed';
+import { View } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import colors from '@/constants/colors';
 
 interface StickyHeaderProps {
   visible: boolean;
-  locationName: string;
-  keyword: string;
-  onKeywordChange: (value: string) => void;
-  onSearch: () => void;
-  onOpenLocation: () => void;
+  keyword?: string;
+  onSearch: (keyword: string) => void;
 }
 
 export const StickyHeader: React.FC<StickyHeaderProps> = ({
   visible,
-  locationName,
-  keyword,
-  onKeywordChange,
+  keyword = '',
   onSearch,
-  onOpenLocation,
 }) => {
   const insets = useSafeAreaInsets();
+  const [keywordInput, setKeywordInput] = useState(keyword);
+
+  useEffect(() => {
+    setKeywordInput(keyword);
+  }, [keyword]);
+
+  const submitSearch = () => {
+    onSearch(keywordInput.trim());
+  };
 
   if (!visible) return null;
 
   return (
     <View
-      className="absolute top-0 left-0 right-0 bg-white z-header"
+      className="absolute top-0 left-0 right-0 bg-white z-header border-b border-background-divider"
       style={{ paddingTop: insets.top }}
     >
-      <View className="px-md py-md">
-        <View className="flex-row items-center gap-sm h-[40px] px-md bg-white border border-background-divider rounded-lg">
-          <TextInput
-            placeholder="Nhập tên công việc, công ty..."
-            placeholderTextColor={colors.cement}
-            className="flex-1 h-full text-sm text-text-dark"
-            value={keyword}
-            onChangeText={onKeywordChange}
-            returnKeyType="search"
-            onSubmitEditing={onSearch}
-          />
-          <View className="w-px h-[60%] bg-background-dividerDark" />
-          <TouchableOpacity className="flex-row items-center gap-1" onPress={onOpenLocation}>
-            <Icon name="MapPin" size={14} color={colors.darker} />
-            <Text className="text-text-dark text-xs font-medium max-w-sz-chip" numberOfLines={1}>
-              {locationName}
-            </Text>
-            <Icon name="ChevronDown" size={12} color={colors.cement} />
-          </TouchableOpacity>
+      <View className="px-sm py-md">
+        <View className="flex-row items-center gap-lg">
+          <View className="w-6 h-6 items-center justify-center">
+            <Icon name="Menu" size={24} color={colors.darkest} strokeWidth={2} />
+          </View>
+
+          <View className="flex-1 px-md py-sm bg-white border border-background-border rounded-sz-sm flex-row items-center justify-between">
+            <TextInput
+              placeholder="Nhập tên công việc, công ty..."
+              placeholderTextColor={colors.cement}
+              className="flex-1 text-xs text-text-dark p-0"
+              style={{ lineHeight: 16 }}
+              value={keywordInput}
+              onChangeText={setKeywordInput}
+              returnKeyType="search"
+              onSubmitEditing={submitSearch}
+            />
+            <TouchableOpacity className="items-center justify-center pl-sm" onPress={submitSearch}>
+              <Icon name="Search" size={16} color={colors.cement} />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     </View>

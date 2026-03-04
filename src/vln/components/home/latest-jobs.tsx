@@ -10,6 +10,7 @@ import { commonStyles } from '@/constants/styles';
 import colors from '@/constants/colors';
 import { getIndustryIcon } from '@/lib/utils/icon';
 import { getTimeAgo as formatTimeAgo } from '@/lib/utils/date';
+import { ClockIcon } from '@/components/icons/clock-icon';
 
 export const buildJobTypeNameMap = (links: QuickLinkDto[] = []) => {
   const map = new Map<number, string>();
@@ -58,15 +59,15 @@ const UrgentBadge: React.FC = () => (
   </View>
 );
 
-export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress: (id: string) => void; jobTypeLabel: string }) => {
+export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemDto; onPress: (job: JobListItemDto) => void; jobTypeLabel: string }) => {
   const isHot = Boolean(job.is_hot);
   const isUrgent = Boolean(job.is_urgent);
   const isCompany = job.is_company !== false;
   const showCompany = Boolean(job.company_name && isCompany);
 
   const handlePress = useCallback(() => {
-    onPress(String(job.id));
-  }, [onPress, job.id]);
+    onPress(job);
+  }, [onPress, job]);
 
   const timeAgo = useMemo(() => formatTimeAgo(job.created_at), [job.created_at]);
 
@@ -152,18 +153,18 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: { job: JobListItemD
         <Text className="text-status-dangerDeep font-bold text-base leading-6">{job.salary || 'Thỏa thuận'}</Text>
 
         <View className="flex-row items-center gap-sm">
-          <Icon name="Briefcase" size={14} color={colors.darker} />
+          <Icon name="BriefcaseBusiness" size={16} color={colors.darker} />
           <Text className="text-xs text-text-muted">{jobTypeLabel || 'Giúp việc, tạp vụ'}</Text>
         </View>
 
         <View className="flex-row items-center gap-sm">
-          <Icon name="MapPin" size={14} color={colors.darker} />
+          <Icon name="MapPin" size={16} color={colors.darker} />
           <Text className="text-xs text-text-muted" numberOfLines={1}>{job.location || 'Toàn quốc'}</Text>
         </View>
 
         <View className="flex-row items-center gap-sm">
-          <Icon name="Clock" size={14} color={colors.darker} />
-        <Text className="text-xs text-text-muted">{timeAgo}</Text>
+          <ClockIcon width={16} height={16} color={colors.darker} />
+          <Text className="text-xs text-text-muted">{timeAgo}</Text>
         </View>
       </View>
     </TouchableOpacity>
