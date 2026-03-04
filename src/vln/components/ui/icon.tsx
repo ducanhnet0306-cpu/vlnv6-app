@@ -75,7 +75,8 @@ import {
   CalendarDays,
   VenusAndMars,
   Layers,
-  UsersRound
+  UsersRound,
+  ArrowUpDown
 } from 'lucide-react-native';
 import colors from '@/constants/colors';
 
@@ -115,6 +116,7 @@ const iconRegistry = {
   RefreshCw,
   Pin,
   ChevronUp,
+  ArrowUpDown,
 
   // Communication
   Mail,

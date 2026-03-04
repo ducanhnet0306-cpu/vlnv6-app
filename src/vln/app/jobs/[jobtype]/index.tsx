@@ -12,8 +12,10 @@ import colors from '@/constants/colors';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
 import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import { useFilterStore } from '@/store/use-filter-store';
+import { JobCategoryGrid } from '@/components/home/job-category-grid';
+import { useGetJobFilters } from '@/hooks/services/use-filter-service';
 
-interface AppliedFilters {
+export interface AppliedFilters {
   industry?: string;
   salary?: string;
   jobType?: string;
@@ -48,6 +50,8 @@ export default function JobListingScreen() {
     setSelectedIndustry,
     resetFilters,
   } = useFilterStore.getState();
+
+  const { data: filtersData } = useGetJobFilters();
 
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [locationModalVisible, setLocationModalVisible] = useState(false);
@@ -112,6 +116,15 @@ export default function JobListingScreen() {
   const handleSearch = useCallback((searchText: string) => {
     setSearchKeyword(searchText);
   }, [setSearchKeyword]);
+
+  // Xử lý khi người dùng nhấn vào một ngành nghề trong lưới category
+  const handleCategoryPress = useCallback((item: any) => {
+    setSelectedIndustry(item.name);
+    setAppliedFilters({
+      ...(useFilterStore.getState().appliedFilters ?? {}),
+      industry: item.name,
+    });
+  }, [setSelectedIndustry, setAppliedFilters]);
 
   // Xử lý khi người dùng xác nhận áp dụng bộ lọc từ FilterModal 
   const handleFilterApply = useCallback((filters: AppliedFilters) => {
@@ -178,6 +191,18 @@ export default function JobListingScreen() {
     };
   }, []);
 
+  const categoryGrid = useMemo(() => !appliedFilters?.industry ? (
+    <JobCategoryGrid
+      items={filtersData?.links ?? []}
+      spriteSource={require('@/assets/images/jobs-listing.png')}
+      iconSpriteSize={80}
+      iconDisplaySize={64}
+      spriteSheetWidth={420}
+      spriteSheetHeight={420}
+      onPress={handleCategoryPress}
+    />
+  ) : '', [appliedFilters?.industry, filtersData?.links, handleCategoryPress]);
+
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
@@ -223,9 +248,8 @@ export default function JobListingScreen() {
                 className="flex-row items-center gap-1 px-3 py-2 rounded-lg border border-background-border bg-white self-stretch"
                 onPress={() => setLocationModalVisible(true)}
               >
-                <Icon name="MapPin" size={16} color={colors.text.main} />
                 <Text className="text-sm text-text-main" numberOfLines={1}>
-                  Địa điểm: <Text className="font-semibold">{selectedLocation}</Text>
+                  <Text className="font-normal">{selectedLocation}</Text>
                 </Text>
                 <Icon name="ChevronDown" size={14} color={colors.text.main} />
               </TouchableOpacity>
@@ -261,9 +285,12 @@ export default function JobListingScreen() {
             )}
           </View>
 
-          {/* Khu vực 2: Sắp xếp và danh sách việc */}
-          <View className=" bg-white overflow-hidden flex-1">
-            <JobList params={LISTING_PARAMS} />
+          {/* Khu vực 2 + 3: Danh sách ngành nghề và danh sách việc scroll cùng nhau */}
+          <View className="bg-white overflow-hidden flex-1">
+            <JobList
+              params={LISTING_PARAMS}
+              listHeader={categoryGrid}
+            />
           </View>
         </View>
 

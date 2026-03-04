@@ -239,10 +239,12 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
             return ids.length > 0 ? ids : undefined;
         };
 
+        // Lấy ID ngành nghề
         const selectedIndustryId = appliedFilters?.industry
             ? linkItems.find((item: { id?: number; name?: string }) => item.name === appliedFilters.industry)?.id
             : undefined;
 
+        // Lấy ID loại hình công việc
         const selectedContractTypeId = appliedFilters?.jobType
             ? contractTypeConfig?.items?.find((item: { id?: number; name?: string }) => item.name === appliedFilters.jobType)?.id
             : undefined;

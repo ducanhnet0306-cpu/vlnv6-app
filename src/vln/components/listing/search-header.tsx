@@ -45,7 +45,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
         onPress={() => setSearchModalVisible(true)}
         activeOpacity={0.7}
       >
-        <Icon name="Search" size={20} color="#64646d" />
+        <Icon name="Search" size={16} color="#64646d" />
         <Text className="flex-1 ml-2 text-sm text-text-placeholder">
           {searchKeyword || placeholder}
         </Text>

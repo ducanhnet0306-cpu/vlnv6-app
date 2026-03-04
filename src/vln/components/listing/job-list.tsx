@@ -39,7 +39,7 @@ const JobListItem = React.memo(function JobListItem({
 });
 
 // Danh sach viec lam chinh voi filter + sort + pagination.
-export default function JobList({ params: baseParams }: { params: GetJobsParams }) {
+export default function JobList({ params: baseParams, listHeader }: { params: GetJobsParams; listHeader?: React.ReactNode }) {
   const router = useRouter();
   const {
     sortBy,
@@ -150,12 +150,21 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
     [setJobs]
   );
 
-  return (
-    <View className="flex-1 bg-white">
+  const ListHeader = useCallback(() => (
+    <>
+      {listHeader && (
+        <View>
+          {listHeader}
+        </View>
+      )}
       <View style={styles.sortRow}>
         <SortDropdown value={sortBy} onChange={setSortBy} />
       </View>
+    </>
+  ), [listHeader, sortBy, setSortBy]);
 
+  return (
+    <View className="flex-1 bg-white">
       <InfinityScrollList<JobItem>
         headerShown={false}
         contentContainerStyle={styles.container}
@@ -166,6 +175,7 @@ export default function JobList({ params: baseParams }: { params: GetJobsParams 
         renderItem={renderListItem}
         keyExtractor={(item: any, index: number) => `${item.id}-${index}`}
         onDataLoaded={handleDataLoaded}
+        ListHeaderComponent={ListHeader}
       />
     </View>
   );
@@ -184,13 +194,11 @@ const styles = StyleSheet.create({
   itemSeparator: {
     height: 16,
   },
+
   sortRow: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 8,
     alignItems: 'center',
     justifyContent: 'flex-end',
     flexDirection: 'row',
-    backgroundColor: '#ffffff'
+    backgroundColor: '#ffffff',
   }
 });
