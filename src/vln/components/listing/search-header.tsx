@@ -1,17 +1,17 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Modal } from 'react-native';
 import { SafeModal } from '@/components/ui/safe-modal';
-import { Icon } from '../ui/icon';
-import { useFilterStore } from '@/store/use-filter-store';
 import { recentSearches } from '@/lib/data/mock-data';
+import { useFilterStore } from '@/store/use-filter-store';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Modal, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
+import { Icon } from '../ui/icon';
 
 interface SearchHeaderProps {
   onSearch?: (keyword: string) => void;
   placeholder?: string;
 }
 
-export const SearchHeader: React.FC<SearchHeaderProps> = ({
+const SearchHeader: React.FC<SearchHeaderProps> = ({
   onSearch,
   placeholder = "Nhập tên công việc, công ty..."
 }) => {
@@ -102,3 +102,5 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
     </>
   );
 };
+
+export default React.memo(SearchHeader);

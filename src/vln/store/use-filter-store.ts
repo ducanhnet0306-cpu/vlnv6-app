@@ -1,8 +1,8 @@
-import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
-import * as SecureStore from 'expo-secure-store';
 import { FILTER_ID_CONTRACT_TYPE, FILTER_ID_EDUCATION, FILTER_ID_EXPERIENCE, FILTER_ID_SALARY } from '@/constants/filter';
 import { GetJobsParams } from '@/services/job-service';
+import * as SecureStore from 'expo-secure-store';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 interface FilterState {
     // Tìm kiếm
@@ -55,8 +55,9 @@ interface FilterState {
     setSalaryMinInput: (value: string) => void;
     setSalaryMaxInput: (value: string) => void;
     setSalarySelectedRange: (value: string | null) => void;
-    setEducationLevel: (levels: string[]) => void;
-    setExperience: (exp: string[]) => void;
+    // Hàm setters chấp nhận một mảng mới hoặc một hàm cập nhật giống như state của React
+    setEducationLevel: (levels: string[] | ((prev: string[]) => string[])) => void;
+    setExperience: (exp: string[] | ((prev: string[]) => string[])) => void;
 
     setAppliedFilters: (filters: any) => void;
     removeFilter: (type: string, value: string) => void;
@@ -142,8 +143,18 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     setSalaryMinInput: (value) => set({ salaryMinInput: value }),
     setSalaryMaxInput: (value) => set({ salaryMaxInput: value }),
     setSalarySelectedRange: (value) => set({ salarySelectedRange: value }),
-    setEducationLevel: (levels) => set({ educationLevel: levels }),
-    setExperience: (exp) => set({ experience: exp }),
+    setEducationLevel: (levels) =>
+        set((state) => ({
+            educationLevel: typeof levels === 'function'
+                ? (levels as (prev: string[]) => string[])(state.educationLevel)
+                : levels,
+        })),
+    setExperience: (exp) =>
+        set((state) => ({
+            experience: typeof exp === 'function'
+                ? (exp as (prev: string[]) => string[])(state.experience)
+                : exp,
+        })),
 
     setAppliedFilters: (filters) => set({ appliedFilters: filters }),
 

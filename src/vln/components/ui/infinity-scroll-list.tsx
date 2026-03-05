@@ -1,29 +1,28 @@
-import React, { ReactElement, use, useCallback, useEffect, useMemo, useRef } from 'react';
+import colors from '@/constants/colors';
+import { ListResponse } from '@/types/response-type';
 import {
-  View,
-  Text,
+  InfiniteData,
+  keepPreviousData,
+  useInfiniteQuery,
+  UseInfiniteQueryOptions
+} from '@tanstack/react-query';
+import { StatusBar } from 'expo-status-bar';
+import React, { ReactElement, useCallback, useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
   ActivityIndicator,
+  FlatListProps,
+  Platform,
   RefreshControl,
   StyleSheet,
-  FlatListProps,
+  Text,
   TouchableOpacity,
-  Platform,
-  FlatList
+  View
 } from 'react-native';
-import {
-  useInfiniteQuery,
-  UseInfiniteQueryOptions,
-  InfiniteData,
-  keepPreviousData
-} from '@tanstack/react-query';
-import { ListResponse } from '@/types/response-type';
-import colors from '@/constants/colors';
-import Animated, { Extrapolation, interpolate, interpolateColor, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Extrapolation, interpolate, interpolateColor, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header, HeaderActionProps, headerThemeConfigs, HeaderThemeStyle } from './header';
-import { StatusBar } from 'expo-status-bar';
 import Loading from './loading';
-import { useTranslation } from 'react-i18next';
 
 const HEADER_MIN_HEIGHT = Platform.select({ ios: 44, android: 56, default: 56 });
 
@@ -81,8 +80,8 @@ function InfinityScrollList<T>({
   keyExtractor,
   emptyMessage = 'Không có dữ liệu',
   errorMessage = 'Đã có lỗi xảy ra',
-  initialPage = 1,
-  onEndReachedThreshold = 0.4,
+  initialPage = 0,
+  onEndReachedThreshold = 0.1,
   queryOptions,
   onDataLoaded,
   onError,
@@ -193,8 +192,23 @@ function InfinityScrollList<T>({
     queryFn,
     initialPageParam: initialPage,
     getNextPageParam: (lastPage, allPages) => {
-      if (!lastPage.hasMore) return undefined;
-      return lastPage.nextPage ?? allPages.length + 1;
+      // Server báo có trang tiếp theo
+      if (lastPage.hasMore) {
+        // NextPage là offset tuyệt đối (vd: 30, 60, 90...)
+        if (lastPage.nextPage !== undefined && lastPage.nextPage !== null) {
+          return lastPage.nextPage;
+        }
+        // Fallback: tính offset từ tổng số item đã load
+        return allPages.flatMap((p) => p.items).length;
+      }
+      // Fallback dựa vào total: phòng trường hợp server trả hasMore sai
+      if (typeof lastPage.total === 'number' && lastPage.total > 0) {
+        const loadedCount = allPages.flatMap((p) => p.items).length;
+        if (loadedCount < lastPage.total) {
+          return loadedCount; // offset = số item đã tải
+        }
+      }
+      return undefined;
     },
     placeholderData: keepPreviousData,
     ...queryOptions,
@@ -221,12 +235,12 @@ function InfinityScrollList<T>({
     }
   }, [isError, error, onError]);
 
-  // Load more handler
+  // Load more handler – chỉ block khi đang fetch page kế, tránh double-fetch
   const handleLoadMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage && !isRefetching && !isPending) {
+    if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
-  }, [hasNextPage, isFetchingNextPage, isRefetching, isPending, fetchNextPage]);
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   // Refresh handler
   const handleRefresh = useCallback(() => {
@@ -342,7 +356,6 @@ function InfinityScrollList<T>({
         ListFooterComponent={
           <>
             {renderFooter()}
-            {renderEndReached()}
           </>
         }
         ListEmptyComponent={renderEmpty}

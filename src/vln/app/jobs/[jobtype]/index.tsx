@@ -1,20 +1,20 @@
-import React, { useEffect, useRef, useCallback, useMemo, useState } from 'react';
-import { View, TouchableOpacity, Text, ScrollView } from 'react-native';
-import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
-import { useShallow } from 'zustand/react/shallow';
-import JobList from '@/components/listing/job-list';
-import { SearchHeader } from '@/components/listing/search-header';
 import { FilterModal } from '@/components/listing/filter-modal';
-import { LocationFilterModal } from '@/components/listing/location-filter-modal';
-import { Icon } from '@/components/ui/icon';
-import colors from '@/constants/colors';
-import { getSalaryDisplay } from '@/lib/utils/salary-format';
-import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
-import { useFilterStore } from '@/store/use-filter-store';
 import { JobCategoryGrid } from '@/components/listing/job-category-grid';
+import JobList from '@/components/listing/job-list';
+import { LocationFilterModal } from '@/components/listing/location-filter-modal';
+import SearchHeader from '@/components/listing/search-header';
+import { Icon } from '@/components/ui/icon';
+import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
+import colors from '@/constants/colors';
 import { useGetJobFilters } from '@/hooks/services/use-filter-service';
+import { getSalaryDisplay } from '@/lib/utils/salary-format';
+import { useFilterStore } from '@/store/use-filter-store';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useShallow } from 'zustand/react/shallow';
 
 export interface AppliedFilters {
   industry?: string;
@@ -210,7 +210,7 @@ export default function JobListingScreen() {
       <Stack.Screen options={{ headerShown: false }} />
 
       <SafeAreaView className="flex-1 bg-white" edges={['top']}>
-        <View className="flex-1 gap-3">
+        <View className="flex-1 gap-2">
           {/* Khu vực 1: Tìm kiếm, lọc, thẻ lọc */}
           <View className="pt-3 pb-2 gap-3 bg-white overflow-hidden">
             <View className="px-4 flex-row items-center gap-2">
@@ -290,7 +290,7 @@ export default function JobListingScreen() {
           <View className='bg-slate-100 h-3'></View>
 
           {/* Khu vực 2 + 3: Danh sách ngành nghề và danh sách việc scroll cùng nhau */}
-          <View className="bg-white overflow-hidden flex-1">
+          <View className="bg-white overflow-hidden flex-1 -mt-2">
             <JobList
               params={LISTING_PARAMS}
               listHeader={categoryGrid}

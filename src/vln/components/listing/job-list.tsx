@@ -1,20 +1,19 @@
+import InfinityScrollList from '@/components/ui/infinity-scroll-list';
+import { View } from '@/components/ui/themed';
+import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID, PAGINATION } from '@/constants/api';
+import { useGetJobFilterConfig, useGetJobFilters } from '@/hooks/services/use-filter-service';
+import { buildJobTypeNameMap } from '@/lib/utils/job-list';
+import { GetJobsParams, jobService } from '@/services/job-service';
+import { useFilterStore } from '@/store/use-filter-store';
+import { useJobStore } from '@/store/use-job-store';
+import { JobItem, JobListApiResponse } from '@/types/job-dto';
+import { useRouter } from 'expo-router';
 import React, { useCallback, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
-import { View } from '@/components/ui/themed';
-import { useRouter } from 'expo-router';
-import { GetJobsParams } from '@/services/job-service';
-import { useGetJobFilterConfig, useGetJobFilters } from '@/hooks/services/use-filter-service';
-import { useJobStore } from '@/store/use-job-store';
-import { useFilterStore } from '@/store/use-filter-store';
-import { JobItem, JobListApiResponse } from '@/types/job-dto';
-import CardProduct from './card-product';
-import InfinityScrollList from '@/components/ui/infinity-scroll-list';
-import { jobService } from '@/services/job-service';
-import { PAGINATION, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
-import { buildJobTypeNameMap } from '@/lib/utils/job-list';
 import { useShallow } from 'zustand/react/shallow';
-import { SortDropdown } from './sort-dropdown';
 import { toast } from '../ui/toast';
+import CardProduct from './card-product';
+import { SortDropdown } from './sort-dropdown';
 
 interface JobListItemProps {
   item: JobItem;
@@ -99,11 +98,13 @@ export default function JobList({ params: baseParams, listHeader }: { params: Ge
       };
 
       const resp = await jobService.getJobs<JobListApiResponse>(apiParams);
-      if (!resp) return { items: [], hasMore: false, nextPage: null, total: 0 };
+      if (!resp) return { items: [], hasMore: false, nextPage: undefined, total: 0 };
+      // nextPage = offset tuyệt đối cho trang kế (vd: 0 → 30 → 60 → 90...)
+      const nextOffset = pageParam + (resp.items?.length ?? listingPagingDefaults.limit);
       return {
         items: resp.items || [],
         hasMore: !!resp.has_next,
-        nextPage: resp.has_next ? pageParam + listingPagingDefaults.limit : null,
+        nextPage: resp.has_next ? nextOffset : undefined,
         total: resp.total,
       };
     },
