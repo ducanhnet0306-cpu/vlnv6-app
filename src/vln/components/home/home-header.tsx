@@ -9,6 +9,7 @@ import colors from '@/constants/colors';
 import { QuickLinkDto } from '@/types/filter-dto';
 
 interface HomeHeaderProps {
+  refreshKey?: number;
   defaultKeyword?: string;
   onSearch: (keyword: string) => void;
   industries: QuickLinkDto[];
@@ -17,6 +18,7 @@ interface HomeHeaderProps {
 }
 
 export const HomeHeader: React.FC<HomeHeaderProps> = ({
+  refreshKey = 0,
   defaultKeyword = '',
   onSearch,
   industries,
@@ -70,11 +72,11 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
         <Text className="text-primary text-base font-bold text-center">Việc tìm đúng người. Người tìm đúng việc</Text>
 
         <View className="w-full" onLayout={onIndustryHeaderLayout}>
-          <IndustryList industries={industries} />
+          <IndustryList key={`industry-list-${refreshKey}`} industries={industries} />
         </View>
 
         <View className="w-full">
-          <BannerSection />
+          <BannerSection key={`banner-section-${refreshKey}`} />
         </View>
       </ImageBackground>
     </View>

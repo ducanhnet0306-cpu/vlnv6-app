@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useMemo, memo, useCallback } from 'react';
-import { Dimensions, FlatList, NativeScrollEvent, NativeSyntheticEvent, TouchableOpacity, StyleSheet, PixelRatio, Platform, LayoutAnimation, UIManager } from 'react-native';
+import React, { useState, useMemo, memo, useCallback } from 'react';
+import { Dimensions, FlatList, TouchableOpacity, StyleSheet, PixelRatio, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import { Asset } from 'expo-asset';
-import Animated, { Easing, useSharedValue, useAnimatedStyle, withRepeat, withTiming, withSequence } from 'react-native-reanimated';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
@@ -10,7 +9,8 @@ import { QuickLinkDto } from '@/types/filter-dto';
 import { useRouter } from 'expo-router';
 import { commonStyles } from '@/constants/styles';
 import { getIndustryIcon } from '@/lib/utils/icon';
-import { PointerFill } from '@/components/icons/pointer-icon';
+import { SwipeHandHint } from '@/components/ui/swipe-hand-hint';
+import { PaginationDots, usePaginationController } from '@/components/ui/pagination-dots';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const PAGE_WIDTH = SCREEN_WIDTH - 32;
@@ -43,19 +43,6 @@ const ICON_VIEW_SIZE = Platform.OS === 'android' ? ICON_VIEW_SIZE_ANDROID : ICON
 const LEFT_ICON_BASE_SIZE = 30;
 const RIGHT_ICON_BASE_WIDTH = 24;
 const MAX_VISIBLE_DOTS = 3;
-const DOT_SIZE = 6;
-const DOT_ACTIVE_WIDTH = 19;
-const DOT_GAP = 4;
-const DOT_STEP = DOT_SIZE + DOT_GAP;
-const DOT_RADIUS = 999;
-const DOT_ACTIVE_COLOR = '#084AB9';
-const DOT_INACTIVE_COLOR = 'rgba(177, 179, 181, 0.5)';
-
-if (Platform.OS === 'android') {
-  if (UIManager.setLayoutAnimationEnabledExperimental) {
-    UIManager.setLayoutAnimationEnabledExperimental(true);
-  }
-}
 
 const parseSpriteCoord = (value?: string) => {
   if (!value) return 0;
@@ -95,26 +82,6 @@ interface IndustryListProps {
   industries: QuickLinkDto[];
 }
 
-interface IndustryPaginationDotProps {
-  isActive: boolean;
-  isLast: boolean;
-}
-
-const IndustryPaginationDot: React.FC<IndustryPaginationDotProps> = memo(({
-  isActive,
-  isLast,
-}) => {
-  return (
-    <View
-      style={[
-        styles.dot,
-        isActive ? styles.dotActive : styles.dotInactive,
-        !isLast && styles.dotSpacing,
-      ]}
-    />
-  );
-});
-
 const styles = StyleSheet.create({
   pageContainer: {
     width: PAGE_WIDTH,
@@ -128,42 +95,9 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
   },
-  dotsViewport: {
-    overflow: 'hidden',
-    alignSelf: 'center',
-    height: 21,
-    position: 'relative',
-    justifyContent: 'center',
-  },
-  dotsTrack: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  dot: {
-    height: DOT_SIZE,
-    borderRadius: DOT_RADIUS,
-  },
-  dotInactive: {
-    width: DOT_SIZE,
-    backgroundColor: DOT_INACTIVE_COLOR,
-  },
-  dotActive: {
-    width: DOT_ACTIVE_WIDTH,
-    backgroundColor: DOT_ACTIVE_COLOR,
-  },
-  dotSpacing: {
-    marginRight: DOT_GAP,
-  },
 });
 export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) => {
   const router = useRouter();
-  const [currentPage, setCurrentPage] = useState(1);
-  const [showHint, setShowHint] = useState(false);
-  const hintOpacity = useSharedValue(0);
-  const hintTranslateX = useSharedValue(10);
-  const hintScale = useSharedValue(0.95);
-  const hintRotate = useSharedValue(10);
-  const dotsTranslateX = useSharedValue(0);
   const [useSprite, setUseSprite] = useState(true);
   const coordScale = useMemo(() => {
     let maxAbsX = 0;
@@ -180,94 +114,6 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
     return SPRITE_DRAW_SCALE * Math.min(scaleX, scaleY);
   }, [industries]);
 
-  useEffect(() => {
-    if (industries.length === 0) {
-      setShowHint(false);
-      hintOpacity.value = 0;
-      hintTranslateX.value = 10;
-      hintScale.value = 0.95;
-      hintRotate.value = 10;
-      return;
-    }
-
-    setShowHint(true);
-    hintOpacity.value = 0;
-    hintTranslateX.value = 10;
-    hintScale.value = 0.95;
-    hintRotate.value = 10;
-    // Chạy animation gợi ý với số lần lặp hữu hạn để tránh chạy vô hạn trong nền
-    hintOpacity.value = withRepeat(
-      withSequence(
-        withTiming(0.2, { duration: 150 }),
-        withTiming(1, { duration: 240, easing: Easing.out(Easing.cubic) }),
-        withTiming(1, { duration: 320 }),
-        withTiming(0, { duration: 260, easing: Easing.in(Easing.cubic) }),
-        withTiming(0, { duration: 120 })
-      ),
-      4,
-      false
-    );
-
-    hintTranslateX.value = withRepeat(
-      withSequence(
-        withTiming(10, { duration: 160, easing: Easing.out(Easing.quad) }),
-        withTiming(-24, { duration: 520, easing: Easing.out(Easing.cubic) }),
-        withTiming(-28, { duration: 140, easing: Easing.inOut(Easing.quad) }),
-        withTiming(10, { duration: 270, easing: Easing.in(Easing.cubic) })
-      ),
-      4,
-      false
-    );
-
-    hintScale.value = withRepeat(
-      withSequence(
-        withTiming(0.95, { duration: 120 }),
-        withTiming(1.08, { duration: 300, easing: Easing.out(Easing.back(1.2)) }),
-        withTiming(1, { duration: 300 }),
-        withTiming(0.95, { duration: 370 })
-      ),
-      4,
-      false
-    );
-
-    hintRotate.value = withRepeat(
-      withSequence(
-        withTiming(10, { duration: 140 }),
-        withTiming(-10, { duration: 520, easing: Easing.out(Easing.cubic) }),
-        withTiming(-14, { duration: 140 }),
-        withTiming(10, { duration: 290, easing: Easing.in(Easing.cubic) })
-      ),
-      4,
-      false
-    );
-
-    const timer = setTimeout(() => {
-      setShowHint(false);
-      hintOpacity.value = 0;
-      hintTranslateX.value = 10;
-      hintScale.value = 0.95;
-      hintRotate.value = 10;
-    }, 5400);
-
-    return () => {
-      clearTimeout(timer);
-      hintOpacity.value = 0;
-      hintTranslateX.value = 10;
-      hintScale.value = 0.95;
-      hintRotate.value = 10;
-    };
-  }, [industries.length, hintOpacity, hintTranslateX, hintScale, hintRotate]);
-
-  const hintAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: hintOpacity.value,
-    transform: [
-      { translateY: -20 },
-      { translateX: hintTranslateX.value },
-      { rotate: `${hintRotate.value}deg` },
-      { scale: hintScale.value },
-    ],
-  }));
-
   const industryPages = useMemo(() => {
     const pages = [];
     for (let i = 0; i < industries.length; i += ITEMS_PER_PAGE) {
@@ -277,35 +123,11 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
   }, [industries]);
 
   const totalPages = industryPages.length;
-  const visibleDotCount = Math.min(totalPages, MAX_VISIBLE_DOTS);
-  const dotsViewportWidth = visibleDotCount > 0
-    ? DOT_ACTIVE_WIDTH + ((visibleDotCount - 1) * DOT_SIZE) + ((visibleDotCount - 1) * DOT_GAP)
-    : 0;
-
-  useEffect(() => {
-    const maxOffsetIndex = Math.max(0, totalPages - MAX_VISIBLE_DOTS);
-    const startSlidingFromDot = Math.max(1, MAX_VISIBLE_DOTS - 1);
-    const targetOffsetIndex = Math.min(Math.max(0, currentPage - startSlidingFromDot), maxOffsetIndex);
-    dotsTranslateX.value = withTiming(-(targetOffsetIndex * DOT_STEP), { duration: 220 });
-  }, [currentPage, totalPages, dotsTranslateX]);
-
-  const dotsTrackAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: dotsTranslateX.value }],
-  }));
-
-  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const contentOffsetX = event.nativeEvent.contentOffset.x;
-    const newPage = Math.round(contentOffsetX / PAGE_WIDTH) + 1;
-    if (newPage !== currentPage && newPage >= 1 && newPage <= totalPages) {
-      LayoutAnimation.configureNext({
-        duration: 220,
-        create: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
-        update: { type: LayoutAnimation.Types.easeInEaseOut },
-        delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
-      });
-      setCurrentPage(newPage);
-    }
-  }, [currentPage, totalPages]);
+  const { currentPage, handleManualScroll } = usePaginationController({
+    totalPages,
+    pageWidth: PAGE_WIDTH,
+    layoutAnimationDuration: 220,
+  });
 
   const renderPage = useCallback(({ item: pageItems }: { item: QuickLinkDto[] }) => (
     <View style={styles.pageContainer}>
@@ -381,7 +203,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onScroll={handleScroll}
+        onScroll={handleManualScroll}
         scrollEventThrottle={16}
         keyExtractor={(_, index) => index.toString()}
         getItemLayout={(_, index) => ({
@@ -393,33 +215,19 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
       />
 
       {totalPages > 0 ? (
-        <View className="mt-2 items-center justify-center">
-          <View style={[styles.dotsViewport, { width: dotsViewportWidth }]}>
-            <Animated.View style={[styles.dotsTrack, dotsTrackAnimatedStyle]}>
-              {Array.from({ length: totalPages }).map((_, index) => {
-                const page = index + 1;
-                return (
-                  <IndustryPaginationDot
-                    key={`industry-dot-${page}`}
-                    isActive={page === currentPage}
-                    isLast={index === totalPages - 1}
-                  />
-                );
-              })}
-            </Animated.View>
-          </View>
-        </View>
+        <PaginationDots
+          totalPages={totalPages}
+          currentPage={currentPage}
+          maxVisibleDots={MAX_VISIBLE_DOTS}
+          wrapperClassName="mt-2 items-center justify-center"
+        />
       ) : null}
 
-      {showHint && (
-        <Animated.View
-          className="absolute right-2 top-1/2 flex-row items-center"
-          style={hintAnimatedStyle}
-          pointerEvents="none"
-        >
-          <PointerFill width={40} height={40} />
-        </Animated.View>
-      )}
+      <SwipeHandHint
+        isEnabled={totalPages > 0}
+        triggerKey={industries.length}
+        className="absolute right-0 top-1/2 flex-row items-center"
+      />
     </View>
   );
 });

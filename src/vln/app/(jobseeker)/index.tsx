@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect, useMemo, useCallback } from 'react';
 import { TouchableOpacity } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { HomeHeader } from '@/components/home/home-header';
 import { JobCard, buildJobTypeNameMap, getJobTypeLabel } from '@/components/home/latest-jobs';
 import { StickyHeader } from '@/components/home/sticky-header';
@@ -13,7 +14,7 @@ import { useGetFilterValues, useGetCitiesConfig } from '@/hooks/services/use-fil
 import { CityDto } from '@/types/location-dto';
 import colors from '@/constants/colors';
 import { JobListItemDto } from '@/types/job-dto';
-import { PAGINATION, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
+import { PAGINATION, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID, API_ENDPOINTS } from '@/constants/api';
 import { jobService } from '@/services/job-service';
 import { transformListResponse } from '@/lib/utils/transfomer';
 import { normalizeJob } from '@/lib/utils/normalize-job';
@@ -49,6 +50,7 @@ const buildJobDetailParams = (job: JobListItemDto) => {
 };
 
 export default function JobSeekerHomeScreen() {
+  const queryClient = useQueryClient();
   const scrollToTopRef = useRef<(() => void) | null>(null);
   const [showStickyHeader, setShowStickyHeader] = useState(false);
   const [forceHideStickyHeader, setForceHideStickyHeader] = useState(false);
@@ -58,7 +60,8 @@ export default function JobSeekerHomeScreen() {
   const headerTopYRef = useRef(0);
   const router = useRouter();
   const [searchKeyword, setSearchKeyword] = useState('');
-  const { data: quickLinks } = useGetFilterValues();
+  const [homeRefreshKey, setHomeRefreshKey] = useState(0);
+  const { data: quickLinks, refetch: refetchQuickLinks } = useGetFilterValues();
   const jobTypeNameById = useMemo(() => buildJobTypeNameMap(quickLinks || []), [quickLinks]);
   const stableFilters = useMemo(() => ({}), []);
   const limit = 18;
@@ -93,7 +96,7 @@ export default function JobSeekerHomeScreen() {
   };
 
   // Location logic lifted for StickyHeader
-  const { data: cities, isLoading: isCitiesLoading, error: citiesError } = useGetCitiesConfig();
+  const { data: cities, isLoading: isCitiesLoading, error: citiesError, refetch: refetchCities } = useGetCitiesConfig();
   const [isLocationOpen, setIsLocationOpen] = useState(false);
   const [selectedCity, setSelectedCity] = useState<CityDto | null>(null);
   const [selectedDistrict, setSelectedDistrict] = useState<CityDto | null>(null);
@@ -219,9 +222,20 @@ export default function JobSeekerHomeScreen() {
     } as any);
   }, [selectedCity, selectedDistrict, router]);
 
+  const handleHomeRefresh = useCallback(() => {
+    scrollToTopRef.current?.();
+    setShowStickyHeader(false);
+    setForceHideStickyHeader(false);
+    setHomeRefreshKey((prev) => prev + 1);
+    void refetchQuickLinks();
+    void refetchCities();
+    void queryClient.refetchQueries({ queryKey: ['banners', API_ENDPOINTS.BANNER.HOME_CODE], type: 'active' });
+  }, [queryClient, refetchQuickLinks, refetchCities]);
+
   const renderHomeHeader = useCallback(
     () => (
       <View
+        key={`home-refresh-${homeRefreshKey}`}
         onLayout={(event) => {
           const { y, height } = event.nativeEvent.layout;
           headerTopYRef.current = y;
@@ -229,6 +243,7 @@ export default function JobSeekerHomeScreen() {
         }}
       >
         <HomeHeader
+          refreshKey={homeRefreshKey}
           defaultKeyword={searchKeyword}
           onSearch={handleSearch}
           industries={quickLinks || []}
@@ -243,7 +258,7 @@ export default function JobSeekerHomeScreen() {
         />
       </View>
     ),
-    [handleSearch, searchKeyword, quickLinks],
+    [handleSearch, searchKeyword, quickLinks, homeRefreshKey],
   );
 
   const renderLatestJobsItem = useCallback(({ item, index }: { item: JobListItemDto; index: number }) => (
@@ -301,9 +316,7 @@ export default function JobSeekerHomeScreen() {
         initialNumToRender={10}
         maxToRenderPerBatch={10}
         updateCellsBatchingPeriod={50}
-        onRefresh={() => {
-          // Only refetch jobs; do not touch banners
-        }}
+        onRefresh={handleHomeRefresh}
         filters={stableFilters}
         queryKey={queryKey}
         queryFn={queryFn}
