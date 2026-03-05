@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useCallback, useMemo, useState } from 'react'
 import { View, TouchableOpacity, Text, ScrollView } from 'react-native';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { useShallow } from 'zustand/react/shallow';
 import JobList from '@/components/listing/job-list';
 import { SearchHeader } from '@/components/listing/search-header';
@@ -12,7 +13,7 @@ import colors from '@/constants/colors';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
 import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import { useFilterStore } from '@/store/use-filter-store';
-import { JobCategoryGrid } from '@/components/home/job-category-grid';
+import { JobCategoryGrid } from '@/components/listing/job-category-grid';
 import { useGetJobFilters } from '@/hooks/services/use-filter-service';
 
 export interface AppliedFilters {
@@ -205,12 +206,13 @@ export default function JobListingScreen() {
 
   return (
     <>
+      <StatusBar style="dark" backgroundColor="#ffffff" />
       <Stack.Screen options={{ headerShown: false }} />
 
-      <SafeAreaView className="flex-1" edges={['top']}>
+      <SafeAreaView className="flex-1 bg-white" edges={['top']}>
         <View className="flex-1 gap-3">
           {/* Khu vực 1: Tìm kiếm, lọc, thẻ lọc */}
-          <View className="py-3 gap-3 bg-white overflow-hidden">
+          <View className="pt-3 pb-2 gap-3 bg-white overflow-hidden">
             <View className="px-4 flex-row items-center gap-2">
               <TouchableOpacity
                 className="w-9 h-9 items-center justify-center"
@@ -284,6 +286,8 @@ export default function JobListingScreen() {
               </View>
             )}
           </View>
+
+          <View className='bg-slate-100 h-3'></View>
 
           {/* Khu vực 2 + 3: Danh sách ngành nghề và danh sách việc scroll cùng nhau */}
           <View className="bg-white overflow-hidden flex-1">

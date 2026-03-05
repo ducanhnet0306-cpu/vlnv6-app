@@ -1,34 +1,36 @@
-import React, { useState, useEffect, useMemo, useCallback, memo } from 'react';
+import { Icon } from '@/components/ui/icon';
+import { Text, View } from '@/components/ui/themed';
+import colors from '@/constants/colors';
+import { QuickLinkDto } from '@/types/filter-dto';
+import { Image } from 'expo-image';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Dimensions,
     FlatList,
-    Image as RNImage,
     ImageSourcePropType,
     LayoutChangeEvent,
     NativeScrollEvent,
     NativeSyntheticEvent,
+    Image as RNImage,
     StyleSheet,
     TouchableOpacity,
 } from 'react-native';
-import { Image } from 'expo-image';
 import Animated, {
-    useSharedValue,
+    cancelAnimation,
+    Easing,
+    FadeIn,
     useAnimatedStyle,
+    useSharedValue,
     withRepeat,
     withSequence,
     withTiming,
-    Easing,
-    FadeIn,
 } from 'react-native-reanimated';
-import { View, Text } from '@/components/ui/themed';
-import { Icon } from '@/components/ui/icon';
-import colors from '@/constants/colors';
-import { QuickLinkDto } from '@/types/filter-dto';
+
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const ITEMS_PER_PAGE = 6; // 3 cột × 2 hàng.
 const COLUMNS = 3;
-const GRID_HEIGHT = 270;
+const GRID_HEIGHT = 260;
 
 export interface JobCategoryGridProps {
     /** Danh sách ngành nghề từ API. */
@@ -51,13 +53,13 @@ interface SpriteIconProps {
     spriteSource: ImageSourcePropType;
     x: number;
     y: number;
-    /** Kích thước ô icon trong sprite (px). Dùng để tính scale. */
+    // Kích thước ô icon trong sprite (px). Dùng để tính scale. 
     iconSpriteSize: number;
-    /** Kích thước hiển thị (px). */
+    // Kích thước hiển thị.
     displaySize: number;
-    /** Tổng chiều rộng sprite sheet (px). */
+    // Tổng chiều rộng sprite sheet (px).
     sheetWidth: number;
-    /** Tổng chiều cao sprite sheet (px). */
+    // Tổng chiều cao sprite sheet (px).
     sheetHeight: number;
 }
 
@@ -99,7 +101,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         gap: 6,
-        marginTop: 4,
         marginBottom: 4,
     },
     dot: {
@@ -161,7 +162,6 @@ const SpriteIcon = memo(({ spriteSource, x, y, iconSpriteSize, displaySize, shee
 });
 
 // SwipeHint 
-
 const SwipeHint = memo(() => {
     const translateX = useSharedValue(0);
     const opacity = useSharedValue(1);
@@ -186,8 +186,8 @@ const SwipeHint = memo(() => {
 
         return () => {
             clearTimeout(timer);
-            translateX.value = 0;
-            opacity.value = 0;
+            cancelAnimation(translateX);
+            cancelAnimation(opacity);
         };
     }, []);
 
@@ -219,8 +219,8 @@ export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
 
     const handleLayout = useCallback((e: LayoutChangeEvent) => {
         const w = e.nativeEvent.layout.width;
-        if (w > 0 && w !== containerWidth) setContainerWidth(w);
-    }, [containerWidth]);
+        if (w > 0) setContainerWidth(prev => prev === w ? prev : w);
+    }, []);
 
     // Chia items thành các trang 6 item.
     const pages = useMemo(() => {
@@ -233,10 +233,32 @@ export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
 
     const totalPages = pages.length;
 
+    // cho đến trang cuối active mới di chuyển về vị trí 2.
+    const dotWindow = useMemo(() => {
+        if (totalPages <= 3) {
+            return { start: 0, count: totalPages, activeIndex: currentPage };
+        }
+        let start: number;
+        let activeIndex: number;
+        if (currentPage === 0) {
+            start = 0;
+            activeIndex = 0; // vị trí 1.
+        } else if (currentPage === totalPages - 1) {
+            start = totalPages - 3;
+            activeIndex = 2; // vị trí 3 (cuối).
+        } else {
+            // Active ở giữa (vị trí 2), window trượt theo.
+            start = Math.min(currentPage - 1, totalPages - 3);
+            activeIndex = 1;
+        }
+        return { start, count: 3, activeIndex };
+    }, [currentPage, totalPages]);
+
     const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+        if (containerWidth <= 0) return;
         const page = Math.round(e.nativeEvent.contentOffset.x / containerWidth);
-        if (page !== currentPage) setCurrentPage(page);
-    }, [currentPage, containerWidth]);
+        setCurrentPage(prev => prev === page ? prev : page);
+    }, [containerWidth]);
 
     const renderItem = useCallback(({ item: pageItems }: { item: QuickLinkDto[] }) => (
         <View style={[styles.page, { width: containerWidth }]}>
@@ -323,12 +345,12 @@ export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
 
                     {/* Pagination dots — luôn render để giữ chiều cao cố định. */}
                     <View style={styles.dotsRow}>
-                        {totalPages > 1 && pages.map((_, i) => (
+                        {totalPages > 1 && Array.from({ length: dotWindow.count }).map((_, i) => (
                             <View
-                                key={i}
+                                key={dotWindow.start + i}
                                 style={[
                                     styles.dot,
-                                    i === currentPage ? styles.dotActive : styles.dotInactive,
+                                    i === dotWindow.activeIndex ? styles.dotActive : styles.dotInactive,
                                 ]}
                             />
                         ))}

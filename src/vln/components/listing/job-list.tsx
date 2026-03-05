@@ -157,6 +157,7 @@ export default function JobList({ params: baseParams, listHeader }: { params: Ge
           {listHeader}
         </View>
       )}
+
       <View style={styles.sortRow}>
         <SortDropdown value={sortBy} onChange={setSortBy} />
       </View>
@@ -192,7 +193,7 @@ const styles = StyleSheet.create({
     elevation: 50,
   },
   itemSeparator: {
-    height: 16,
+    height: 8,
   },
 
   sortRow: {

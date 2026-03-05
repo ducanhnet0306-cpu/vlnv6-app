@@ -73,6 +73,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { data: commonConfig } = useGetCommonConfig();
+  const [isLiked, setIsLiked] = React.useState(false);
 
   const org = job?.organization;
 
@@ -153,6 +154,17 @@ export default function JobDetail({ jobId }: { jobId: string }) {
     toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.');
   }, []);
 
+  // Xử lý khi người dùng nhấn nút chia sẻ tin đăng
+  const handleShare = useCallback(() => {
+    toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.');
+  }, []);
+
+  // Xử lý khi người dùng nhấn nút thích tin đăng
+  const handlePressLike = useCallback(() => {
+    setIsLiked((prev) => !prev);
+    toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.');
+  }, []);
+
   if (isLoading) return <LoadingView />;
   if (isError || !job) return <ErrorView onRetry={refetch} />;
 
@@ -164,20 +176,39 @@ export default function JobDetail({ jobId }: { jobId: string }) {
         className="flex-1"
         nestedScrollEnabled
       >
-        {/* Back button */}
-        <View className="flex-row items-center justify-between p-3">
+        {/* Back button & Like & Share & Flag*/}
+        <View className="flex-row items-center justify-between bg-white p-3">
           <TouchableOpacity
             className="w-5 h-5 p-[2] items-center justify-center"
             onPress={() => router.back()}
           >
             <Icon name="ChevronLeft" size={22} color="#000000" strokeWidth={2.5} />
           </TouchableOpacity>
-          <Text className="text-[#262626] text-base font-bold">Chi tiết tin đăng</Text>
           <View className="w-5 h-5 p-[2] items-center justify-center" />
+          <View className="flex-row items-center justify-between p-[2] gap-4">
+            <Pressable onPress={handleReport}>
+              <Icon name="Flag" size={22} color="#000000" />
+            </Pressable>
+
+            <Pressable onPress={handleShare}>
+              <Icon name="Share2" size={22} color="#000000" />
+            </Pressable>
+
+            <Pressable onPress={handlePressLike}>
+              {isLiked ? (
+                <Icon name="Heart" size={22} color="#FF0000" fill='#FF0000' />
+              ) : (
+                <Icon name="Heart" size={22} color="#000000" fill='none' />
+              )}
+            </Pressable>
+          </View>
         </View>
 
+        {/* Divider */}
+        <View className="h-3 bg-background-band" />
+
         {/* Hero summary */}
-        <View className="flex-col bg-white gap-4 p-4 self-stretch items-start border-t-[0.5px] border-[#d0d2d6]"
+        <View className="flex-col bg-white gap-4 p-4 self-stretch items-start"
           style={styles.heroShadow}
         >
           <View className="flex-col flex-1 gap-2 items-start self-stretch">
@@ -209,7 +240,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
         </View>
 
         {/* Divider */}
-        <View className="h-2 bg-background-band" />
+        <View className="h-3 bg-background-band" />
 
         {/* Basic info */}
         <View className="px-4 py-4 bg-white border-b border-[#cfd1d6]">
@@ -327,56 +358,77 @@ export default function JobDetail({ jobId }: { jobId: string }) {
         {/* Divider */}
         <View className="h-[0.5px] bg-[#ECEDEF] mb-5" />
 
-        {/* Company card */}
-        <View className="bg-white p-3 mb-2">
-          <View className="flex-col overflow-hidden" style={styles.companyCardBorder}>
-            <ImageBackground
-              source={require('@/assets/images/bg-image.png')}
-              className="p-4 items-center justify-center"
-              style={styles.companyBg}
-            />
+        {/* Company card or Personal card. */}
+        {job.is_company ? (
+          <View className="bg-white p-3 mb-2">
+            <View className="flex-col overflow-hidden" style={styles.companyCardBorder}>
+              <ImageBackground
+                source={require('@/assets/images/bg-image.png')}
+                className="p-4 items-center justify-center"
+                style={styles.companyBg}
+              />
 
-            <View className="flex-col gap-4 px-3 pb-3" style={styles.companyBody}>
-              <View className="items-center">
-                <Image
-                  source={companyLogoSource}
-                  className="w-24 h-24 p-2 rounded-lg bg-white shadow-slate-500 shadow-md"
-                  resizeMode="contain"
-                />
-              </View>
-
-              <Text
-                className="text-[16px] font-bold text-[#212325] mb-4 text-center"
-                numberOfLines={2}
-              >
-                {displayTexts.company}
-              </Text>
-
-              <Pressable onPress={handleViewCompany} className="self-center items-center">
-                <Text className="text-[#0030B2] text-sm">Xem công ty {'>'}</Text>
-              </Pressable>
-
-              <View className="gap-2">
-                <View className="flex-row">
-                  <Text className="text-sm text-[#717375] w-24">Quy mô:</Text>
-                  <Text className="text-sm text-[#212325] flex-1">
-                    {orgSizeName || 'Đang cập nhật'}
-                  </Text>
+              <View className="flex-col gap-4 px-3 pb-3" style={styles.companyBody}>
+                <View className="items-center">
+                  <Image
+                    source={companyLogoSource}
+                    className="w-24 h-24 p-2 rounded-lg bg-white shadow-slate-500 shadow-md"
+                    resizeMode="contain"
+                  />
                 </View>
-                <View className="flex-row">
-                  <Text className="text-sm text-[#717375] w-24">Lĩnh vực:</Text>
-                  <Text className="text-sm text-[#212325] flex-1">
-                    {industryText || 'Đang cập nhật'}
-                  </Text>
-                </View>
-                <View className="flex-row">
-                  <Text className="text-sm text-[#717375] w-24">Địa điểm:</Text>
-                  <Text className="text-sm text-[#212325] flex-1">{displayTexts.address}</Text>
+
+                <Text
+                  className="text-[16px] font-bold text-[#212325] mb-4 text-center"
+                  numberOfLines={2}
+                >
+                  {displayTexts.company}
+                </Text>
+
+                <Pressable onPress={handleViewCompany} className="self-center items-center">
+                  <Text className="text-[#0030B2] text-sm">Xem công ty {'>'}</Text>
+                </Pressable>
+
+                <View className="gap-2">
+                  <View className="flex-row">
+                    <Text className="text-sm text-[#717375] w-24">Quy mô:</Text>
+                    <Text className="text-sm text-[#212325] flex-1">
+                      {orgSizeName || 'Đang cập nhật'}
+                    </Text>
+                  </View>
+                  <View className="flex-row">
+                    <Text className="text-sm text-[#717375] w-24">Lĩnh vực:</Text>
+                    <Text className="text-sm text-[#212325] flex-1">
+                      {industryText || 'Đang cập nhật'}
+                    </Text>
+                  </View>
+                  <View className="flex-row">
+                    <Text className="text-sm text-[#717375] w-24">Địa điểm:</Text>
+                    <Text className="text-sm text-[#212325] flex-1">{displayTexts.address}</Text>
+                  </View>
                 </View>
               </View>
             </View>
           </View>
-        </View>
+        ) : (
+          <View className="bg-white p-3 mb-2">
+            <View className="gap-3">
+              <Text className="text-sm font-bold text-text-main">Thông tin người đăng</Text>
+              <View className="flex-row items-center gap-3">
+                <Image
+                  source={require('@/assets/images/default-logo-business.png')}
+                  style={styles.personalAvatar}
+                  resizeMode="cover"
+                />
+                <Text className="text-sm font-semibold text-[#212325] flex-1" numberOfLines={2}>
+                  {job.contact_name || 'Đang cập nhật'}
+                </Text>
+              </View>
+            </View>
+          </View>
+        )}
+
+        {/* Divider */}
+        <View className="h-[0.5px] bg-[#ECEDEF] mb-5" />
 
         {/* Report box */}
         <View className="px-3 bg-white">
@@ -403,7 +455,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
       <View className="bg-white border-t border-[#e5e7eb] px-4 py-3"
         style={{ paddingBottom: ACTION_BAR_PADDING + insets.bottom }}
       >
-        <ActionBar phone={job.phone_enc} classifiedId={job.id} />
+        <ActionBar phone={job.phone_enc} classifiedId={job.id} isDetail={true} />
       </View>
     </View>
   );
@@ -427,6 +479,12 @@ const styles = StyleSheet.create({
   },
   companyBody: {
     marginTop: -40,
+  },
+  personalAvatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#f0f1f3',
   },
   htmlBase: {
     fontSize: 14,

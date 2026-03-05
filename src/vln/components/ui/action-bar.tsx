@@ -8,10 +8,11 @@ import { getEncryptedPhone } from '@/lib/utils/encrypt-phone';
 interface ActionBarProps {
     phone?: string;
     classifiedId?: number;
+    isDetail?: boolean;
     onApply?: () => void;
 }
 
-export default function ActionBar({ phone, classifiedId, onApply }: ActionBarProps) {
+export default function ActionBar({ phone, classifiedId, isDetail, onApply }: ActionBarProps) {
     const [isLoading, setIsLoading] = useState(false);
     const [isLiked, setIsLiked] = useState(false);
 
@@ -53,7 +54,8 @@ export default function ActionBar({ phone, classifiedId, onApply }: ActionBarPro
     return (
         <View className="flex-row items-center justify-between gap-2 w-full">
             <Pressable
-                className="bg-[#1992F5] rounded-3xl py-2 px-4 w-[75%] self-stretch items-center"
+                className="bg-[#1992F5] rounded-3xl py-2 px-4 self-stretch items-center"
+                style={{ width: isDetail ? '90%' : '75%' }}
                 onPress={handleApply}
             >
                 <Text className="text-white font-semibold text-sm">Ứng tuyển</Text>
@@ -67,13 +69,19 @@ export default function ActionBar({ phone, classifiedId, onApply }: ActionBarPro
                 <Icon name="Phone" size={16} color="#1992F5" />
             </Pressable>
 
-            <Pressable
-                className="flex-row items-center justify-center gap-2 border border-[#1992F5] rounded-full py-2 px-2"
-                onPress={handleLike}
-                disabled={isLoading}
-            >
-                <Icon name="Heart" size={16} color={isLiked ? "#FF0000" : "#1992F5"} />
-            </Pressable>
+            {!isDetail && (
+                <Pressable
+                    className="flex-row items-center justify-center gap-2 border border-[#1992F5] rounded-full py-2 px-2"
+                    onPress={handleLike}
+                    disabled={isLoading}
+                >
+                    {isLiked ? (
+                        <Icon name="Heart" size={16} color="#FF0000" fill='#FF0000' />
+                    ) : (
+                        <Icon name="Heart" size={16} color="#1992F5" fill='none' />
+                    )}
+                </Pressable>
+            )}
         </View>
     );
 }

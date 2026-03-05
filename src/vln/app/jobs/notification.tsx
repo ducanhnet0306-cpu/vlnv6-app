@@ -1,10 +1,10 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { Text, View } from 'react-native';
 
 export default function NotificationScreen() {
   return (
     <View className="flex-1 items-center justify-center">
-      <Text className="text-lg">thong bao</Text>
+      <Text className="text-lg">Thông báo</Text>
     </View>
   );
 }

@@ -1,13 +1,12 @@
-import React from 'react'
-import { View, Text, TouchableOpacity, StyleSheet, Pressable } from 'react-native'
-import { Image } from 'expo-image'
-import { Icon } from '../ui/icon'
-import { BlingFill } from '../icons/bling-fill'
-import { LightningFill } from '../icons/lightning-fill'
-import { PinIcon } from '../icons/pin-icon'
-import { JobItem } from '@/types/job-dto'
-import { getServiceCardAddon, getServiceCardDisplay } from '@/constants/service-display'
 import ActionBar from '@/components/ui/action-bar'
+import { getServiceCardAddon, getServiceCardDisplay } from '@/constants/service-display'
+import { JobItem } from '@/types/job-dto'
+import { Image } from 'expo-image'
+import React from 'react'
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { PinIcon } from '../icons/pin-icon'
+import { Badge } from '../ui/badge'
+import { Icon } from '../ui/icon'
 import { toast } from '../ui/toast'
 
 export interface CardProductProps {
@@ -16,18 +15,6 @@ export interface CardProductProps {
     jobTypeNameById?: Map<number, string>,
 }
 
-// Badge Hot and Urgent
-function Badge({ type }: { type: 'hot' | 'urgent' }) {
-    const isHot = type === 'hot'
-    return (
-        <View className={`flex-row items-center justify-center px-[10px] h-5 rounded-lg gap-0.5 ${isHot ? 'bg-[#d90000]' : 'bg-[#017a35]'}`}>
-            {isHot ? (<BlingFill width={12} height={12} color="#ffffff" />) : (<LightningFill width={6} height={12} />)}
-            <Text className="text-white font-bold text-xs" style={{ color: '#ffffff' }}>
-                {isHot ? 'Hot' : 'Gấp'}
-            </Text>
-        </View>
-    )
-}
 
 // Danh sách lợi ích
 function BenefitItem({ text }: { text: string }) {
