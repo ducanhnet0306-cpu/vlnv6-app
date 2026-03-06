@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useMemo, useCallback } from 'react';
-import { TouchableOpacity } from 'react-native';
+import { Pressable, TouchableOpacity } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { HomeHeader } from '@/components/home/home-header';
 import { JobCard, buildJobTypeNameMap, getJobTypeLabel } from '@/components/home/latest-jobs';
@@ -17,6 +17,7 @@ import { PAGINATION, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/const
 import { jobService } from '@/services/job-service';
 import { transformListResponse } from '@/lib/utils/transfomer';
 import { normalizeJob } from '@/lib/utils/normalize-job';
+import { Presentation } from 'lucide-react-native';
 
 export default function JobSeekerHomeScreen() {
   const scrollToTopRef = useRef<(() => void) | null>(null);
@@ -171,6 +172,7 @@ export default function JobSeekerHomeScreen() {
     if (cityName) searchParams.set('cityName', cityName);
     if (districtId) searchParams.set('districtId', String(districtId));
     if (districtName) searchParams.set('districtName', districtName);
+    if (districtName) searchParams.set('mode', districtName);
     router.push(`/jobs/[jobtype]?${searchParams.toString()}` as any);
   }, [selectedCity, selectedDistrict, searchKeyword, router]);
 
@@ -209,6 +211,18 @@ export default function JobSeekerHomeScreen() {
       {index === 0 && (
         <>
           <View className="h-2xl bg-background-band" />
+          {/* 2 card điều hướng */}
+          <Pressable className="self-center mb-4 w-10 h-6 bg-primary rounded"
+            onPress={() => router.push('/jobs/[jobtype]?jobtype=tat-ca-viec-lam&mode=best' as any)} >
+            <Text>Best</Text>
+          </Pressable>
+          <Pressable
+            className="self-center mb-4 w-10 h-6 bg-primary rounded"
+            onPress={() => router.push('/jobs/[jobtype]?jobtype=tat-ca-viec-lam&mode=suitable' as any)} >
+            <Text>Suitable</Text>
+          </Pressable>
+
+          {/* Tiêu đề Việc làm mới nhất */}
           <View className="bg-white px-lg pt-5 mb-2">
             <View className="flex-row justify-between items-center">
               <Text className="text-lg font-bold text-brand-deep">Việc làm mới nhất</Text>

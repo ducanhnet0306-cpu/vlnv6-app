@@ -46,7 +46,7 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) =
     return (
         <>
             <TouchableOpacity
-                className="flex-row items-center gap-1 py-1"
+                className="flex-row items-center gap-1 pt-4 pb-1"
                 onPress={() => setSortDropdownOpen(true)}
             >
                 <Text className="text-sm text-text-main font-normal">{selectedLabel}</Text>

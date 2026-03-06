@@ -77,6 +77,7 @@ import {
   VenusAndMars,
   X,
   Zap,
+  BadgeCheck
 } from 'lucide-react-native';
 import React from 'react';
 import { TouchableOpacity } from 'react-native';
@@ -140,6 +141,7 @@ const iconRegistry = {
   MoreVertical,
   MoreHorizontal,
   ExternalLink,
+  BadgeCheck,
 
   // Auth
   LogIn,

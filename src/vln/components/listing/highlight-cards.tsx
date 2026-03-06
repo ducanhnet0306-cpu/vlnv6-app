@@ -1,109 +1,90 @@
 import React, { memo } from 'react';
 import { StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
+
+// Gradient: Việc làm tốt nhất
+// linear-gradient(339deg, rgba(255,255,255,0) -7.63%, rgba(255,243,198,0.31) 53.86%, #FFEDAB 143.19%), #ECFAFF
+// 339deg → start=bottom-right (transparent), end=top-left (yellow)
+// Out-of-bounds stops remapped: -7.63%→143.19% range → 0% ≈ rgba(255,243,198,0.04), 100% ≈ rgba(255,238,175,0.67)
+const GRADIENT_BEST = {
+    base: '#ECFAFF' as const,
+    colors: ['rgba(255,255,255,0)', 'rgba(255,243,198,0.31)', 'rgba(255,238,175,0.67)'] as const,
+    locations: [0, 0.41, 1] as const,
+    titleColor: '#000'
+};
+
+// Gradient: Việc làm phù hợp
+// linear-gradient(339deg, rgba(255,255,255,0) 14.75%, rgba(161,255,174,0.20) 100.1%), #F6FCFF
+// 339deg → start=bottom-right (transparent), end=top-left (green)
+const GRADIENT_SUITABLE = {
+    base: '#F6FCFF' as const,
+    colors: ['rgba(255,255,255,0)', 'rgba(161,255,174,0.25)'] as const,
+    locations: [0.15, 1] as const,
+    titleColor: '#0B7A4A'
+};
 
 export type HighlightCardProps = {
     title: string;
     description?: string;
     bullets?: string[];
-    backgroundColor?: string;
-    titleColor?: string;
-    borderColor?: string;
-    iconColor?: string;
+    variant?: 'best' | 'suitable';
 };
 
-export type HighlightCardsProps = {
-    cards: HighlightCardProps[];
-};
-
-const SingleCard = memo(function SingleCard({
+const HighlightCards = memo(function SingleCard({
     title,
     description,
     bullets = [],
-    backgroundColor,
-    titleColor,
-    borderColor,
-    iconColor,
+    variant = 'best',
 }: HighlightCardProps) {
-    return (
-        <View style={[styles.card, { backgroundColor, borderColor: borderColor ?? 'transparent' }]}>
-            <Text style={[styles.title, { color: titleColor ?? colors.heading }]}>{title}</Text>
-            {description ? <Text style={styles.desc}>{description}</Text> : null}
+    const g = variant === 'best' ? GRADIENT_BEST : GRADIENT_SUITABLE;
 
-            <View style={styles.bulletsRow}>
-                {bullets.map((b) => (
-                    <View key={b} style={styles.bulletItem}>
-                        <Icon name="Check" size={14} color={iconColor ?? colors.primary} strokeWidth={2} />
-                        <Text style={styles.bulletText}>{b}</Text>
-                    </View>
-                ))}
-            </View>
+    return (
+        // Base background color ở View ngoài, gradient phủ lên trên
+        <View style={[styles.wrapper, { backgroundColor: g.base }]}>
+            <LinearGradient
+                colors={g.colors}
+                locations={g.locations}
+                start={{ x: 0.69, y: 1 }}
+                end={{ x: 0.31, y: 0 }}
+                style={styles.gradient}
+            >
+                <Text className="text-[18px] leading-[26px] font-bold mb-1" style={{ color: g.titleColor ?? colors.default }}>
+                    {title}
+                </Text>
+
+                {description ? (
+                    <Text className="text-[12px] font-normal leading-4 text-[#454749] mb-2">{description}</Text>
+                ) : null}
+
+                <View className="flex-row gap-2">
+                    {bullets.map((b) => (
+                        <View key={b} className="flex-row items-center gap-1 mb-1">
+                            <Icon name="BadgeCheck" size={14} color='#ffffff' fill='#078959' strokeWidth={2} />
+                            <Text className="text-[12px] text-[#000]">{b}</Text>
+                        </View>
+                    ))}
+                </View>
+            </LinearGradient>
         </View>
     );
 });
 
-export const HighlightCards: React.FC<HighlightCardsProps> = ({ cards }) => {
-    const firstTwo = cards.slice(0, 2);
-    return (
-        <View style={styles.container}>
-            {firstTwo.map((c, idx) => (
-                <View key={`${c.title}-${idx}`} style={styles.column}>
-                    <SingleCard {...c} />
-                </View>
-            ))}
-        </View>
-    );
-};
-
 export default HighlightCards;
 
 const styles = StyleSheet.create({
-    container: {
-        flexDirection: 'row',
-        gap: 12,
-        paddingHorizontal: 16,
-        marginBottom: 12,
-    },
-    column: {
-        flex: 1,
-        minWidth: 0,
-    },
-    card: {
-        borderRadius: 12,
-        borderWidth: 1,
-        paddingVertical: 12,
-        paddingHorizontal: 12,
+    wrapper: {
+        borderTopStartRadius: 16,
+        overflow: 'hidden',
         minHeight: 110,
+    },
+    gradient: {
+        flex: 1,
+        paddingHorizontal: 12,
+        paddingVertical: 12,
         justifyContent: 'space-between',
-    },
-    title: {
-        fontSize: 20,
-        lineHeight: 26,
-        fontWeight: '700',
-        marginBottom: 6,
-    },
-    desc: {
-        fontSize: 12,
-        lineHeight: 16,
-        color: colors.text.darker,
-        marginBottom: 8,
-    },
-    bulletsRow: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
         gap: 8,
-    },
-    bulletItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        marginRight: 12,
-        marginBottom: 6,
-    },
-    bulletText: {
-        fontSize: 12,
-        color: colors.text.darker,
     },
 });

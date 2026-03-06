@@ -1,12 +1,11 @@
 import { FilterModal } from '@/components/listing/filter-modal';
-import { JobCategoryGrid } from '@/components/listing/job-category-grid';
+import HighlightCards from '@/components/listing/highlight-cards';
 import JobList from '@/components/listing/job-list';
 import { LocationFilterModal } from '@/components/listing/location-filter-modal';
 import SearchHeader from '@/components/listing/search-header';
 import { Icon } from '@/components/ui/icon';
 import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import colors from '@/constants/colors';
-import { useGetJobFilters } from '@/hooks/services/use-filter-service';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
 import { useFilterStore } from '@/store/use-filter-store';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -52,12 +51,10 @@ export default function JobListingScreen() {
     resetFilters,
   } = useFilterStore.getState();
 
-  const { data: filtersData } = useGetJobFilters();
-
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [locationModalVisible, setLocationModalVisible] = useState(false);
 
-  const { sort, cityId, cityName, districtId, districtName, keyword, industryName } = useLocalSearchParams<{
+  const { sort, cityId, cityName, districtId, districtName, keyword, industryName, mode } = useLocalSearchParams<{
     sort?: string;
     cityId?: string;
     cityName?: string;
@@ -65,6 +62,7 @@ export default function JobListingScreen() {
     districtName?: string;
     keyword?: string;
     industryName?: string;
+    mode?: 'best' | 'suitable';
   }>();
 
   // Ref xử lý trùng khi industryName từ URL params thay đổi
@@ -117,15 +115,6 @@ export default function JobListingScreen() {
   const handleSearch = useCallback((searchText: string) => {
     setSearchKeyword(searchText);
   }, [setSearchKeyword]);
-
-  // Xử lý khi người dùng nhấn vào một ngành nghề trong lưới category
-  const handleCategoryPress = useCallback((item: any) => {
-    setSelectedIndustry(item.name);
-    setAppliedFilters({
-      ...(useFilterStore.getState().appliedFilters ?? {}),
-      industry: item.name,
-    });
-  }, [setSelectedIndustry, setAppliedFilters]);
 
   // Xử lý khi người dùng xác nhận áp dụng bộ lọc từ FilterModal 
   const handleFilterApply = useCallback((filters: AppliedFilters) => {
@@ -192,17 +181,29 @@ export default function JobListingScreen() {
     };
   }, []);
 
-  const categoryGrid = useMemo(() => !appliedFilters?.industry ? (
-    <JobCategoryGrid
-      items={filtersData?.links ?? []}
-      spriteSource={require('@/assets/images/jobs-listing.png')}
-      iconSpriteSize={80}
-      iconDisplaySize={64}
-      spriteSheetWidth={420}
-      spriteSheetHeight={420}
-      onPress={handleCategoryPress}
-    />
-  ) : '', [appliedFilters?.industry, filtersData?.links, handleCategoryPress]);
+  // Header card hiển thị theo mode (best / suitable)
+  const listHeader = useMemo(() => {
+    if (mode === 'best') return (
+      <HighlightCards
+        variant="best"
+        title="Việc làm tốt nhất"
+        description="Những công việc nổi bật với phúc lợi tốt và môi trường chuyên nghiệp."
+        bullets={['Phúc lợi tốt', 'Môi trường chuyên nghiệp', 'Cơ hội ổn định']}
+      />
+    );
+    if (mode === 'suitable') return (
+      <HighlightCards
+        variant="suitable"
+        title="Việc làm phù hợp"
+        description="Những công việc phù hợp nhất với kỹ năng và kinh nghiệm của bạn."
+        bullets={['Cập nhật mỗi ngày', 'Dành cho bạn', 'Việc hot mỗi ngày']}
+      />
+    );
+    return undefined;
+  }, [mode]);
+
+  // Ẩn lưới ngành nghề khi đang ở mode best/suitable
+  const showCategoryGrid = mode !== 'best' && mode !== 'suitable';
 
   return (
     <>
@@ -293,7 +294,8 @@ export default function JobListingScreen() {
           <View className="bg-white overflow-hidden flex-1 -mt-2">
             <JobList
               params={LISTING_PARAMS}
-              listHeader={categoryGrid}
+              listHeader={listHeader}
+              showCategoryGrid={showCategoryGrid}
             />
           </View>
         </View>

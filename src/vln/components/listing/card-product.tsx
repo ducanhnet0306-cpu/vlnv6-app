@@ -6,7 +6,6 @@ import React, { useCallback, useState } from 'react'
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { PinIcon } from '../icons/pin-icon'
 import { Badge } from '../ui/badge'
-import { Icon } from '../ui/icon'
 import { toast } from '../ui/toast'
 import JobCardMeta from '../ui/job-card-meta';
 

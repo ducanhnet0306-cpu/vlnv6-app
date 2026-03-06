@@ -2,6 +2,7 @@ import InfinityScrollList from '@/components/ui/infinity-scroll-list';
 import { View } from '@/components/ui/themed';
 import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID, PAGINATION } from '@/constants/api';
 import { useGetJobFilterConfig, useGetJobFilters } from '@/hooks/services/use-filter-service';
+import { JobCategoryGrid } from './job-category-grid';
 import { buildJobTypeNameMap } from '@/lib/utils/job-list';
 import { GetJobsParams, jobService } from '@/services/job-service';
 import { useFilterStore } from '@/store/use-filter-store';
@@ -37,8 +38,18 @@ const JobListItem = React.memo(function JobListItem({
   return <CardProduct jobCard={item} onCardPress={handlePress} jobTypeNameById={jobTypeNameById} />;
 });
 
+export type ListingMode = 'search' | 'best' | 'suitable';
+
 // Danh sach viec lam chinh voi filter + sort + pagination.
-export default function JobList({ params: baseParams, listHeader }: { params: GetJobsParams; listHeader?: React.ReactNode }) {
+export default function JobList({
+  params: baseParams,
+  listHeader,
+  showCategoryGrid = true,
+}: {
+  params: GetJobsParams;
+  listHeader?: React.ReactNode;
+  showCategoryGrid?: boolean;
+}) {
   const router = useRouter();
   const {
     sortBy,
@@ -85,7 +96,31 @@ export default function JobList({ params: baseParams, listHeader }: { params: Ge
     setJobs: state.setJobs,
   })));
 
+  // Danh sách nghề nghiệp để hiển thị trên card, map từ job_type_id sang tên hiển thị.
   const jobTypeNameById = useMemo(() => buildJobTypeNameMap(filtersData), [filtersData]);
+
+  // Xử lý khi người dùng nhấn vào ngành nghề trong lưới category.
+  const handleCategoryPress = useCallback((item: any) => {
+    const { setSelectedIndustry, setAppliedFilters } = useFilterStore.getState();
+    setSelectedIndustry(item.name);
+    setAppliedFilters({
+      ...useFilterStore.getState().appliedFilters,
+      industry: item.name,
+    });
+  }, []);
+
+  // Chỉ hiển thị lưới ngành nghề khi chưa chọn ngành.
+  const categoryGrid = useMemo(() => !appliedFilters?.industry ? (
+    <JobCategoryGrid
+      items={filtersData?.links ?? []}
+      spriteSource={require('@/assets/images/jobs-listing.png')}
+      iconSpriteSize={80}
+      iconDisplaySize={75}
+      spriteSheetWidth={420}
+      spriteSheetHeight={420}
+      onPress={handleCategoryPress}
+    />
+  ) : null, [appliedFilters?.industry, filtersData?.links, handleCategoryPress]);
 
   // Tạo queryFn duy nhất, chọn đúng API theo sortBy
   const queryFn = useCallback(
@@ -153,17 +188,21 @@ export default function JobList({ params: baseParams, listHeader }: { params: Ge
 
   const ListHeader = useCallback(() => (
     <>
-      {listHeader && (
+      {/* listHeader từ index truyền vào (mode best/suitable) — negative margin để full-bleed */}
+      {listHeader ? (
+        <View style={styles.resetPaddingOfFlatList}>{listHeader}</View>
+      ) : (showCategoryGrid && categoryGrid) ? (
         <View>
-          {listHeader}
+          {categoryGrid}
+          <View style={styles.separator} />
         </View>
-      )}
+      ) : null}
 
       <View style={styles.sortRow}>
         <SortDropdown value={sortBy} onChange={setSortBy} />
       </View>
     </>
-  ), [listHeader, sortBy, setSortBy]);
+  ), [listHeader, showCategoryGrid, categoryGrid, sortBy, setSortBy]);
 
   return (
     <View className="flex-1 bg-white">
@@ -196,11 +235,19 @@ const styles = StyleSheet.create({
   itemSeparator: {
     height: 8,
   },
-
   sortRow: {
     alignItems: 'center',
     justifyContent: 'flex-end',
     flexDirection: 'row',
     backgroundColor: '#ffffff',
+  },
+  resetPaddingOfFlatList: {
+    marginHorizontal: -16,
+    marginTop: -16,
+  },
+  separator: {
+    marginHorizontal: -16,
+    height: 12,
+    backgroundColor: '#f1f5f9',
   }
 });

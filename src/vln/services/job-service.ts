@@ -1,5 +1,5 @@
 import { createQueryString } from '@/lib/utils/query-string';
-import { publicJob, publicListing } from '@/services/fetch-base';
+import { privateJob, publicJob, publicListing } from '@/services/fetch-base';
 import { API_ENDPOINTS, PAGINATION } from '@/constants/api';
 
 export interface GetJobsParams {
@@ -20,6 +20,8 @@ export interface GetJobsParams {
   is_hot?: boolean;
   is_urgent?: boolean;
   is_company?: boolean;
+  is_best_homepage?: boolean;
+  is_best?: boolean;
 }
 
 export interface GetJobFeedParams {
@@ -56,6 +58,11 @@ const publicJobGet = async <T>(url: string): Promise<T | null> => {
   return resp.success ? (resp.data as T) : null;
 };
 
+const privateJobGet = async <T>(url: string): Promise<T | null> => {
+  const resp = await privateJob().get(url);
+  return resp.success ? (resp.data as T) : null;
+};
+
 export const jobService = {
   getJobs: async <T>(params: GetJobsParams): Promise<T | null> => {
     return await publicJobGet(`${API_ENDPOINTS.CLASSIFIED.LISTING}${createQueryString(params)}`);
@@ -72,5 +79,10 @@ export const jobService = {
   getTopAdsJobs: async <T>(params: GetTopAdsParams): Promise<T | null> => {
     return await publicListingGet(`${API_ENDPOINTS.CLASSIFIED.TOP_ADS}${createQueryString(params)}`);
   },
-
+  getBestJobs: async <T>(params: GetJobsParams): Promise<T | null> => {
+    return await publicJobGet(`${API_ENDPOINTS.CLASSIFIED.BEST_JOBS}${createQueryString(params)}`);
+  },
+  getRecommendedByCVJobs: async <T>(params: GetJobsParams): Promise<T | null> => {
+    return await privateJobGet(`${API_ENDPOINTS.CLASSIFIED.RECOMMENDED}${createQueryString(params)}`);
+  }
 };

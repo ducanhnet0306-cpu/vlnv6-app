@@ -30,7 +30,7 @@ import Animated, {
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const ITEMS_PER_PAGE = 6; // 3 cột × 2 hàng.
 const COLUMNS = 3;
-const GRID_HEIGHT = 260;
+const GRID_HEIGHT = 290;
 
 export interface JobCategoryGridProps {
     /** Danh sách ngành nghề từ API. */
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     container: {
         width: '100%',
         height: GRID_HEIGHT,
-        paddingBottom: 8,
+        paddingBottom: 12,
     },
     content: {
         flex: 1,
@@ -299,7 +299,7 @@ export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
                         {/* Label. */}
                         <Text
                             numberOfLines={2}
-                            className="text-xs text-center text-text-dark  leading-4"
+                            className="text-xs text-center text-text-dark leading-4"
                             style={styles.label}
                         >
                             {categoryItem.name}
