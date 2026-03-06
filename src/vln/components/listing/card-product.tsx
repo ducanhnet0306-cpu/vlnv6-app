@@ -8,7 +8,7 @@ import { PinIcon } from '../icons/pin-icon'
 import { Badge } from '../ui/badge'
 import { Icon } from '../ui/icon'
 import { toast } from '../ui/toast'
-import JobCardMeta from './job-card-meta';
+import JobCardMeta from '../ui/job-card-meta';
 
 export interface CardProductProps {
     jobCard: JobItem
