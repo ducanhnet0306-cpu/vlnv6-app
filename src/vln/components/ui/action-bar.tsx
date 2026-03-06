@@ -10,11 +10,12 @@ interface ActionBarProps {
     classifiedId?: number;
     isDetail?: boolean;
     onApply?: () => void;
+    handleLike?: () => void;
+    isLiked?: boolean;
 }
 
-export default function ActionBar({ phone, classifiedId, isDetail, onApply }: ActionBarProps) {
+export default function ActionBar({ phone, classifiedId, isDetail, onApply, handleLike, isLiked }: ActionBarProps) {
     const [isLoading, setIsLoading] = useState(false);
-    const [isLiked, setIsLiked] = useState(false);
 
     const handleApply = useCallback(() => {
         if (onApply) onApply();
@@ -46,39 +47,35 @@ export default function ActionBar({ phone, classifiedId, isDetail, onApply }: Ac
         }
     }, [phone, classifiedId]);
 
-    const handleLike = useCallback(() => {
-        setIsLiked((prev) => !prev);
-        toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.');
-    }, [isLiked]);
-
     return (
-        <View className="flex-row items-center justify-between gap-2 w-full">
+        <View className="flex-row items-center justify-end gap-2 w-full">
             <Pressable
                 className="bg-[#1992F5] rounded-3xl py-2 px-4 self-stretch items-center"
-                style={{ width: isDetail ? '90%' : '75%' }}
+                style={{ width: isDetail ? '90%' : '50%' }}
                 onPress={handleApply}
             >
                 <Text className="text-white font-semibold text-sm">Ứng tuyển</Text>
             </Pressable>
 
             <Pressable
-                className="flex-row items-center justify-center gap-2 border border-[#1992F5] rounded-full py-2 px-2"
+                className="flex-row items-center justify-center gap-2 border border-[#D9D9D9] rounded-full py-2 px-2"
                 onPress={handleCall}
                 disabled={isLoading}
             >
-                <Icon name="Phone" size={16} color="#1992F5" />
+                <Icon name="Phone" size={16} color="#8C8C8C" strokeWidth={2} />
             </Pressable>
 
             {!isDetail && (
                 <Pressable
-                    className="flex-row items-center justify-center gap-2 border border-[#1992F5] rounded-full py-2 px-2"
+                    className="flex-row items-center justify-center gap-2 border border-[#D9D9D9] rounded-full py-2 px-2"
                     onPress={handleLike}
                     disabled={isLoading}
+                    style={{ backgroundColor: isLiked ? '#1992F5' : 'transparent' }}
                 >
                     {isLiked ? (
-                        <Icon name="Heart" size={16} color="#FF0000" fill='#FF0000' />
+                        <Icon name="Heart" size={16} color="#FFFFFF" fill='#FFFFFF' strokeWidth={2} />
                     ) : (
-                        <Icon name="Heart" size={16} color="#1992F5" fill='none' />
+                        <Icon name="Heart" size={16} color="#8C8C8C" fill='none' strokeWidth={2} />
                     )}
                 </Pressable>
             )}

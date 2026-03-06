@@ -2,12 +2,13 @@ import ActionBar from '@/components/ui/action-bar'
 import { getServiceCardAddon, getServiceCardDisplay } from '@/constants/service-display'
 import { JobItem } from '@/types/job-dto'
 import { Image } from 'expo-image'
-import React from 'react'
+import React, { useCallback, useState } from 'react'
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { PinIcon } from '../icons/pin-icon'
 import { Badge } from '../ui/badge'
 import { Icon } from '../ui/icon'
 import { toast } from '../ui/toast'
+import JobCardMeta from './job-card-meta';
 
 export interface CardProductProps {
     jobCard: JobItem
@@ -37,6 +38,8 @@ const CardProduct: React.FC<CardProductProps> = ({
     onCardPress,
     jobTypeNameById,
 }) => {
+    const [isLiked, setIsLiked] = useState(false);
+
     const serviceDisplay = getServiceCardDisplay(jobCard.service_ids || [])
 
     const serviceAddons = getServiceCardAddon(jobCard.service_ids || [])
@@ -63,6 +66,11 @@ const CardProduct: React.FC<CardProductProps> = ({
             .filter((name) => !!name)
             .join(', ');
     }, [jobCard.job_types, jobTypeNameById]);
+
+    const handleLike = useCallback(() => {
+        setIsLiked((prev) => !prev);
+        toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.');
+    }, []);
 
     return (
         <TouchableOpacity
@@ -130,33 +138,17 @@ const CardProduct: React.FC<CardProductProps> = ({
                     </View>
                 )}
 
-                {/* Job Category & Location & Salary & Time Posted */}
-                <View className="gap-2">
-                    {/* Salary */}
-                    <Text className="text-base font-bold text-[#CF1322]" style={styles.lineHeightLarge}>
-                        {jobCard.price_display}
-                    </Text>
-
-                    {/* Category */}
-                    <View className="flex-row items-center gap-1">
-                        <Icon name="BriefcaseBusiness" size={16} color="#64646d" />
-                        <Text className="text-xs text-text-muted" style={styles.lineHeightSmall}>{jobCategory}</Text>
-                    </View>
-
-                    {/* Location */}
-                    <View className="flex-row items-center gap-1">
-                        <Icon name="MapPin" size={16} color="#64646d" />
-                        <Text numberOfLines={1} className="flex-1 text-xs text-text-muted" style={styles.lineHeightSmall}>
-                            {jobCard.location}
-                        </Text>
-                    </View>
-
-                    {/* Time Posted */}
-                    <View className="flex-row items-center gap-1">
-                        <Icon name="Clock" size={16} color="#64646d" />
-                        <Text className="text-xs text-text-muted" style={styles.lineHeightSmall}>{jobCard.publish_display}</Text>
-                    </View>
-                </View>
+                {/* Job Category & Location & Salary & Time Posted & Like */}
+                <JobCardMeta
+                    salary={jobCard.price_display}
+                    jobType={jobCategory}
+                    location={jobCard.location}
+                    timePosted={jobCard.publish_display}
+                    isLiked={isLiked}
+                    onLikePress={handleLike}
+                    isListing={true}
+                    showContact={serviceDisplay.showContact}
+                />
 
                 {/* Benefits */}
                 {Array.isArray(jobCard.benefits) && jobCard.benefits.length > 0 && serviceAddons?.hasTreat && (
@@ -172,6 +164,8 @@ const CardProduct: React.FC<CardProductProps> = ({
                     phone={jobCard.phone || jobCard.phone_display}
                     classifiedId={Number(jobCard.id) || undefined}
                     onApply={onCardPress}
+                    handleLike={handleLike}
+                    isLiked={isLiked}
                 />}
             </View>
         </TouchableOpacity>
