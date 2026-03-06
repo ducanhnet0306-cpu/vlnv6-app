@@ -1,26 +1,30 @@
-import React, { useRef, useState, useEffect, useMemo, useCallback } from 'react';
-import { TouchableOpacity } from 'react-native';
+import React, { useRef, useState, useMemo, useCallback } from 'react';
 import { Stack, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { HomeHeader } from '@/components/home/home-header';
-import { JobCard, buildJobTypeNameMap, getJobTypeLabel } from '@/components/home/latest-jobs';
+import { buildJobTypeNameMap } from '@/components/home/latest-jobs';
+import { LatestJobsSection } from '@/components/home/latest-jobs-section';
 import { StickyHeader } from '@/components/home/sticky-header';
 import { LocationModal } from '@/components/home/location-modal';
-import { View, Text } from '@/components/ui/themed';
-import { Icon } from '@/components/ui/icon';
+import { View } from '@/components/ui/themed';
 import { StatusBar } from 'expo-status-bar';
 import InfinityScrollListHome from '@/components/ui/infinity-scroll-list-home';
 import { useGetFilterValues, useGetCitiesConfig } from '@/hooks/services/use-filter-service';
 import { CityDto } from '@/types/location-dto';
-import colors from '@/constants/colors';
 import { JobListItemDto } from '@/types/job-dto';
-import { PAGINATION, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID, API_ENDPOINTS } from '@/constants/api';
-import { jobService } from '@/services/job-service';
-import { transformListResponse } from '@/lib/utils/transfomer';
-import { normalizeJob } from '@/lib/utils/normalize-job';
+import { API_ENDPOINTS } from '@/constants/api';
+import { ListResponse } from '@/types/response-type';
 import { useFilterStore } from '@/store/use-filter-store';
 
 const DEFAULT_JOBTYPE_SLUG = 'tat-ca-viec-lam';
+
+type HomeContentItem = {
+  id: string;
+};
+
+const HOME_CONTENT_ITEMS: HomeContentItem[] = [
+  { id: 'latest-jobs' },
+];
 
 const buildJobDetailParams = (job: JobListItemDto) => {
   const rawUrl = job.url ?? '';
@@ -63,37 +67,15 @@ export default function JobSeekerHomeScreen() {
   const [homeRefreshKey, setHomeRefreshKey] = useState(0);
   const { data: quickLinks, refetch: refetchQuickLinks } = useGetFilterValues();
   const jobTypeNameById = useMemo(() => buildJobTypeNameMap(quickLinks || []), [quickLinks]);
-  const stableFilters = useMemo(() => ({}), []);
-  const limit = 18;
-  const queryKey = useMemo(
-    () => [
-      'latest-jobs-section',
-      { limit, category_id: DEFAULT_CATEGORY_ID, subcategory_id: DEFAULT_SUBCATEGORY_ID },
-    ],
-    [limit]
-  );
-  const queryFn = async ({ pageParam = 1 }: { pageParam: number }) => {
-    const offset = (pageParam - 1) * limit;
-    const data = await jobService.getLatestJobs<any>({
-      limit,
-      offset,
-      category_id: DEFAULT_CATEGORY_ID,
-      subcategory_id: DEFAULT_SUBCATEGORY_ID,
-    });
-    const items: any[] =
-      Array.isArray(data?.items) ? data.items :
-        Array.isArray(data?.data?.items) ? data.data.items :
-          Array.isArray(data) ? data : [];
-    const total: number =
-      typeof data?.total === 'number' ? data.total :
-        typeof data?.data?.total === 'number' ? data.data.total :
-          items.length;
-    return transformListResponse<JobListItemDto>({
-      data: { items: items.map(normalizeJob), total } as any,
-      page: pageParam,
-      pageSize: limit,
-    });
-  };
+  const stableFilters = useMemo(() => ({ section: 'home-content' }), []);
+  const queryKey = useMemo(() => ['jobseeker-home-content'], []);
+  const queryFn = useCallback(async ({ pageParam = 1 }: { pageParam: number }): Promise<ListResponse<HomeContentItem>> => ({
+    items: pageParam === 1 ? HOME_CONTENT_ITEMS : [],
+    hasMore: false,
+    nextPage: undefined,
+    totalPage: 1,
+    total: HOME_CONTENT_ITEMS.length,
+  }), []);
 
   // Location logic lifted for StickyHeader
   const { data: cities, isLoading: isCitiesLoading, error: citiesError, refetch: refetchCities } = useGetCitiesConfig();
@@ -107,7 +89,6 @@ export default function JobSeekerHomeScreen() {
   const cityOptions = allCities.filter((item) => item.parent === 0 || item.parent === undefined);
   const activeDistricts = activeCity ? allCities.filter((item) => item.parent === activeCity.id) : [];
   const showDistricts = !!activeCity;
-  const locationName = selectedDistrict?.name || selectedCity?.name || 'Toàn Quốc';
 
   const handleScroll = useCallback((scrollY: number) => {
     const isAboveHeader = scrollY <= headerThreshold;
@@ -135,15 +116,6 @@ export default function JobSeekerHomeScreen() {
   ]);
 
   // Location handlers
-  const openLocationModal = useCallback(() => {
-    if (lastLocationStep === 'district' && selectedCity) {
-      setActiveCity(selectedCity);
-    } else {
-      setActiveCity(null);
-    }
-    setIsLocationOpen(true);
-  }, [lastLocationStep, selectedCity]);
-
   const closeLocationModal = () => {
     setIsLocationOpen(false);
   };
@@ -230,6 +202,7 @@ export default function JobSeekerHomeScreen() {
     void refetchQuickLinks();
     void refetchCities();
     void queryClient.refetchQueries({ queryKey: ['banners', API_ENDPOINTS.BANNER.HOME_CODE], type: 'active' });
+    void queryClient.refetchQueries({ queryKey: ['home-latest-jobs-horizontal'], type: 'active' });
   }, [queryClient, refetchQuickLinks, refetchCities]);
 
   const renderHomeHeader = useCallback(
@@ -261,37 +234,23 @@ export default function JobSeekerHomeScreen() {
     [handleSearch, searchKeyword, quickLinks, homeRefreshKey],
   );
 
-  const renderLatestJobsItem = useCallback(({ item, index }: { item: JobListItemDto; index: number }) => (
-    <>
-      {index === 0 && (
-        <>
+  const renderHomeContentItem = useCallback(({ item }: { item: HomeContentItem }) => {
+    if (item.id === 'latest-jobs') {
+      return (
+        <View>
           <View className="h-2xl bg-background-band" />
-          <View className="bg-white px-lg pt-5 mb-2">
-            <View className="flex-row justify-between items-center">
-              <Text className="text-lg font-bold text-brand-deep">Việc làm mới nhất</Text>
-              <TouchableOpacity
-                className="flex-row items-center gap-1"
-                onPress={() => router.push(`/jobs/[jobtype]?jobtype=${DEFAULT_JOBTYPE_SLUG}&sort=latest` as any)}
-              >
-                <Text className="text-xs font-medium text-brand-bright">Xem tất cả</Text>
-                <Icon name="ChevronRight" size={12} color={colors.hyperlink} />
-              </TouchableOpacity>
-            </View>
-          </View>
-        </>
-      )}
-      <View className="bg-white px-lg">
-        <JobCard
-          job={item}
-          onPress={handleJobPress}
-          jobTypeLabel={getJobTypeLabel(item, jobTypeNameById)}
-        />
-      </View>
-      {index === 9 ? <View /> : null}
-    </>
-  ), [handleJobPress, jobTypeNameById, router]);
+          <LatestJobsSection
+            onJobPress={handleJobPress}
+            jobTypeNameById={jobTypeNameById}
+          />
+        </View>
+      );
+    }
 
-  const keyExtractor = useCallback((item: any, index: number) => `${item.id}-${index}`, []);
+    return <View />;
+  }, [handleJobPress, jobTypeNameById]);
+
+  const keyExtractor = useCallback((item: HomeContentItem) => item.id, []);
 
   return (
     <>
@@ -312,23 +271,24 @@ export default function JobSeekerHomeScreen() {
         initialPage={1}
         enablePullToRefresh={true}
         removeClippedSubviews={false}
-        windowSize={15}
-        initialNumToRender={10}
-        maxToRenderPerBatch={10}
+        windowSize={10}
+        initialNumToRender={3}
+        maxToRenderPerBatch={3}
         updateCellsBatchingPeriod={50}
         onRefresh={handleHomeRefresh}
         filters={stableFilters}
         queryKey={queryKey}
         queryFn={queryFn}
         queryOptions={{
-          staleTime: 5 * 60 * 1000,
-          gcTime: 30 * 60 * 1000,
+          staleTime: 30 * 60 * 1000,
+          gcTime: 60 * 60 * 1000,
           refetchOnWindowFocus: false,
           refetchOnReconnect: false,
           refetchOnMount: false,
         }}
-        onEndReachedThreshold={0.4}
-        renderItem={renderLatestJobsItem}
+        onEndReachedThreshold={0.1}
+        showEndReachedMessage={false}
+        renderItem={renderHomeContentItem}
         keyExtractor={keyExtractor}
         renderListHeader={renderHomeHeader}
         onScrollYChange={handleScroll}

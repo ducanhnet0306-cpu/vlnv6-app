@@ -35,6 +35,16 @@ export const SERVICE_DISPLAY = {
 export type ServiceTypeDisplay =
     (typeof SERVICE_DISPLAY)[keyof typeof SERVICE_DISPLAY];
 
+const SERVICE_DISPLAY_IDS = new Set<number>(Object.values(SERVICE_DISPLAY));
+
+export const getDisplayServiceTypes = (serviceId?: number, serviceIds: number[] = []) => {
+    const displayServiceIds = serviceIds.filter((id) => SERVICE_DISPLAY_IDS.has(id));
+    if (typeof serviceId === 'number' && SERVICE_DISPLAY_IDS.has(serviceId) && !displayServiceIds.includes(serviceId)) {
+        return [serviceId, ...displayServiceIds];
+    }
+    return displayServiceIds;
+};
+
 
 export const getServiceCardDisplay = (types: number[] = []) => {
     if (types.includes(SERVICE_DISPLAY.OUTSTANDING)) {

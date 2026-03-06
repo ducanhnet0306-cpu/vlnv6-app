@@ -62,6 +62,7 @@ export interface InfinityScrollListProps<T> extends Partial<FlatListProps<T>> {
   errorMessage?: string;
   initialPage?: number;
   onEndReachedThreshold?: number;
+  showEndReachedMessage?: boolean;
 
   // React Query options
   queryOptions?: Omit<
@@ -100,6 +101,7 @@ function InfinityScrollListHome<T>({
   errorMessage = 'Đã có lỗi xảy ra',
   initialPage = 1,
   onEndReachedThreshold = 0.4,
+  showEndReachedMessage = true,
   queryOptions,
   onDataLoaded,
   onError,
@@ -336,6 +338,7 @@ function InfinityScrollListHome<T>({
   }, [isLoading, isPending, isError, error, errorMessage, emptyMessage, handleRetry]);
 
   const renderEndReached = useCallback(() => {
+    if (!showEndReachedMessage) return null;
     if (isLoading || isError || flattenedData.length === 0) return null;
     if (hasNextPage) return null;
 
@@ -346,7 +349,7 @@ function InfinityScrollListHome<T>({
         </Text>
       </View>
     );
-  }, [isLoading, isError, flattenedData.length, hasNextPage]);
+  }, [showEndReachedMessage, isLoading, isError, flattenedData.length, hasNextPage]);
 
   const ListHeaderComponent = useCallback(() => {
     if (!headerShown && !renderListHeader) {

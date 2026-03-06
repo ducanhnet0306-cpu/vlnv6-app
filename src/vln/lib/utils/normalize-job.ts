@@ -1,4 +1,5 @@
 import { JobListItemDto } from '@/types/job-dto';
+import { SERVICE_ADDON, getDisplayServiceTypes } from '@/constants/service-display';
 
 export const normalizeJob = (item: any): JobListItemDto => {
   const getId = () => Number(item.id ?? item.classified_id ?? item.code ?? 0);
@@ -17,7 +18,7 @@ export const normalizeJob = (item: any): JobListItemDto => {
   const getUpdatedAt = () =>
     item.updated_at ?? item.updatedAt ?? item.modified_at ?? item.created_at ?? new Date().toISOString();
 
-  const getCompanyLogo = () => {
+  const getCompanyImage = () => {
     const logo =
       item.company_image ??
       item.company_logo ??
@@ -76,15 +77,22 @@ export const normalizeJob = (item: any): JobListItemDto => {
     '';
 
   const labels = Array.isArray(item.labels) ? item.labels : [];
+  const companyImage = getCompanyImage();
 
-  const serviceIds = Array.isArray(item.service_ids)
+  const rawServiceIds: unknown[] = Array.isArray(item.service_ids)
     ? item.service_ids
     : item.service_id
       ? [item.service_id]
       : [];
+  const serviceIds = rawServiceIds
+    .map((value: unknown) => Number(value))
+    .filter((value: number) => Number.isFinite(value));
+  const serviceIdCandidate = Number(item.service_id);
+  const serviceId = Number.isFinite(serviceIdCandidate) ? serviceIdCandidate : undefined;
+  const displayServiceIds = getDisplayServiceTypes(serviceId, serviceIds);
 
-  const isUrgent = serviceIds.includes(7008) || serviceIds.includes(8) || Boolean(item.is_urgent ?? item.urgent);
-  const isHot = serviceIds.includes(7016) || Boolean(item.is_hot ?? item.hot);
+  const isUrgent = serviceIds.includes(SERVICE_ADDON.URGENT);
+  const isHot = serviceIds.includes(SERVICE_ADDON.HOT);
   const isCompany = item.is_company ?? item.isCompany ?? undefined;
   const isPartner = item.is_partner ?? item.org?.is_partner ?? undefined;
 
@@ -102,15 +110,17 @@ export const normalizeJob = (item: any): JobListItemDto => {
     created_at: getCreatedAt(),
     updated_at: getUpdatedAt(),
     company_name: getCompanyName(),
-    company_logo: getCompanyLogo(),
+    company_image: companyImage,
+    company_logo: companyImage,
     salary: getSalary(),
     location: getLocation(),
-    is_hot: isHot || labels.includes('hot'),
-    is_urgent: isUrgent || labels.includes('urgent'),
+    is_hot: isHot,
+    is_urgent: isUrgent,
     is_partner: typeof isPartner === 'boolean' ? isPartner : Boolean(item.is_partner),
     is_company: typeof isCompany === 'boolean' ? isCompany : undefined,
-    service_id: typeof item.service_id === 'number' ? item.service_id : undefined,
+    service_id: serviceId,
     service_ids: serviceIds,
+    display_service_ids: displayServiceIds,
     labels,
   };
 };
