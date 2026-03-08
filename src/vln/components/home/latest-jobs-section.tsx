@@ -18,6 +18,7 @@ import colors from '@/constants/colors';
 import { JobListItemDto } from '@/types/job-dto';
 import { jobService } from '@/services/job-service';
 import { normalizeJob } from '@/lib/utils/normalize-job';
+import { useJobStore } from '@/store/use-job-store';
 
 const DEFAULT_JOBTYPE_SLUG = 'tat-ca-viec-lam';
 const CARD_PER_PAGE = 3;
@@ -96,6 +97,7 @@ export const LatestJobsSection = memo(({
   const { width } = useWindowDimensions();
   const pageWidth = Math.max(0, width - SCREEN_PADDING_HORIZONTAL);
   const prefetchMarkerRef = useRef<string>('');
+  const setJobs = useJobStore((state) => state.setJobs);
 
   const queryFn = useCallback(async ({ pageParam }: { pageParam: LatestJobsPageParam }): Promise<LatestJobsPage> => {
     const payload = await jobService.getLatestJobs<LatestJobsApiShape>({
@@ -203,18 +205,23 @@ export const LatestJobsSection = memo(({
     router.push(`/jobs/[jobtype]?jobtype=${DEFAULT_JOBTYPE_SLUG}&sort=latest` as any);
   }, [router]);
 
+  const handleJobPress = useCallback((job: JobListItemDto) => {
+    setJobs(jobs);
+    onJobPress(job);
+  }, [jobs, onJobPress, setJobs]);
+
   const renderPage = useCallback(({ item: pageItems }: { item: JobListItemDto[] }) => (
     <View style={[styles.pageContainer, { width: pageWidth }]}>
       {pageItems.map((job) => (
         <JobCard
           key={`latest-job-${job.id}`}
           job={job}
-          onPress={onJobPress}
+          onPress={handleJobPress}
           jobTypeLabel={getJobTypeLabel(job, jobTypeNameById)}
         />
       ))}
     </View>
-  ), [jobTypeNameById, onJobPress, pageWidth]);
+  ), [jobTypeNameById, handleJobPress, pageWidth]);
 
   const getItemLayout = useCallback((_: ArrayLike<JobListItemDto[]> | null | undefined, index: number) => ({
     length: pageWidth,
@@ -231,7 +238,7 @@ export const LatestJobsSection = memo(({
           onPress={handleViewAll}
         >
           <Text className="text-xs font-medium text-brand-bright">Xem tất cả</Text>
-          <Icon name="ChevronRight" size={12} color={colors.hyperlink} />
+          <Icon name="ChevronRight" size={12} color={colors.brandBright} />
         </TouchableOpacity>
       </View>
 

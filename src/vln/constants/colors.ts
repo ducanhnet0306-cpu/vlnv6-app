@@ -7,6 +7,8 @@ const tintColorDark = '#fff';
 export default {
   // Brand & Basic
   brand: '#004DCD',
+  brandDeep: '#003082',
+  brandBright: '#0030B2',
   white: '#ffffff',
   black: '#000',
   primary: '#004DCD',

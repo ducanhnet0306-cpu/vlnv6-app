@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { HomeHeader } from '@/components/home/home-header';
 import { buildJobTypeNameMap } from '@/components/home/latest-jobs';
 import { LatestJobsSection } from '@/components/home/latest-jobs-section';
+import { EnterpriseJobsSection } from '@/components/home/enterprise-jobs-section';
 import { StickyHeader } from '@/components/home/sticky-header';
 import { LocationModal } from '@/components/home/location-modal';
 import { View } from '@/components/ui/themed';
@@ -23,6 +24,7 @@ type HomeContentItem = {
 };
 
 const HOME_CONTENT_ITEMS: HomeContentItem[] = [
+  { id: 'enterprise-jobs' },
   { id: 'latest-jobs' },
 ];
 
@@ -202,6 +204,7 @@ export default function JobSeekerHomeScreen() {
     void refetchQuickLinks();
     void refetchCities();
     void queryClient.refetchQueries({ queryKey: ['banners', API_ENDPOINTS.BANNER.HOME_CODE], type: 'active' });
+    void queryClient.refetchQueries({ queryKey: ['home-enterprise-jobs-horizontal'], type: 'active' });
     void queryClient.refetchQueries({ queryKey: ['home-latest-jobs-horizontal'], type: 'active' });
   }, [queryClient, refetchQuickLinks, refetchCities]);
 
@@ -235,6 +238,18 @@ export default function JobSeekerHomeScreen() {
   );
 
   const renderHomeContentItem = useCallback(({ item }: { item: HomeContentItem }) => {
+    if (item.id === 'enterprise-jobs') {
+      return (
+        <View>
+          <View className="h-2xl bg-background-band" />
+          <EnterpriseJobsSection
+            onJobPress={handleJobPress}
+            jobTypeNameById={jobTypeNameById}
+          />
+        </View>
+      );
+    }
+
     if (item.id === 'latest-jobs') {
       return (
         <View>

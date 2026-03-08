@@ -193,7 +193,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
           }}
         >
           <Text className="text-xs font-medium text-brand-bright">Xem tất cả</Text>
-          <Icon name="ChevronRight" size={12} color={colors.hyperlink} />
+          <Icon name="ChevronRight" size={12} color={colors.brandBright} />
         </TouchableOpacity>
       </View>
       <View className="h-px bg-background-divider mx-md mb-2" />
