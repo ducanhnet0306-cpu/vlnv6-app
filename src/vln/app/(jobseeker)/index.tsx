@@ -1,24 +1,22 @@
 import React, { useRef, useState, useMemo, useCallback } from 'react';
-import { FlatList, ImageBackground, Modal, Pressable, TextInput, TouchableOpacity } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { HomeHeader } from '@/components/home/home-header';
-import { buildJobTypeNameMap } from '@/components/home/latest-jobs';
 import { LatestJobsSection } from '@/components/home/latest-jobs-section';
 import { EnterpriseJobsSection } from '@/components/home/enterprise-jobs-section';
 import { BestJobsSection } from '@/components/home/best-jobs-section';
 import { StickyHeader } from '@/components/home/sticky-header';
-import { LocationModal } from '@/components/home/location-modal';
-import { Text, View } from '@/components/ui/themed';
+import { View } from '@/components/ui/themed';
 import { StatusBar } from 'expo-status-bar';
 import InfinityScrollListHome from '@/components/ui/infinity-scroll-list-home';
-import { useGetFilterValues, useGetCitiesConfig } from '@/hooks/services/use-filter-service';
-import { CityDto } from '@/types/location-dto';
+import { useGetFilterValues } from '@/hooks/services/use-filter-service';
 import { JobListItemDto } from '@/types/job-dto';
+import { QuickLinkDto } from '@/types/filter-dto';
 import { API_ENDPOINTS } from '@/constants/api';
 import { ListResponse } from '@/types/response-type';
 import { useFilterStore } from '@/store/use-filter-store';
 import { CreateProfileSection, CreateProfileSectionRef } from '@/components/home/create-profile-section';
+import { buildJobTypeNameMap } from '@/lib/utils/job-list';
 
 const DEFAULT_JOBTYPE_SLUG = 'tat-ca-viec-lam';
 
@@ -32,6 +30,9 @@ const HOME_CONTENT_ITEMS: HomeContentItem[] = [
   { id: 'create-profile' },
   { id: 'latest-jobs' },
 ];
+const EMPTY_QUICK_LINKS: QuickLinkDto[] = [];
+const HOME_LIST_FILTERS = { section: 'home-content' } as const;
+const HOME_QUERY_KEY = ['jobseeker-home-content'] as const;
 
 const buildJobDetailParams = (job: JobListItemDto) => {
   const rawUrl = job.url ?? '';
@@ -65,7 +66,6 @@ export default function JobSeekerHomeScreen() {
   const scrollToTopRef = useRef<(() => void) | null>(null);
   const createProfileRef = useRef<CreateProfileSectionRef>(null);
   const [showStickyHeader, setShowStickyHeader] = useState(false);
-  const [forceHideStickyHeader, setForceHideStickyHeader] = useState(false);
   const [headerThreshold, setHeaderThreshold] = useState(60);
   const [industryThreshold, setIndustryThreshold] = useState<number | null>(null);
   const [searchButtonThreshold, setSearchButtonThreshold] = useState<number | null>(null);
@@ -74,10 +74,9 @@ export default function JobSeekerHomeScreen() {
   const [searchKeyword, setSearchKeyword] = useState('');
   const [homeRefreshKey, setHomeRefreshKey] = useState(0);
   const { data: quickLinks, refetch: refetchQuickLinks } = useGetFilterValues();
-  const jobTypeNameById = useMemo(() => buildJobTypeNameMap(quickLinks || []), [quickLinks]);
+  const quickLinksData = quickLinks ?? EMPTY_QUICK_LINKS;
+  const jobTypeNameById = useMemo(() => buildJobTypeNameMap(quickLinksData), [quickLinksData]);
   
-  const stableFilters = useMemo(() => ({ section: 'home-content' }), []);
-  const queryKey = useMemo(() => ['jobseeker-home-content'], []);
   const queryFn = useCallback(async ({ pageParam = 1 }: { pageParam: number }): Promise<ListResponse<HomeContentItem>> => ({
     items: pageParam === 1 ? HOME_CONTENT_ITEMS : [],
     hasMore: false,
@@ -86,88 +85,17 @@ export default function JobSeekerHomeScreen() {
     total: HOME_CONTENT_ITEMS.length,
   }), []);
 
-  // Location logic lifted for StickyHeader
-  const { data: cities, isLoading: isCitiesLoading, error: citiesError, refetch: refetchCities } = useGetCitiesConfig();
-  const [isLocationOpen, setIsLocationOpen] = useState(false);
-  const [selectedCity, setSelectedCity] = useState<CityDto | null>(null);
-  const [selectedDistrict, setSelectedDistrict] = useState<CityDto | null>(null);
-  const [activeCity, setActiveCity] = useState<CityDto | null>(null);
-  const [lastLocationStep, setLastLocationStep] = useState<'city' | 'district'>('city');
-
-  const allCities = cities || [];
-  const cityOptions = allCities.filter((item) => item.parent === 0 || item.parent === undefined);
-  const activeDistricts = activeCity ? allCities.filter((item) => item.parent === activeCity.id) : [];
-  const showDistricts = !!activeCity;
-
   const handleScroll = useCallback((scrollY: number) => {
-    const isAboveHeader = scrollY <= headerThreshold;
     const stickyTrigger = searchButtonThreshold ?? industryThreshold ?? headerThreshold;
-
-    if (forceHideStickyHeader && isAboveHeader) {
-      setForceHideStickyHeader(false);
-    }
-
-    if (forceHideStickyHeader) {
-      setShowStickyHeader(false);
-      return;
-    }
-
     setShowStickyHeader((prev) => {
-      if (scrollY >= stickyTrigger && !prev) return true;
-      if (scrollY < stickyTrigger && prev) return false;
-      return prev;
+      const next = scrollY >= stickyTrigger;
+      return prev === next ? prev : next;
     });
   }, [
-    forceHideStickyHeader,
     headerThreshold,
     industryThreshold,
     searchButtonThreshold,
   ]);
-
-  // Location handlers
-  const closeLocationModal = () => {
-    setIsLocationOpen(false);
-  };
-
-  const handleSelectCity = (item: CityDto) => {
-    const hasChildren = allCities.some((child) => child.parent === item.id);
-    setSelectedCity(item);
-    setSelectedDistrict(null);
-    if (hasChildren) {
-      setActiveCity(item);
-      setLastLocationStep('district');
-      return;
-    }
-    setLastLocationStep('city');
-    closeLocationModal();
-  };
-
-  const handleSelectDistrict = (item: CityDto) => {
-    if (!activeCity) return;
-    setSelectedCity(activeCity);
-    setSelectedDistrict(item);
-    setLastLocationStep('district');
-    closeLocationModal();
-  };
-
-  const handleSelectAllDistricts = () => {
-    if (!activeCity) return;
-    setSelectedCity(activeCity);
-    setSelectedDistrict(null);
-    setLastLocationStep('district');
-    closeLocationModal();
-  };
-
-  const handleSelectNational = () => {
-    setSelectedCity(null);
-    setSelectedDistrict(null);
-    setLastLocationStep('city');
-    closeLocationModal();
-  };
-
-  const handleBackToCities = () => {
-    setActiveCity(null);
-  };
 
   const handleJobPress = useCallback((job: JobListItemDto) => {
     const { jobtype, detail } = buildJobDetailParams(job);
@@ -182,40 +110,28 @@ export default function JobSeekerHomeScreen() {
     const normalizedKeyword = keywordInput.trim();
     setSearchKeyword(normalizedKeyword);
     useFilterStore.getState().setSearchKeyword(normalizedKeyword);
-
-    const cityId = selectedCity?.id;
-    const districtId = selectedDistrict?.id;
-    const cityName = selectedCity?.name;
-    const districtName = selectedDistrict?.name;
-    const params: Record<string, string> = {
-      jobtype: DEFAULT_JOBTYPE_SLUG,
-    };
-
-    if (normalizedKeyword) params.keyword = normalizedKeyword;
-    if (cityId) params.cityId = String(cityId);
-    if (cityName) params.cityName = cityName;
-    if (districtId) params.districtId = String(districtId);
-    if (districtName) params.districtName = districtName;
+    const params: { jobtype: string; keyword?: string } = { jobtype: DEFAULT_JOBTYPE_SLUG };
+    if (normalizedKeyword) {
+      params.keyword = normalizedKeyword;
+    }
 
     router.push({
       pathname: '/jobs/[jobtype]',
       params,
-    } as any);
-  }, [selectedCity, selectedDistrict, router]);
+    });
+  }, [router]);
 
   const handleHomeRefresh = useCallback(() => {
     scrollToTopRef.current?.();
     setShowStickyHeader(false);
-    setForceHideStickyHeader(false);
     setHomeRefreshKey((prev) => prev + 1);
     createProfileRef.current?.reset();
     void refetchQuickLinks();
-    void refetchCities();
-    void queryClient.refetchQueries({ queryKey: ['banners', API_ENDPOINTS.BANNER.HOME_CODE], type: 'active' });
-    void queryClient.refetchQueries({ queryKey: ['home-best-jobs-horizontal'], type: 'active' });
-    void queryClient.refetchQueries({ queryKey: ['home-enterprise-jobs-horizontal'], type: 'active' });
-    void queryClient.refetchQueries({ queryKey: ['home-latest-jobs-horizontal'], type: 'active' });
-  }, [queryClient, refetchQuickLinks, refetchCities]);
+    void queryClient.invalidateQueries({ queryKey: ['banners', API_ENDPOINTS.BANNER.HOME_CODE], refetchType: 'active' });
+    void queryClient.invalidateQueries({ queryKey: ['home-best-jobs-horizontal'], refetchType: 'active' });
+    void queryClient.invalidateQueries({ queryKey: ['home-enterprise-jobs-horizontal'], refetchType: 'active' });
+    void queryClient.invalidateQueries({ queryKey: ['home-latest-jobs-horizontal'], refetchType: 'active' });
+  }, [queryClient, refetchQuickLinks]);
 
   const renderHomeHeader = useCallback(
     () => (
@@ -231,7 +147,7 @@ export default function JobSeekerHomeScreen() {
           refreshKey={homeRefreshKey}
           defaultKeyword={searchKeyword}
           onSearch={handleSearch}
-          industries={quickLinks || []}
+          industries={quickLinksData}
           onSearchButtonLayout={(event) => {
             const { y, height } = event.nativeEvent.layout;
             setSearchButtonThreshold(Math.max(0, headerTopYRef.current + y + height * 0.3));
@@ -243,7 +159,7 @@ export default function JobSeekerHomeScreen() {
         />
       </View>
     ),
-    [handleSearch, searchKeyword, quickLinks, homeRefreshKey],
+    [handleSearch, searchKeyword, quickLinksData, homeRefreshKey],
   );
 
   const renderHomeContentItem = useCallback(({ item }: { item: HomeContentItem }) => {
@@ -290,13 +206,13 @@ export default function JobSeekerHomeScreen() {
       return (
         <CreateProfileSection
           ref={createProfileRef}
-          quickLinks={quickLinks || []}
+          quickLinks={quickLinksData}
         />
       );
     }
 
     return <View />;
-  }, [handleJobPress, homeRefreshKey, jobTypeNameById, quickLinks]);
+  }, [handleJobPress, homeRefreshKey, jobTypeNameById, quickLinksData]);
 
   const keyExtractor = useCallback((item: HomeContentItem) => item.id, []);
 
@@ -306,7 +222,7 @@ export default function JobSeekerHomeScreen() {
       <StatusBar style="dark" hidden={false} translucent backgroundColor="transparent" />
 
       <StickyHeader
-        visible={showStickyHeader && !forceHideStickyHeader}
+        visible={showStickyHeader}
         keyword={searchKeyword}
         onSearch={handleSearch}
       />
@@ -324,8 +240,8 @@ export default function JobSeekerHomeScreen() {
         maxToRenderPerBatch={3}
         updateCellsBatchingPeriod={50}
         onRefresh={handleHomeRefresh}
-        filters={stableFilters}
-        queryKey={queryKey}
+        filters={HOME_LIST_FILTERS}
+        queryKey={HOME_QUERY_KEY}
         queryFn={queryFn}
         queryOptions={{
           staleTime: 30 * 60 * 1000,
@@ -341,24 +257,6 @@ export default function JobSeekerHomeScreen() {
         renderListHeader={renderHomeHeader}
         onScrollYChange={handleScroll}
         scrollToTopRef={scrollToTopRef}
-      />
-
-      <LocationModal
-        visible={isLocationOpen}
-        onClose={closeLocationModal}
-        showDistricts={showDistricts}
-        activeDistricts={activeDistricts}
-        cityOptions={cityOptions}
-        selectedCity={selectedCity}
-        selectedDistrict={selectedDistrict}
-        activeCity={activeCity}
-        isLoading={isCitiesLoading}
-        error={citiesError}
-        onSelectCity={handleSelectCity}
-        onSelectDistrict={handleSelectDistrict}
-        onSelectAllDistricts={handleSelectAllDistricts}
-        onSelectNational={handleSelectNational}
-        onBackToCities={handleBackToCities}
       />
     </>
   );

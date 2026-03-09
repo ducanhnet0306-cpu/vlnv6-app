@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { ImageBackground, TouchableOpacity, TextInput, LayoutChangeEvent } from 'react-native';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { ImageBackground, TouchableOpacity, TextInput, LayoutChangeEvent, StyleSheet } from 'react-native';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import { BannerSection } from '@/components/home/banner-section';
@@ -7,6 +7,12 @@ import { IndustryList } from './industry-list';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import colors from '@/constants/colors';
 import { QuickLinkDto } from '@/types/filter-dto';
+import { createSafeTopPadding } from '@/constants/styles';
+
+const styles = StyleSheet.create({
+  backgroundImage: { top: -12 },
+  searchInput: { lineHeight: 16 },
+});
 
 interface HomeHeaderProps {
   refreshKey?: number;
@@ -17,7 +23,7 @@ interface HomeHeaderProps {
   onSearchButtonLayout?: (event: LayoutChangeEvent) => void;
 }
 
-export const HomeHeader: React.FC<HomeHeaderProps> = ({
+export const HomeHeader: React.FC<HomeHeaderProps> = memo(({
   refreshKey = 0,
   defaultKeyword = '',
   onSearch,
@@ -26,25 +32,25 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   onSearchButtonLayout,
 }) => {
   const insets = useSafeAreaInsets();
-  const backgroundShift = 12;
   const filterTopSpacing = 12;
   const [keywordInput, setKeywordInput] = useState(defaultKeyword);
+  const safeTopStyle = useMemo(() => createSafeTopPadding(insets.top + filterTopSpacing), [insets.top]);
 
   useEffect(() => {
     setKeywordInput(defaultKeyword);
   }, [defaultKeyword]);
 
-  const submitSearch = () => {
+  const submitSearch = useCallback(() => {
     onSearch(keywordInput.trim());
-  };
+  }, [keywordInput, onSearch]);
 
   return (
     <View>
       <ImageBackground
         source={require('@/assets/images/bg-home-screens.png')}
         className="w-full px-lg pb-2xl flex-col items-center gap-lg"
-        style={{ paddingTop: insets.top + filterTopSpacing }}
-        imageStyle={{ top: -backgroundShift }}
+        style={safeTopStyle}
+        imageStyle={styles.backgroundImage}
         resizeMode="stretch"
       >
         <View className="w-full flex-row items-center gap-lg" onLayout={onSearchButtonLayout}>
@@ -57,7 +63,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               placeholder="Nhập tên công việc, công ty..."
               placeholderTextColor={colors.cement}
               className="flex-1 text-xs text-text-dark p-0"
-              style={{ lineHeight: 16 }}
+              style={styles.searchInput}
               value={keywordInput}
               onChangeText={setKeywordInput}
               returnKeyType="search"
@@ -81,4 +87,6 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
       </ImageBackground>
     </View>
   );
-};
+});
+
+HomeHeader.displayName = 'HomeHeader';

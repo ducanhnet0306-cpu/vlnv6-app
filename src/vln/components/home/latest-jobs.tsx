@@ -4,9 +4,8 @@ import { Image } from 'expo-image';
 import { View, Text } from '@/components/ui/themed';
 import { Badge } from '@/components/ui/badge';
 import { JobListItemDto } from '@/types/job-dto';
-import { QuickLinkDto } from '@/types/filter-dto';
 import { getServiceCardDisplay } from '@/constants/service-display';
-import { commonStyles } from '@/constants/styles';
+import { commonStyles, createCardSurfaceStyle } from '@/constants/styles';
 import colors from '@/constants/colors';
 import { getTimeAgo as formatTimeAgo } from '@/lib/utils/date';
 import { toast } from '@/components/ui/toast';
@@ -34,16 +33,6 @@ const getFirstMappedLabel = (ids: number[] | undefined, map: Map<number, string>
   }
 
   return '';
-};
-
-export const buildJobTypeNameMap = (links: QuickLinkDto[] = []) => {
-  const map = new Map<number, string>();
-  links.forEach((item) => {
-    if (item?.id && item?.name) {
-      map.set(item.id, item.name);
-    }
-  });
-  return map;
 };
 
 export const getJobTypeLabel = (job: JobListItemDto, map: Map<number, string>) => {
@@ -84,10 +73,10 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: JobCardProps) => {
   const timeAgo = useMemo(() => formatTimeAgo(job.created_at), [job.created_at]);
   const serviceDisplay = getServiceCardDisplay(job.display_service_ids ?? []);
 
-  const cardDynamicStyle = useMemo(() => ({
-    backgroundColor: serviceDisplay.background,
-    borderColor: serviceDisplay.borderColor,
-  }), [serviceDisplay.background, serviceDisplay.borderColor]);
+  const cardDynamicStyle = useMemo(
+    () => createCardSurfaceStyle(serviceDisplay.background, serviceDisplay.borderColor),
+    [serviceDisplay.background, serviceDisplay.borderColor],
+  );
 
   const logoUri = job.company_image || job.company_logo || '';
 

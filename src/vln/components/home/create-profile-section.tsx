@@ -6,6 +6,8 @@ import colors from '@/constants/colors';
 import { useRouter } from 'expo-router';
 import { QuickLinkDto } from '@/types/filter-dto';
 
+const INDUSTRY_ROW_HEIGHT = 49;
+
 interface CreateProfileSectionProps {
   quickLinks: QuickLinkDto[];
 }
@@ -25,11 +27,13 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
     reset: () => {
       setProfileName('');
       setSelectedIndustry(null);
+      setIndustrySearch('');
+      setIndustryModalVisible(false);
     }
   }));
 
   const industryOptions = useMemo(() => {
-    const source = quickLinks || [];
+    const source = quickLinks;
     const map = new Map<string, string>();
     source.forEach((item) => {
       const name = item.name?.trim();
@@ -64,14 +68,31 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
   }, []);
 
   const handleCreateProfile = useCallback(() => {
-    router.push({
-      pathname: '/cv',
-      params: {
-        fullName: profileName.trim(),
-        industryName: selectedIndustry || '',
-      },
-    } as any);
-  }, [profileName, router, selectedIndustry]);
+    router.push('/jobseeker-profile');
+  }, [router]);
+
+  const keyExtractor = useCallback((item: string) => item, []);
+
+  const getItemLayout = useCallback((_: ArrayLike<string> | null | undefined, index: number) => ({
+    length: INDUSTRY_ROW_HEIGHT,
+    offset: INDUSTRY_ROW_HEIGHT * index,
+    index,
+  }), []);
+
+  const renderIndustryItem = useCallback(({ item }: { item: string }) => {
+    const isSelected = selectedIndustry === item;
+    return (
+      <TouchableOpacity
+        className="flex-row items-center justify-between border-b border-background-gray py-3"
+        onPress={() => handleSelectIndustry(item)}
+      >
+        <Text className={`text-[16px] ${isSelected ? 'font-semibold text-primary' : 'text-text-dark'}`}>
+          {item}
+        </Text>
+        {isSelected ? <Icon name="Check" size={18} color={colors.primary} /> : null}
+      </TouchableOpacity>
+    );
+  }, [handleSelectIndustry, selectedIndustry]);
 
   return (
     <View>
@@ -84,10 +105,10 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
         >
           <View className="gap-4">
             <View className="gap-1">
-              <Text className="text-[18px] font-bold leading-[26px] text-[#222222]">
+              <Text className="text-[18px] font-bold leading-[26px] text-text-dark">
                 Tạo hồ sơ miễn phí - Cơ hội việc làm trong tầm tay!
               </Text>
-              <Text className="text-[12px] leading-[16px] text-[#717171]">
+              <Text className="text-[12px] leading-[16px] text-text-darker">
                 Hoàn thiện hồ sơ chỉ trong vài bước đơn giản để nhanh chóng tiếp cận nhiều nhà tuyển dụng và gia tăng cơ hội việc làm phù hợp
               </Text>
             </View>
@@ -96,23 +117,23 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
               value={profileName}
               onChangeText={setProfileName}
               placeholder="Họ tên"
-              placeholderTextColor="#9CA3AF"
-              className="h-[40px] rounded-lg border border-[#E5E7EB] bg-white px-2 text-sm text-[#1A1B23]"
+              placeholderTextColor={colors.text.placeholder}
+              className="h-[40px] rounded-lg border border-border-surface bg-white px-2 text-sm text-text-dark"
             />
 
             <TouchableOpacity
-              className="h-[40px] flex-row items-center justify-between rounded-lg border border-[#E5E7EB] bg-white pl-4 pr-2"
+              className="h-[40px] flex-row items-center justify-between rounded-lg border border-border-surface bg-white pl-4 pr-2"
               activeOpacity={0.8}
               onPress={handleOpenIndustryModal}
             >
-              <Text className={`flex-1 text-sm ${selectedIndustry ? 'text-[#1A1B23]' : 'text-[#9CA3AF]'}`}>
+              <Text className={`flex-1 text-sm ${selectedIndustry ? 'text-text-dark' : 'text-text-placeholder'}`}>
                 {selectedIndustry || 'Ngành nghề'}
               </Text>
               <LiveAreaFill width={20} height={20} color={colors.brandBright} />
             </TouchableOpacity>
 
             <TouchableOpacity
-              className="h-[32px] w-[129px] items-center justify-center rounded-full bg-[#0A84FF]"
+              className="h-[32px] w-[129px] items-center justify-center rounded-full bg-primary"
               activeOpacity={0.85}
               onPress={handleCreateProfile}
             >
@@ -133,44 +154,36 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
           <View className="max-h-[88%] rounded-t-3xl bg-white px-4 pt-4 pb-6">
             <View className="mb-3 flex-row items-center justify-between">
               <View className="w-6" />
-              <Text className="text-2xl font-bold text-[#111827]">Chọn ngành nghề</Text>
+              <Text className="text-2xl font-bold text-text-dark">Chọn ngành nghề</Text>
               <TouchableOpacity onPress={handleCloseIndustryModal}>
-                <Icon name="X" size={24} color="#111827" />
+                <Icon name="X" size={24} color={colors.text.dark} />
               </TouchableOpacity>
             </View>
 
-            <View className="mb-3 flex-row items-center rounded-full border border-[#E5E7EB] bg-white px-3">
+            <View className="mb-3 flex-row items-center rounded-full border border-border-surface bg-white px-3">
               <TextInput
                 value={industrySearch}
                 onChangeText={setIndustrySearch}
                 placeholder="Tìm kiếm"
-                placeholderTextColor="#9CA3AF"
-                className="h-[44px] flex-1 text-base text-[#1A1B23]"
+                placeholderTextColor={colors.text.placeholder}
+                className="h-[44px] flex-1 text-base text-text-dark"
               />
-              <Icon name="Search" size={20} color="#374151" />
+              <Icon name="Search" size={20} color={colors.text.dark} />
             </View>
 
             <FlatList
               data={filteredIndustryOptions}
-              keyExtractor={(item) => item}
+              keyExtractor={keyExtractor}
               keyboardShouldPersistTaps="handled"
-              renderItem={({ item }) => {
-                const isSelected = selectedIndustry === item;
-                return (
-                  <TouchableOpacity
-                    className="flex-row items-center justify-between border-b border-[#F3F4F6] py-3"
-                    onPress={() => handleSelectIndustry(item)}
-                  >
-                    <Text className={`text-[16px] ${isSelected ? 'font-semibold text-[#0A84FF]' : 'text-[#1F2937]'}`}>
-                      {item}
-                    </Text>
-                    {isSelected ? <Icon name="Check" size={18} color="#0A84FF" /> : null}
-                  </TouchableOpacity>
-                );
-              }}
+              renderItem={renderIndustryItem}
+              getItemLayout={getItemLayout}
+              initialNumToRender={12}
+              maxToRenderPerBatch={12}
+              windowSize={8}
+              removeClippedSubviews
               ListEmptyComponent={(
                 <View className="items-center py-8">
-                  <Text className="text-base text-[#9CA3AF]">Không tìm thấy ngành nghề phù hợp</Text>
+                  <Text className="text-base text-text-placeholder">Không tìm thấy ngành nghề phù hợp</Text>
                 </View>
               )}
             />

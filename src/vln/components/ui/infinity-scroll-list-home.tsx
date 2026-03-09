@@ -1,4 +1,4 @@
-import React, { ReactElement, use, useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { ReactElement, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -302,7 +302,7 @@ function InfinityScrollListHome<T>({
         <Text style={styles.footerText}>{t('loading_more')}</Text>
       </View>
     );
-  }, [isFetchingNextPage]);
+  }, [isFetchingNextPage, t]);
 
   const renderEmpty = useCallback(() => {
     if (isLoading || isPending) {
@@ -369,7 +369,7 @@ function InfinityScrollListHome<T>({
       return (<Loading />)
     }
     return null;
-  }, [filters, isPending, isLoading, isChangingFilter]);
+  }, [isPending, isLoading, isChangingFilter]);
 
   return (
     <>

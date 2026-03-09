@@ -1,9 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { TouchableOpacity, TextInput } from 'react-native';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { TouchableOpacity, TextInput, StyleSheet } from 'react-native';
 import { View } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import colors from '@/constants/colors';
+import { createSafeTopPadding } from '@/constants/styles';
+
+const styles = StyleSheet.create({
+  searchInput: { lineHeight: 16 },
+});
 
 interface StickyHeaderProps {
   visible: boolean;
@@ -11,28 +16,29 @@ interface StickyHeaderProps {
   onSearch: (keyword: string) => void;
 }
 
-export const StickyHeader: React.FC<StickyHeaderProps> = ({
+export const StickyHeader: React.FC<StickyHeaderProps> = memo(({
   visible,
   keyword = '',
   onSearch,
 }) => {
   const insets = useSafeAreaInsets();
   const [keywordInput, setKeywordInput] = useState(keyword);
+  const safeTopStyle = useMemo(() => createSafeTopPadding(insets.top), [insets.top]);
 
   useEffect(() => {
     setKeywordInput(keyword);
   }, [keyword]);
 
-  const submitSearch = () => {
+  const submitSearch = useCallback(() => {
     onSearch(keywordInput.trim());
-  };
+  }, [keywordInput, onSearch]);
 
   if (!visible) return null;
 
   return (
     <View
       className="absolute top-0 left-0 right-0 bg-white z-header border-b border-background-divider"
-      style={{ paddingTop: insets.top }}
+      style={safeTopStyle}
     >
       <View className="px-sm py-md">
         <View className="flex-row items-center gap-lg">
@@ -45,7 +51,7 @@ export const StickyHeader: React.FC<StickyHeaderProps> = ({
               placeholder="Nhập tên công việc, công ty..."
               placeholderTextColor={colors.cement}
               className="flex-1 text-xs text-text-dark p-0"
-              style={{ lineHeight: 16 }}
+              style={styles.searchInput}
               value={keywordInput}
               onChangeText={setKeywordInput}
               returnKeyType="search"
@@ -59,4 +65,6 @@ export const StickyHeader: React.FC<StickyHeaderProps> = ({
       </View>
     </View>
   );
-};
+});
+
+StickyHeader.displayName = 'StickyHeader';

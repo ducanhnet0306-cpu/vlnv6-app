@@ -55,7 +55,7 @@ export const JobIndustryIcon = memo(({ iconPos, industryName, size }: JobIndustr
         style={styles.fullSize}
       >
         <View
-          className="overflow-hidden rounded bg-[#ECEDEF]"
+          className="overflow-hidden rounded bg-background-lighter"
           style={{ width: viewportSize, height: viewportSize }}
         >
           <Image

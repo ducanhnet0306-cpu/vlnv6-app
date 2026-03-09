@@ -1,5 +1,5 @@
 import React, { useState, useMemo, memo, useCallback } from 'react';
-import { Dimensions, FlatList, TouchableOpacity, StyleSheet, PixelRatio, Platform } from 'react-native';
+import { FlatList, TouchableOpacity, StyleSheet, PixelRatio, Platform, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { Asset } from 'expo-asset';
 import { View, Text } from '@/components/ui/themed';
@@ -7,13 +7,13 @@ import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
 import { QuickLinkDto } from '@/types/filter-dto';
 import { useRouter } from 'expo-router';
-import { commonStyles } from '@/constants/styles';
+import { commonStyles, createDynamicWidth } from '@/constants/styles';
 import { getIndustryIcon } from '@/lib/utils/icon';
 import { SwipeHandHint } from '@/components/ui/swipe-hand-hint';
 import { PaginationDots, usePaginationController } from '@/components/ui/pagination-dots';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const PAGE_WIDTH = SCREEN_WIDTH - 32;
+const DEFAULT_JOBTYPE_SLUG = 'tat-ca-viec-lam';
+const HORIZONTAL_PADDING = 32;
 const ITEMS_PER_PAGE = 5;
 const ICON_SPRITE = require('@/assets/images/icon-jobs-home.png');
 const ICON_SPRITE_ASSET = Asset.fromModule(ICON_SPRITE);
@@ -84,7 +84,7 @@ interface IndustryListProps {
 
 const styles = StyleSheet.create({
   pageContainer: {
-    width: PAGE_WIDTH,
+    width: '100%',
   },
   iconContainer: {
     width: ICON_VIEW_SIZE,
@@ -95,9 +95,52 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
   },
+  spriteSize: {
+    width: SPRITE_DRAW_WIDTH,
+    height: SPRITE_DRAW_HEIGHT,
+  },
 });
+
+interface IndustryIconProps {
+  item: QuickLinkDto;
+  useSprite: boolean;
+  coordScale: number;
+  onSpriteError: () => void;
+}
+
+const IndustryIcon = memo(({ item, useSprite, coordScale, onSpriteError }: IndustryIconProps) => {
+  const shouldUseSprite = useSprite
+    && ICON_SPRITE_WIDTH > 0
+    && ICON_SPRITE_HEIGHT > 0
+    && item.icon_pos?.x != null
+    && item.icon_pos?.y != null;
+
+  const spriteTransformStyle = useMemo(() => {
+    if (!shouldUseSprite) return null;
+    return { transform: getSpriteTransforms(item, coordScale) };
+  }, [shouldUseSprite, item.icon_pos?.x, item.icon_pos?.y, coordScale]);
+
+  if (shouldUseSprite && spriteTransformStyle) {
+    return (
+      <Image
+        source={SPRITE_SOURCE}
+        contentFit="fill"
+        allowDownscaling={false}
+        style={[styles.spriteImage, styles.spriteSize, spriteTransformStyle]}
+        onError={onSpriteError}
+      />
+    );
+  }
+
+  return <Icon name={getIndustryIcon(item.name)} size={18} color={colors.primary} />;
+});
+
+IndustryIcon.displayName = 'IndustryIcon';
 export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) => {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const pageWidth = Math.max(0, width - HORIZONTAL_PADDING);
+  const pageWidthStyle = useMemo(() => createDynamicWidth(pageWidth), [pageWidth]);
   const [useSprite, setUseSprite] = useState(true);
   const coordScale = useMemo(() => {
     let maxAbsX = 0;
@@ -115,7 +158,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
   }, [industries]);
 
   const industryPages = useMemo(() => {
-    const pages = [];
+    const pages: QuickLinkDto[][] = [];
     for (let i = 0; i < industries.length; i += ITEMS_PER_PAGE) {
       pages.push(industries.slice(i, i + ITEMS_PER_PAGE));
     }
@@ -125,45 +168,46 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
   const totalPages = industryPages.length;
   const { currentPage, handleManualScroll } = usePaginationController({
     totalPages,
-    pageWidth: PAGE_WIDTH,
+    pageWidth,
     layoutAnimationDuration: 220,
   });
 
+  const handleSpriteError = useCallback(() => setUseSprite(false), []);
+
+  const navigateToIndustry = useCallback((industryName: string) => {
+    router.push({
+      pathname: '/jobs/[jobtype]',
+      params: { jobtype: DEFAULT_JOBTYPE_SLUG, industryName },
+    });
+  }, [router]);
+
+  const navigateToAllJobs = useCallback(() => {
+    router.push({
+      pathname: '/jobs/[jobtype]',
+      params: { jobtype: DEFAULT_JOBTYPE_SLUG },
+    });
+  }, [router]);
+
+  const pageKeyExtractor = useCallback((_: QuickLinkDto[], index: number) => `industry-page-${index + 1}`, []);
+
   const renderPage = useCallback(({ item: pageItems }: { item: QuickLinkDto[] }) => (
-    <View style={styles.pageContainer}>
+    <View style={[styles.pageContainer, pageWidthStyle]}>
       {pageItems.map((item, index) => (
         <TouchableOpacity
           key={item.id}
           className={`flex-row items-center p-md ${index < pageItems.length - 1 ? 'border-b border-background-divider' : ''}`}
-          onPress={() => {
-            router.push({
-              pathname: '/jobs/[jobtype]',
-              params: { jobtype: 'tat-ca-viec-lam', industryName: item.name }
-            } as any);
-          }}
+          onPress={() => navigateToIndustry(item.name)}
         >
           <View
             className="items-center justify-center mr-sm overflow-hidden"
             style={styles.iconContainer}
           >
-            {useSprite && ICON_SPRITE_WIDTH > 0 && ICON_SPRITE_HEIGHT > 0 && item.icon_pos?.x != null && item.icon_pos?.y != null ? (
-              <Image
-                source={SPRITE_SOURCE}
-                contentFit="fill"
-                allowDownscaling={false}
-                style={[
-                  styles.spriteImage,
-                  {
-                    width: SPRITE_DRAW_WIDTH,
-                    height: SPRITE_DRAW_HEIGHT,
-                    transform: getSpriteTransforms(item, coordScale),
-                  },
-                ]}
-                onError={() => setUseSprite(false)}
-              />
-            ) : (
-              <Icon name={getIndustryIcon(item.name)} size={18} color={colors.primary} />
-            )}
+            <IndustryIcon
+              item={item}
+              useSprite={useSprite}
+              coordScale={coordScale}
+              onSpriteError={handleSpriteError}
+            />
           </View>
           <Text className="flex-1 font-medium text-text-dark">{item.name}</Text>
           <Text className="text-xs text-text-subtle">
@@ -174,7 +218,13 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
         </TouchableOpacity>
       ))}
     </View>
-  ), [router, useSprite, coordScale]);
+  ), [useSprite, coordScale, handleSpriteError, pageWidthStyle, navigateToIndustry]);
+
+  const getItemLayout = useCallback((_: ArrayLike<QuickLinkDto[]> | null | undefined, index: number) => ({
+    length: pageWidth,
+    offset: pageWidth * index,
+    index,
+  }), [pageWidth]);
 
   return (
     <View 
@@ -185,12 +235,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
         <Text className="font-bold text-base text-text-dark">Việc theo ngành nghề</Text>
         <TouchableOpacity
           className="flex-row items-center gap-1"
-          onPress={() => {
-            router.push({
-              pathname: '/jobs/[jobtype]',
-              params: { jobtype: 'tat-ca-viec-lam' }
-            } as any);
-          }}
+          onPress={navigateToAllJobs}
         >
           <Text className="text-xs font-medium text-brand-bright">Xem tất cả</Text>
           <Icon name="ChevronRight" size={12} color={colors.brandBright} />
@@ -203,15 +248,14 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onScroll={handleManualScroll}
-        scrollEventThrottle={16}
-        keyExtractor={(_, index) => index.toString()}
-        getItemLayout={(_, index) => ({
-          length: PAGE_WIDTH,
-          offset: PAGE_WIDTH * index,
-          index,
-        })}
+        onMomentumScrollEnd={handleManualScroll}
+        keyExtractor={pageKeyExtractor}
+        getItemLayout={getItemLayout}
         renderItem={renderPage}
+        initialNumToRender={1}
+        maxToRenderPerBatch={1}
+        windowSize={3}
+        removeClippedSubviews
       />
 
       {totalPages > 0 ? (
