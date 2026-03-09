@@ -95,6 +95,14 @@ export const normalizeJob = (item: any): JobListItemDto => {
   const isHot = serviceIds.includes(SERVICE_ADDON.HOT);
   const isCompany = item.is_company ?? item.isCompany ?? undefined;
   const isPartner = item.is_partner ?? item.org?.is_partner ?? undefined;
+  const iconPosSource = item.icon_pos ?? item.iconPos ?? item.icon_position;
+  const iconPos =
+    iconPosSource && iconPosSource.x != null && iconPosSource.y != null
+      ? {
+        x: String(iconPosSource.x),
+        y: String(iconPosSource.y),
+      }
+      : undefined;
 
   return {
     id: getId(),
@@ -122,6 +130,7 @@ export const normalizeJob = (item: any): JobListItemDto => {
     service_ids: serviceIds,
     display_service_ids: displayServiceIds,
     labels,
+    icon_pos: iconPos,
   };
 };
 

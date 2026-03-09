@@ -51,6 +51,7 @@ type LatestJobsApiShape = {
 interface LatestJobsSectionProps {
   jobTypeNameById: Map<number, string>;
   onJobPress: (job: JobListItemDto) => void;
+  refreshKey?: number;
 }
 
 const styles = StyleSheet.create({
@@ -92,12 +93,15 @@ const buildPages = (items: JobListItemDto[]) => {
 export const LatestJobsSection = memo(({
   jobTypeNameById,
   onJobPress,
+  refreshKey,
 }: LatestJobsSectionProps) => {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const pageWidth = Math.max(0, width - SCREEN_PADDING_HORIZONTAL);
   const prefetchMarkerRef = useRef<string>('');
   const setJobs = useJobStore((state) => state.setJobs);
+  const flatListRef = useRef<FlatList>(null);
+  const queryKey = useMemo(() => [...QUERY_KEY, refreshKey ?? 0] as const, [refreshKey]);
 
   const queryFn = useCallback(async ({ pageParam }: { pageParam: LatestJobsPageParam }): Promise<LatestJobsPage> => {
     const payload = await jobService.getLatestJobs<LatestJobsApiShape>({
@@ -122,7 +126,7 @@ export const LatestJobsSection = memo(({
     fetchNextPage,
     refetch,
   } = useInfiniteQuery({
-    queryKey: QUERY_KEY,
+    queryKey,
     initialPageParam: { offset: 0, limit: INITIAL_LIMIT } as LatestJobsPageParam,
     queryFn,
     getNextPageParam: (lastPage, allPages) => {
@@ -161,11 +165,26 @@ export const LatestJobsSection = memo(({
 
   const pageData = useMemo(() => buildPages(jobs), [jobs]);
   const totalPages = pageData.length;
-  const { currentPage, handleSnapToItem } = usePaginationController({
+  const {
+    currentPage,
+    handleSnapToItem,
+    setCurrentPage,
+  } = usePaginationController({
     totalPages,
     pageWidth,
     layoutAnimationDuration: 220,
   });
+
+  // Reset to first page when refreshKey changes
+  useEffect(() => {
+    if (refreshKey !== undefined && refreshKey > 0) {
+      const timer = setTimeout(() => {
+        setCurrentPage(1);
+        flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [refreshKey, setCurrentPage]);
 
   const maybePrefetchNextBatch = useCallback((activePage: number) => {
     if (!hasNextPage || isFetchingNextPage) return;
@@ -266,6 +285,8 @@ export const LatestJobsSection = memo(({
       {!isLoading && !isError && totalPages > 0 ? (
         <>
           <FlatList
+            key={`latest-jobs-flatlist-${refreshKey ?? 0}`}
+            ref={flatListRef}
             data={pageData}
             horizontal
             pagingEnabled
@@ -283,6 +304,7 @@ export const LatestJobsSection = memo(({
           />
 
           <PaginationDots
+            key={`latest-jobs-dots-${refreshKey ?? 0}`}
             totalPages={totalPages}
             currentPage={currentPage}
             maxVisibleDots={MAX_VISIBLE_DOTS}

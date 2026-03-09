@@ -49,6 +49,7 @@ const buildLayoutAnimation = (duration: number) => ({
 
 const enableAndroidLayoutAnimation = () => {
   if (Platform.OS !== 'android') return;
+  if ((global as typeof globalThis & { nativeFabricUIManager?: unknown }).nativeFabricUIManager) return;
   if (UIManager.setLayoutAnimationEnabledExperimental) {
     UIManager.setLayoutAnimationEnabledExperimental(true);
   }

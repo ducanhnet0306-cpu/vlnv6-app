@@ -48,6 +48,10 @@ export interface JobListItemDto {
   service_ids?: number[];
   display_service_ids?: number[];
   labels?: string[];
+  icon_pos?: {
+    x: string;
+    y: string;
+  };
 }
 
 export interface CardProductType {

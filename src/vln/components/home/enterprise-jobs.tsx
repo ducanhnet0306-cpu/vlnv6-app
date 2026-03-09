@@ -1,16 +1,16 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import { TouchableOpacity, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { View, Text } from '@/components/ui/themed';
-import { Icon } from '@/components/ui/icon';
 import { Badge } from '@/components/ui/badge';
 import { JobListItemDto } from '@/types/job-dto';
 import { getServiceCardDisplay } from '@/constants/service-display';
 import { commonStyles } from '@/constants/styles';
 import colors from '@/constants/colors';
-import { getIndustryIcon } from '@/lib/utils/icon';
 import { getTimeAgo as formatTimeAgo } from '@/lib/utils/date';
-import { ClockIcon } from '@/components/icons/clock-icon';
+import { toast } from '@/components/ui/toast';
+import JobCardMeta from '@/components/ui/job-card-meta';
+import JobIndustryIcon from '@/components/ui/job-industry-icon';
 
 const DEFAULT_SALARY = 'Thỏa thuận';
 const DEFAULT_LOCATION = 'Toàn quốc';
@@ -55,6 +55,7 @@ interface EnterpriseJobCardProps {
 }
 
 export const EnterpriseJobCard = memo(({ job, onPress, jobTypeLabel }: EnterpriseJobCardProps) => {
+  const [isLiked, setIsLiked] = useState(false);
   const isHot = Boolean(job.is_hot);
   const isUrgent = Boolean(job.is_urgent);
   const isCompany = job.is_company !== false;
@@ -64,6 +65,10 @@ export const EnterpriseJobCard = memo(({ job, onPress, jobTypeLabel }: Enterpris
   const handlePress = useCallback(() => {
     onPress(job);
   }, [onPress, job]);
+  const handleLike = useCallback(() => {
+    setIsLiked((prev) => !prev);
+    toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.');
+  }, []);
 
   const timeAgo = useMemo(() => formatTimeAgo(job.created_at), [job.created_at]);
   const serviceDisplay = getServiceCardDisplay(job.display_service_ids ?? []);
@@ -74,8 +79,6 @@ export const EnterpriseJobCard = memo(({ job, onPress, jobTypeLabel }: Enterpris
   }), [serviceDisplay.background, serviceDisplay.borderColor]);
 
   const logoUri = job.company_image || job.company_logo || '';
-  const fallbackImageUri = Array.isArray(job.images) && job.images.length > 0 ? job.images[0] : '';
-  const industryIconName = getIndustryIcon(jobTypeLabel);
 
   return (
     <TouchableOpacity
@@ -85,17 +88,15 @@ export const EnterpriseJobCard = memo(({ job, onPress, jobTypeLabel }: Enterpris
     >
       <View className="flex-row gap-sm mb-2 items-start">
         <View className="w-sz-logo h-sz-logo rounded-sz-xs border border-background-border overflow-hidden bg-white items-center justify-center">
-          {isCompany && (logoUri || fallbackImageUri) ? (
+          {isCompany && logoUri ? (
             <Image
-              source={{ uri: logoUri || fallbackImageUri }}
+              source={{ uri: logoUri }}
               style={styles.logoImage}
-              contentFit={logoUri ? 'contain' : 'cover'}
+              contentFit="contain"
               transition={200}
             />
           ) : (
-            <View className="w-pc-full h-pc-full items-center justify-center bg-background-tint">
-              <Icon name={industryIconName} size={32} color={colors.primary} />
-            </View>
+            <JobIndustryIcon iconPos={job.icon_pos} industryName={jobTypeLabel} />
           )}
         </View>
 
@@ -139,28 +140,14 @@ export const EnterpriseJobCard = memo(({ job, onPress, jobTypeLabel }: Enterpris
         </View>
       </View>
 
-      <View className="gap-sm">
-        <Text className="text-status-dangerDeep font-bold text-base leading-6">
-          {job.salary || DEFAULT_SALARY}
-        </Text>
-
-        <View className="flex-row items-center gap-sm">
-          <Icon name="BriefcaseBusiness" size={16} color={colors.darker} />
-          <Text className="text-xs text-text-muted">{jobTypeLabel || DEFAULT_JOB_TYPE_LABEL}</Text>
-        </View>
-
-        <View className="flex-row items-center gap-sm">
-          <Icon name="MapPin" size={16} color={colors.darker} />
-          <Text className="text-xs text-text-muted" numberOfLines={1}>
-            {job.location || DEFAULT_LOCATION}
-          </Text>
-        </View>
-
-        <View className="flex-row items-center gap-sm">
-          <ClockIcon width={16} height={16} color={colors.darker} />
-          <Text className="text-xs text-text-muted">{timeAgo}</Text>
-        </View>
-      </View>
+      <JobCardMeta
+        salary={job.salary || DEFAULT_SALARY}
+        jobType={jobTypeLabel || DEFAULT_JOB_TYPE_LABEL}
+        location={job.location || DEFAULT_LOCATION}
+        timePosted={timeAgo}
+        isLiked={isLiked}
+        onLikePress={handleLike}
+      />
     </TouchableOpacity>
   );
 });

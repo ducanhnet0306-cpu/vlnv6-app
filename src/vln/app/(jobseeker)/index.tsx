@@ -1,13 +1,15 @@
 import React, { useRef, useState, useMemo, useCallback } from 'react';
+import { FlatList, ImageBackground, Modal, Pressable, TextInput, TouchableOpacity } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { HomeHeader } from '@/components/home/home-header';
 import { buildJobTypeNameMap } from '@/components/home/latest-jobs';
 import { LatestJobsSection } from '@/components/home/latest-jobs-section';
 import { EnterpriseJobsSection } from '@/components/home/enterprise-jobs-section';
+import { BestJobsSection } from '@/components/home/best-jobs-section';
 import { StickyHeader } from '@/components/home/sticky-header';
 import { LocationModal } from '@/components/home/location-modal';
-import { View } from '@/components/ui/themed';
+import { Text, View } from '@/components/ui/themed';
 import { StatusBar } from 'expo-status-bar';
 import InfinityScrollListHome from '@/components/ui/infinity-scroll-list-home';
 import { useGetFilterValues, useGetCitiesConfig } from '@/hooks/services/use-filter-service';
@@ -16,6 +18,7 @@ import { JobListItemDto } from '@/types/job-dto';
 import { API_ENDPOINTS } from '@/constants/api';
 import { ListResponse } from '@/types/response-type';
 import { useFilterStore } from '@/store/use-filter-store';
+import { CreateProfileSection, CreateProfileSectionRef } from '@/components/home/create-profile-section';
 
 const DEFAULT_JOBTYPE_SLUG = 'tat-ca-viec-lam';
 
@@ -24,7 +27,9 @@ type HomeContentItem = {
 };
 
 const HOME_CONTENT_ITEMS: HomeContentItem[] = [
+  { id: 'best-jobs' },
   { id: 'enterprise-jobs' },
+  { id: 'create-profile' },
   { id: 'latest-jobs' },
 ];
 
@@ -58,6 +63,7 @@ const buildJobDetailParams = (job: JobListItemDto) => {
 export default function JobSeekerHomeScreen() {
   const queryClient = useQueryClient();
   const scrollToTopRef = useRef<(() => void) | null>(null);
+  const createProfileRef = useRef<CreateProfileSectionRef>(null);
   const [showStickyHeader, setShowStickyHeader] = useState(false);
   const [forceHideStickyHeader, setForceHideStickyHeader] = useState(false);
   const [headerThreshold, setHeaderThreshold] = useState(60);
@@ -69,6 +75,7 @@ export default function JobSeekerHomeScreen() {
   const [homeRefreshKey, setHomeRefreshKey] = useState(0);
   const { data: quickLinks, refetch: refetchQuickLinks } = useGetFilterValues();
   const jobTypeNameById = useMemo(() => buildJobTypeNameMap(quickLinks || []), [quickLinks]);
+  
   const stableFilters = useMemo(() => ({ section: 'home-content' }), []);
   const queryKey = useMemo(() => ['jobseeker-home-content'], []);
   const queryFn = useCallback(async ({ pageParam = 1 }: { pageParam: number }): Promise<ListResponse<HomeContentItem>> => ({
@@ -201,9 +208,11 @@ export default function JobSeekerHomeScreen() {
     setShowStickyHeader(false);
     setForceHideStickyHeader(false);
     setHomeRefreshKey((prev) => prev + 1);
+    createProfileRef.current?.reset();
     void refetchQuickLinks();
     void refetchCities();
     void queryClient.refetchQueries({ queryKey: ['banners', API_ENDPOINTS.BANNER.HOME_CODE], type: 'active' });
+    void queryClient.refetchQueries({ queryKey: ['home-best-jobs-horizontal'], type: 'active' });
     void queryClient.refetchQueries({ queryKey: ['home-enterprise-jobs-horizontal'], type: 'active' });
     void queryClient.refetchQueries({ queryKey: ['home-latest-jobs-horizontal'], type: 'active' });
   }, [queryClient, refetchQuickLinks, refetchCities]);
@@ -238,6 +247,19 @@ export default function JobSeekerHomeScreen() {
   );
 
   const renderHomeContentItem = useCallback(({ item }: { item: HomeContentItem }) => {
+    if (item.id === 'best-jobs') {
+      return (
+        <View>
+          <View className="h-2xl bg-background-band" />
+          <BestJobsSection
+            onJobPress={handleJobPress}
+            jobTypeNameById={jobTypeNameById}
+            refreshKey={homeRefreshKey}
+          />
+        </View>
+      );
+    }
+
     if (item.id === 'enterprise-jobs') {
       return (
         <View>
@@ -245,6 +267,7 @@ export default function JobSeekerHomeScreen() {
           <EnterpriseJobsSection
             onJobPress={handleJobPress}
             jobTypeNameById={jobTypeNameById}
+            refreshKey={homeRefreshKey}
           />
         </View>
       );
@@ -257,13 +280,23 @@ export default function JobSeekerHomeScreen() {
           <LatestJobsSection
             onJobPress={handleJobPress}
             jobTypeNameById={jobTypeNameById}
+            refreshKey={homeRefreshKey}
           />
         </View>
       );
     }
 
+    if (item.id === 'create-profile') {
+      return (
+        <CreateProfileSection
+          ref={createProfileRef}
+          quickLinks={quickLinks || []}
+        />
+      );
+    }
+
     return <View />;
-  }, [handleJobPress, jobTypeNameById]);
+  }, [handleJobPress, homeRefreshKey, jobTypeNameById, quickLinks]);
 
   const keyExtractor = useCallback((item: HomeContentItem) => item.id, []);
 
