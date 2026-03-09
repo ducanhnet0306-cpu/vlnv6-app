@@ -76,7 +76,8 @@ export default HighlightCards;
 
 const styles = StyleSheet.create({
     wrapper: {
-        borderTopStartRadius: 16,
+        borderTopLeftRadius: 16,
+        borderTopRightRadius: 16,
         overflow: 'hidden',
         minHeight: 110,
     },

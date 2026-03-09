@@ -315,7 +315,6 @@ function InfinityScrollList<T>({
     );
   }, [isLoading, isError, flattenedData.length, hasNextPage]);
 
-
   const ListHeaderComponent = useCallback(() => {
     return <Animated.View style={spacerHeightStyle} />
   }, []);

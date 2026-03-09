@@ -291,11 +291,12 @@ export default function JobListingScreen() {
           <View className='bg-slate-100 h-3'></View>
 
           {/* Khu vực 2 + 3: Danh sách ngành nghề và danh sách việc scroll cùng nhau */}
-          <View className="bg-white overflow-hidden flex-1 -mt-2">
+          <View className="bg-slate-100 overflow-hidden flex-1 -mt-2">
             <JobList
               params={LISTING_PARAMS}
               listHeader={listHeader}
               showCategoryGrid={showCategoryGrid}
+              mode={mode}
             />
           </View>
         </View>
