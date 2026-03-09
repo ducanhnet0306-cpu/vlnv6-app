@@ -312,11 +312,13 @@ export default function JobList({
               {suitableItems.length > 0 ? <SuitablePaginator /> : null}
               <ProfileCardNew
                 name="Nguyễn Văn Nam"
-                avatar={require('@/assets/images/default-logo-business.png')}
-                badge="Hồ sơ tốt"
-                status="Sẵn sàng đi làm ngay"
-                statusColor="#16a34a"
-                fields={sampleFields}
+                fields={[
+                  { label: 'Giới tính', value: 'Nam',span: 'half' },
+                  { label: 'Độ tuổi',   value: 25,span: 'half' },
+                  { label: 'Trình độ học vấn', value: 'Đại học'           },
+                  { label: 'Ngành nghề ứng tuyển', value: 'Bán hàng tại quầy' },
+                  { label: 'Kinh nghiệm làm việc', value: 'Trên 5 năm'        },
+                ]}
               />
             </RNView>
           )}

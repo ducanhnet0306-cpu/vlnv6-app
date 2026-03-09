@@ -34,14 +34,11 @@ export function useSuitableJobs({
 
     const queryFn = async () => {
         const apiParams: GetJobsParams = {
-            ...listingPagingDefaults,
             ...(hasFilterParams ? filterParams : {}),
-            offset: currentPage * SUITABLE_PAGE_SIZE,
-            limit: SUITABLE_PAGE_SIZE,
         };
-        const resp = await jobService.getRecommendedByCVJobs<JobListApiResponse>({});
+        const resp = await jobService.getRecommendedByCVJobs<JobListApiResponse>(apiParams);
         if (!resp) return { items: [] as JobItem[], total: 0 };
-        return { items: resp.items ?? [], total: resp.total ?? 0 };
+        return { items: resp.items ?? [], total: resp.items.length ?? 0 };
     };
 
     const { data, isLoading, isFetching, isError, refetch } = useQuery<any>({
