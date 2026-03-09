@@ -1,4 +1,4 @@
-import React, { useState, useMemo, memo, useCallback } from 'react';
+import React, { useState, useMemo, memo, useCallback, useEffect, useRef } from 'react';
 import { FlatList, TouchableOpacity, StyleSheet, PixelRatio, Platform, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { Asset } from 'expo-asset';
@@ -80,6 +80,7 @@ const getSpriteTransforms = (item: QuickLinkDto, coordScale: number) => {
 
 interface IndustryListProps {
   industries: QuickLinkDto[];
+  refreshToken?: number;
 }
 
 const styles = StyleSheet.create({
@@ -136,8 +137,9 @@ const IndustryIcon = memo(({ item, useSprite, coordScale, onSpriteError }: Indus
 });
 
 IndustryIcon.displayName = 'IndustryIcon';
-export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) => {
+export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, refreshToken = 0 }) => {
   const router = useRouter();
+  const flatListRef = useRef<FlatList<QuickLinkDto[]>>(null);
   const { width } = useWindowDimensions();
   const pageWidth = Math.max(0, width - HORIZONTAL_PADDING);
   const pageWidthStyle = useMemo(() => createDynamicWidth(pageWidth), [pageWidth]);
@@ -166,7 +168,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
   }, [industries]);
 
   const totalPages = industryPages.length;
-  const { currentPage, handleManualScroll } = usePaginationController({
+  const { currentPage, handleManualScroll, setCurrentPage } = usePaginationController({
     totalPages,
     pageWidth,
     layoutAnimationDuration: 220,
@@ -226,6 +228,13 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
     index,
   }), [pageWidth]);
 
+  useEffect(() => {
+    if (refreshToken <= 0) return;
+    setCurrentPage(1);
+    setUseSprite(true);
+    flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [refreshToken, setCurrentPage]);
+
   return (
     <View 
       className="bg-white rounded-xl overflow-hidden pt-4 pb-2"
@@ -244,6 +253,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries }) =
       <View className="h-px bg-background-divider mx-md mb-2" />
 
       <FlatList
+        ref={flatListRef}
         data={industryPages}
         horizontal
         pagingEnabled

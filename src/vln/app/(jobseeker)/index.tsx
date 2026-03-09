@@ -136,11 +136,11 @@ export default function JobSeekerHomeScreen() {
   const renderHomeHeader = useCallback(
     () => (
       <View
-        key={`home-refresh-${homeRefreshKey}`}
         onLayout={(event) => {
           const { y, height } = event.nativeEvent.layout;
           headerTopYRef.current = y;
-          setHeaderThreshold(Math.max(0, y + height - 8));
+          const nextThreshold = Math.max(0, y + height - 8);
+          setHeaderThreshold((prev) => (prev === nextThreshold ? prev : nextThreshold));
         }}
       >
         <HomeHeader
@@ -150,11 +150,13 @@ export default function JobSeekerHomeScreen() {
           industries={quickLinksData}
           onSearchButtonLayout={(event) => {
             const { y, height } = event.nativeEvent.layout;
-            setSearchButtonThreshold(Math.max(0, headerTopYRef.current + y + height * 0.3));
+            const nextThreshold = Math.max(0, headerTopYRef.current + y + height * 0.3);
+            setSearchButtonThreshold((prev) => (prev === nextThreshold ? prev : nextThreshold));
           }}
           onIndustryHeaderLayout={(event) => {
             const { y } = event.nativeEvent.layout;
-            setIndustryThreshold(Math.max(0, headerTopYRef.current + y));
+            const nextThreshold = Math.max(0, headerTopYRef.current + y);
+            setIndustryThreshold((prev) => (prev === nextThreshold ? prev : nextThreshold));
           }}
         />
       </View>
@@ -256,6 +258,7 @@ export default function JobSeekerHomeScreen() {
         keyExtractor={keyExtractor}
         renderListHeader={renderHomeHeader}
         onScrollYChange={handleScroll}
+        scrollNotifyStep={24}
         scrollToTopRef={scrollToTopRef}
       />
     </>

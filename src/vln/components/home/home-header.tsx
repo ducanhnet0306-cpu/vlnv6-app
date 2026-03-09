@@ -78,11 +78,11 @@ export const HomeHeader: React.FC<HomeHeaderProps> = memo(({
         <Text className="text-primary text-base font-bold text-center">Việc tìm đúng người. Người tìm đúng việc</Text>
 
         <View className="w-full" onLayout={onIndustryHeaderLayout}>
-          <IndustryList key={`industry-list-${refreshKey}`} industries={industries} />
+          <IndustryList industries={industries} refreshToken={refreshKey} />
         </View>
 
         <View className="w-full">
-          <BannerSection key={`banner-section-${refreshKey}`} />
+          <BannerSection />
         </View>
       </ImageBackground>
     </View>

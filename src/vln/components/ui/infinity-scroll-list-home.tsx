@@ -80,6 +80,7 @@ export interface InfinityScrollListProps<T> extends Partial<FlatListProps<T>> {
   onDataLoaded?: (data: T[]) => void;
   onError?: (error: Error) => void;
   onScrollYChange?: (scrollY: number) => void;
+  scrollNotifyStep?: number;
   scrollToTopRef?: React.MutableRefObject<(() => void) | null>;
   showStatusBar?: boolean;
 }
@@ -106,6 +107,7 @@ function InfinityScrollListHome<T>({
   onDataLoaded,
   onError,
   onScrollYChange,
+  scrollNotifyStep = 12,
   scrollToTopRef,
   showStatusBar = true,
   enablePullToRefresh = true,
@@ -148,7 +150,11 @@ function InfinityScrollListHome<T>({
       scrollY.value = currentY;
 
       if (onScrollYChange) {
-        runOnJS(onScrollYChange)(currentY);
+        const prevNotifiedY = typeof ctx.prevNotifiedY === 'number' ? ctx.prevNotifiedY : 0;
+        if (Math.abs(currentY - prevNotifiedY) >= scrollNotifyStep || currentY <= 0) {
+          ctx.prevNotifiedY = currentY;
+          runOnJS(onScrollYChange)(currentY);
+        }
       }
     }
   });
