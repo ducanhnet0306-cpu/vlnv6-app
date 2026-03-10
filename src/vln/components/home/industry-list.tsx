@@ -11,8 +11,10 @@ import { commonStyles, createDynamicWidth } from '@/constants/styles';
 import { getIndustryIcon } from '@/lib/utils/icon';
 import { SwipeHandHint } from '@/components/ui/swipe-hand-hint';
 import { PaginationDots, usePaginationController } from '@/components/ui/pagination-dots';
+import { useFilterStore } from '@/store/use-filter-store';
 
 const DEFAULT_JOBTYPE_SLUG = 'tat-ca-viec-lam';
+const LATEST_SORT_PARAM = '3000';
 const HORIZONTAL_PADDING = 32;
 const ITEMS_PER_PAGE = 5;
 const ICON_SPRITE = require('@/assets/images/icon-jobs-home.png');
@@ -184,9 +186,10 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, ref
   }, [router]);
 
   const navigateToAllJobs = useCallback(() => {
+    useFilterStore.getState().setSortBy(LATEST_SORT_PARAM);
     router.push({
       pathname: '/jobs/[jobtype]',
-      params: { jobtype: DEFAULT_JOBTYPE_SLUG },
+      params: { jobtype: DEFAULT_JOBTYPE_SLUG, sort: LATEST_SORT_PARAM },
     });
   }, [router]);
 
@@ -264,7 +267,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, ref
         renderItem={renderPage}
         initialNumToRender={1}
         maxToRenderPerBatch={1}
-        windowSize={3}
+        windowSize={2}
         removeClippedSubviews
       />
 

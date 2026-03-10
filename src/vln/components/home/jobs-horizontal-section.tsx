@@ -17,6 +17,7 @@ import { createDynamicWidth } from '@/constants/styles';
 import colors from '@/constants/colors';
 import { JobListItemDto } from '@/types/job-dto';
 import { useJobStore } from '@/store/use-job-store';
+import { useFilterStore } from '@/store/use-filter-store';
 
 const CARD_PER_PAGE = 3;
 const INITIAL_LIMIT = 20;
@@ -24,6 +25,11 @@ const NEXT_LIMIT = 20;
 const PREFETCH_TRIGGER_RATIO = 0.4;
 const MAX_VISIBLE_DOTS = 3;
 const SCREEN_PADDING_HORIZONTAL = 32;
+const HOME_SORT_BY_PARAM: Record<string, string> = {
+  latest: '3000',
+  enterprise: '3001',
+  best: '3000',
+};
 
 export type JobsPageParam = {
   offset: number;
@@ -35,13 +41,13 @@ export type JobsPage = {
   total?: number;
 };
 
-type JobCardComponentProps = {
+export type JobCardComponentProps = {
   job: JobListItemDto;
   onPress: (job: JobListItemDto) => void;
   jobTypeLabel: string;
 };
 
-interface JobsHorizontalSectionProps {
+export interface JobsHorizontalSectionProps {
   sectionId: string;
   title: string;
   viewAllParams: {
@@ -53,6 +59,27 @@ interface JobsHorizontalSectionProps {
   refreshKey?: number;
   jobTypeNameById: Map<number, string>;
   onJobPress: (job: JobListItemDto) => void;
+  getJobTypeLabel: (job: JobListItemDto, map: Map<number, string>) => string;
+  CardComponent: React.ComponentType<JobCardComponentProps>;
+  fetchPage: (pageParam: JobsPageParam) => Promise<JobsPage>;
+}
+
+export interface HomeJobsSectionProps {
+  jobTypeNameById: Map<number, string>;
+  onJobPress: (job: JobListItemDto) => void;
+  refreshKey?: number;
+}
+
+interface CreateHomeJobsSectionOptions {
+  displayName: string;
+  sectionId: string;
+  title: string;
+  viewAllParams: {
+    jobtype: string;
+    sort?: string;
+    isCompany?: string;
+  };
+  queryKey: readonly unknown[];
   getJobTypeLabel: (job: JobListItemDto, map: Map<number, string>) => string;
   CardComponent: React.ComponentType<JobCardComponentProps>;
   fetchPage: (pageParam: JobsPageParam) => Promise<JobsPage>;
@@ -70,6 +97,40 @@ const buildPages = (items: JobListItemDto[]) => {
     pages.push(items.slice(index, index + CARD_PER_PAGE));
   }
   return pages;
+};
+
+export const createHomeJobsSection = ({
+  displayName,
+  sectionId,
+  title,
+  viewAllParams,
+  queryKey,
+  getJobTypeLabel,
+  CardComponent,
+  fetchPage,
+}: CreateHomeJobsSectionOptions) => {
+  const HomeJobsSection = memo(({
+    jobTypeNameById,
+    onJobPress,
+    refreshKey,
+  }: HomeJobsSectionProps) => (
+    <JobsHorizontalSection
+      sectionId={sectionId}
+      title={title}
+      viewAllParams={viewAllParams}
+      queryKey={queryKey}
+      refreshKey={refreshKey}
+      jobTypeNameById={jobTypeNameById}
+      onJobPress={onJobPress}
+      getJobTypeLabel={getJobTypeLabel}
+      CardComponent={CardComponent}
+      fetchPage={fetchPage}
+    />
+  ));
+
+  HomeJobsSection.displayName = displayName;
+
+  return HomeJobsSection;
 };
 
 export const JobsHorizontalSection: React.FC<JobsHorizontalSectionProps> = memo(({
@@ -203,9 +264,17 @@ export const JobsHorizontalSection: React.FC<JobsHorizontalSectionProps> = memo(
   }, [pageWidth, handleSnapToItem, maybePrefetchNextBatch]);
 
   const handleViewAll = useCallback(() => {
+    const sortParam = viewAllParams.sort;
+    const sortBy = sortParam ? HOME_SORT_BY_PARAM[sortParam] ?? sortParam : undefined;
+    if (sortBy) {
+      useFilterStore.getState().setSortBy(sortBy);
+    }
     router.push({
       pathname: '/jobs/[jobtype]',
-      params: viewAllParams,
+      params: {
+        ...viewAllParams,
+        ...(sortBy ? { sort: sortBy } : {}),
+      },
     });
   }, [router, viewAllParams]);
 
@@ -278,9 +347,9 @@ export const JobsHorizontalSection: React.FC<JobsHorizontalSectionProps> = memo(
             keyExtractor={(_, index) => `${sectionId}-page-${index + 1}`}
             renderItem={renderPage}
             getItemLayout={getItemLayout}
-            initialNumToRender={2}
-            maxToRenderPerBatch={2}
-            windowSize={3}
+            initialNumToRender={1}
+            maxToRenderPerBatch={1}
+            windowSize={2}
             removeClippedSubviews
           />
 

@@ -13,7 +13,6 @@ import { useGetFilterValues } from '@/hooks/services/use-filter-service';
 import { JobListItemDto } from '@/types/job-dto';
 import { QuickLinkDto } from '@/types/filter-dto';
 import { API_ENDPOINTS } from '@/constants/api';
-import { ListResponse } from '@/types/response-type';
 import { useFilterStore } from '@/store/use-filter-store';
 import { CreateProfileSection, CreateProfileSectionRef } from '@/components/home/create-profile-section';
 import { buildJobTypeNameMap } from '@/lib/utils/job-list';
@@ -31,8 +30,14 @@ const HOME_CONTENT_ITEMS: HomeContentItem[] = [
   { id: 'latest-jobs' },
 ];
 const EMPTY_QUICK_LINKS: QuickLinkDto[] = [];
-const HOME_LIST_FILTERS = { section: 'home-content' } as const;
-const HOME_QUERY_KEY = ['jobseeker-home-content'] as const;
+const HOME_LIST_QUERY_OPTIONS = {
+  staleTime: Number.POSITIVE_INFINITY,
+  gcTime: Number.POSITIVE_INFINITY,
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: false,
+  refetchOnMount: false,
+  retry: false,
+} as const;
 
 const buildJobDetailParams = (job: JobListItemDto) => {
   const rawUrl = job.url ?? '';
@@ -65,6 +70,7 @@ export default function JobSeekerHomeScreen() {
   const queryClient = useQueryClient();
   const scrollToTopRef = useRef<(() => void) | null>(null);
   const createProfileRef = useRef<CreateProfileSectionRef>(null);
+  const stickyVisibleRef = useRef(false);
   const [showStickyHeader, setShowStickyHeader] = useState(false);
   const [headerThreshold, setHeaderThreshold] = useState(60);
   const [industryThreshold, setIndustryThreshold] = useState<number | null>(null);
@@ -76,21 +82,15 @@ export default function JobSeekerHomeScreen() {
   const { data: quickLinks, refetch: refetchQuickLinks } = useGetFilterValues();
   const quickLinksData = quickLinks ?? EMPTY_QUICK_LINKS;
   const jobTypeNameById = useMemo(() => buildJobTypeNameMap(quickLinksData), [quickLinksData]);
-  
-  const queryFn = useCallback(async ({ pageParam = 1 }: { pageParam: number }): Promise<ListResponse<HomeContentItem>> => ({
-    items: pageParam === 1 ? HOME_CONTENT_ITEMS : [],
-    hasMore: false,
-    nextPage: undefined,
-    totalPage: 1,
-    total: HOME_CONTENT_ITEMS.length,
-  }), []);
 
   const handleScroll = useCallback((scrollY: number) => {
     const stickyTrigger = searchButtonThreshold ?? industryThreshold ?? headerThreshold;
-    setShowStickyHeader((prev) => {
-      const next = scrollY >= stickyTrigger;
-      return prev === next ? prev : next;
-    });
+    const next = scrollY >= stickyTrigger;
+    if (stickyVisibleRef.current === next) {
+      return;
+    }
+    stickyVisibleRef.current = next;
+    setShowStickyHeader(next);
   }, [
     headerThreshold,
     industryThreshold,
@@ -123,6 +123,7 @@ export default function JobSeekerHomeScreen() {
 
   const handleHomeRefresh = useCallback(() => {
     scrollToTopRef.current?.();
+    stickyVisibleRef.current = false;
     setShowStickyHeader(false);
     setHomeRefreshKey((prev) => prev + 1);
     createProfileRef.current?.reset();
@@ -236,22 +237,14 @@ export default function JobSeekerHomeScreen() {
         headerHeight={56}
         initialPage={1}
         enablePullToRefresh={true}
-        removeClippedSubviews={false}
-        windowSize={10}
+        removeClippedSubviews
+        windowSize={7}
         initialNumToRender={3}
         maxToRenderPerBatch={3}
         updateCellsBatchingPeriod={50}
         onRefresh={handleHomeRefresh}
-        filters={HOME_LIST_FILTERS}
-        queryKey={HOME_QUERY_KEY}
-        queryFn={queryFn}
-        queryOptions={{
-          staleTime: 30 * 60 * 1000,
-          gcTime: 60 * 60 * 1000,
-          refetchOnWindowFocus: false,
-          refetchOnReconnect: false,
-          refetchOnMount: false,
-        }}
+        staticData={HOME_CONTENT_ITEMS}
+        queryOptions={HOME_LIST_QUERY_OPTIONS}
         onEndReachedThreshold={0.1}
         showEndReachedMessage={false}
         renderItem={renderHomeContentItem}

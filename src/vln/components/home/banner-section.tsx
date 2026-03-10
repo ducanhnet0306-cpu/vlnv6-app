@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { View } from '@/components/ui/themed';
@@ -32,15 +32,35 @@ const normalizeBannerUri = (item: BannerDto) => {
 export const BannerSection = () => {
   const { width } = useWindowDimensions();
   const { data: banners, isLoading } = useGetBanners(API_ENDPOINTS.BANNER.HOME_CODE);
-  const totalPages = banners?.length ?? 0;
+  const normalizedBanners = useMemo(() => {
+    return (banners ?? [])
+      .map((item) => ({
+        id: item.id,
+        imageUri: normalizeBannerUri(item),
+      }))
+      .filter((item) => Boolean(item.imageUri));
+  }, [banners]);
+  const totalPages = normalizedBanners.length;
   const bannerWidth = Math.max(0, width - 32);
   const { currentPage, handleCarouselProgress, isAutoPlay } = usePaginationController({
     totalPages,
     mode: 'auto',
     layoutAnimationDuration: 220,
   });
+  const handleProgressChange = useCallback((_: number, absoluteProgress: number) => {
+    handleCarouselProgress(absoluteProgress);
+  }, [handleCarouselProgress]);
+  const renderBannerItem = useCallback(({ item }: { item: { id?: number; imageUri: string } }) => (
+    <View className="flex-1 justify-center overflow-hidden rounded-2xl">
+      <Image
+        source={{ uri: item.imageUri }}
+        style={styles.bannerImage}
+        contentFit="fill"
+      />
+    </View>
+  ), []);
 
-  if (isLoading || !banners || totalPages === 0) {
+  if (isLoading || totalPages === 0) {
     return null; 
   }
 
@@ -52,23 +72,10 @@ export const BannerSection = () => {
         height={148}
         autoPlay={isAutoPlay}
         autoPlayInterval={5000}
-        data={banners}
+        data={normalizedBanners}
         scrollAnimationDuration={1000}
-        onProgressChange={(_, absoluteProgress) => handleCarouselProgress(absoluteProgress)}
-        renderItem={({ item }: { item: BannerDto }) => {
-          const imageUri = normalizeBannerUri(item);
-          return (
-            <View className="flex-1 justify-center overflow-hidden rounded-2xl">
-              {imageUri ? (
-                <Image
-                  source={{ uri: imageUri }}
-                  style={styles.bannerImage}
-                  contentFit="fill"
-                />
-              ) : null}
-            </View>
-          );
-        }}
+        onProgressChange={handleProgressChange}
+        renderItem={renderBannerItem}
       />
       <PaginationDots
         totalPages={totalPages}
