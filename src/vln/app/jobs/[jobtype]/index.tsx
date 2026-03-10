@@ -213,7 +213,7 @@ export default function JobListingScreen() {
       <SafeAreaView className="flex-1 bg-white" edges={['top']}>
         <View className="flex-1 gap-2">
           {/* Khu vực 1: Tìm kiếm, lọc, thẻ lọc */}
-          <View className="pt-3 pb-2 gap-3 bg-white overflow-hidden">
+          <View className="pt-3 pb-2 gap-2 bg-white overflow-hidden">
             <View className="px-4 flex-row items-center gap-2">
               <TouchableOpacity
                 className="w-9 h-9 items-center justify-center"
@@ -288,10 +288,10 @@ export default function JobListingScreen() {
             )}
           </View>
 
-          <View className='bg-slate-100 h-3'></View>
+          {/* <View className='bg-slate-100 h-3'></View> */}
 
           {/* Khu vực 2 + 3: Danh sách ngành nghề và danh sách việc scroll cùng nhau */}
-          <View className="bg-slate-100 overflow-hidden flex-1 -mt-2">
+          <View className="overflow-hidden flex-1 pt-3 bg-slate-200">
             <JobList
               params={LISTING_PARAMS}
               listHeader={listHeader}

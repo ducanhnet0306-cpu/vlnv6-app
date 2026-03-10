@@ -1,8 +1,8 @@
 import InfinityScrollList from '@/components/ui/infinity-scroll-list';
-import { View } from '@/components/ui/themed';
 import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID, PAGINATION } from '@/constants/api';
 import { useGetJobFilterConfig, useGetJobFilters } from '@/hooks/services/use-filter-service';
 import { useSuitableJobs } from '@/hooks/services/use-suitable-jobs';
+import { useGetBestJobs } from '@/hooks/services/use-job-service';
 import { JobCategoryGrid } from './job-category-grid';
 import { buildJobTypeNameMap } from '@/lib/utils/job-list';
 import { GetJobsParams, jobService } from '@/services/job-service';
@@ -11,16 +11,13 @@ import { useJobStore } from '@/store/use-job-store';
 import { JobItem, JobListApiResponse } from '@/types/job-dto';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View as RNView } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, Text, View, Image } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { toast } from '../ui/toast';
 import CardProduct from './card-product';
-import { SortDropdown } from './sort-dropdown';
-import { ProfileCard } from './profile-card';
-import { Icon } from '../ui/icon';
-import colors from '@/constants/colors';
-import ProfileCard2 from './profile-card';
-import ProfileCardNew from './profile-card-new';
+import ProfileCard from './profile-card';
+import JobListHeader from './job-list-header';
+import Paginator from '../ui/paginator';
 
 interface JobListItemProps {
   item: JobItem;
@@ -65,6 +62,8 @@ export default function JobList({
     sortBy,
     setSortBy,
     buildJobListParams,
+    setSelectedIndustry,
+    setAppliedFilters,
     appliedFilters,
     salaryMinInput,
     salaryMaxInput,
@@ -73,6 +72,8 @@ export default function JobList({
     sortBy: state.sortBy,
     setSortBy: state.setSortBy,
     buildJobListParams: state.buildJobListParams,
+    setSelectedIndustry: state.setSelectedIndustry,
+    setAppliedFilters: state.setAppliedFilters,
     appliedFilters: state.appliedFilters,
     salaryMinInput: state.salaryMinInput,
     salaryMaxInput: state.salaryMaxInput,
@@ -83,16 +84,9 @@ export default function JobList({
   const { data: filtersData } = useGetJobFilters();
 
   // Tao query params theo filter hien tai.
-  const { filterParams, hasFilterParams } = buildJobListParams(
-    baseParams,
-    filterConfigData,
-    filtersData,
-    {
-      appliedFilters,
-      salaryMinInput,
-      salaryMaxInput,
-      location,
-    }
+  const { filterParams, hasFilterParams } = useMemo(() => buildJobListParams(baseParams, filterConfigData, filtersData,
+    { appliedFilters, salaryMinInput, salaryMaxInput, location }),
+    [baseParams, filterConfigData, filtersData, appliedFilters, salaryMinInput, salaryMaxInput, location]
   );
 
   // Tham so phan trang mac dinh cho listing thong thuong.
@@ -147,7 +141,6 @@ export default function JobList({
 
   // Xử lý khi người dùng nhấn vào ngành nghề trong lưới category.
   const handleCategoryPress = useCallback((item: any) => {
-    const { setSelectedIndustry, setAppliedFilters } = useFilterStore.getState();
     setSelectedIndustry(item.name);
     setAppliedFilters({
       ...useFilterStore.getState().appliedFilters,
@@ -233,71 +226,7 @@ export default function JobList({
     [setJobs]
   );
 
-  const ListHeader = useCallback(() => (
-    <>
-      {/* listHeader từ index truyền vào (mode best/suitable) — negative margin để full-bleed */}
-      {listHeader ? (
-        <View style={{ marginHorizontal: -16, marginTop: -16 }}>{listHeader}</View>
-      ) : (showCategoryGrid && categoryGrid) ? (
-        <View>
-          {categoryGrid}
-          <View style={{ marginHorizontal: -16, height: 3, backgroundColor: '#f1f5f9' }} />
-        </View>
-      ) : null}
-
-      {mode === 'suitable' ? (
-        suitableTotal > 0 ? (
-          <View className="pt-4 pb-2 px-1">
-            <Text className="text-sm text-black">
-              Đang có {suitableTotal} việc làm phù hợp dành cho bạn
-            </Text>
-          </View>
-        ) : null
-      ) : (
-        <View className="flex-row items-center justify-end bg-white">
-          <SortDropdown value={sortBy} onChange={setSortBy} />
-        </View>
-      )}
-    </>
-  ), [listHeader, showCategoryGrid, categoryGrid, sortBy, setSortBy, mode, suitableTotal]);
-
-  // Paginator riêng cho mode suitable
-  const SuitablePaginator = useCallback(() => {
-    const canPrev = currentPage > 0;
-    const canNext = currentPage < totalPages - 1;
-    const activeColor = '#1e90ff';
-    const disabledColor = '#BFBFBF';
-    return (
-      <RNView style={styles.paginatorRow}>
-        <TouchableOpacity
-          style={[styles.pageBtn, !canPrev && styles.pageBtnDisabled]}
-          onPress={() => setCurrentPage(Math.max(0, currentPage - 1))}
-          disabled={!canPrev}
-        >
-          <Icon name="ChevronLeft" size={20} color={canPrev ? activeColor : disabledColor} strokeWidth={2.5} />
-        </TouchableOpacity>
-
-        <Text style={styles.pageInfo}>{`${currentPage + 1}/${totalPages} trang`}</Text>
-
-        <TouchableOpacity
-          style={[styles.pageBtn, !canNext && styles.pageBtnDisabled]}
-          onPress={() => setCurrentPage(Math.min(totalPages - 1, currentPage + 1))}
-          disabled={!canNext}
-        >
-          <Icon name="ChevronRight" size={20} color={canNext ? activeColor : disabledColor} strokeWidth={2.5} />
-        </TouchableOpacity>
-      </RNView>
-    );
-  }, [currentPage, totalPages, setCurrentPage]);
-
   if (mode === 'suitable') {
-    const sampleFields = [
-      { label: 'Giới tính', value: 'Nam', span: 'half' as const },
-      { label: 'Độ tuổi', value: '25', span: 'half' as const },
-      { label: 'Trình độ học vấn', value: 'Đại học', span: 'full' as const },
-      { label: 'Ngành nghề ứng tuyển', value: 'Bán hàng tại quầy', span: 'full' as const },
-      { label: 'Kinh nghiệm làm việc', value: 'Trên 5 năm', span: 'full' as const },
-    ];
     return (
       <View className="flex-1 bg-white">
         <FlatList<JobItem>
@@ -306,36 +235,61 @@ export default function JobList({
           keyExtractor={(item: any, index: number) => `suitable-${item.id}-${index}`}
           contentContainerStyle={styles.container}
           ItemSeparatorComponent={() => <View style={styles.itemSeparator} />}
-          ListHeaderComponent={ListHeader}
+          ListHeaderComponent={
+            <JobListHeader
+              listHeader={listHeader}
+              showCategoryGrid={showCategoryGrid}
+              categoryGrid={categoryGrid}
+              mode={mode}
+              suitableTotal={suitableTotal ?? 0}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+            />
+          }
           ListFooterComponent={() => (
-            <RNView style={{ marginHorizontal: -16, paddingBottom: 16 }}>
-              {suitableItems.length > 0 ? <SuitablePaginator /> : null}
-              <ProfileCardNew
+            <View style={{ marginHorizontal: -16, paddingBottom: 16 }}>
+              {suitableItems.length > 0 ? (
+                <Paginator
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setCurrentPage}
+                />
+              ) : null}
+              {/* Phần này do chưa có tính năng đăng nhập nên sẽ dùng dữ liệu mẫu. 
+               Khi nào có đăng nhập thì sẽ fetch thông tin ứng viên thật để hiển thị.*/}
+              <ProfileCard
                 name="Nguyễn Văn Nam"
                 fields={[
-                  { label: 'Giới tính', value: 'Nam',span: 'half' },
-                  { label: 'Độ tuổi',   value: 25,span: 'half' },
-                  { label: 'Trình độ học vấn', value: 'Đại học'           },
+                  { label: 'Giới tính', value: 'Nam', span: 'half' },
+                  { label: 'Độ tuổi', value: 25, span: 'half' },
+                  { label: 'Trình độ học vấn', value: 'Đại học' },
                   { label: 'Ngành nghề ứng tuyển', value: 'Bán hàng tại quầy' },
-                  { label: 'Kinh nghiệm làm việc', value: 'Trên 5 năm'        },
+                  { label: 'Kinh nghiệm làm việc', value: 'Trên 5 năm' },
                 ]}
               />
-            </RNView>
+            </View>
           )}
           ListEmptyComponent={
             suitableLoading ? null : (
-              <RNView style={styles.emptyContainer}>
-                <Text style={styles.emptyTitle}>Rất tiếc, không có công việc nào</Text>
-                <Text style={styles.emptySubtext}>Bạn có thể điều chỉnh lại bộ lọc để tìm thêm các công việc khác</Text>
-              </RNView>
+              <View style={styles.emptyContainer}>
+                <Image
+                  source={require('@/assets/images/empty-listing.png')}
+                  style={{ width: 173, height: 160 }}
+                  resizeMode="contain"
+                />
+                <View>
+                  <Text style={styles.emptySubtext}>Rất tiếc, không có công việc nào</Text>
+                  <Text style={styles.emptySubtext}>Bạn có thể điều chỉnh lại bộ lọc để tìm thêm các công việc khác</Text>
+                </View>
+              </View>
             )
           }
           showsVerticalScrollIndicator={false}
         />
         {suitableLoading && (
-          <RNView style={styles.loadingOverlay}>
+          <View style={styles.loadingOverlay}>
             <ActivityIndicator size="large" color="#1e90ff" />
-          </RNView>
+          </View>
         )}
       </View>
     );
@@ -353,7 +307,17 @@ export default function JobList({
         renderItem={renderListItem}
         keyExtractor={(item: any, index: number) => `${item.id}-${index}`}
         onDataLoaded={handleDataLoaded}
-        ListHeaderComponent={ListHeader}
+        ListHeaderComponent={
+          <JobListHeader
+            listHeader={listHeader}
+            showCategoryGrid={showCategoryGrid}
+            categoryGrid={categoryGrid}
+            mode={mode}
+            suitableTotal={suitableTotal}
+            sortBy={sortBy}
+            setSortBy={setSortBy}
+          />
+        }
       />
     </View>
   );
@@ -365,80 +329,19 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingBottom: 20,
   },
-  header: {
-    zIndex: 50,
-    elevation: 50,
-  },
+
   itemSeparator: {
     height: 8,
   },
-  sortRow: {
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    flexDirection: 'row',
-    backgroundColor: '#ffffff',
-  },
-  resetPaddingOfFlatList: {
-    marginHorizontal: -16,
-    marginTop: -16,
-  },
-  separator: {
-    marginHorizontal: -16,
-    height: 12,
-    backgroundColor: '#f1f5f9',
-  },
-  suitableCountRow: {
-    paddingVertical: 8,
-    paddingHorizontal: 4,
-  },
-  suitableCountText: {
-    fontSize: 13,
-    color: '#475569',
-  },
-  paginatorRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 12,
-    gap: 12,
-    marginBottom: 6,
-  },
-  pageBtn: {
-    width: 24,
-    height: 24,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#1e90ff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pageBtnDisabled: {
-    borderColor: '#BFBFBF',
-  },
-  pageArrow: {
-    fontSize: 16,
-    color: '#1e90ff',
-    fontWeight: '600',
-  },
-  pageArrowDisabled: {
-    color: '#BFBFBF',
-  },
-  pageInfo: {
-    fontSize: 18,
-    color: '#595959',
-    fontWeight: '400',
-    minWidth: 80,
-    textAlign: 'center',
-  },
+
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 40,
-    paddingHorizontal: 24,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    gap: 20,
   },
-  emptyIcon: {
-    fontSize: 40,
-  },
+
   emptyTitle: {
     fontSize: 15,
     fontWeight: '600',
@@ -446,13 +349,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 16,
   },
+
   emptySubtext: {
-    fontSize: 13,
+    fontSize: 12,
     color: '#94a3b8',
     textAlign: 'center',
+    fontWeight: '400',
     marginTop: 6,
     lineHeight: 20,
   },
+
   loadingOverlay: {
     position: 'absolute',
     top: 0,

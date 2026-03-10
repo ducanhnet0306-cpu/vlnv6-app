@@ -1,147 +1,237 @@
-import React from 'react';
-import { TouchableOpacity, View as RNView } from 'react-native';
-import { View, Text } from '@/components/ui/themed';
-import { Image } from 'expo-image';
-import { HuyChuong2Icon } from '../icons/huy-chuong-2';
-import { LightningStatusIcon } from '../icons/lightning-status';
+import React from "react";
+import { View, Text, Image, StyleSheet } from "react-native";
+import { HuyChuong2Icon } from "../icons/huy-chuong-2";
+import { LightningStatusIcon } from "../icons/lightning-status";
+import AvatarPlaceholder from "@/assets/images/default-logo-business.png";
 
 export type ProfileField = {
-    label: string;
-    value?: string | number | null;
-    span?: 'half' | 'full';
+  label: string;
+  value?: string | number | null;
+  span?: "half" | "full";
 };
-
-const AvatarPlaceholder = require('@/assets/images/default-logo-business.png');
 
 export type ProfileCardProps = {
-    name: string;
-    avatar?: any;
-    status?: string;
-    statusDotColor?: string;
-    fields?: ProfileField[];
-    onPress?: () => void;
+  name: string;
+  avatar?: any;
+  badge?: string;
+  status?: string;
+  statusColor?: string;
+  fields?: ProfileField[];
 };
+
+const AVATAR_SIZE = 115;
+const AVATAR_OVERLAP = 15; // avatar nhô lên khỏi topBar
 
 export const ProfileCard: React.FC<ProfileCardProps> = ({
-    name,
-    avatar,
-    status,
-    statusDotColor,
-    fields = [],
-    onPress,
+  name,
+  avatar,
+  badge = "Hồ sơ tốt",
+  status = "Sẵn sàng đi làm ngay",
+  statusColor = "#16a34a",
+  fields = [],
 }) => {
-    const renderFields = () => {
-        const nodes: React.ReactNode[] = [];
-        let i = 0;
+  const renderFields = () => {
+    const nodes: React.ReactNode[] = [];
+    let i = 0;
 
-        while (i < fields.length) {
-            const f = fields[i];
-            const next = fields[i + 1];
+    while (i < fields.length) {
+      const f = fields[i];
+      const next = fields[i + 1];
 
-            if (f.span === 'half' && next && next.span === 'half') {
-                nodes.push(
-                    <View key={`pair-${i}`} className="flex-row py-2">
-                        <View className="flex-1 pr-4">
-                            <Text className="text-sm font-semibold text-[#454749] mb-0.5">
-                                {f.label}
-                            </Text>
-                            <Text className="text-sm text-black">
-                                {f.value ?? 'Đang cập nhật'}
-                            </Text>
-                        </View>
+      const isCurrentHalf = f?.span === "half";
+      const isNextHalf = next?.span === "half";
 
-                        <View className="flex-1 pl-4">
-                            <Text className="text-sm font-semibold text-[#454749] mb-0.5">
-                                {next.label}
-                            </Text>
-                            <Text className="text-sm text-black">
-                                {next.value ?? 'Đang cập nhật'}
-                            </Text>
-                        </View>
-                    </View>
-                );
+      if (!f) {
+        i++;
+        continue;
+      }
 
-                i += 2;
-            } else {
-                nodes.push(
-                    <View key={f.label} className="py-2">
-                        <Text className="text-sm font-semibold text-[#454749] mb-0.5">
-                            {f.label}
-                        </Text>
+      // Case 1: Cả hai đều half → render thành 1 hàng 2 cột
+      if (isCurrentHalf && isNextHalf) {
+        nodes.push(
+          <View key={`pair-${f.label}-${next.label}`} style={styles.fieldRow}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.fieldLabel}>{f.label}</Text>
+              <Text style={styles.fieldValue}>{f.value ?? "Đang cập nhật"}</Text>
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.fieldLabel}>{next.label}</Text>
+              <Text style={styles.fieldValue}>{next.value ?? "Đang cập nhật"}</Text>
+            </View>
+          </View>
+        );
+        i += 2;
+        continue;
+      }
 
-                        <Text className="text-sm text-black">
-                            {f.value ?? 'Đang cập nhật'}
-                        </Text>
-                    </View>
-                );
+      // Case 2: Current là half nhưng next không phải half (hoặc không có next)
+      if (isCurrentHalf && !isNextHalf) {
+        nodes.push(
+          <View key={`half-solo-${f.label}`} style={styles.fieldRow}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.fieldLabel}>{f.label}</Text>
+              <Text style={styles.fieldValue}>{f.value ?? "Đang cập nhật"}</Text>
+            </View>
+            {/* Giữ layout cân bằng, không bị lệch */}
+            <View style={styles.fieldHalf} />
+          </View>
+        );
+        i++;
+        continue;
+      }
 
-                i++;
-            }
-        }
+      // Case 3: full (hoặc span undefined) → render full width
+      nodes.push(
+        <View key={`full-${f.label}`} style={styles.fieldRowFull}>
+          <Text style={styles.fieldLabel}>{f.label}</Text>
+          <Text style={styles.fieldValue}>{f.value ?? "Đang cập nhật"}</Text>
+        </View>
+      );
+      i++;
+    }
 
-        return nodes;
-    };
+    return nodes;
+  };
 
-    const Wrapper = onPress ? TouchableOpacity : View;
+  return (
+    <View style={styles.wrapper}>
+      {/* HEADER CARD */}
+      <View style={styles.headerCard}>
+        <View style={styles.topBar} />
+        {/* Avatars and badge */}
+        <View style={styles.headerRow}>
+          <Image source={avatar ?? AvatarPlaceholder} style={styles.avatar} defaultSource={AvatarPlaceholder} />
 
-    return (
-        <Wrapper
-            onPress={onPress}
-            className="bg-white rounded-[10px] border-t-[32px] border-t-[#DDF2F7] pt-[33px] px-4 pb-6"
-        >
-            {/* Header */}
-            <View className="flex-row items-center gap-6">
-                <Image
-                    source={avatar ?? AvatarPlaceholder}
-                    contentFit="cover"
-                    style={{
-                        width: 48,
-                        height: 48,
-                        borderRadius: 24,
-                        backgroundColor: '#f1f5f9',
-                    }}
-                />
+          <View style={styles.headerInfo}>
+            <Text style={styles.name}>{name}</Text>
 
-                <View className="flex-1">
-                    <Text className="text-base font-bold text-black mb-1">
-                        {name}
-                    </Text>
-
-                    <View className="flex-row items-center gap-2 mb-1">
-                        <View className="flex-row items-center bg-primary px-3 py-[2px] rounded-full gap-1">
-                            <HuyChuong2Icon size={12} color="#fff" />
-                            <Text className="text-xs text-white font-medium">
-                                Hồ sơ tốt
-                            </Text>
-                        </View>
-                    </View>
-
-                    {status && (
-                        <View className="flex-row items-center gap-1">
-                            <LightningStatusIcon width={16} height={16} />
-
-                            <Text
-                                className="text-xs font-medium"
-                                style={{ color: statusDotColor ?? '#16a34a' }}
-                            >
-                                {status}
-                            </Text>
-                        </View>
-                    )}
-                </View>
+            <View style={styles.badge}>
+              <HuyChuong2Icon size={14} color="#fff" />
+              <Text style={styles.badgeText}>{badge}</Text>
             </View>
 
-            {/* Divider */}
-            {fields.length > 0 && (
-                <RNView className="h-[1px] bg-[#E5E7EB] my-6" />
-            )}
+            <View style={styles.status}>
+              <LightningStatusIcon width={16} height={16} />
+              <Text style={[styles.statusText, { color: statusColor }]}>
+                {status}
+              </Text>
+            </View>
+          </View>
+        </View>
+      </View>
 
-            {/* Fields */}
-            {fields.length > 0 && (
-                <View className="gap-1">
-                    {renderFields()}
-                </View>
-            )}
-        </Wrapper>
-    );
+      {/* INFO CARD */}
+      <View style={styles.infoCard}>{renderFields()}</View>
+    </View>
+  );
 };
+
+export default ProfileCard;
+
+const styles = StyleSheet.create({
+  wrapper: {
+    width: "96%",
+    alignSelf: "center",
+    gap: 10,
+  },
+
+  headerCard: {
+    backgroundColor: "#fff",
+    overflow: "hidden",
+  },
+
+  topBar: {
+    height: 32,
+    backgroundColor: "#DDF2F7",
+  },
+
+  headerRow: {
+    flexDirection: "row",
+    paddingHorizontal: 16,
+    // paddingBottom: 4,
+    alignItems: "flex-start",
+  },
+
+  avatar: {
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
+    marginLeft: -AVATAR_OVERLAP,
+    marginRight: 16,
+    marginTop: -AVATAR_OVERLAP,
+    borderWidth: AVATAR_OVERLAP,
+    borderColor: "#fff",
+    backgroundColor: "#f1f5f9",
+  },
+
+  headerInfo: {
+    flex: 1,
+    paddingTop: 6,
+  },
+
+  name: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#111827",
+    marginBottom: 6,
+  },
+
+  badge: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    backgroundColor: "#2563EB",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 16,
+    marginBottom: 6,
+  },
+
+  badgeText: {
+    fontSize: 11,
+    color: "#fff",
+    marginLeft: 4,
+  },
+
+  status: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  statusText: {
+    fontSize: 12,
+    fontWeight: "600",
+    marginLeft: 4,
+  },
+
+  infoCard: {
+    backgroundColor: "#fff",
+    borderRadius: 8,
+    padding: 16,
+  },
+
+  fieldRow: {
+    flexDirection: "row",
+    marginBottom: 16,
+  },
+
+  fieldRowFull: {
+    marginBottom: 16,
+  },
+
+  fieldHalf: {
+    flex: 1,
+  },
+
+  fieldLabel: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#4b5563",
+    marginBottom: 4,
+  },
+
+  fieldValue: {
+    fontSize: 15,
+    color: "#111827",
+  },
+});
