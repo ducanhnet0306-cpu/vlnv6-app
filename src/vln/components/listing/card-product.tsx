@@ -33,7 +33,7 @@ function BenefitItem({ text }: { text: string }) {
 const DEFAULT_LOGO = require('@/assets/images/default-logo-business.png')
 // Sprite sheet to pick icons from when company_image is not available
 const SPRITE_SOURCE = require('@/assets/images/jobs-default.png')
-const SPRITE_ICON_SIZE = 80 // source cell size in px (adjust if sprite uses different cell)
+const SPRITE_ICON_DISPLAY = 60 // icon cell display size in px (matches web)
 const LOGO_DISPLAY_SIZE = 78 // avatar display size (px)
 
 // Main component
@@ -68,14 +68,12 @@ const CardProduct: React.FC<CardProductProps> = ({
         if (!useSprite) return null
         try {
             const asset = RNImage.resolveAssetSource(SPRITE_SOURCE as any)
-            const resolvedW = asset.width || 0
-            const resolvedH = asset.height || 0
-            const scale = LOGO_DISPLAY_SIZE / SPRITE_ICON_SIZE
-            const scaledW = resolvedW * scale
-            const scaledH = resolvedH * scale
-            const offsetX = Number(jobCard.icon_pos?.x || 0) * scale
-            const offsetY = Number(jobCard.icon_pos?.y || 0) * scale
-            return { scaledW, scaledH, offsetX, offsetY }
+            return {
+                naturalW: asset.width || 0,
+                naturalH: asset.height || 0,
+                offsetX: Number(jobCard.icon_pos?.x || 0),
+                offsetY: Number(jobCard.icon_pos?.y || 0),
+            }
         } catch (e) {
             return null
         }
@@ -126,12 +124,12 @@ const CardProduct: React.FC<CardProductProps> = ({
                     <View style={styles.avatarOuter}>
                         <View style={styles.avatarInner}>
                             {useSprite && spriteMetrics ? (
-                                <View style={[styles.spriteWrapper, { width: '100%', height: '100%' }]}>
+                                <View style={[styles.spriteWrapper, { width: SPRITE_ICON_DISPLAY, height: SPRITE_ICON_DISPLAY }]}>
                                     <Image
                                         source={SPRITE_SOURCE as any}
                                         style={{
-                                            width: spriteMetrics.scaledW,
-                                            height: spriteMetrics.scaledH,
+                                            width: spriteMetrics.naturalW,
+                                            height: spriteMetrics.naturalH,
                                             position: 'absolute',
                                             left: -spriteMetrics.offsetX,
                                             top: -spriteMetrics.offsetY,
