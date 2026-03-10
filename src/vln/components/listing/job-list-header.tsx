@@ -30,7 +30,7 @@ function JobListHeader({
             ) : showCategoryGrid && categoryGrid ? (
                 <View>
                     {categoryGrid}
-                    <RNView style={{ marginHorizontal: -16, height: 3, backgroundColor: '#f1f5f9' }} />
+                    <RNView style={{ marginHorizontal: -16, height: 10, backgroundColor: '#f1f5f9' }} />
                 </View>
             ) : null}
 

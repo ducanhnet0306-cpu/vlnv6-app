@@ -31,10 +31,9 @@ function BenefitItem({ text }: { text: string }) {
 
 // Default logo company
 const DEFAULT_LOGO = require('@/assets/images/default-logo-business.png')
-// Sprite sheet to pick icons from when company_image is not available
 const SPRITE_SOURCE = require('@/assets/images/jobs-default.png')
-const SPRITE_ICON_DISPLAY = 60 // icon cell display size in px (matches web)
-const LOGO_DISPLAY_SIZE = 78 // avatar display size (px)
+const SPRITE_ICON_DISPLAY = 60 
+const LOGO_DISPLAY_SIZE = 78 
 
 // Main component
 const CardProduct: React.FC<CardProductProps> = ({

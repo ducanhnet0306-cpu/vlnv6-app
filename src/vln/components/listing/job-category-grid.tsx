@@ -53,13 +53,10 @@ interface SpriteIconProps {
     spriteSource: ImageSourcePropType;
     x: number;
     y: number;
-    // Kích thước ô icon trong sprite (px). Dùng để tính scale. 
-    iconSpriteSize: number;
-    // Kích thước hiển thị.
+    // Kích thước hiển thị (clip window).
     displaySize: number;
-    // Tổng chiều rộng sprite sheet (px).
+    // Fallback kích thước sprite sheet (px).
     sheetWidth: number;
-    // Tổng chiều cao sprite sheet (px).
     sheetHeight: number;
 }
 
@@ -126,33 +123,32 @@ const styles = StyleSheet.create({
 });
 
 // SpriteIcon 
-const SpriteIcon = memo(({ spriteSource, x, y, iconSpriteSize, displaySize, sheetWidth, sheetHeight }: SpriteIconProps) => {
-    // Lấy kích thước thực tế của ảnh local nếu chưa được truyền vào.
-    const resolvedSize = useMemo(() => {
+const SpriteIcon = memo(({ spriteSource, x, y, displaySize, sheetWidth, sheetHeight }: SpriteIconProps) => {
+    // Lấy kích thước tự nhiên của ảnh, dùng raw offset (không scale) — giống web.
+    const naturalSize = useMemo(() => {
         try {
             const asset = RNImage.resolveAssetSource(spriteSource as any);
-            return { w: asset.width, h: asset.height };
+            return {
+                w: asset.width || sheetWidth,
+                h: asset.height || sheetHeight,
+                offsetX: Number(x || 0),
+                offsetY: Number(y || 0),
+            };
         } catch {
-            return { w: sheetWidth, h: sheetHeight };
+            return { w: sheetWidth, h: sheetHeight, offsetX: Number(x || 0), offsetY: Number(y || 0) };
         }
-    }, [spriteSource, sheetWidth, sheetHeight]);
-
-    const scale = displaySize / iconSpriteSize;
-    const scaledSheetW = resolvedSize.w * scale;
-    const scaledSheetH = resolvedSize.h * scale;
-    const offsetX = x * scale;
-    const offsetY = y * scale;
+    }, [spriteSource, sheetWidth, sheetHeight, x, y]);
 
     return (
         <View style={[styles.spriteWrapper, { width: displaySize, height: displaySize }]}>
             <Image
                 source={spriteSource as any}
                 style={{
-                    width: scaledSheetW,
-                    height: scaledSheetH,
+                    width: naturalSize.w,
+                    height: naturalSize.h,
                     position: 'absolute',
-                    left: -offsetX,
-                    top: -offsetY,
+                    left: -naturalSize.offsetX + 10,
+                    top: -naturalSize.offsetY + 10,
                 }}
                 contentFit="fill"
                 cachePolicy="memory-disk"
@@ -286,7 +282,6 @@ export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
                                     spriteSource={spriteSource!}
                                     x={iconX}
                                     y={iconY}
-                                    iconSpriteSize={iconSpriteSize}
                                     displaySize={iconDisplaySize}
                                     sheetWidth={spriteSheetWidth}
                                     sheetHeight={spriteSheetHeight}
