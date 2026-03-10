@@ -1,23 +1,22 @@
 import React, { useRef, useState, useMemo, useCallback } from 'react';
-import { Stack, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { HomeHeader } from '@/components/home/home-header';
-import { LatestJobsSection } from '@/components/home/latest-jobs-section';
-import { EnterpriseJobsSection } from '@/components/home/enterprise-jobs-section';
-import { BestJobsSection } from '@/components/home/best-jobs-section';
-import { StickyHeader } from '@/components/home/sticky-header';
-import { View } from '@/components/ui/themed';
 import { StatusBar } from 'expo-status-bar';
-import InfinityScrollListHome from '@/components/ui/infinity-scroll-list-home';
-import { useGetFilterValues } from '@/hooks/services/use-filter-service';
-import { JobListItemDto } from '@/types/job-dto';
-import { QuickLinkDto } from '@/types/filter-dto';
-import { API_ENDPOINTS } from '@/constants/api';
-import { useFilterStore } from '@/store/use-filter-store';
+import { Stack, useRouter } from 'expo-router';
+import { HomeHeader } from '@/components/home/home-header';
+import { BestJobsSection } from '@/components/home/best-jobs-section';
 import { CreateProfileSection, CreateProfileSectionRef } from '@/components/home/create-profile-section';
+import { EnterpriseJobsSection } from '@/components/home/enterprise-jobs-section';
+import { LatestJobsSection } from '@/components/home/latest-jobs-section';
+import { StickyHeader } from '@/components/home/sticky-header';
+import InfinityScrollListHome from '@/components/ui/infinity-scroll-list-home';
+import { View } from '@/components/ui/themed';
+import { API_ENDPOINTS } from '@/constants/api';
+import { HOME_DEFAULT_JOBTYPE_SLUG, HOME_SECTION_QUERY_KEYS } from '@/constants/home';
+import { useGetFilterValues } from '@/hooks/services/use-filter-service';
+import { useFilterStore } from '@/store/use-filter-store';
 import { buildJobTypeNameMap } from '@/lib/utils/job-list';
-
-const DEFAULT_JOBTYPE_SLUG = 'tat-ca-viec-lam';
+import { QuickLinkDto } from '@/types/filter-dto';
+import { JobListItemDto } from '@/types/job-dto';
 
 type HomeContentItem = {
   id: string;
@@ -61,7 +60,7 @@ const buildJobDetailParams = (job: JobListItemDto) => {
   }
 
   return {
-    jobtype: urlJobtype || DEFAULT_JOBTYPE_SLUG,
+    jobtype: urlJobtype || HOME_DEFAULT_JOBTYPE_SLUG,
     detail,
   };
 };
@@ -110,7 +109,7 @@ export default function JobSeekerHomeScreen() {
     const normalizedKeyword = keywordInput.trim();
     setSearchKeyword(normalizedKeyword);
     useFilterStore.getState().setSearchKeyword(normalizedKeyword);
-    const params: { jobtype: string; keyword?: string } = { jobtype: DEFAULT_JOBTYPE_SLUG };
+    const params: { jobtype: string; keyword?: string } = { jobtype: HOME_DEFAULT_JOBTYPE_SLUG };
     if (normalizedKeyword) {
       params.keyword = normalizedKeyword;
     }
@@ -129,9 +128,9 @@ export default function JobSeekerHomeScreen() {
     createProfileRef.current?.reset();
     void refetchQuickLinks();
     void queryClient.invalidateQueries({ queryKey: ['banners', API_ENDPOINTS.BANNER.HOME_CODE], refetchType: 'active' });
-    void queryClient.invalidateQueries({ queryKey: ['home-best-jobs-horizontal'], refetchType: 'active' });
-    void queryClient.invalidateQueries({ queryKey: ['home-enterprise-jobs-horizontal'], refetchType: 'active' });
-    void queryClient.invalidateQueries({ queryKey: ['home-latest-jobs-horizontal'], refetchType: 'active' });
+    void queryClient.invalidateQueries({ queryKey: HOME_SECTION_QUERY_KEYS.bestJobsHorizontal, refetchType: 'active' });
+    void queryClient.invalidateQueries({ queryKey: HOME_SECTION_QUERY_KEYS.enterpriseJobsHorizontal, refetchType: 'active' });
+    void queryClient.invalidateQueries({ queryKey: HOME_SECTION_QUERY_KEYS.latestJobsHorizontal, refetchType: 'active' });
   }, [queryClient, refetchQuickLinks]);
 
   const renderHomeHeader = useCallback(

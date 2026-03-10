@@ -10,14 +10,15 @@ import {
 } from 'react-native';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { View, Text } from '@/components/ui/themed';
+import colors from '@/constants/colors';
+import { HOME_SORT_PARAMS } from '@/constants/home';
 import { Icon } from '@/components/ui/icon';
+import { View, Text } from '@/components/ui/themed';
 import { PaginationDots, usePaginationController } from '@/components/ui/pagination-dots';
 import { createDynamicWidth } from '@/constants/styles';
-import colors from '@/constants/colors';
-import { JobListItemDto } from '@/types/job-dto';
-import { useJobStore } from '@/store/use-job-store';
 import { useFilterStore } from '@/store/use-filter-store';
+import { useJobStore } from '@/store/use-job-store';
+import { JobListItemDto } from '@/types/job-dto';
 
 const CARD_PER_PAGE = 3;
 const INITIAL_LIMIT = 20;
@@ -25,11 +26,7 @@ const NEXT_LIMIT = 20;
 const PREFETCH_TRIGGER_RATIO = 0.4;
 const MAX_VISIBLE_DOTS = 3;
 const SCREEN_PADDING_HORIZONTAL = 32;
-const HOME_SORT_BY_PARAM: Record<string, string> = {
-  latest: '3000',
-  enterprise: '3001',
-  best: '3000',
-};
+const HOME_SORT_BY_PARAM: Record<string, string> = HOME_SORT_PARAMS;
 
 export type JobsPageParam = {
   offset: number;

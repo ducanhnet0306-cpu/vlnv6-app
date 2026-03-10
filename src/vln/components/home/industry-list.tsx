@@ -2,19 +2,19 @@ import React, { useState, useMemo, memo, useCallback, useEffect, useRef } from '
 import { FlatList, TouchableOpacity, StyleSheet, PixelRatio, Platform, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { Asset } from 'expo-asset';
-import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
+import { View, Text } from '@/components/ui/themed';
 import colors from '@/constants/colors';
-import { QuickLinkDto } from '@/types/filter-dto';
+import { HOME_DEFAULT_JOBTYPE_SLUG, HOME_SORT_PARAMS } from '@/constants/home';
 import { useRouter } from 'expo-router';
 import { commonStyles, createDynamicWidth } from '@/constants/styles';
 import { getIndustryIcon } from '@/lib/utils/icon';
 import { SwipeHandHint } from '@/components/ui/swipe-hand-hint';
 import { PaginationDots, usePaginationController } from '@/components/ui/pagination-dots';
 import { useFilterStore } from '@/store/use-filter-store';
+import { QuickLinkDto } from '@/types/filter-dto';
 
-const DEFAULT_JOBTYPE_SLUG = 'tat-ca-viec-lam';
-const LATEST_SORT_PARAM = '3000';
+const LATEST_SORT_PARAM = HOME_SORT_PARAMS.latest;
 const HORIZONTAL_PADDING = 32;
 const ITEMS_PER_PAGE = 5;
 const ICON_SPRITE = require('@/assets/images/icon-jobs-home.png');
@@ -181,7 +181,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, ref
   const navigateToIndustry = useCallback((industryName: string) => {
     router.push({
       pathname: '/jobs/[jobtype]',
-      params: { jobtype: DEFAULT_JOBTYPE_SLUG, industryName },
+      params: { jobtype: HOME_DEFAULT_JOBTYPE_SLUG, industryName },
     });
   }, [router]);
 
@@ -189,7 +189,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, ref
     useFilterStore.getState().setSortBy(LATEST_SORT_PARAM);
     router.push({
       pathname: '/jobs/[jobtype]',
-      params: { jobtype: DEFAULT_JOBTYPE_SLUG, sort: LATEST_SORT_PARAM },
+      params: { jobtype: HOME_DEFAULT_JOBTYPE_SLUG, sort: LATEST_SORT_PARAM },
     });
   }, [router]);
 

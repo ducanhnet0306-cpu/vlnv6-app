@@ -1,13 +1,12 @@
 import { JobCard as EnterpriseJobCard, getJobTypeLabel as getEnterpriseJobTypeLabel } from '@/components/home/latest-jobs';
 import { JobsPage, JobsPageParam, createHomeJobsSection } from '@/components/home/jobs-horizontal-section';
-import { jobService } from '@/services/job-service';
+import { HOME_DEFAULT_JOBTYPE_SLUG, HOME_SECTION_QUERY_KEYS, HOME_SORT_PARAMS } from '@/constants/home';
 import { normalizeJob } from '@/lib/utils/normalize-job';
 import { HomeJobsApiShape, extractJobsPayload } from '@/lib/utils/home-jobs';
+import { jobService } from '@/services/job-service';
 
-const QUERY_KEY = ['home-enterprise-jobs-horizontal'] as const;
-const DEFAULT_JOBTYPE_SLUG = 'tat-ca-viec-lam';
-
-const viewAllParams = { jobtype: DEFAULT_JOBTYPE_SLUG, sort: '3001' as const, isCompany: 'true' };
+const QUERY_KEY = HOME_SECTION_QUERY_KEYS.enterpriseJobsHorizontal;
+const viewAllParams = { jobtype: HOME_DEFAULT_JOBTYPE_SLUG, sort: HOME_SORT_PARAMS.enterprise, isCompany: 'true' as const };
 
 const fetchPage = async ({ offset, limit }: JobsPageParam): Promise<JobsPage> => {
   const payload = await jobService.getEnterpriseJobs<HomeJobsApiShape>({ limit, offset });
