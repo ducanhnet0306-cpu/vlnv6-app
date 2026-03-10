@@ -211,18 +211,6 @@ export default function JobSeekerHomeScreen() {
       {index === 0 && (
         <>
           <View className="h-2xl bg-background-band" />
-          {/* 2 card điều hướng */}
-          <Pressable className="self-center mb-4 w-10 h-6 bg-primary rounded"
-            onPress={() => router.push('/jobs/[jobtype]?jobtype=tat-ca-viec-lam&mode=best' as any)} >
-            <Text>Best</Text>
-          </Pressable>
-          <Pressable
-            className="self-center mb-4 w-10 h-6 bg-primary rounded"
-            onPress={() => router.push('/jobs/[jobtype]?jobtype=tat-ca-viec-lam&mode=suitable' as any)} >
-            <Text>Suitable</Text>
-          </Pressable>
-
-          {/* Tiêu đề Việc làm mới nhất */}
           <View className="bg-white px-lg pt-5 mb-2">
             <View className="flex-row justify-between items-center">
               <Text className="text-lg font-bold text-brand-deep">Việc làm mới nhất</Text>
