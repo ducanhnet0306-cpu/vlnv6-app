@@ -2,12 +2,13 @@ import ActionBar from '@/components/ui/action-bar'
 import { getServiceCardAddon, getServiceCardDisplay } from '@/constants/service-display'
 import { JobItem } from '@/types/job-dto'
 import { Image } from 'expo-image'
-import React, { useCallback, useState } from 'react'
-import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import React, { useCallback, useMemo, useState } from 'react'
+import { Pressable, StyleSheet, Text, TouchableOpacity, View, Image as RNImage } from 'react-native'
 import { PinIcon } from '../icons/pin-icon'
 import { Badge } from '../ui/badge'
 import { toast } from '../ui/toast'
 import JobCardMeta from '../ui/job-card-meta';
+import { ExpiredServiceOverlay } from '../ui/expired-service-overlay'
 
 export interface CardProductProps {
     jobCard: JobItem
@@ -30,6 +31,10 @@ function BenefitItem({ text }: { text: string }) {
 
 // Default logo company
 const DEFAULT_LOGO = require('@/assets/images/default-logo-business.png')
+// Sprite sheet to pick icons from when company_image is not available
+const SPRITE_SOURCE = require('@/assets/images/jobs-default.png')
+const SPRITE_ICON_SIZE = 80 // source cell size in px (adjust if sprite uses different cell)
+const LOGO_DISPLAY_SIZE = 78 // avatar display size (px)
 
 // Main component
 const CardProduct: React.FC<CardProductProps> = ({
@@ -56,6 +61,25 @@ const CardProduct: React.FC<CardProductProps> = ({
         if (typeof img === 'number') return img
         return DEFAULT_LOGO
     }, [jobCard.company_image, jobCard.is_company])
+
+    const useSprite = !jobCard.company_image && !!jobCard.icon_pos
+
+    const spriteMetrics = useMemo(() => {
+        if (!useSprite) return null
+        try {
+            const asset = RNImage.resolveAssetSource(SPRITE_SOURCE as any)
+            const resolvedW = asset.width || 0
+            const resolvedH = asset.height || 0
+            const scale = LOGO_DISPLAY_SIZE / SPRITE_ICON_SIZE
+            const scaledW = resolvedW * scale
+            const scaledH = resolvedH * scale
+            const offsetX = Number(jobCard.icon_pos?.x || 0) * scale
+            const offsetY = Number(jobCard.icon_pos?.y || 0) * scale
+            return { scaledW, scaledH, offsetX, offsetY }
+        } catch (e) {
+            return null
+        }
+    }, [jobCard.icon_pos, useSprite])
 
     const jobCategory = React.useMemo(() => {
         const types = jobCard.job_types || [];
@@ -99,8 +123,28 @@ const CardProduct: React.FC<CardProductProps> = ({
                 {/* Header: Logo + Title + Badges */}
                 <View className="flex-row gap-2">
                     {/* Logo company */}
-                    <View className="w-20 h-20 bg-white border border-background-border rounded p-1 overflow-hidden flex-shrink-0">
-                        <Image source={logoSource} style={styles.imageLogo} contentFit="cover" />
+                    <View style={styles.avatarOuter}>
+                        <View style={styles.avatarInner}>
+                            {useSprite && spriteMetrics ? (
+                                <View style={[styles.spriteWrapper, { width: '100%', height: '100%' }]}>
+                                    <Image
+                                        source={SPRITE_SOURCE as any}
+                                        style={{
+                                            width: spriteMetrics.scaledW,
+                                            height: spriteMetrics.scaledH,
+                                            position: 'absolute',
+                                            left: -spriteMetrics.offsetX,
+                                            top: -spriteMetrics.offsetY,
+                                        }}
+                                        contentFit="fill"
+                                        cachePolicy="memory-disk"
+                                    />
+                                </View>
+                            ) : (
+                                <Image source={logoSource} style={styles.imageLogo} contentFit="cover" />
+                            )}
+                        </View>
+                        {jobCard.is_expired && <ExpiredServiceOverlay />}
                     </View>
 
                     {/* Right side: Badges + Title */}
@@ -181,9 +225,33 @@ const styles = StyleSheet.create({
     imageLogo: {
         width: '100%',
         height: '100%',
-        borderRadius: 4,
+        borderRadius: 8,
     }
     ,
+    spriteWrapper: {
+        overflow: 'hidden',
+        borderRadius: 8,
+    },
+    avatarOuter: {
+        width: LOGO_DISPLAY_SIZE,
+        height: LOGO_DISPLAY_SIZE,
+        borderRadius: 8,
+        padding: 6,
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: '#E8EDF2',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+    },
+    avatarInner: {
+        width: LOGO_DISPLAY_SIZE - 12,
+        height: LOGO_DISPLAY_SIZE - 12,
+        borderRadius: 8,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#ECEDEF',
+    },
     titlePinWidth: {
         width: '92%'
     },
