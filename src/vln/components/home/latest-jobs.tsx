@@ -6,7 +6,6 @@ import { Badge } from '@/components/ui/badge';
 import { JobListItemDto } from '@/types/job-dto';
 import { getServiceCardDisplay } from '@/constants/service-display';
 import { commonStyles, createCardSurfaceStyle } from '@/constants/styles';
-import colors from '@/constants/colors';
 import { getTimeAgo as formatTimeAgo } from '@/lib/utils/date';
 import { toast } from '@/components/ui/toast';
 import JobCardMeta from '@/components/ui/job-card-meta';
