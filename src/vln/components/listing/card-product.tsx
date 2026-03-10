@@ -9,6 +9,7 @@ import { Badge } from '../ui/badge'
 import { toast } from '../ui/toast'
 import JobCardMeta from '../ui/job-card-meta';
 import { ExpiredServiceOverlay } from '../ui/expired-service-overlay'
+import { CheckCircleIcon } from '../icons/check-circle'
 
 export interface CardProductProps {
     jobCard: JobItem
@@ -32,8 +33,8 @@ function BenefitItem({ text }: { text: string }) {
 // Default logo company
 const DEFAULT_LOGO = require('@/assets/images/default-logo-business.png')
 const SPRITE_SOURCE = require('@/assets/images/jobs-default.png')
-const SPRITE_ICON_DISPLAY = 60 
-const LOGO_DISPLAY_SIZE = 78 
+const SPRITE_ICON_DISPLAY = 60
+const LOGO_DISPLAY_SIZE = 78
 
 // Main component
 const CardProduct: React.FC<CardProductProps> = ({
@@ -86,6 +87,14 @@ const CardProduct: React.FC<CardProductProps> = ({
             .filter((name) => !!name)
             .join(', ');
     }, [jobCard.job_types, jobTypeNameById]);
+
+    // Safely parse organization's level to avoid NaN.
+    const orgLevel = React.useMemo(() => {
+        const v = jobCard?.org?.org_level;
+        if (v === undefined || v === null) return undefined;
+        const n = Number(v);
+        return Number.isFinite(n) ? n : undefined;
+    }, [jobCard?.org?.org_level]);
 
     const handleLike = useCallback(() => {
         setIsLiked((prev) => !prev);
@@ -167,14 +176,23 @@ const CardProduct: React.FC<CardProductProps> = ({
                     </View>
                 </View>
 
-                {/* Company Name */}
+                {/* Company Name & Partner Status & Org Level */}
                 {jobCard.company_name && jobCard.is_company !== false && (
                     <View className="flex-row items-center gap-1 h-5">
-                        <Text className="text-[13px] font-bold text-status-partner">Đối tác</Text>
-                        <View className="h-4 w-[1px] bg-[#dadcdf]" />
+                        {jobCard.is_partner && (
+                            <>
+                                <Text className="text-[13px] font-bold text-status-partner">Đối tác</Text>
+                                <View className="h-4 w-[1px] bg-[#dadcdf]" />
+                            </>
+                        )}
+
                         <Text numberOfLines={1} className="flex-1 text-[13px] text-text-main" style={styles.lineHeightMedium}>
                             {jobCard.company_name}
                         </Text>
+
+                        {orgLevel === 3 && (
+                            <CheckCircleIcon width={16} height={16} color='#017A35' />
+                        )}
                     </View>
                 )}
 
