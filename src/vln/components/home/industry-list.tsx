@@ -2,15 +2,15 @@ import React, { useState, useMemo, memo, useCallback, useEffect, useRef } from '
 import { FlatList, TouchableOpacity, StyleSheet, PixelRatio, Platform, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { Asset } from 'expo-asset';
-import { Icon } from '@/components/ui/icon';
-import { View, Text } from '@/components/ui/themed';
+import { useRouter } from 'expo-router';
 import colors from '@/constants/colors';
 import { HOME_DEFAULT_JOBTYPE_SLUG, HOME_SORT_PARAMS } from '@/constants/home';
-import { useRouter } from 'expo-router';
 import { commonStyles, createDynamicWidth } from '@/constants/styles';
-import { getIndustryIcon } from '@/lib/utils/icon';
+import { Icon } from '@/components/ui/icon';
+import { View, Text } from '@/components/ui/themed';
 import { SwipeHandHint } from '@/components/ui/swipe-hand-hint';
 import { PaginationDots, usePaginationController } from '@/components/ui/pagination-dots';
+import { getIndustryIcon } from '@/lib/utils/icon';
 import { useFilterStore } from '@/store/use-filter-store';
 import { QuickLinkDto } from '@/types/filter-dto';
 
@@ -22,17 +22,12 @@ const ICON_SPRITE_ASSET = Asset.fromModule(ICON_SPRITE);
 const ICON_SPRITE_URI = ICON_SPRITE_ASSET.localUri ?? ICON_SPRITE_ASSET.uri;
 const ICON_SPRITE_WIDTH = ICON_SPRITE_ASSET.width ?? 0;
 const ICON_SPRITE_HEIGHT = ICON_SPRITE_ASSET.height ?? 0;
-const DEVICE_SCALE = PixelRatio.get();
 const alignToPixel = (value: number) => PixelRatio.roundToNearestPixel(value);
 const MAX_SPRITE_DIMENSION = 8192;
 const SPRITE_RENDER_SCALE = ICON_SPRITE_WIDTH && ICON_SPRITE_HEIGHT
   ? Math.min(1, MAX_SPRITE_DIMENSION / Math.max(ICON_SPRITE_WIDTH, ICON_SPRITE_HEIGHT))
   : 1;
-const SPRITE_ICON_SCALE_ANDROID = 1.2;
-const SPRITE_ICON_SCALE_IOS = 0.9;
-const SPRITE_ICON_SCALE = Platform.OS === 'android' ? SPRITE_ICON_SCALE_ANDROID : SPRITE_ICON_SCALE_IOS;
-const SPRITE_TARGET_SCALE = Platform.OS === 'android' ? 2 / DEVICE_SCALE : 1;
-const SPRITE_DRAW_SCALE = SPRITE_RENDER_SCALE * SPRITE_ICON_SCALE * SPRITE_TARGET_SCALE;
+const SPRITE_DRAW_SCALE = SPRITE_RENDER_SCALE;
 const SPRITE_DRAW_WIDTH = alignToPixel(ICON_SPRITE_WIDTH * SPRITE_DRAW_SCALE);
 const SPRITE_DRAW_HEIGHT = alignToPixel(ICON_SPRITE_HEIGHT * SPRITE_DRAW_SCALE);
 const SPRITE_SOURCE =
@@ -40,7 +35,7 @@ const SPRITE_SOURCE =
     ? { uri: ICON_SPRITE_URI }
     : ICON_SPRITE;
 const ICON_VIEW_SIZE_ANDROID = 36;
-const ICON_VIEW_SIZE_IOS = 28;
+const ICON_VIEW_SIZE_IOS = 36;
 const ICON_VIEW_SIZE = Platform.OS === 'android' ? ICON_VIEW_SIZE_ANDROID : ICON_VIEW_SIZE_IOS;
 const LEFT_ICON_BASE_SIZE = 30;
 const RIGHT_ICON_BASE_WIDTH = 24;
@@ -135,7 +130,7 @@ const IndustryIcon = memo(({ item, useSprite, coordScale, onSpriteError }: Indus
     );
   }
 
-  return <Icon name={getIndustryIcon(item.name)} size={18} color={colors.primary} />;
+  return <Icon name={getIndustryIcon(item.name)} size={20} color={colors.primary} />;
 });
 
 IndustryIcon.displayName = 'IndustryIcon';
