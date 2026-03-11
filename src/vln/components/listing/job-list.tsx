@@ -17,6 +17,7 @@ import CardProduct from './card-product';
 import ProfileCard from './profile-card';
 import JobListHeader from './job-list-header';
 import Paginator from '../ui/paginator';
+import { FilterApiResponse, JobFilterResponse } from '@/types/job-filter-dto';
 
 interface JobListItemProps {
   item: JobItem;
@@ -83,8 +84,13 @@ export default function JobList({
   const { data: filtersData } = useGetJobFilters();
 
   // Tạo query params theo filter hiện tại.
-  const { filterParams, hasFilterParams } = useMemo(() => buildJobListParams(baseParams, filterConfigData, filtersData,
-    { appliedFilters, salaryMinInput, salaryMaxInput, location }),
+  const { filterParams, hasFilterParams } = useMemo(() =>
+    buildJobListParams(
+      baseParams,
+      filterConfigData as FilterApiResponse,
+      filtersData as JobFilterResponse,
+      { appliedFilters, salaryMinInput, salaryMaxInput, location }
+    ),
     [baseParams, filterConfigData, filtersData, appliedFilters, salaryMinInput, salaryMaxInput, location]
   );
 
