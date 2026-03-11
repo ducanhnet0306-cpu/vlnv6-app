@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { toast } from '@/components/ui/toast';
 import { Text, View } from '@/components/ui/themed';
 import { useGetJob } from '@/hooks/services/use-job-service';
-import { Icon } from '@/components/ui/icon';
+import { Icon, IconName } from '@/components/ui/icon';
 import colors from '@/constants/colors';
 import { useRouter } from 'expo-router';
 import { HuyChuongIcon } from '../icons/huy-chuong';
@@ -30,7 +30,7 @@ const GENDER_LABEL: Record<number, string> = {
 };
 
 interface InfoRowProps {
-  icon: string;
+  icon: IconName;
   label: string;
   value?: string;
 }

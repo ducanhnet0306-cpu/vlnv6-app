@@ -205,11 +205,6 @@ export default function JobList({
       return
     }
 
-    // Debug: in ra url và id để kiểm tra khi người dùng báo lỗi
-    // Nếu cần, bỏ hoặc chuyển sang logger riêng trước khi release
-    // eslint-disable-next-line no-console
-    console.log('navigateToJobDetail:', { url: job.url, id: job.id, jobtype, detail })
-
     router.push({
       pathname: '/jobs/[jobtype]/[detail]',
       params: { jobtype, detail, id: job.id, offset: job.uniqueIndex ?? index }
