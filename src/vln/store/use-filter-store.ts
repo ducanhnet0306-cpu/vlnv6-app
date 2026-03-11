@@ -1,5 +1,6 @@
 import { FILTER_ID_CONTRACT_TYPE, FILTER_ID_EDUCATION, FILTER_ID_EXPERIENCE, FILTER_ID_SALARY } from '@/constants/filter';
 import { GetJobsParams } from '@/services/job-service';
+import { FilterApiResponse, JobFilterResponse } from '@/types/job-filter-dto';
 import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -68,8 +69,8 @@ interface FilterState {
 
     buildJobListParams: (
         params: GetJobsParams,
-        filterConfigData: any,
-        filtersData: any,
+        filterConfigData: FilterApiResponse,
+        filtersData: JobFilterResponse,
         snapshot?: {
             appliedFilters: any | null;
             salaryMinInput: string;
@@ -209,7 +210,7 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
 
     setSortBy: (sort) => set({ sortBy: sort }),
 
-    buildJobListParams: (params, filterConfigData, filtersData, snapshot) => {
+    buildJobListParams: (params, filterConfigData: FilterApiResponse, filtersData: JobFilterResponse, snapshot) => {
         const source = snapshot ?? get();
         const {
             appliedFilters,
@@ -219,23 +220,14 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
             searchKeyword,
         } = source;
 
-        const configRoot = (filterConfigData as any)?.filters
-            ? (filterConfigData as any)
-            : (filterConfigData as any)?.data?.filters
-                ? (filterConfigData as any).data
-                : null;
+        const configRoot = (filterConfigData)?.filters ? filterConfigData : null;
         const filterMap = configRoot?.filters && typeof configRoot.filters === 'object' ? configRoot.filters : {};
         const educationConfig = filterMap[FILTER_ID_EDUCATION.toString()] || filterMap[FILTER_ID_EDUCATION] || null;
         const experienceConfig = filterMap[FILTER_ID_EXPERIENCE.toString()] || filterMap[FILTER_ID_EXPERIENCE] || null;
         const contractTypeConfig = filterMap[FILTER_ID_CONTRACT_TYPE.toString()] || filterMap[FILTER_ID_CONTRACT_TYPE] || null;
         const salaryConfig = filterMap[FILTER_ID_SALARY.toString()] || filterMap[FILTER_ID_SALARY] || null;
 
-        const linkItems = Array.isArray((filtersData as any)?.links)
-            ? (filtersData as any).links
-            : Array.isArray((filtersData as any)?.data?.links)
-                ? (filtersData as any).data.links
-                : [];
-
+        const linkItems = Array.isArray(filtersData?.links) ? filtersData?.links : [];
         const normalizeNumber = (value: string) => {
             const cleaned = value.replace(/[^0-9]/g, '');
             return cleaned ? Number(cleaned) : undefined;

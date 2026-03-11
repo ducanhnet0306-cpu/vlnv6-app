@@ -2,7 +2,6 @@ import InfinityScrollList from '@/components/ui/infinity-scroll-list';
 import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID, PAGINATION } from '@/constants/api';
 import { useGetJobFilterConfig, useGetJobFilters } from '@/hooks/services/use-filter-service';
 import { useSuitableJobs } from '@/hooks/services/use-suitable-jobs';
-import { useGetBestJobs } from '@/hooks/services/use-job-service';
 import { JobCategoryGrid } from './job-category-grid';
 import { buildJobTypeNameMap } from '@/lib/utils/job-list';
 import { GetJobsParams, jobService } from '@/services/job-service';
