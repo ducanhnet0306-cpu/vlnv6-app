@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, Modal, FlatList, Pressable, Im
 import { Icon } from '@/components/ui/icon';
 import { LiveAreaFill } from '@/components/icons/live-area';
 import colors from '@/constants/colors';
+import { HOME_DEFAULT_JOBTYPE_SLUG } from '@/constants/home';
 import { useRouter } from 'expo-router';
 import { QuickLinkDto } from '@/types/filter-dto';
 
@@ -69,7 +70,13 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
   }, []);
 
   const handleCreateProfile = useCallback(() => {
-    router.push('/jobseeker-profile');
+    router.push({
+      pathname: '/jobs/[jobtype]',
+      params: {
+        jobtype: HOME_DEFAULT_JOBTYPE_SLUG,
+        mode: 'suitable',
+      },
+    });
   }, [router]);
 
   const keyExtractor = useCallback((item: string) => item, []);

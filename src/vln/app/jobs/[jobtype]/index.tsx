@@ -83,13 +83,16 @@ export default function JobListingScreen() {
 
   // Đồng bộ tham số sắp xếp từ URL params: 'latest' → '1', 'default' → '0' 
   useEffect(() => {
+    if (!sort) return;
     if (sort === 'latest') {
       setSortBy('1');
       return;
     }
     if (sort === 'default') {
       setSortBy('0');
+      return;
     }
+    setSortBy(sort);
   }, [setSortBy, sort]);
 
   // Đồng bộ thông tin địa điểm (tỉnh/thành, quận/huyện) từ URL params vào store 

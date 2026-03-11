@@ -89,11 +89,11 @@ const CardProduct: React.FC<CardProductProps> = ({
 
     // Phân tích an toàn cấp độ tổ chức để tránh NaN.
     const orgLevel = React.useMemo(() => {
-        const v = jobCard?.org?.org_level;
+        const v = jobCard?.org_level;
         if (v === undefined || v === null) return undefined;
         const n = Number(v);
         return Number.isFinite(n) ? n : undefined;
-    }, [jobCard?.org?.org_level]);
+    }, [jobCard?.org_level]);
 
     const handleLike = useCallback(() => {
         setIsLiked((prev) => !prev);

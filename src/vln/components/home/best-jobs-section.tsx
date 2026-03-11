@@ -1,12 +1,12 @@
 import { JobCard as BestJobCard, getJobTypeLabel as getBestJobTypeLabel } from '@/components/home/latest-jobs';
 import { JobsPage, JobsPageParam, createHomeJobsSection } from '@/components/home/jobs-horizontal-section';
-import { HOME_DEFAULT_JOBTYPE_SLUG, HOME_SECTION_QUERY_KEYS } from '@/constants/home';
+import { HOME_DEFAULT_JOBTYPE_SLUG, HOME_SECTION_QUERY_KEYS, HOME_SORT_PARAMS } from '@/constants/home';
 import { normalizeJob } from '@/lib/utils/normalize-job';
 import { HomeJobsApiShape, extractJobsPayload } from '@/lib/utils/home-jobs';
 import { jobService } from '@/services/job-service';
 
 const QUERY_KEY = HOME_SECTION_QUERY_KEYS.bestJobsHorizontal;
-const viewAllParams = { jobtype: HOME_DEFAULT_JOBTYPE_SLUG, sort: 'best' as const };
+const viewAllParams = { jobtype: HOME_DEFAULT_JOBTYPE_SLUG, mode: 'best' as const, sort: HOME_SORT_PARAMS.latest };
 
 const fetchPage = async ({ offset, limit }: JobsPageParam): Promise<JobsPage> => {
   const payload = await jobService.getBestJobs<HomeJobsApiShape>({ offset, limit });

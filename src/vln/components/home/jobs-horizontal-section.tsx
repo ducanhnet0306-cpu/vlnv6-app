@@ -51,6 +51,7 @@ export interface JobsHorizontalSectionProps {
     jobtype: string;
     sort?: string;
     isCompany?: string;
+    mode?: string;
   };
   queryKey: readonly unknown[];
   refreshKey?: number;
@@ -75,6 +76,7 @@ interface CreateHomeJobsSectionOptions {
     jobtype: string;
     sort?: string;
     isCompany?: string;
+    mode?: string;
   };
   queryKey: readonly unknown[];
   getJobTypeLabel: (job: JobListItemDto, map: Map<number, string>) => string;
