@@ -20,7 +20,7 @@ export type ProfileCardProps = {
 };
 
 const AVATAR_SIZE = 115;
-const AVATAR_OVERLAP = 15; // avatar nhô lên khỏi topBar
+const AVATAR_OVERLAP = 15; // Avatar nhô lên khỏi top bar.
 
 export const ProfileCard: React.FC<ProfileCardProps> = ({
   name,
@@ -46,7 +46,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
         continue;
       }
 
-      // Case 1: Cả hai đều half → render thành 1 hàng 2 cột
+      // Trường hợp 1: Cả hai đều 'half' — hiển thị thành một hàng hai cột.
       if (isCurrentHalf && isNextHalf) {
         nodes.push(
           <View key={`pair-${f.label}-${next.label}`} style={styles.fieldRow}>
@@ -64,7 +64,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
         continue;
       }
 
-      // Case 2: Current là half nhưng next không phải half (hoặc không có next)
+      // Trường hợp 2: Current là 'half' nhưng next không phải 'half' (hoặc không có next).
       if (isCurrentHalf && !isNextHalf) {
         nodes.push(
           <View key={`half-solo-${f.label}`} style={styles.fieldRow}>
@@ -72,7 +72,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
               <Text style={styles.fieldLabel}>{f.label}</Text>
               <Text style={styles.fieldValue}>{f.value ?? "Đang cập nhật"}</Text>
             </View>
-            {/* Giữ layout cân bằng, không bị lệch */}
+            {/* Giữ layout cân bằng, không bị lệch. */}
             <View style={styles.fieldHalf} />
           </View>
         );
@@ -80,7 +80,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
         continue;
       }
 
-      // Case 3: full (hoặc span undefined) → render full width
+      // Trường hợp 3: 'full' (hoặc span undefined) — hiển thị full width.
       nodes.push(
         <View key={`full-${f.label}`} style={styles.fieldRowFull}>
           <Text style={styles.fieldLabel}>{f.label}</Text>
@@ -95,7 +95,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
 
   return (
     <View style={styles.wrapper}>
-      {/* HEADER CARD */}
+      {/* Phần header. */}
       <View style={styles.headerCard}>
         <View style={styles.topBar} />
         {/* Avatars and badge */}
@@ -120,7 +120,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
         </View>
       </View>
 
-      {/* INFO CARD */}
+      {/* Phần thông tin. */}
       <View style={styles.infoCard}>{renderFields()}</View>
     </View>
   );
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: "row",
     paddingHorizontal: 16,
-    // paddingBottom: 4,
+
     alignItems: "flex-start",
   },
 

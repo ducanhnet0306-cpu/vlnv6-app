@@ -17,7 +17,6 @@ export interface CardProductProps {
     jobTypeNameById?: Map<number, string>,
 }
 
-
 // Danh sách lợi ích
 function BenefitItem({ text }: { text: string }) {
     return (
@@ -30,13 +29,13 @@ function BenefitItem({ text }: { text: string }) {
     )
 }
 
-// Default logo company
+// Logo mặc định của công ty.
 const DEFAULT_LOGO = require('@/assets/images/default-logo-business.png')
 const SPRITE_SOURCE = require('@/assets/images/jobs-default.png')
 const SPRITE_ICON_DISPLAY = 60
 const LOGO_DISPLAY_SIZE = 78
 
-// Main component
+// Component chính.
 const CardProduct: React.FC<CardProductProps> = ({
     jobCard,
     onCardPress,
@@ -88,7 +87,7 @@ const CardProduct: React.FC<CardProductProps> = ({
             .join(', ');
     }, [jobCard.job_types, jobTypeNameById]);
 
-    // Safely parse organization's level to avoid NaN.
+    // Phân tích an toàn cấp độ tổ chức để tránh NaN.
     const orgLevel = React.useMemo(() => {
         const v = jobCard?.org?.org_level;
         if (v === undefined || v === null) return undefined;
@@ -111,7 +110,7 @@ const CardProduct: React.FC<CardProductProps> = ({
             onPress={onCardPress}
             activeOpacity={0.8}
         >
-            {/* Pin Icon */}
+            {/* Icon ghim */}
             {isPin && (
                 <Pressable
                     className="absolute top-[-1px] right-[-1px] w-12 h-12 items-center justify-center rounded-tr-[7px] rounded-bl-[13px] p-1 z-10"
@@ -124,11 +123,11 @@ const CardProduct: React.FC<CardProductProps> = ({
                 </Pressable>
             )}
 
-            {/* Content wrapper */}
+            {/* Wrapper nội dung. */}
             <View className="gap-3">
-                {/* Header: Logo + Title + Badges */}
+                {/* Header: Logo + Tiêu đề + Badge. */}
                 <View className="flex-row gap-2">
-                    {/* Logo company */}
+                    {/* Logo công ty. */}
                     <View style={styles.avatarOuter}>
                         <View style={styles.avatarInner}>
                             {useSprite && spriteMetrics ? (
@@ -153,15 +152,15 @@ const CardProduct: React.FC<CardProductProps> = ({
                         {jobCard.is_expired && <ExpiredServiceOverlay />}
                     </View>
 
-                    {/* Right side: Badges + Title */}
+                    {/* Bên phải: Badge + Tiêu đề. */}
                     <View className="flex-1 gap-2">
-                        {/* Badges row */}
+                        {/* Hàng badge. */}
                         <View className="flex-row gap-2">
                             {serviceAddons?.isHot && <Badge type="hot" />}
                             {serviceAddons?.isUrgent && <Badge type="urgent" />}
                         </View>
 
-                        {/* Job Title - 2 lines max */}
+                        {/* Tiêu đề công việc - tối đa 2 dòng. */}
                         <Text
                             numberOfLines={2}
                             className="text-[16px] font-bold text-black flex-1"
@@ -176,7 +175,7 @@ const CardProduct: React.FC<CardProductProps> = ({
                     </View>
                 </View>
 
-                {/* Company Name & Partner Status & Org Level */}
+                {/* Tên công ty, trạng thái đối tác và cấp độ tổ chức. */}
                 {jobCard.company_name && jobCard.is_company !== false && (
                     <View className="flex-row items-center gap-1 h-5">
                         {jobCard.is_partner && (
@@ -196,7 +195,7 @@ const CardProduct: React.FC<CardProductProps> = ({
                     </View>
                 )}
 
-                {/* Job Category & Location & Salary & Time Posted & Like */}
+                {/* Ngành nghề, địa điểm, mức lương, thời gian đăng và like. */}
                 <JobCardMeta
                     salary={jobCard.price_display}
                     jobType={jobCategory}
@@ -208,7 +207,7 @@ const CardProduct: React.FC<CardProductProps> = ({
                     showContact={serviceDisplay.showContact}
                 />
 
-                {/* Benefits */}
+                {/* Quyền lợi. */}
                 {Array.isArray(jobCard.benefits) && jobCard.benefits.length > 0 && serviceAddons?.hasTreat && (
                     <View className="border-t-[0.5px] border-border-muted pt-2 gap-1">
                         {jobCard.benefits.slice(0, 3).map((benefit, index) => (
@@ -217,7 +216,7 @@ const CardProduct: React.FC<CardProductProps> = ({
                     </View>
                 )}
 
-                {/* Action Bar (Apply + Call) */}
+                {/* Thanh hành động (Ứng tuyển + Gọi). */}
                 {serviceDisplay.showContact && <ActionBar
                     phone={jobCard.phone || jobCard.phone_display}
                     classifiedId={Number(jobCard.id) || undefined}

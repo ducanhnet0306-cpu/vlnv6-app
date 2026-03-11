@@ -5,10 +5,10 @@ import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
 
-// Gradient: Việc làm tốt nhất
+// Gradient: Việc làm tốt nhất.
 // linear-gradient(339deg, rgba(255,255,255,0) -7.63%, rgba(255,243,198,0.31) 53.86%, #FFEDAB 143.19%), #ECFAFF
-// 339deg → start=bottom-right (transparent), end=top-left (yellow)
-// Out-of-bounds stops remapped: -7.63%→143.19% range → 0% ≈ rgba(255,243,198,0.04), 100% ≈ rgba(255,238,175,0.67)
+// 339deg → bắt đầu ở góc dưới phải (transparent), kết thúc ở góc trên trái (màu vàng).
+// Các điểm dừng nằm ngoài biên được ánh xạ lại: khoảng -7.63%→143.19% → 0% ≈ rgba(255,243,198,0.04), 100% ≈ rgba(255,238,175,0.67).
 const GRADIENT_BEST = {
     base: '#ECFAFF' as const,
     colors: ['rgba(255,255,255,0)', 'rgba(255,243,198,0.31)', 'rgba(255,238,175,0.67)'] as const,
@@ -16,9 +16,9 @@ const GRADIENT_BEST = {
     titleColor: '#000'
 };
 
-// Gradient: Việc làm phù hợp
+// Gradient: Việc làm phù hợp.
 // linear-gradient(339deg, rgba(255,255,255,0) 14.75%, rgba(161,255,174,0.20) 100.1%), #F6FCFF
-// 339deg → start=bottom-right (transparent), end=top-left (green)
+// 339deg → bắt đầu ở góc dưới phải (transparent), kết thúc ở góc trên trái (màu xanh lá).
 const GRADIENT_SUITABLE = {
     base: '#F6FCFF' as const,
     colors: ['rgba(255,255,255,0)', 'rgba(161,255,174,0.25)'] as const,
@@ -42,7 +42,7 @@ const HighlightCards = memo(function SingleCard({
     const g = variant === 'best' ? GRADIENT_BEST : GRADIENT_SUITABLE;
 
     return (
-        // Base background color ở View ngoài, gradient phủ lên trên
+        // Màu nền cơ bản ở View ngoài, gradient phủ lên trên.
         <View style={[styles.wrapper, { backgroundColor: g.base }]}>
             <LinearGradient
                 colors={g.colors}

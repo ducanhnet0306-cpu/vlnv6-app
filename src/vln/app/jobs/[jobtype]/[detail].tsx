@@ -3,7 +3,7 @@ import { FlatList, StyleSheet, useWindowDimensions } from 'react-native';
 import { View } from '@/components/ui/themed';
 import { useLocalSearchParams, Stack, useNavigation } from 'expo-router';
 import { useJobStore } from '@/store/use-job-store';
-import JobDetail from '@/components/listing/job-detail';
+import JobDetail from '@/components/detail/job-detail';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -15,7 +15,7 @@ const getJobId = (slug: string): string => {
 };
 
 export default function JobDetailScreen() {
-  const { detail } = useLocalSearchParams();
+  const { detail, id } = useLocalSearchParams();
   const { jobs } = useJobStore();
   const navigation = useNavigation();
   const { width: pageWidth } = useWindowDimensions();
@@ -31,8 +31,11 @@ export default function JobDetailScreen() {
     };
   }, [navigation]);
 
-  // Memoize currentJobId theo param `detail`
-  const currentJobId = useMemo(() => getJobId(detail as string), [detail]);
+  // Memoize currentJobId: ưu tiên param `id` nếu có, fallback sang slug `detail`
+  const currentJobId = useMemo(() => {
+    if (id) return String(id);
+    return getJobId(detail as string);
+  }, [detail, id]);
 
   const initialIndex = useMemo(() => {
     if (!jobs?.length) return 0;
@@ -69,8 +72,10 @@ export default function JobDetailScreen() {
     [pageWidth],
   );
 
-  // Dự phòng trường hợp không có job nào trong store
-  if (!jobList.length) {
+  // Nếu không có job nào trong store, hoặc job mục tiêu không nằm trong store,
+  // hiển thị trực tiếp 1 trang chi tiết dựa trên `currentJobId`.
+  const targetIndex = jobs?.findIndex((j) => String(j.id) === currentJobId);
+  if (!jobList.length || targetIndex === -1) {
     return (
       <>
         <Stack.Screen options={{ headerShown: false }} />

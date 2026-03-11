@@ -22,15 +22,15 @@ const SearchHeader: React.FC<SearchHeaderProps> = ({
     setSearchModalVisible: state.setSearchModalVisible,
   })));
 
-  // State cuc bo cho TextInput - tranh ghi SecureStore moi ky tu.
+  // State cục bộ cho TextInput - tránh ghi vào SecureStore mỗi ký tự.
   const [localKeyword, setLocalKeyword] = useState(searchKeyword);
 
-  // Dong bo khi store thay doi tu ben ngoai (vd: deep link, reset).
+  // Đồng bộ khi store thay đổi từ bên ngoài (ví dụ: deep link, reset).
   useEffect(() => {
     setLocalKeyword(searchKeyword);
   }, [searchKeyword]);
 
-  // Chi commit vao store khi nguoi dung nhan "Tim kiem" hoac chon tu danh sach.
+  // Chỉ commit vào store khi người dùng nhấn "Tìm kiếm" hoặc chọn từ danh sách.
   const handleSearch = useCallback((keyword: string) => {
     setSearchKeyword(keyword);
     onSearch?.(keyword);

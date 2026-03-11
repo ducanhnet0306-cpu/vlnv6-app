@@ -7,6 +7,7 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
+  Linking,
   useWindowDimensions,
 } from 'react-native';
 import RenderHTML from 'react-native-render-html';
@@ -21,6 +22,7 @@ import { HuyChuongIcon } from '../icons/huy-chuong';
 import { WarningIcon } from '../icons/warning';
 import ActionBar from '@/components/ui/action-bar';
 import { useGetCommonConfig } from '@/hooks/services/use-common-config-service';
+import slugify from '@/lib/utils/slugify';
 
 const GENDER_LABEL: Record<number, string> = {
   1: 'Nam',
@@ -116,7 +118,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
     return names.length ? names.join(', ') : 'Đang cập nhật';
   }, [commonConfig, job?.job_types?.join(',')]);
 
-  // Gom tất cả derived display text vào 1 useMemo 
+  // Gom tất cả derived display text vào 1 useMemo.
   const displayTexts = useMemo(
     () => ({
       address: org?.address || job?.merge_address || 'Đang cập nhật',
@@ -144,10 +146,22 @@ export default function JobDetail({ jobId }: { jobId: string }) {
       .filter(Boolean) as string[];
   }, [job?.images]);
 
-  // Xử lý khi người dùng nhấn "Xem công ty"
-  const handleViewCompany = useCallback(() => {
-    toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.');
-  }, []);
+  // Xử lý khi người dùng nhấn "Xem công ty" — mở trang web công ty nếu có
+  const handleViewCompany = useCallback(async () => {
+    const slug = slugify(org?.name ?? job?.job_company_name ?? 'unknown', org?.id ?? 'unknown');
+    if (!slug) {
+      toast.info('Không tìm thấy đường dẫn công ty.');
+      return;
+    }
+
+    const url = 'https://vieclam.net/doanh-nghiep/' + slug;
+
+    try {
+      await Linking.openURL(url);
+    } catch (e) {
+      toast.info('Không thể mở liên kết.');
+    }
+  }, [org?.name, job?.job_company_name, org?.id]);
 
   // Xử lý khi người dùng nhấn nút báo cáo tin đăng
   const handleReport = useCallback(() => {
@@ -378,7 +392,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
                 </View>
 
                 <Text
-                  className="text-[16px] font-bold text-[#212325] mb-4 text-center"
+                  className="text-[16px] font-bold text-[#212325] mb-1 text-center"
                   numberOfLines={2}
                 >
                   {displayTexts.company}
@@ -388,7 +402,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
                   <Text className="text-[#0030B2] text-sm">Xem công ty {'>'}</Text>
                 </Pressable>
 
-                <View className="gap-2">
+                <View className="gap-3">
                   <View className="flex-row">
                     <Text className="text-sm text-[#717375] w-24">Quy mô:</Text>
                     <Text className="text-sm text-[#212325] flex-1">
@@ -419,7 +433,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
                   style={styles.personalAvatar}
                   resizeMode="cover"
                 />
-                <Text className="text-sm font-semibold text-[#212325] flex-1" numberOfLines={2}>
+                <Text className="text-sm font-normal text-[#212325] flex-1" numberOfLines={2}>
                   {job.contact_name || 'Đang cập nhật'}
                 </Text>
               </View>
@@ -481,9 +495,9 @@ const styles = StyleSheet.create({
     marginTop: -40,
   },
   personalAvatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     backgroundColor: '#f0f1f3',
   },
   htmlBase: {

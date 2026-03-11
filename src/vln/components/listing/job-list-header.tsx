@@ -24,7 +24,7 @@ function JobListHeader({
 }: Props) {
     return (
         <>
-            {/* listHeader từ index truyền vào (mode best/suitable) — negative margin để full-bleed */}
+            {/* ListHeader từ index truyền vào (mode 'best'/'suitable'). Negative margin để full-bleed. */}
             {listHeader ? (
                 <View style={{ marginHorizontal: -16, marginTop: -16 }}>{listHeader}</View>
             ) : showCategoryGrid && categoryGrid ? (

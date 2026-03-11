@@ -26,7 +26,7 @@ interface JobListItemProps {
   onPress: (job: JobItem, index: number) => void;
 }
 
-// Render 1 item trong danh sach viec lam.
+// Hiển thị một mục trong danh sách việc làm.
 const JobListItem = React.memo(function JobListItem({
   item,
   index,
@@ -83,13 +83,13 @@ export default function JobList({
   const { data: filterConfigData } = useGetJobFilterConfig();
   const { data: filtersData } = useGetJobFilters();
 
-  // Tao query params theo filter hien tai.
+  // Tạo query params theo filter hiện tại.
   const { filterParams, hasFilterParams } = useMemo(() => buildJobListParams(baseParams, filterConfigData, filtersData,
     { appliedFilters, salaryMinInput, salaryMaxInput, location }),
     [baseParams, filterConfigData, filtersData, appliedFilters, salaryMinInput, salaryMaxInput, location]
   );
 
-  // Tham so phan trang mac dinh cho listing thong thuong.
+  // Tham số phân trang mặc định cho listing thông thường.
   const listingPagingDefaults = useMemo(() => {
     if (mode === 'search') {
       return {
@@ -116,7 +116,7 @@ export default function JobList({
     setJobs: state.setJobs,
   })));
 
-  // Hook riêng cho mode suitable
+  // Hook riêng cho mode 'suitable'.
   const {
     items: suitableItems,
     total: suitableTotal,
@@ -131,7 +131,7 @@ export default function JobList({
     enabled: mode === 'suitable',
   });
 
-  // Đồng bộ suitable items vào job store
+  // Đồng bộ suitable items vào job store.
   useEffect(() => {
     if (mode === 'suitable' && suitableItems.length > 0) setJobs(suitableItems);
   }, [suitableItems, mode, setJobs]);
@@ -161,7 +161,7 @@ export default function JobList({
     />
   ) : null, [appliedFilters?.industry, filtersData?.links, handleCategoryPress]);
 
-  // queryFn cho mode search và best
+  // QueryFn cho mode 'search' và 'best'.
   const queryFn = useCallback(
     async ({ pageParam = 0 }: { pageParam: number }) => {
       const apiParams: GetJobsParams = {
@@ -174,7 +174,7 @@ export default function JobList({
         ? await jobService.getBestJobs<JobListApiResponse>(apiParams)
         : await jobService.getJobs<JobListApiResponse>(apiParams);
       if (!resp) return { items: [], hasMore: false, nextPage: undefined, total: 0 };
-      // nextPage = offset tuyệt đối cho trang kế (vd: 0 → 30 → 60 → 90...)
+      // nextPage = offset tuyệt đối cho trang kế (ví dụ: 0 → 30 → 60 → 90...).
       const nextOffset = pageParam + (resp.items?.length ?? listingPagingDefaults.limit);
       return {
         items: resp.items || [],
@@ -191,7 +191,7 @@ export default function JobList({
     () => ['jobs', sortBy, mode, filterParams, hasFilterParams],
     [sortBy, mode, filterParams, hasFilterParams]);
 
-  // Dieu huong sang man chi tiet voi danh sach hien tai.
+  // Điều hướng sang màn chi tiết với danh sách hiện tại.
   const navigateToJobDetail = useCallback((job: JobItem, index: number) => {
     const paths = job.url?.split('/') ?? []
     if (paths.length < 2) {
@@ -205,6 +205,11 @@ export default function JobList({
       toast.error('Không thể mở chi tiết tin đăng. Vui lòng thử lại sau.')
       return
     }
+
+    // Debug: in ra url và id để kiểm tra khi người dùng báo lỗi
+    // Nếu cần, bỏ hoặc chuyển sang logger riêng trước khi release
+    // eslint-disable-next-line no-console
+    console.log('navigateToJobDetail:', { url: job.url, id: job.id, jobtype, detail })
 
     router.push({
       pathname: '/jobs/[jobtype]/[detail]',
@@ -255,8 +260,7 @@ export default function JobList({
                   onPageChange={setCurrentPage}
                 />
               ) : null}
-              {/* Phần này do chưa có tính năng đăng nhập nên sẽ dùng dữ liệu mẫu. 
-               Khi nào có đăng nhập thì sẽ fetch thông tin ứng viên thật để hiển thị.*/}
+              {/* Phần này do chưa có tính năng đăng nhập nên sẽ dùng dữ liệu mẫu. Khi có đăng nhập sẽ fetch thông tin ứng viên thật để hiển thị. */}
               <ProfileCard
                 name="Nguyễn Văn Nam"
                 fields={[
@@ -307,6 +311,7 @@ export default function JobList({
         renderItem={renderListItem}
         keyExtractor={(item: any, index: number) => `${item.id}-${index}`}
         onDataLoaded={handleDataLoaded}
+        onEndReachedThreshold={0.4}
         ListHeaderComponent={
           <JobListHeader
             listHeader={listHeader}

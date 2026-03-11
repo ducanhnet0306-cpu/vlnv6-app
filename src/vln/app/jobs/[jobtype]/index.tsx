@@ -23,7 +23,7 @@ export interface AppliedFilters {
   experience?: string[];
 }
 
-// Hằng số params
+// Hằng số params.
 const LISTING_PARAMS = {
   category_id: DEFAULT_CATEGORY_ID,
   subcategory_id: DEFAULT_SUBCATEGORY_ID,
@@ -32,7 +32,7 @@ const LISTING_PARAMS = {
 export default function JobListingScreen() {
   const router = useRouter();
 
-  // Chỉ dùng useShallow cho reactive state — actions là stable ref, lấy trực tiếp
+  // Chỉ dùng useShallow cho reactive state — actions là stable ref, lấy trực tiếp.
   const { selectedLocation, appliedFilters } = useFilterStore(
     useShallow((state) => ({
       selectedLocation: state.selectedLocation,
@@ -65,7 +65,7 @@ export default function JobListingScreen() {
     mode?: 'best' | 'suitable';
   }>();
 
-  // Ref xử lý trùng khi industryName từ URL params thay đổi
+  // Ref xử lý trùng khi industryName từ URL params thay đổi.
   const processedIndustryRef = useRef<string | null>(null);
 
   // Đồng bộ industryName từ URL params vào filter store (chỉ xử lý khi giá trị thực sự thay đổi)
@@ -288,7 +288,7 @@ export default function JobListingScreen() {
             )}
           </View>
 
-          {/* <View className='bg-slate-100 h-3'></View> */}
+
 
           {/* Khu vực 2 + 3: Danh sách ngành nghề và danh sách việc scroll cùng nhau */}
           <View className="overflow-hidden flex-1 pt-3 bg-[#f1f5f9]">

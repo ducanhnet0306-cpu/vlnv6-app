@@ -60,7 +60,7 @@ interface SpriteIconProps {
     sheetHeight: number;
 }
 
-// Styles 
+// Các style.
 const styles = StyleSheet.create({
     container: {
         width: '100%',
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     },
 });
 
-// SpriteIcon 
+// SpriteIcon.
 const SpriteIcon = memo(({ spriteSource, x, y, displaySize, sheetWidth, sheetHeight }: SpriteIconProps) => {
     // Lấy kích thước tự nhiên của ảnh, dùng raw offset (không scale) — giống web.
     const naturalSize = useMemo(() => {
@@ -163,7 +163,7 @@ const SwipeHint = memo(() => {
     const opacity = useSharedValue(1);
 
     useEffect(() => {
-        // Trượt qua lại sang trái gợi ý swipe.
+        // Trượt qua lại sang trái để gợi ý vuốt.
         translateX.value = withRepeat(
             withSequence(
                 withTiming(-14, { duration: 450, easing: Easing.inOut(Easing.quad) }),
@@ -175,7 +175,7 @@ const SwipeHint = memo(() => {
             false
         );
 
-        // Mờ dần sau 4s.
+        // Mờ dần sau 4 giây.
         const timer = setTimeout(() => {
             opacity.value = withTiming(0, { duration: 600 });
         }, 4000);
@@ -200,7 +200,7 @@ const SwipeHint = memo(() => {
     );
 });
 
-// JobCategoryGrid 
+// JobCategoryGrid.
 export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
     items,
     spriteSource,
@@ -229,7 +229,7 @@ export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
 
     const totalPages = pages.length;
 
-    // cho đến trang cuối active mới di chuyển về vị trí 2.
+    // Cho đến trang cuối, active sẽ di chuyển về vị trí 2.
     const dotWindow = useMemo(() => {
         if (totalPages <= 3) {
             return { start: 0, count: totalPages, activeIndex: currentPage };
@@ -243,7 +243,7 @@ export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
             start = totalPages - 3;
             activeIndex = 2; // vị trí 3 (cuối).
         } else {
-            // Active ở giữa (vị trí 2), window trượt theo.
+            // Active ở giữa (vị trí 2). Window trượt theo.
             start = Math.min(currentPage - 1, totalPages - 3);
             activeIndex = 1;
         }
@@ -258,7 +258,7 @@ export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
 
     const renderItem = useCallback(({ item: pageItems }: { item: QuickLinkDto[] }) => (
         <View style={[styles.page, { width: containerWidth }]}>
-            {/* Padding rows to 6 items. */}
+            {/* Đệm hàng để đủ 6 mục. */}
             {Array.from({ length: ITEMS_PER_PAGE }).map((_, idx) => {
                 const categoryItem = pageItems[idx];
                 if (!categoryItem) {
@@ -275,7 +275,7 @@ export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
                         onPress={() => onPress?.(categoryItem)}
                         activeOpacity={0.75}
                     >
-                        {/* Icon. */}
+                        {/* Biểu tượng. */}
                         <View style={[styles.iconContainer, { width: iconDisplaySize, height: iconDisplaySize }]}>
                             {hasSprite ? (
                                 <SpriteIcon
@@ -291,7 +291,7 @@ export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
                             )}
                         </View>
 
-                        {/* Label. */}
+                        {/* Nhãn. */}
                         <Text
                             numberOfLines={2}
                             className="text-xs text-center text-text-dark leading-4"
@@ -334,11 +334,11 @@ export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
                             windowSize={3}
                         />
 
-                        {/* Swipe hint. */}
+                        {/* Gợi ý vuốt. */}
                         {totalPages > 1 && <SwipeHint key="hint" />}
                     </View>
 
-                    {/* Pagination dots — luôn render để giữ chiều cao cố định. */}
+                    {/* Các chấm phân trang — luôn render để giữ chiều cao cố định. */}
                     <View style={styles.dotsRow}>
                         {totalPages > 1 && Array.from({ length: dotWindow.count }).map((_, i) => (
                             <View
