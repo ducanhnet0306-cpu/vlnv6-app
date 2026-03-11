@@ -1,15 +1,15 @@
-import React, { useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, Modal, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeModal } from '@/components/ui/safe-modal';
+import { useFilterOptions } from '@/hooks/use-filter-options';
+import { getSalaryDisplay } from '@/lib/utils/salary-format';
+import { useFilterStore } from '@/store/use-filter-store';
+import { FilterModalProps } from '@/types/filter-modal';
+import React, { useCallback, useState } from 'react';
+import { ActivityIndicator, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useShallow } from 'zustand/react/shallow';
 import { Icon } from '../ui/icon';
-import { SelectionModal } from './selection-modal';
 import { RadioSelectionModal } from './radio-selection-modal';
 import { SalarySelectionModal } from './salary-selection-modal';
-import { useFilterStore } from '@/store/use-filter-store';
-import { getSalaryDisplay } from '@/lib/utils/salary-format';
-import { FilterModalProps } from '@/types/filter-modal';
-import { useShallow } from 'zustand/react/shallow';
-import { useFilterOptions } from '@/hooks/use-filter-options';
+import { SelectionModal } from './selection-modal';
 
 export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onApply }) => {
     const {
@@ -43,14 +43,20 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
     const { industries, jobTypes, educationOptions, experienceOptions, salaryRanges, isLoading } = useFilterOptions();
 
     const toggleEducation = useCallback((option: string) => {
-        const next = educationLevel.includes(option) ? educationLevel.filter(item => item !== option) : [...educationLevel, option];
-        setEducationLevel(next);
-    }, [educationLevel, setEducationLevel]);
+        setEducationLevel(prev =>
+            prev.includes(option)
+                ? prev.filter(item => item !== option)
+                : [...prev, option]
+        );
+    }, [setEducationLevel]);
 
     const toggleExperience = useCallback((option: string) => {
-        const next = experience.includes(option) ? experience.filter(item => item !== option) : [...experience, option];
-        setExperience(next);
-    }, [experience, setExperience]);
+        setExperience(prev =>
+            prev.includes(option)
+                ? prev.filter(item => item !== option)
+                : [...prev, option]
+        );
+    }, [setExperience]);
 
     const handleApply = useCallback(() => {
         onApply?.({

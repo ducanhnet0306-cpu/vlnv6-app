@@ -1,8 +1,9 @@
-import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
-import * as SecureStore from 'expo-secure-store';
 import { FILTER_ID_CONTRACT_TYPE, FILTER_ID_EDUCATION, FILTER_ID_EXPERIENCE, FILTER_ID_SALARY } from '@/constants/filter';
 import { GetJobsParams } from '@/services/job-service';
+import { FilterApiResponse, JobFilterResponse } from '@/types/job-filter-dto';
+import * as SecureStore from 'expo-secure-store';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 interface FilterState {
     // Tìm kiếm
@@ -55,8 +56,9 @@ interface FilterState {
     setSalaryMinInput: (value: string) => void;
     setSalaryMaxInput: (value: string) => void;
     setSalarySelectedRange: (value: string | null) => void;
-    setEducationLevel: (levels: string[]) => void;
-    setExperience: (exp: string[]) => void;
+    // Hàm setters chấp nhận một mảng mới hoặc một hàm cập nhật giống như state của React
+    setEducationLevel: (levels: string[] | ((prev: string[]) => string[])) => void;
+    setExperience: (exp: string[] | ((prev: string[]) => string[])) => void;
 
     setAppliedFilters: (filters: any) => void;
     removeFilter: (type: string, value: string) => void;
@@ -67,8 +69,8 @@ interface FilterState {
 
     buildJobListParams: (
         params: GetJobsParams,
-        filterConfigData: any,
-        filtersData: any,
+        filterConfigData: FilterApiResponse,
+        filtersData: JobFilterResponse,
         snapshot?: {
             appliedFilters: any | null;
             salaryMinInput: string;
@@ -142,8 +144,18 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     setSalaryMinInput: (value) => set({ salaryMinInput: value }),
     setSalaryMaxInput: (value) => set({ salaryMaxInput: value }),
     setSalarySelectedRange: (value) => set({ salarySelectedRange: value }),
-    setEducationLevel: (levels) => set({ educationLevel: levels }),
-    setExperience: (exp) => set({ experience: exp }),
+    setEducationLevel: (levels) =>
+        set((state) => ({
+            educationLevel: typeof levels === 'function'
+                ? (levels as (prev: string[]) => string[])(state.educationLevel)
+                : levels,
+        })),
+    setExperience: (exp) =>
+        set((state) => ({
+            experience: typeof exp === 'function'
+                ? (exp as (prev: string[]) => string[])(state.experience)
+                : exp,
+        })),
 
     setAppliedFilters: (filters) => set({ appliedFilters: filters }),
 
@@ -198,7 +210,7 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
 
     setSortBy: (sort) => set({ sortBy: sort }),
 
-    buildJobListParams: (params, filterConfigData, filtersData, snapshot) => {
+    buildJobListParams: (params, filterConfigData: FilterApiResponse, filtersData: JobFilterResponse, snapshot) => {
         const source = snapshot ?? get();
         const {
             appliedFilters,
@@ -208,23 +220,14 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
             searchKeyword,
         } = source;
 
-        const configRoot = (filterConfigData as any)?.filters
-            ? (filterConfigData as any)
-            : (filterConfigData as any)?.data?.filters
-                ? (filterConfigData as any).data
-                : null;
+        const configRoot = (filterConfigData)?.filters ? filterConfigData : null;
         const filterMap = configRoot?.filters && typeof configRoot.filters === 'object' ? configRoot.filters : {};
         const educationConfig = filterMap[FILTER_ID_EDUCATION.toString()] || filterMap[FILTER_ID_EDUCATION] || null;
         const experienceConfig = filterMap[FILTER_ID_EXPERIENCE.toString()] || filterMap[FILTER_ID_EXPERIENCE] || null;
         const contractTypeConfig = filterMap[FILTER_ID_CONTRACT_TYPE.toString()] || filterMap[FILTER_ID_CONTRACT_TYPE] || null;
         const salaryConfig = filterMap[FILTER_ID_SALARY.toString()] || filterMap[FILTER_ID_SALARY] || null;
 
-        const linkItems = Array.isArray((filtersData as any)?.links)
-            ? (filtersData as any).links
-            : Array.isArray((filtersData as any)?.data?.links)
-                ? (filtersData as any).data.links
-                : [];
-
+        const linkItems = Array.isArray(filtersData?.links) ? filtersData?.links : [];
         const normalizeNumber = (value: string) => {
             const cleaned = value.replace(/[^0-9]/g, '');
             return cleaned ? Number(cleaned) : undefined;
@@ -239,10 +242,12 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
             return ids.length > 0 ? ids : undefined;
         };
 
+        // Lấy ID ngành nghề
         const selectedIndustryId = appliedFilters?.industry
             ? linkItems.find((item: { id?: number; name?: string }) => item.name === appliedFilters.industry)?.id
             : undefined;
 
+        // Lấy ID loại hình công việc
         const selectedContractTypeId = appliedFilters?.jobType
             ? contractTypeConfig?.items?.find((item: { id?: number; name?: string }) => item.name === appliedFilters.jobType)?.id
             : undefined;

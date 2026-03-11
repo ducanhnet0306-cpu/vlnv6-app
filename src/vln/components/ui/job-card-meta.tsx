@@ -38,7 +38,7 @@ export const JobCardMeta: React.FC<JobCardMetaProps> = ({
     isListing = false,
     showContact = false,
 }) => {
-    const showLike = !(isListing ? showContact : false) && Boolean(onLikePress);
+    const showLike = !(isListing ? showContact : false);
 
     return (
         <View className="gap-2">

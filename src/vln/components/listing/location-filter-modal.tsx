@@ -164,7 +164,7 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
           </Text>
 
           {isLoading ? (
-            // Loading state
+            // Trạng thái tải.
             <View className="flex-1 items-center justify-center">
               <ActivityIndicator size="large" color="#084ab9" />
               <Text className="text-[14px] text-[#64646d] mt-3">Đang tải dữ liệu...</Text>
@@ -233,6 +233,6 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
           searchPlaceholder="Tìm Quận/Huyện"
         />
       </SafeModal>
-    </Modal >
+    </Modal>
   );
 };

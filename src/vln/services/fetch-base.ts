@@ -105,6 +105,7 @@ export const createFetch = (appName: string, useToken: boolean, accToken: string
 
 export const publicApi = () => createFetch('', false);
 export const publicJob = () => createFetch('/job', false);
+export const privateJob = (token?: string) => createFetch('/job', true, token);
 export const privateListing = () => createFetch('/listing', true);
 export const publicListing = () => createFetch('/listing', false);
 export const privateIdentity = () => createFetch('/identity', true);

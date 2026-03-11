@@ -1,6 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, TouchableOpacity } from 'react-native';
-import { Text, View } from '@/components/ui/themed';
+import { Modal, Pressable, TouchableOpacity, View } from 'react-native';
+import { Text } from '@/components/ui/themed';
 import { Icon } from '../ui/icon';
 import { useCommonStore } from '@/store/use-comon-store';
 import { useShallow } from 'zustand/react/shallow';
@@ -16,6 +16,7 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) =
         sortDropdownOpen: state.sortDropdownOpen,
         setSortDropdownOpen: state.setSortDropdownOpen,
     })));
+
     const { data: filterConfigData } = useGetCommonConfig();
 
     const rawJobSort = (filterConfigData as any)?.job_sort ?? [];
@@ -32,54 +33,70 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) =
         [sortItems]
     );
 
-    const selectedLabel = React.useMemo(() => options.find((opt) => opt.value === value)?.label || options[0]?.label || 'Sắp xếp', [options, value]);
-    const selectedLabelColor = '#084ab9';
+    const selectedLabel = React.useMemo(
+        () => options.find((opt) => opt.value === value)?.label || options[0]?.label || 'Sắp xếp',
+        [options, value]
+    );
+
+    const handleSelect = (optionValue: string) => {
+        onChange(optionValue);
+        setSortDropdownOpen(false);
+    };
 
     return (
-        <View className="relative" style={styles.dropdownRoot}>
+        <>
             <TouchableOpacity
-                className="flex-row items-center gap-1 py-1"
-                onPress={() => setSortDropdownOpen(!sortDropdownOpen)}
+                className="flex-row items-center gap-1 pt-4 pb-1"
+                onPress={() => setSortDropdownOpen(true)}
             >
-                <Text className="text-sm text-text-main">
-                    Sắp xếp tin theo: <Text className="font-semibold" style={{ color: selectedLabelColor }}>{selectedLabel}</Text>
-                </Text>
-                <Icon name={sortDropdownOpen ? 'ChevronUp' : 'ChevronDown'} size={16} color="#212325" />
+                <Text className="text-sm text-text-main font-normal">{selectedLabel}</Text>
+                <Icon name={'ArrowUpDown'} size={16} color="#212325" />
             </TouchableOpacity>
 
-            {sortDropdownOpen && (
-                <>
-                    <Pressable
-                        className="absolute inset-0 w-screen h-screen"
-                        style={{ top: -1000, left: -1000, width: 10000, height: 10000 }}
-                        onPress={() => setSortDropdownOpen(false)}
-                    />
-                    <View className="absolute top-full right-0 mt-1 bg-white rounded-lg border border-background-border shadow-lg z-50 min-w-[180px]">
-                        {options.map((option) => (
-                            <TouchableOpacity
-                                key={option.value}
-                                className={`px-4 py-3 ${option.value === value ? 'bg-background-band' : ''}`}
-                                onPress={() => {
-                                    onChange(option.value);
-                                    setSortDropdownOpen(false);
-                                }}
-                            >
-                                <Text className={`text-sm ${option.value === value ? 'text-text-main font-semibold' : 'text-text-main'
-                                    }`}>
-                                    {option.label}
-                                </Text>
+            <Modal
+                visible={sortDropdownOpen}
+                animationType="slide"
+                transparent={true}
+                onRequestClose={() => setSortDropdownOpen(false)}
+            >
+                <View className="flex-1 bg-black/50">
+                    <Pressable className="flex-1" onPress={() => setSortDropdownOpen(false)} />
+
+                    <View className="bg-white rounded-t-2xl overflow-hidden">
+                        <View className="flex-row items-center justify-between px-4 py-4 border-b border-background-border">
+                            <View className="w-[24px]" />
+                            <Text className="flex-1 text-center text-[18px] font-bold text-[#212325]">
+                                Sắp xếp tin theo
+                            </Text>
+                            <TouchableOpacity onPress={() => setSortDropdownOpen(false)} className="w-[24px] items-center">
+                                <Icon name="X" size={22} color="#212325" />
                             </TouchableOpacity>
-                        ))}
+                        </View>
+                        <View className="px-4 pb-36">
+                            {options.map((option) => {
+                                const isSelected = option.value === value;
+                                return (
+                                    <TouchableOpacity
+                                        key={option.value}
+                                        className="flex-row items-center justify-between py-4 border-b border-background-border last:border-b-0"
+                                        onPress={() => handleSelect(option.value)}
+                                    >
+                                        <Text className="text-base text-text-main">{option.label}</Text>
+                                        <View
+                                            className={`w-5 h-5 rounded-full border-2 items-center justify-center ${isSelected ? 'border-primary' : 'border-background-border'
+                                                }`}
+                                        >
+                                            {isSelected && (
+                                                <View className="w-3 h-3 rounded-full bg-primary" />
+                                            )}
+                                        </View>
+                                    </TouchableOpacity>
+                                );
+                            })}
+                        </View>
                     </View>
-                </>
-            )}
-        </View>
+                </View>
+            </Modal>
+        </>
     );
 };
-
-const styles = StyleSheet.create({
-    dropdownRoot: {
-        zIndex: 60,
-        elevation: 60,
-    },
-});
