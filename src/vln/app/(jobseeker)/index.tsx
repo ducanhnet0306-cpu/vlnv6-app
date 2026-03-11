@@ -22,12 +22,32 @@ type HomeContentItem = {
   id: string;
 };
 
+type HomeJobSectionProps = {
+  onJobPress: (job: JobListItemDto) => void;
+  jobTypeNameById: Map<number, string>;
+  refreshKey?: number;
+};
+
 const HOME_CONTENT_ITEMS: HomeContentItem[] = [
   { id: 'best-jobs' },
   { id: 'enterprise-jobs' },
   { id: 'create-profile' },
   { id: 'latest-jobs' },
 ];
+
+const HOME_JOB_SECTION_MAP: Record<string, React.ComponentType<HomeJobSectionProps>> = {
+  'best-jobs': BestJobsSection,
+  'enterprise-jobs': EnterpriseJobsSection,
+  'latest-jobs': LatestJobsSection,
+};
+
+const HOME_REFRESH_QUERY_KEYS: readonly (readonly unknown[])[] = [
+  ['banners', API_ENDPOINTS.BANNER.HOME_CODE],
+  HOME_SECTION_QUERY_KEYS.bestJobsHorizontal,
+  HOME_SECTION_QUERY_KEYS.enterpriseJobsHorizontal,
+  HOME_SECTION_QUERY_KEYS.latestJobsHorizontal,
+] as const;
+
 const EMPTY_QUICK_LINKS: QuickLinkDto[] = [];
 const HOME_LIST_QUERY_OPTIONS = {
   staleTime: Number.POSITIVE_INFINITY,
@@ -127,10 +147,11 @@ export default function JobSeekerHomeScreen() {
     setHomeRefreshKey((prev) => prev + 1);
     createProfileRef.current?.reset();
     void refetchQuickLinks();
-    void queryClient.invalidateQueries({ queryKey: ['banners', API_ENDPOINTS.BANNER.HOME_CODE], refetchType: 'active' });
-    void queryClient.invalidateQueries({ queryKey: HOME_SECTION_QUERY_KEYS.bestJobsHorizontal, refetchType: 'active' });
-    void queryClient.invalidateQueries({ queryKey: HOME_SECTION_QUERY_KEYS.enterpriseJobsHorizontal, refetchType: 'active' });
-    void queryClient.invalidateQueries({ queryKey: HOME_SECTION_QUERY_KEYS.latestJobsHorizontal, refetchType: 'active' });
+    void Promise.all(
+      HOME_REFRESH_QUERY_KEYS.map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey, refetchType: 'active' })
+      )
+    );
   }, [queryClient, refetchQuickLinks]);
 
   const renderHomeHeader = useCallback(
@@ -165,51 +186,26 @@ export default function JobSeekerHomeScreen() {
   );
 
   const renderHomeContentItem = useCallback(({ item }: { item: HomeContentItem }) => {
-    if (item.id === 'best-jobs') {
-      return (
-        <View>
-          <View className="h-2xl bg-background-band" />
-          <BestJobsSection
-            onJobPress={handleJobPress}
-            jobTypeNameById={jobTypeNameById}
-            refreshKey={homeRefreshKey}
-          />
-        </View>
-      );
-    }
-
-    if (item.id === 'enterprise-jobs') {
-      return (
-        <View>
-          <View className="h-2xl bg-background-band" />
-          <EnterpriseJobsSection
-            onJobPress={handleJobPress}
-            jobTypeNameById={jobTypeNameById}
-            refreshKey={homeRefreshKey}
-          />
-        </View>
-      );
-    }
-
-    if (item.id === 'latest-jobs') {
-      return (
-        <View>
-          <View className="h-2xl bg-background-band" />
-          <LatestJobsSection
-            onJobPress={handleJobPress}
-            jobTypeNameById={jobTypeNameById}
-            refreshKey={homeRefreshKey}
-          />
-        </View>
-      );
-    }
-
     if (item.id === 'create-profile') {
       return (
         <CreateProfileSection
           ref={createProfileRef}
           quickLinks={quickLinksData}
         />
+      );
+    }
+
+    const SectionComponent = HOME_JOB_SECTION_MAP[item.id];
+    if (SectionComponent) {
+      return (
+        <View>
+          <View className="h-2xl bg-background-band" />
+          <SectionComponent
+            onJobPress={handleJobPress}
+            jobTypeNameById={jobTypeNameById}
+            refreshKey={homeRefreshKey}
+          />
+        </View>
       );
     }
 

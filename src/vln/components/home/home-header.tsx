@@ -12,6 +12,8 @@ const styles = StyleSheet.create({
   backgroundImage: { top: -12 },
 });
 
+const HOME_HEADER_BACKGROUND = require('@/assets/images/bg-home-screens.png');
+
 interface HomeHeaderProps {
   refreshKey?: number;
   defaultKeyword?: string;
@@ -45,7 +47,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = memo(({
   return (
     <View>
       <ImageBackground
-        source={require('@/assets/images/bg-home-screens.png')}
+        source={HOME_HEADER_BACKGROUND}
         className="w-full px-lg pb-2xl flex-col items-center gap-lg"
         style={safeTopStyle}
         imageStyle={styles.backgroundImage}

@@ -56,6 +56,7 @@ export const BannerSection = () => {
         source={{ uri: item.imageUri }}
         style={styles.bannerImage}
         contentFit="fill"
+        cachePolicy="memory-disk"
       />
     </View>
   ), []);
