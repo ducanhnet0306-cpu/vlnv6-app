@@ -74,7 +74,7 @@ const RadioSelectionModalComponent: React.FC<RadioSelectionModalProps> = ({
                         </View>
                     )}
                 >
-                    {/* Content */}
+                    {/* Nội dung. */}
                     <FlatList
                         data={items}
                         keyExtractor={(item, index) => `${item}-${index}`}

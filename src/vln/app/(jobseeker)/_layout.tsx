@@ -1,13 +1,11 @@
-import React from 'react';
-import { Tabs, useRouter } from 'expo-router';
+import { HomeIcon } from '@/components/icons/home-icon';
+import { UserIcon } from '@/components/icons/user-icon';
+import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
 import { useClientOnlyValue } from '@/hooks/use-client-only-value';
+import { Tabs, useRouter } from 'expo-router';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { HomeIcon } from '@/components/icons/home-icon';
-import { ChatIcon } from '@/components/icons/chat-icon';
-import { UserIcon } from '@/components/icons/user-icon';
-import { HeartIcon } from '@/components/icons/heart-icon';
-import { CVIcon } from '@/components/icons/cv-icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function JobseekerTabLayout() {
@@ -18,7 +16,10 @@ export default function JobseekerTabLayout() {
   return (
     <Tabs
       screenOptions={{
+        // màu của text/icon khi tab được chọn
         tabBarActiveTintColor: colors.brand,
+        // màu của text/icon khi tab chưa chọn
+        tabBarInactiveTintColor: colors.text.main,
         headerShown: useClientOnlyValue(false, true),
         headerStyle: headerStyle,
         headerTintColor: colors.white,
@@ -42,37 +43,26 @@ export default function JobseekerTabLayout() {
         }}
       />
       <Tabs.Screen
+        name="notification"
+        options={{
+          title: 'Thông báo',
+          tabBarIcon: ({ color }) => <Icon name="Bell" size={24} color={color} strokeWidth={2} />,
+        }}
+      />
+      <Tabs.Screen
         name="jobseeker-chat"
         options={{
-          title: t('chat'),
-          tabBarIcon: ({ color }) => <ChatIcon color={color} />,
-        }}
-        listeners={{
-          tabPress: (e) => {
-            e.preventDefault();
-            router.push('/chat');
-          },
+          title: 'Tin nhắn',
+          tabBarIcon: ({ color }) => <Icon name="MessageCircleMore" size={24} color={color} strokeWidth={2}/>,
         }}
       />
       <Tabs.Screen
-        name="cv"
+        name="account"
         options={{
-          title: t('cv'),
-          tabBarIcon: ({ focused, color }) => <CVIcon color={color} isActive={focused} />,
-        }}
-      />
-      <Tabs.Screen
-        name="favorite"
-        options={{
-          title: t('favorite'),
-          tabBarIcon: ({ focused, color }) => <HeartIcon color={color} isActive={focused} />,
-        }}
-      />
-      <Tabs.Screen
-        name="jobseeker-profile"
-        options={{
-          title: t('account'),
-          tabBarIcon: ({ focused, color }) => <UserIcon color={color} isActive={focused} />,
+          title: 'Cá nhân',
+          tabBarIcon: ({ focused, color }) => (
+            <UserIcon color={color} isActive={focused} />
+          ),
         }}
       />
     </Tabs>

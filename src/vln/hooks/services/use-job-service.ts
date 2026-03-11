@@ -87,6 +87,20 @@ export const useGetLatestJobs = (params: GetJobFeedParams, enabled = true) => {
   });
 };
 
+export const useGetBestJobs = (params: GetJobsParams, enabled = true) => {
+  return useQuery({
+    queryKey: ['jobs-best', params],
+    queryFn: () => jobService.getBestJobs<JobListApiResponse>({ ...params, is_best: true, is_best_homepage: true }),
+    enabled,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 30 * 60 * 1000, // 30 minutes
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    placeholderData: (previousData) => previousData,
+  });
+};
+
 export const useInfiniteLatestJobs = (params: GetJobFeedParams, enabled = true) => {
   const limit = params.limit ?? PAGINATION.LISTING_FEED_LIMIT;
 

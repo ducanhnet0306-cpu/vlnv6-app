@@ -1,19 +1,21 @@
-import React, { useEffect, useRef, useCallback, useMemo, useState } from 'react';
-import { View, TouchableOpacity, Text, ScrollView } from 'react-native';
-import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useShallow } from 'zustand/react/shallow';
-import JobList from '@/components/listing/job-list';
-import { SearchHeader } from '@/components/listing/search-header';
 import { FilterModal } from '@/components/listing/filter-modal';
+import HighlightCards from '@/components/listing/highlight-cards';
+import JobList from '@/components/listing/job-list';
 import { LocationFilterModal } from '@/components/listing/location-filter-modal';
+import SearchHeader from '@/components/listing/search-header';
 import { Icon } from '@/components/ui/icon';
+import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import colors from '@/constants/colors';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
-import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import { useFilterStore } from '@/store/use-filter-store';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useShallow } from 'zustand/react/shallow';
 
-interface AppliedFilters {
+export interface AppliedFilters {
   industry?: string;
   salary?: string;
   jobType?: string;
@@ -21,7 +23,7 @@ interface AppliedFilters {
   experience?: string[];
 }
 
-// Hằng số params
+// Hằng số params.
 const LISTING_PARAMS = {
   category_id: DEFAULT_CATEGORY_ID,
   subcategory_id: DEFAULT_SUBCATEGORY_ID,
@@ -30,7 +32,7 @@ const LISTING_PARAMS = {
 export default function JobListingScreen() {
   const router = useRouter();
 
-  // Chỉ dùng useShallow cho reactive state — actions là stable ref, lấy trực tiếp
+  // Chỉ dùng useShallow cho reactive state — actions là stable ref, lấy trực tiếp.
   const { selectedLocation, appliedFilters } = useFilterStore(
     useShallow((state) => ({
       selectedLocation: state.selectedLocation,
@@ -52,7 +54,7 @@ export default function JobListingScreen() {
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [locationModalVisible, setLocationModalVisible] = useState(false);
 
-  const { sort, cityId, cityName, districtId, districtName, keyword, industryName } = useLocalSearchParams<{
+  const { sort, cityId, cityName, districtId, districtName, keyword, industryName, mode } = useLocalSearchParams<{
     sort?: string;
     cityId?: string;
     cityName?: string;
@@ -60,9 +62,10 @@ export default function JobListingScreen() {
     districtName?: string;
     keyword?: string;
     industryName?: string;
+    mode?: 'best' | 'suitable';
   }>();
 
-  // Ref xử lý trùng khi industryName từ URL params thay đổi
+  // Ref xử lý trùng khi industryName từ URL params thay đổi.
   const processedIndustryRef = useRef<string | null>(null);
 
   // Đồng bộ industryName từ URL params vào filter store (chỉ xử lý khi giá trị thực sự thay đổi)
@@ -178,14 +181,39 @@ export default function JobListingScreen() {
     };
   }, []);
 
+  // Header card hiển thị theo mode (best / suitable)
+  const listHeader = useMemo(() => {
+    if (mode === 'best') return (
+      <HighlightCards
+        variant="best"
+        title="Việc làm tốt nhất"
+        description="Những công việc nổi bật với phúc lợi tốt và môi trường chuyên nghiệp."
+        bullets={['Phúc lợi tốt', 'Môi trường chuyên nghiệp', 'Cơ hội ổn định']}
+      />
+    );
+    if (mode === 'suitable') return (
+      <HighlightCards
+        variant="suitable"
+        title="Việc làm phù hợp"
+        description="Những công việc phù hợp nhất với kỹ năng và kinh nghiệm của bạn."
+        bullets={['Cập nhật mỗi ngày', 'Dành cho bạn', 'Việc hot mỗi ngày']}
+      />
+    );
+    return undefined;
+  }, [mode]);
+
+  // Ẩn lưới ngành nghề khi đang ở mode best/suitable
+  const showCategoryGrid = mode !== 'best' && mode !== 'suitable';
+
   return (
     <>
+      <StatusBar style="dark" backgroundColor="#ffffff" />
       <Stack.Screen options={{ headerShown: false }} />
 
-      <SafeAreaView className="flex-1" edges={['top']}>
-        <View className="flex-1 gap-3">
+      <SafeAreaView className="flex-1 bg-white" edges={['top']}>
+        <View className="flex-1 gap-2">
           {/* Khu vực 1: Tìm kiếm, lọc, thẻ lọc */}
-          <View className="py-3 gap-3 bg-white overflow-hidden">
+          <View className="pt-3 pb-2 gap-2 bg-white overflow-hidden">
             <View className="px-4 flex-row items-center gap-2">
               <TouchableOpacity
                 className="w-9 h-9 items-center justify-center"
@@ -223,9 +251,8 @@ export default function JobListingScreen() {
                 className="flex-row items-center gap-1 px-3 py-2 rounded-lg border border-background-border bg-white self-stretch"
                 onPress={() => setLocationModalVisible(true)}
               >
-                <Icon name="MapPin" size={16} color={colors.text.main} />
                 <Text className="text-sm text-text-main" numberOfLines={1}>
-                  Địa điểm: <Text className="font-semibold">{selectedLocation}</Text>
+                  <Text className="font-normal">{selectedLocation}</Text>
                 </Text>
                 <Icon name="ChevronDown" size={14} color={colors.text.main} />
               </TouchableOpacity>
@@ -261,9 +288,16 @@ export default function JobListingScreen() {
             )}
           </View>
 
-          {/* Khu vực 2: Sắp xếp và danh sách việc */}
-          <View className=" bg-white overflow-hidden flex-1">
-            <JobList params={LISTING_PARAMS} />
+
+
+          {/* Khu vực 2 + 3: Danh sách ngành nghề và danh sách việc scroll cùng nhau */}
+          <View className="overflow-hidden flex-1 pt-3 bg-[#f1f5f9]">
+            <JobList
+              params={LISTING_PARAMS}
+              listHeader={listHeader}
+              showCategoryGrid={showCategoryGrid}
+              mode={mode}
+            />
           </View>
         </View>
 

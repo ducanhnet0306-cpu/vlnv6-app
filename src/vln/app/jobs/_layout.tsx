@@ -1,11 +1,10 @@
-import React from 'react';
-import { Tabs } from 'expo-router';
-import colors from '@/constants/colors';
-import { useTranslation } from 'react-i18next';
 import { HomeIcon } from '@/components/icons/home-icon';
-import { ChatIcon } from '@/components/icons/chat-icon';
 import { UserIcon } from '@/components/icons/user-icon';
 import { Icon } from '@/components/ui/icon';
+import colors from '@/constants/colors';
+import { Tabs } from 'expo-router';
+import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function JobsLayout() {
@@ -15,7 +14,10 @@ export default function JobsLayout() {
   return (
     <Tabs
       screenOptions={{
+        // màu của text/icon khi tab được chọn
         tabBarActiveTintColor: colors.brand,
+        // màu của text/icon khi tab chưa chọn
+        tabBarInactiveTintColor: colors.text.main,
         headerShown: false,
         tabBarStyle: {
           backgroundColor: '#ffffff',
@@ -49,14 +51,14 @@ export default function JobsLayout() {
         name="notification"
         options={{
           title: 'Thông báo',
-          tabBarIcon: ({ color }) => <Icon name="Bell" size={24} color={color} />,
+          tabBarIcon: ({ color }) => <Icon name="Bell" size={24} color={color} strokeWidth={2} />,
         }}
       />
       <Tabs.Screen
         name="messages"
         options={{
           title: 'Tin nhắn',
-          tabBarIcon: ({ color }) => <ChatIcon width={24} height={24} color={color} />,
+          tabBarIcon: ({ color }) => <Icon name="MessageCircleMore" size={24} color={color} strokeWidth={2} />,
         }}
       />
       <Tabs.Screen

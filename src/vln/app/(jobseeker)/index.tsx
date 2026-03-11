@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useMemo, useCallback } from 'react';
-import { TouchableOpacity } from 'react-native';
+import { Pressable, TouchableOpacity } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { HomeHeader } from '@/components/home/home-header';
 import { JobCard, buildJobTypeNameMap, getJobTypeLabel } from '@/components/home/latest-jobs';
@@ -17,6 +17,7 @@ import { PAGINATION, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/const
 import { jobService } from '@/services/job-service';
 import { transformListResponse } from '@/lib/utils/transfomer';
 import { normalizeJob } from '@/lib/utils/normalize-job';
+import { Presentation } from 'lucide-react-native';
 
 export default function JobSeekerHomeScreen() {
   const scrollToTopRef = useRef<(() => void) | null>(null);
@@ -171,6 +172,7 @@ export default function JobSeekerHomeScreen() {
     if (cityName) searchParams.set('cityName', cityName);
     if (districtId) searchParams.set('districtId', String(districtId));
     if (districtName) searchParams.set('districtName', districtName);
+    if (districtName) searchParams.set('mode', districtName);
     router.push(`/jobs/[jobtype]?${searchParams.toString()}` as any);
   }, [selectedCity, selectedDistrict, searchKeyword, router]);
 

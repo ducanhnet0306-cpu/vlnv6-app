@@ -1,17 +1,17 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Modal } from 'react-native';
 import { SafeModal } from '@/components/ui/safe-modal';
-import { Icon } from '../ui/icon';
-import { useFilterStore } from '@/store/use-filter-store';
 import { recentSearches } from '@/lib/data/mock-data';
+import { useFilterStore } from '@/store/use-filter-store';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Modal, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
+import { Icon } from '../ui/icon';
 
 interface SearchHeaderProps {
   onSearch?: (keyword: string) => void;
   placeholder?: string;
 }
 
-export const SearchHeader: React.FC<SearchHeaderProps> = ({
+const SearchHeader: React.FC<SearchHeaderProps> = ({
   onSearch,
   placeholder = "Nhập tên công việc, công ty..."
 }) => {
@@ -22,15 +22,15 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
     setSearchModalVisible: state.setSearchModalVisible,
   })));
 
-  // State cuc bo cho TextInput - tranh ghi SecureStore moi ky tu.
+  // State cục bộ cho TextInput - tránh ghi vào SecureStore mỗi ký tự.
   const [localKeyword, setLocalKeyword] = useState(searchKeyword);
 
-  // Dong bo khi store thay doi tu ben ngoai (vd: deep link, reset).
+  // Đồng bộ khi store thay đổi từ bên ngoài (ví dụ: deep link, reset).
   useEffect(() => {
     setLocalKeyword(searchKeyword);
   }, [searchKeyword]);
 
-  // Chi commit vao store khi nguoi dung nhan "Tim kiem" hoac chon tu danh sach.
+  // Chỉ commit vào store khi người dùng nhấn "Tìm kiếm" hoặc chọn từ danh sách.
   const handleSearch = useCallback((keyword: string) => {
     setSearchKeyword(keyword);
     onSearch?.(keyword);
@@ -45,7 +45,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
         onPress={() => setSearchModalVisible(true)}
         activeOpacity={0.7}
       >
-        <Icon name="Search" size={20} color="#64646d" />
+        <Icon name="Search" size={16} color="#64646d" />
         <Text className="flex-1 ml-2 text-sm text-text-placeholder">
           {searchKeyword || placeholder}
         </Text>
@@ -102,3 +102,5 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
     </>
   );
 };
+
+export default React.memo(SearchHeader);

@@ -55,7 +55,7 @@ const SelectionModalComponent: React.FC<SelectionModalProps> = ({
                         </View>
                     )}
                 >
-                    {/* Search Bar */}
+                    {/* Thanh tìm kiếm. */}
                     <View className="px-4 py-3">
                         <View className="flex-row items-center bg-[#f5f5f5] rounded-lg px-3">
                             <Icon name="Search" size={20} color="#64646d" />
@@ -69,7 +69,7 @@ const SelectionModalComponent: React.FC<SelectionModalProps> = ({
                         </View>
                     </View>
 
-                    {/* Items List */}
+                    {/* Danh sách mục. */}
                     <FlatList
                         data={filteredOptions}
                         keyExtractor={(item, index) => `${item}-${index}`}

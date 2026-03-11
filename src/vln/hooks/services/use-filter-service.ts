@@ -134,7 +134,7 @@ export const useGetCitiesConfig = () => {
   });
 };
 
-// Lấy danh sách fillter bao gồm ngành nghề.
+// Lấy danh sách fillter bao gồm ngành nghề, link nghành nghề với vị trí icon trong sprite
 export const useGetJobFilters = () => {
   return useQuery({
     queryKey: ['job-filters'],
