@@ -5,6 +5,27 @@ import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+// Build quick lookup maps (name -> id) from filter config to avoid repeated array scans.
+const buildConfigMaps = (filterConfigData: any) => {
+    const configRoot = filterConfigData?.filters ? filterConfigData : null;
+    const filterMap = configRoot?.filters && typeof configRoot.filters === 'object' ? configRoot.filters : {};
+
+    const eduItems = (filterMap[FILTER_ID_EDUCATION.toString()] || filterMap[FILTER_ID_EDUCATION])?.items || [];
+    const expItems = (filterMap[FILTER_ID_EXPERIENCE.toString()] || filterMap[FILTER_ID_EXPERIENCE])?.items || [];
+    const contractItems = (filterMap[FILTER_ID_CONTRACT_TYPE.toString()] || filterMap[FILTER_ID_CONTRACT_TYPE])?.items || [];
+    const salaryRanges = (filterMap[FILTER_ID_SALARY.toString()] || filterMap[FILTER_ID_SALARY])?.ranges || [];
+
+    const educationMap = new Map<string, number>();
+    const experienceMap = new Map<string, number>();
+    const contractMap = new Map<string, number>();
+
+    (eduItems || []).forEach((it: any) => { if (it?.name && typeof it.id === 'number') educationMap.set(it.name, it.id); });
+    (expItems || []).forEach((it: any) => { if (it?.name && typeof it.id === 'number') experienceMap.set(it.name, it.id); });
+    (contractItems || []).forEach((it: any) => { if (it?.name && typeof it.id === 'number') contractMap.set(it.name, it.id); });
+
+    return { educationMap, experienceMap, contractMap, salaryRanges };
+};
+
 interface FilterState {
     // Tìm kiếm
     searchKeyword: string;
@@ -115,7 +136,6 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     // Hành động
     setSearchKeyword: (keyword) => set({ searchKeyword: keyword }),
     setSearchModalVisible: (visible) => set({ searchModalVisible: visible }),
-
     setLocationModalVisible: (visible) => set({ locationModalVisible: visible }),
     setAvailableDistricts: (districts) => set({ availableDistricts: districts }),
     setLocationSelection: (payload) => set((state) => {
@@ -220,24 +240,18 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
             searchKeyword,
         } = source;
 
-        const configRoot = (filterConfigData)?.filters ? filterConfigData : null;
-        const filterMap = configRoot?.filters && typeof configRoot.filters === 'object' ? configRoot.filters : {};
-        const educationConfig = filterMap[FILTER_ID_EDUCATION.toString()] || filterMap[FILTER_ID_EDUCATION] || null;
-        const experienceConfig = filterMap[FILTER_ID_EXPERIENCE.toString()] || filterMap[FILTER_ID_EXPERIENCE] || null;
-        const contractTypeConfig = filterMap[FILTER_ID_CONTRACT_TYPE.toString()] || filterMap[FILTER_ID_CONTRACT_TYPE] || null;
-        const salaryConfig = filterMap[FILTER_ID_SALARY.toString()] || filterMap[FILTER_ID_SALARY] || null;
-
         const linkItems = Array.isArray(filtersData?.links) ? filtersData?.links : [];
         const normalizeNumber = (value: string) => {
             const cleaned = value.replace(/[^0-9]/g, '');
             return cleaned ? Number(cleaned) : undefined;
         };
 
-        const getIdsFromNames = (items: Array<{ id?: number; name?: string }>, names: string[] | undefined) => {
+        const { educationMap, experienceMap, contractMap, salaryRanges } = buildConfigMaps(filterConfigData);
+
+        const getIdsFromNames = (map: Map<string, number>, names: string[] | undefined) => {
             if (!names || names.length === 0) return undefined;
-            const ids = items
-                .filter((item) => item.name && names.includes(item.name))
-                .map((item) => item.id)
+            const ids = names
+                .map((n) => map.get(n))
                 .filter((id): id is number => typeof id === 'number');
             return ids.length > 0 ? ids : undefined;
         };
@@ -247,15 +261,13 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
             ? linkItems.find((item: { id?: number; name?: string }) => item.name === appliedFilters.industry)?.id
             : undefined;
 
-        // Lấy ID loại hình công việc
-        const selectedContractTypeId = appliedFilters?.jobType
-            ? contractTypeConfig?.items?.find((item: { id?: number; name?: string }) => item.name === appliedFilters.jobType)?.id
-            : undefined;
+        // Lấy ID loại hình công việc (map lookup)
+        const selectedContractTypeId = appliedFilters?.jobType ? contractMap.get(appliedFilters.jobType) : undefined;
 
-        const educationIds = getIdsFromNames(educationConfig?.items || [], appliedFilters?.educationLevel);
-        const experienceIds = getIdsFromNames(experienceConfig?.items || [], appliedFilters?.experience);
+        const educationIds = getIdsFromNames(educationMap, appliedFilters?.educationLevel);
+        const experienceIds = getIdsFromNames(experienceMap, appliedFilters?.experience);
 
-        const matchedRange = salaryConfig?.ranges?.find((range: { name?: string }) => range.name === appliedFilters?.salary);
+        const matchedRange = (salaryRanges || []).find((range: { name?: string }) => range.name === appliedFilters?.salary);
         const salaryFrom = normalizeNumber(salaryMinInput) ?? matchedRange?.from;
         const salaryTo = normalizeNumber(salaryMaxInput) ?? matchedRange?.to;
 
@@ -314,19 +326,19 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     name: 'filter-store',
     storage: createJSONStorage(() => filterStorage),
     partialize: (state) => ({
-        searchKeyword: state.searchKeyword,
         selectedLocation: state.selectedLocation,
         location: state.location,
         selectedIndustry: state.selectedIndustry,
         selectedSalary: state.selectedSalary,
         selectedJobType: state.selectedJobType,
-        salaryMinInput: state.salaryMinInput,
-        salaryMaxInput: state.salaryMaxInput,
-        salarySelectedRange: state.salarySelectedRange,
         educationLevel: state.educationLevel,
         experience: state.experience,
         appliedFilters: state.appliedFilters,
         sortBy: state.sortBy,
+        salaryMinInput: state.salaryMinInput,
+        salaryMaxInput: state.salaryMaxInput,
+        salarySelectedRange: state.salarySelectedRange,
+        searchKeyword: state.searchKeyword,
     }),
     version: 1,
 }));

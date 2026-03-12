@@ -3,13 +3,13 @@ import { getServiceCardAddon, getServiceCardDisplay } from '@/constants/service-
 import { JobItem } from '@/types/job-dto'
 import { Image } from 'expo-image'
 import React, { useCallback, useMemo, useState } from 'react'
-import { Pressable, StyleSheet, Text, TouchableOpacity, View, Image as RNImage } from 'react-native'
+import { Pressable, Image as RNImage, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { CheckCircleIcon } from '../icons/check-circle'
 import { PinIcon } from '../icons/pin-icon'
 import { Badge } from '../ui/badge'
-import { toast } from '../ui/toast'
-import JobCardMeta from '../ui/job-card-meta';
 import { ExpiredServiceOverlay } from '../ui/expired-service-overlay'
-import { CheckCircleIcon } from '../icons/check-circle'
+import JobCardMeta from '../ui/job-card-meta'
+import { toast } from '../ui/toast'
 
 export interface CardProductProps {
     jobCard: JobItem
@@ -33,7 +33,7 @@ function BenefitItem({ text }: { text: string }) {
 const DEFAULT_LOGO = require('@/assets/images/default-logo-business.png')
 const SPRITE_SOURCE = require('@/assets/images/jobs-default.png')
 const SPRITE_ICON_DISPLAY = 60
-const LOGO_DISPLAY_SIZE = 78
+const LOGO_DISPLAY_SIZE = 80
 
 // Component chính.
 const CardProduct: React.FC<CardProductProps> = ({
@@ -148,8 +148,8 @@ const CardProduct: React.FC<CardProductProps> = ({
                             ) : (
                                 <Image source={logoSource} style={styles.imageLogo} contentFit="cover" />
                             )}
+                            {jobCard.is_expired && <ExpiredServiceOverlay />}
                         </View>
-                        {jobCard.is_expired && <ExpiredServiceOverlay />}
                     </View>
 
                     {/* Bên phải: Badge + Tiêu đề. */}
@@ -239,17 +239,16 @@ const styles = StyleSheet.create({
     imageLogo: {
         width: '100%',
         height: '100%',
-        borderRadius: 8,
-    }
-    ,
+        borderRadius: 5,
+    },
     spriteWrapper: {
         overflow: 'hidden',
-        borderRadius: 8,
+        borderRadius: 5,
     },
     avatarOuter: {
         width: LOGO_DISPLAY_SIZE,
         height: LOGO_DISPLAY_SIZE,
-        borderRadius: 8,
+        borderRadius: 5,
         padding: 6,
         backgroundColor: '#FFFFFF',
         borderWidth: 1,
@@ -259,9 +258,9 @@ const styles = StyleSheet.create({
         flexShrink: 0,
     },
     avatarInner: {
-        width: LOGO_DISPLAY_SIZE - 12,
-        height: LOGO_DISPLAY_SIZE - 12,
-        borderRadius: 8,
+        width: LOGO_DISPLAY_SIZE - 10,
+        height: LOGO_DISPLAY_SIZE - 10,
+        borderRadius: 5,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: '#ECEDEF',

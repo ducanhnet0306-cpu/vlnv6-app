@@ -1,14 +1,14 @@
-import React, { useState, useMemo, useCallback, forwardRef, useImperativeHandle } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Modal, FlatList, Pressable, ImageBackground } from 'react-native';
-import { Icon } from '@/components/ui/icon';
 import { LiveAreaFill } from '@/components/icons/live-area';
+import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
 import { HOME_DEFAULT_JOBTYPE_SLUG } from '@/constants/home';
-import { useRouter } from 'expo-router';
 import { QuickLinkDto } from '@/types/filter-dto';
+import { useRouter } from 'expo-router';
+import React, { forwardRef, useCallback, useImperativeHandle, useMemo, useState } from 'react';
+import { FlatList, ImageBackground, Modal, Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 const INDUSTRY_ROW_HEIGHT = 49;
-const CREATE_PROFILE_BACKGROUND = require('@/assets/images/bg-taohoso.png');
+const CREATE_PROFILE_BACKGROUND = require('@/assets/images/taohs.png');
 
 interface CreateProfileSectionProps {
   quickLinks: QuickLinkDto[];
