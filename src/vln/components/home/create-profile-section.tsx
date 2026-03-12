@@ -8,7 +8,7 @@ import { useRouter } from 'expo-router';
 import { QuickLinkDto } from '@/types/filter-dto';
 
 const INDUSTRY_ROW_HEIGHT = 49;
-const CREATE_PROFILE_BACKGROUND = require('@/assets/images/bg-taohoso.png');
+const CREATE_PROFILE_BACKGROUND = require('@/assets/images/taohs.png');
 
 interface CreateProfileSectionProps {
   quickLinks: QuickLinkDto[];
