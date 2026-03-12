@@ -2,7 +2,21 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
-
+import colors from '@/constants/colors';
+const styles = StyleSheet.create({
+    lineHeightLarge: {
+        lineHeight: 22,
+    },
+    lineHeightSmall: {
+        lineHeight: 18,
+    },
+    likeButton: {
+        backgroundColor: colors.transparent,
+    },
+    likeButtonActive: {
+        backgroundColor: colors.status.like,
+    },
+});
 export type JobCardMetaProps = {
     salary?: string | null;
     jobType?: string | null;
@@ -29,19 +43,19 @@ export const JobCardMeta: React.FC<JobCardMetaProps> = ({
     return (
         <View className="gap-2">
             {/* Salary */}
-            <Text className="text-base font-bold text-[#CF1322]" style={styles.lineHeightLarge}>
+            <Text className="text-base font-bold text-status-salary" style={styles.lineHeightLarge}>
                 {salary}
             </Text>
 
             {/* Category */}
             <View className="flex-row items-center gap-1">
-                <Icon name="BriefcaseBusiness" size={16} color="#64646d" />
+                <Icon name="BriefcaseBusiness" size={16} color={colors.text.muted} />
                 <Text className="text-xs text-text-muted" style={styles.lineHeightSmall}>{jobType}</Text>
             </View>
 
             {/* Location */}
             <View className="flex-row items-center gap-1">
-                <Icon name="MapPin" size={16} color="#64646d" />
+                <Icon name="MapPin" size={16} color={colors.text.muted} />
                 <Text numberOfLines={1} className="flex-1 text-xs text-text-muted" style={styles.lineHeightSmall}>
                     {location}
                 </Text>
@@ -49,23 +63,23 @@ export const JobCardMeta: React.FC<JobCardMetaProps> = ({
 
             {/* Time Posted */}
             <View className="flex-row items-center gap-1">
-                <Icon name="Clock" size={16} color="#64646d" />
+                <Icon name="Clock" size={16} color={colors.text.muted} />
                 <Text className="text-xs text-text-muted" style={styles.lineHeightSmall}>{timePosted}</Text>
             </View>
 
             {/* Like */}
             {showLike && (
                 <Pressable
-                    className="absolute -bottom-1 -right-1 border border-[#D9D9D9] rounded-full p-2"
+                    className="absolute -bottom-1 -right-1 border border-background-border rounded-full p-2"
                     onPress={onLikePress}
-                    onPressIn={(e: any) => e.stopPropagation?.()}
+                    onPressIn={(event) => event.stopPropagation()}
                     hitSlop={6}
-                    style={{ backgroundColor: isLiked ? '#1992F5' : 'transparent' }}
+                    style={[styles.likeButton, isLiked ? styles.likeButtonActive : null]}
                 >
                     {isLiked ? (
-                        <Icon name="Heart" size={16} color="#FFFFFF" fill="#FFFFFF" strokeWidth={2} />
+                        <Icon name="Heart" size={16} color={colors.white} fill={colors.white} strokeWidth={2} />
                     ) : (
-                        <Icon name="Heart" size={16} color="#8C8C8C" fill="none" strokeWidth={2} />
+                        <Icon name="Heart" size={16} color={colors.text.subtle} fill="none" strokeWidth={2} />
                     )}
                 </Pressable>
             )}
@@ -74,12 +88,3 @@ export const JobCardMeta: React.FC<JobCardMetaProps> = ({
 };
 
 export default JobCardMeta;
-
-const styles = StyleSheet.create({
-    lineHeightLarge: {
-        lineHeight: 22,
-    },
-    lineHeightSmall: {
-        lineHeight: 18,
-    },
-});

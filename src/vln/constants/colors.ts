@@ -7,6 +7,8 @@ const tintColorDark = '#fff';
 export default {
   // Brand & Basic
   brand: '#004DCD',
+  brandDeep: '#003082',
+  brandBright: '#0030B2',
   white: '#ffffff',
   black: '#000',
   primary: '#004DCD',
@@ -18,6 +20,7 @@ export default {
     main: '#ffffff',
     border: '#E3E3E5',
     divider: '#F0F0F0',
+    lighter: '#ECEDEF',
     band: '#F5F7F9',
     tint: '#F0F4FF',
     gray: '#F3F4F6',
@@ -28,6 +31,7 @@ export default {
     white: '#ffffff',
     border: '#E3E3E5',
     divider: '#F0F0F0',
+    lighter: '#ECEDEF',
     band: '#F5F7F9',
     tint: '#F0F4FF',
     gray: '#F3F4F6',
@@ -48,6 +52,8 @@ export default {
     hot: '#D90000',
     urgent: '#007536',
     danger: '#BF1D28',
+    salary: '#CF1322',
+    like: '#1992F5',
     success: '#28a745',
     warning: '#FFA500',
     partner: '#FF641E',

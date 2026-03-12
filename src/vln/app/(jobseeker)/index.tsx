@@ -1,180 +1,158 @@
-import React, { useRef, useState, useEffect, useMemo, useCallback } from 'react';
-import { Pressable, TouchableOpacity } from 'react-native';
+import React, { useRef, useState, useMemo, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { StatusBar } from 'expo-status-bar';
 import { Stack, useRouter } from 'expo-router';
 import { HomeHeader } from '@/components/home/home-header';
-import { JobCard, buildJobTypeNameMap, getJobTypeLabel } from '@/components/home/latest-jobs';
+import { BestJobsSection } from '@/components/home/best-jobs-section';
+import { CreateProfileSection, CreateProfileSectionRef } from '@/components/home/create-profile-section';
+import { EnterpriseJobsSection } from '@/components/home/enterprise-jobs-section';
+import { LatestJobsSection } from '@/components/home/latest-jobs-section';
 import { StickyHeader } from '@/components/home/sticky-header';
-import { LocationModal } from '@/components/home/location-modal';
-import { View, Text } from '@/components/ui/themed';
-import { Icon } from '@/components/ui/icon';
-import { StatusBar } from 'expo-status-bar';
 import InfinityScrollListHome from '@/components/ui/infinity-scroll-list-home';
-import { useGetFilterValues, useGetCitiesConfig } from '@/hooks/services/use-filter-service';
-import { CityDto } from '@/types/location-dto';
-import colors from '@/constants/colors';
+import { View } from '@/components/ui/themed';
+import { API_ENDPOINTS } from '@/constants/api';
+import { HOME_DEFAULT_JOBTYPE_SLUG, HOME_SECTION_QUERY_KEYS } from '@/constants/home';
+import { useGetFilterValues } from '@/hooks/services/use-filter-service';
+import { useFilterStore } from '@/store/use-filter-store';
+import { buildJobTypeNameMap } from '@/lib/utils/job-list';
+import { QuickLinkDto } from '@/types/filter-dto';
 import { JobListItemDto } from '@/types/job-dto';
-import { PAGINATION, DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
-import { jobService } from '@/services/job-service';
-import { transformListResponse } from '@/lib/utils/transfomer';
-import { normalizeJob } from '@/lib/utils/normalize-job';
-import { Presentation } from 'lucide-react-native';
+
+type HomeContentItem = {
+  id: string;
+};
+
+type HomeJobSectionProps = {
+  onJobPress: (job: JobListItemDto) => void;
+  jobTypeNameById: Map<number, string>;
+  refreshKey?: number;
+};
+
+const HOME_CONTENT_ITEMS: HomeContentItem[] = [
+  { id: 'best-jobs' },
+  { id: 'enterprise-jobs' },
+  { id: 'create-profile' },
+  { id: 'latest-jobs' },
+];
+
+const HOME_JOB_SECTION_MAP: Record<string, React.ComponentType<HomeJobSectionProps>> = {
+  'best-jobs': BestJobsSection,
+  'enterprise-jobs': EnterpriseJobsSection,
+  'latest-jobs': LatestJobsSection,
+};
+
+const HOME_REFRESH_QUERY_KEYS: readonly (readonly unknown[])[] = [
+  ['banners', API_ENDPOINTS.BANNER.HOME_CODE],
+  HOME_SECTION_QUERY_KEYS.bestJobsHorizontal,
+  HOME_SECTION_QUERY_KEYS.enterpriseJobsHorizontal,
+  HOME_SECTION_QUERY_KEYS.latestJobsHorizontal,
+] as const;
+
+const EMPTY_QUICK_LINKS: QuickLinkDto[] = [];
+const HOME_LIST_QUERY_OPTIONS = {
+  staleTime: Number.POSITIVE_INFINITY,
+  gcTime: Number.POSITIVE_INFINITY,
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: false,
+  refetchOnMount: false,
+  retry: false,
+} as const;
+
+const buildJobDetailParams = (job: JobListItemDto) => {
+  const rawUrl = job.url ?? '';
+  const normalizedUrl = rawUrl.replace(/^https?:\/\/[^/]+/i, '');
+  const segments = normalizedUrl.split('/').filter(Boolean);
+  const urlDetail = segments.length ? segments[segments.length - 1] : undefined;
+  const urlJobtype = segments.length > 1 ? segments[segments.length - 2] : undefined;
+
+  const stripQueryHash = (value?: string) => value?.split('?')[0].split('#')[0];
+  let detail = stripQueryHash(urlDetail);
+  const fallbackId = job.id ? String(job.id) : undefined;
+
+  if (detail) {
+    if (/^\d+$/.test(detail)) {
+      detail = `job-id${detail}`;
+    } else if (!/-id\d+/.test(detail) && fallbackId) {
+      detail = `job-id${fallbackId}`;
+    }
+  } else if (fallbackId) {
+    detail = `job-id${fallbackId}`;
+  }
+
+  return {
+    jobtype: urlJobtype || HOME_DEFAULT_JOBTYPE_SLUG,
+    detail,
+  };
+};
 
 export default function JobSeekerHomeScreen() {
+  const queryClient = useQueryClient();
   const scrollToTopRef = useRef<(() => void) | null>(null);
+  const createProfileRef = useRef<CreateProfileSectionRef>(null);
+  const stickyVisibleRef = useRef(false);
   const [showStickyHeader, setShowStickyHeader] = useState(false);
-  const [forceHideStickyHeader, setForceHideStickyHeader] = useState(false);
   const [headerThreshold, setHeaderThreshold] = useState(60);
   const [industryThreshold, setIndustryThreshold] = useState<number | null>(null);
   const [searchButtonThreshold, setSearchButtonThreshold] = useState<number | null>(null);
   const headerTopYRef = useRef(0);
   const router = useRouter();
   const [searchKeyword, setSearchKeyword] = useState('');
-  const { data: quickLinks } = useGetFilterValues();
-  const jobTypeNameById = useMemo(() => buildJobTypeNameMap(quickLinks || []), [quickLinks]);
-  const stableFilters = useMemo(() => ({}), []);
-  const limit = 18;
-  const queryKey = useMemo(
-    () => [
-      'latest-jobs-section',
-      { limit, category_id: DEFAULT_CATEGORY_ID, subcategory_id: DEFAULT_SUBCATEGORY_ID },
-    ],
-    [limit]
-  );
-  const queryFn = async ({ pageParam = 1 }: { pageParam: number }) => {
-    const offset = (pageParam - 1) * limit;
-    const data = await jobService.getLatestJobs<any>({
-      limit,
-      offset,
-      category_id: DEFAULT_CATEGORY_ID,
-      subcategory_id: DEFAULT_SUBCATEGORY_ID,
-    });
-    const items: any[] =
-      Array.isArray(data?.items) ? data.items :
-        Array.isArray(data?.data?.items) ? data.data.items :
-          Array.isArray(data) ? data : [];
-    const total: number =
-      typeof data?.total === 'number' ? data.total :
-        typeof data?.data?.total === 'number' ? data.data.total :
-          items.length;
-    return transformListResponse<JobListItemDto>({
-      data: { items: items.map(normalizeJob), total } as any,
-      page: pageParam,
-      pageSize: limit,
-    });
-  };
-
-  // Location logic lifted for StickyHeader
-  const { data: cities, isLoading: isCitiesLoading, error: citiesError } = useGetCitiesConfig();
-  const [isLocationOpen, setIsLocationOpen] = useState(false);
-  const [selectedCity, setSelectedCity] = useState<CityDto | null>(null);
-  const [selectedDistrict, setSelectedDistrict] = useState<CityDto | null>(null);
-  const [activeCity, setActiveCity] = useState<CityDto | null>(null);
-  const [lastLocationStep, setLastLocationStep] = useState<'city' | 'district'>('city');
-
-  const allCities = cities || [];
-  const cityOptions = allCities.filter((item) => item.parent === 0 || item.parent === undefined);
-  const activeDistricts = activeCity ? allCities.filter((item) => item.parent === activeCity.id) : [];
-  const showDistricts = !!activeCity;
-  const locationName = selectedDistrict?.name || selectedCity?.name || 'Toàn Quốc';
+  const [homeRefreshKey, setHomeRefreshKey] = useState(0);
+  const { data: quickLinks, refetch: refetchQuickLinks } = useGetFilterValues();
+  const quickLinksData = quickLinks ?? EMPTY_QUICK_LINKS;
+  const jobTypeNameById = useMemo(() => buildJobTypeNameMap(quickLinksData), [quickLinksData]);
 
   const handleScroll = useCallback((scrollY: number) => {
-    const isAboveHeader = scrollY <= headerThreshold;
     const stickyTrigger = searchButtonThreshold ?? industryThreshold ?? headerThreshold;
-
-    if (forceHideStickyHeader && isAboveHeader) {
-      setForceHideStickyHeader(false);
-    }
-
-    if (forceHideStickyHeader) {
-      setShowStickyHeader(false);
+    const next = scrollY >= stickyTrigger;
+    if (stickyVisibleRef.current === next) {
       return;
     }
-
-    setShowStickyHeader((prev) => {
-      if (scrollY >= stickyTrigger && !prev) return true;
-      if (scrollY < stickyTrigger && prev) return false;
-      return prev;
-    });
+    stickyVisibleRef.current = next;
+    setShowStickyHeader(next);
   }, [
-    forceHideStickyHeader,
     headerThreshold,
     industryThreshold,
     searchButtonThreshold,
   ]);
 
-  // Location handlers
-  const openLocationModal = useCallback(() => {
-    if (lastLocationStep === 'district' && selectedCity) {
-      setActiveCity(selectedCity);
-    } else {
-      setActiveCity(null);
-    }
-    setIsLocationOpen(true);
-  }, [lastLocationStep, selectedCity]);
-
-  const closeLocationModal = () => {
-    setIsLocationOpen(false);
-  };
-
-  const handleSelectCity = (item: CityDto) => {
-    const hasChildren = allCities.some((child) => child.parent === item.id);
-    setSelectedCity(item);
-    setSelectedDistrict(null);
-    if (hasChildren) {
-      setActiveCity(item);
-      setLastLocationStep('district');
-      return;
-    }
-    setLastLocationStep('city');
-    closeLocationModal();
-  };
-
-  const handleSelectDistrict = (item: CityDto) => {
-    if (!activeCity) return;
-    setSelectedCity(activeCity);
-    setSelectedDistrict(item);
-    setLastLocationStep('district');
-    closeLocationModal();
-  };
-
-  const handleSelectAllDistricts = () => {
-    if (!activeCity) return;
-    setSelectedCity(activeCity);
-    setSelectedDistrict(null);
-    setLastLocationStep('district');
-    closeLocationModal();
-  };
-
-  const handleSelectNational = () => {
-    setSelectedCity(null);
-    setSelectedDistrict(null);
-    setLastLocationStep('city');
-    closeLocationModal();
-  };
-
-  const handleBackToCities = () => {
-    setActiveCity(null);
-  };
-
-  const handleJobPress = useCallback((id: string) => {
-    router.push(`/jobs/detail/${id}/job` as any);
+  const handleJobPress = useCallback((job: JobListItemDto) => {
+    const { jobtype, detail } = buildJobDetailParams(job);
+    if (!detail) return;
+    router.push({
+      pathname: '/jobs/[jobtype]/[detail]',
+      params: { jobtype, detail, id: job.id },
+    });
   }, [router]);
 
-  const handleSearch = useCallback(() => {
-    const cityId = selectedCity?.id;
-    const districtId = selectedDistrict?.id;
-    const cityName = selectedCity?.name;
-    const districtName = selectedDistrict?.name;
-    const searchParams = new URLSearchParams();
-    searchParams.set('jobtype', 'tat-ca-viec-lam');
-    if (searchKeyword) searchParams.set('keyword', searchKeyword);
-    if (cityId) searchParams.set('cityId', String(cityId));
-    if (cityName) searchParams.set('cityName', cityName);
-    if (districtId) searchParams.set('districtId', String(districtId));
-    if (districtName) searchParams.set('districtName', districtName);
-    if (districtName) searchParams.set('mode', districtName);
-    router.push(`/jobs/[jobtype]?${searchParams.toString()}` as any);
-  }, [selectedCity, selectedDistrict, searchKeyword, router]);
+  const handleSearch = useCallback((keywordInput: string = '') => {
+    const normalizedKeyword = keywordInput.trim();
+    setSearchKeyword(normalizedKeyword);
+    useFilterStore.getState().setSearchKeyword(normalizedKeyword);
+    const params: { jobtype: string; keyword?: string } = { jobtype: HOME_DEFAULT_JOBTYPE_SLUG };
+    if (normalizedKeyword) {
+      params.keyword = normalizedKeyword;
+    }
+
+    router.push({
+      pathname: '/jobs/[jobtype]',
+      params,
+    });
+  }, [router]);
+
+  const handleHomeRefresh = useCallback(() => {
+    scrollToTopRef.current?.();
+    stickyVisibleRef.current = false;
+    setShowStickyHeader(false);
+    setHomeRefreshKey((prev) => prev + 1);
+    createProfileRef.current?.reset();
+    void refetchQuickLinks();
+    void Promise.all(
+      HOME_REFRESH_QUERY_KEYS.map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey, refetchType: 'active' })
+      )
+    );
+  }, [queryClient, refetchQuickLinks]);
 
   const renderHomeHeader = useCallback(
     () => (
@@ -182,74 +160,69 @@ export default function JobSeekerHomeScreen() {
         onLayout={(event) => {
           const { y, height } = event.nativeEvent.layout;
           headerTopYRef.current = y;
-          setHeaderThreshold(Math.max(0, y + height - 8));
+          const nextThreshold = Math.max(0, y + height - 8);
+          setHeaderThreshold((prev) => (prev === nextThreshold ? prev : nextThreshold));
         }}
       >
         <HomeHeader
-          locationName={locationName}
-          onOpenLocation={openLocationModal}
-          keyword={searchKeyword}
-          onKeywordChange={setSearchKeyword}
+          refreshKey={homeRefreshKey}
+          defaultKeyword={searchKeyword}
           onSearch={handleSearch}
-          industries={quickLinks || []}
+          industries={quickLinksData}
           onSearchButtonLayout={(event) => {
             const { y, height } = event.nativeEvent.layout;
-            setSearchButtonThreshold(Math.max(0, headerTopYRef.current + y + height * 0.3));
+            const nextThreshold = Math.max(0, headerTopYRef.current + y + height * 0.3);
+            setSearchButtonThreshold((prev) => (prev === nextThreshold ? prev : nextThreshold));
           }}
           onIndustryHeaderLayout={(event) => {
             const { y } = event.nativeEvent.layout;
-            setIndustryThreshold(Math.max(0, headerTopYRef.current + y));
+            const nextThreshold = Math.max(0, headerTopYRef.current + y);
+            setIndustryThreshold((prev) => (prev === nextThreshold ? prev : nextThreshold));
           }}
         />
       </View>
     ),
-    [handleSearch, locationName, openLocationModal, searchKeyword, quickLinks],
+    [handleSearch, searchKeyword, quickLinksData, homeRefreshKey],
   );
 
-  const renderLatestJobsItem = useCallback(({ item, index }: { item: JobListItemDto; index: number }) => (
-    <>
-      {index === 0 && (
-        <>
-          <View className="h-2xl bg-background-band" />
-          <View className="bg-white px-lg pt-5 mb-2">
-            <View className="flex-row justify-between items-center">
-              <Text className="text-lg font-bold text-brand-deep">Việc làm mới nhất</Text>
-              <TouchableOpacity
-                className="flex-row items-center gap-1"
-                onPress={() => router.push(`/jobs/[jobtype]?jobtype=tat-ca-viec-lam&sort=latest` as any)}
-              >
-                <Text className="text-xs font-medium text-brand-bright">Xem tất cả</Text>
-                <Icon name="ChevronRight" size={12} color={colors.hyperlink} />
-              </TouchableOpacity>
-            </View>
-          </View>
-        </>
-      )}
-      <View className="bg-white px-lg">
-        <JobCard
-          job={item}
-          onPress={handleJobPress}
-          jobTypeLabel={getJobTypeLabel(item, jobTypeNameById)}
+  const renderHomeContentItem = useCallback(({ item }: { item: HomeContentItem }) => {
+    if (item.id === 'create-profile') {
+      return (
+        <CreateProfileSection
+          ref={createProfileRef}
+          quickLinks={quickLinksData}
         />
-      </View>
-      {index === 9 ? <View /> : null}
-    </>
-  ), [handleJobPress, jobTypeNameById, router]);
+      );
+    }
 
-  const keyExtractor = useCallback((item: any, index: number) => `${item.id}-${index}`, []);
+    const SectionComponent = HOME_JOB_SECTION_MAP[item.id];
+    if (SectionComponent) {
+      return (
+        <View>
+          <View className="h-2xl bg-background-band" />
+          <SectionComponent
+            onJobPress={handleJobPress}
+            jobTypeNameById={jobTypeNameById}
+            refreshKey={homeRefreshKey}
+          />
+        </View>
+      );
+    }
+
+    return <View />;
+  }, [handleJobPress, homeRefreshKey, jobTypeNameById, quickLinksData]);
+
+  const keyExtractor = useCallback((item: HomeContentItem) => item.id, []);
 
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar style="light" />
+      <StatusBar style="dark" hidden={false} translucent backgroundColor="transparent" />
 
       <StickyHeader
-        visible={showStickyHeader && !forceHideStickyHeader}
-        locationName={locationName}
+        visible={showStickyHeader}
         keyword={searchKeyword}
-        onKeywordChange={setSearchKeyword}
         onSearch={handleSearch}
-        onOpenLocation={openLocationModal}
       />
 
       <InfinityScrollListHome
@@ -259,48 +232,22 @@ export default function JobSeekerHomeScreen() {
         headerHeight={56}
         initialPage={1}
         enablePullToRefresh={true}
-        removeClippedSubviews={false}
-        windowSize={15}
-        initialNumToRender={10}
-        maxToRenderPerBatch={10}
+        removeClippedSubviews
+        windowSize={7}
+        initialNumToRender={3}
+        maxToRenderPerBatch={3}
         updateCellsBatchingPeriod={50}
-        onRefresh={() => {
-          // Only refetch jobs; do not touch banners
-        }}
-        filters={stableFilters}
-        queryKey={queryKey}
-        queryFn={queryFn}
-        queryOptions={{
-          staleTime: 5 * 60 * 1000,
-          gcTime: 30 * 60 * 1000,
-          refetchOnWindowFocus: false,
-          refetchOnReconnect: false,
-          refetchOnMount: false,
-        }}
-        onEndReachedThreshold={0.4}
-        renderItem={renderLatestJobsItem}
+        onRefresh={handleHomeRefresh}
+        staticData={HOME_CONTENT_ITEMS}
+        queryOptions={HOME_LIST_QUERY_OPTIONS}
+        onEndReachedThreshold={0.1}
+        showEndReachedMessage={false}
+        renderItem={renderHomeContentItem}
         keyExtractor={keyExtractor}
         renderListHeader={renderHomeHeader}
         onScrollYChange={handleScroll}
+        scrollNotifyStep={24}
         scrollToTopRef={scrollToTopRef}
-      />
-
-      <LocationModal
-        visible={isLocationOpen}
-        onClose={closeLocationModal}
-        showDistricts={showDistricts}
-        activeDistricts={activeDistricts}
-        cityOptions={cityOptions}
-        selectedCity={selectedCity}
-        selectedDistrict={selectedDistrict}
-        activeCity={activeCity}
-        isLoading={isCitiesLoading}
-        error={citiesError}
-        onSelectCity={handleSelectCity}
-        onSelectDistrict={handleSelectDistrict}
-        onSelectAllDistricts={handleSelectAllDistricts}
-        onSelectNational={handleSelectNational}
-        onBackToCities={handleBackToCities}
       />
     </>
   );

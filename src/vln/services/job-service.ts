@@ -78,6 +78,9 @@ export const jobService = {
   getEnterpriseJobs: async <T>(params: GetJobFeedParams): Promise<T | null> => {
     return await publicJobGet(`${API_ENDPOINTS.CLASSIFIED.ENTERPRISE}${createQueryString(params)}`);
   },
+  getBestJobs: async <T>(params: GetJobsParams): Promise<T | null> => {
+    return await publicJobGet(`${API_ENDPOINTS.CLASSIFIED.LISTING}${createQueryString({ ...params, is_best_homepage: true, is_best: true })}`);
+  },
   getTopAdsJobs: async <T>(params: GetTopAdsParams): Promise<T | null> => {
     return await publicListingGet(`${API_ENDPOINTS.CLASSIFIED.TOP_ADS}${createQueryString(params)}`);
   },

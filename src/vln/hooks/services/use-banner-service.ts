@@ -11,6 +11,11 @@ export const useGetBanners = (code: string) => {
         if (data?.data && Array.isArray(data.data)) return data.data;
         if (data?.items && Array.isArray(data.items)) return data.items;
         return [];
-    }
+    },
+    staleTime: 30 * 60 * 1000,
+    gcTime: 2 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   });
 };

@@ -27,6 +27,7 @@ module.exports = {
           border: '#E3E3E5',
           surface: '#E5E7EB',
           divider: '#F0F0F0',
+          lighter: '#ECEDEF',
           dividerDark: '#E3E3E5',
           band: '#F5F7F9', // Dải phân cách giữa các section lớn
           tint: '#F0F4FF', // Nền nhẹ cho icon hoặc badge
@@ -48,6 +49,8 @@ module.exports = {
           hot: '#D90000',
           urgent: '#007536',
           danger: '#BF1D28',
+          salary: '#CF1322',
+          like: '#1992F5',
           success: '#28a745',
           warning: '#FFA500',
           partner: '#FF641E',

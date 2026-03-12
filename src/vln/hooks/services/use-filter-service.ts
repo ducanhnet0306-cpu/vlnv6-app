@@ -15,7 +15,12 @@ export const useGetFilterValues = (params?: { category_id?: number; subcategory_
       if (data?.data?.links && Array.isArray(data.data.links)) return data.data.links;
       if (data?.data?.data?.links && Array.isArray(data.data.data.links)) return data.data.data.links;
       return [];
-    }
+    },
+    staleTime: 24 * 60 * 60 * 1000,
+    gcTime: 7 * 24 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   });
 };
 

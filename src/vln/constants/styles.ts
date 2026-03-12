@@ -129,3 +129,16 @@ export const createSafeBottomPadding = (bottom: number) =>
   StyleSheet.create({
     container: { paddingBottom: bottom },
   }).container;
+
+export const createDynamicWidth = (width: number) =>
+  StyleSheet.create({
+    value: { width },
+  }).value;
+
+export const createCardSurfaceStyle = (backgroundColor: string, borderColor: string) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor,
+      borderColor,
+    },
+  }).card;

@@ -46,7 +46,12 @@ export interface JobListItemDto {
   is_company?: boolean;
   service_id?: number;
   service_ids?: number[];
+  display_service_ids?: number[];
   labels?: string[];
+  icon_pos?: {
+    x: string;
+    y: string;
+  };
 }
 
 export interface CardProductType {

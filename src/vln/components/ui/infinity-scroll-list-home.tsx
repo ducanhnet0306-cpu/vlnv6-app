@@ -1,4 +1,4 @@
-import React, { ReactElement, use, useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { ReactElement, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -49,9 +49,9 @@ export interface InfinityScrollListProps<T> extends Partial<FlatListProps<T>> {
   onRefresh?: () => void;
 
   // React Query config
-  filters: any;
-  queryKey: readonly unknown[];
-  queryFn: (context: { pageParam: number; }) => Promise<ListResponse<T>>;
+  filters?: any;
+  queryKey?: readonly unknown[];
+  queryFn?: (context: { pageParam: number; }) => Promise<ListResponse<T>>;
 
   // Render
   renderItem: ({ item, index }: { item: T; index: number }) => ReactElement;
@@ -62,6 +62,7 @@ export interface InfinityScrollListProps<T> extends Partial<FlatListProps<T>> {
   errorMessage?: string;
   initialPage?: number;
   onEndReachedThreshold?: number;
+  showEndReachedMessage?: boolean;
 
   // React Query options
   queryOptions?: Omit<
@@ -79,8 +80,10 @@ export interface InfinityScrollListProps<T> extends Partial<FlatListProps<T>> {
   onDataLoaded?: (data: T[]) => void;
   onError?: (error: Error) => void;
   onScrollYChange?: (scrollY: number) => void;
+  scrollNotifyStep?: number;
   scrollToTopRef?: React.MutableRefObject<(() => void) | null>;
   showStatusBar?: boolean;
+  staticData?: T[];
 }
 
 function InfinityScrollListHome<T>({
@@ -100,14 +103,17 @@ function InfinityScrollListHome<T>({
   errorMessage = 'Đã có lỗi xảy ra',
   initialPage = 1,
   onEndReachedThreshold = 0.4,
+  showEndReachedMessage = true,
   queryOptions,
   onDataLoaded,
   onError,
   onScrollYChange,
+  scrollNotifyStep = 24,
   scrollToTopRef,
   showStatusBar = true,
   enablePullToRefresh = true,
   onRefresh,
+  staticData,
   contentPaddingHorizontal,
   ...flatListProps
 }: InfinityScrollListProps<T>) {
@@ -131,6 +137,7 @@ function InfinityScrollListHome<T>({
     return null;
   }, [contentPaddingHorizontal]);
 
+  const notifyStep = Math.max(1, scrollNotifyStep);
   const handleScroll = useAnimatedScrollHandler({
     onScroll: (e, ctx: any) => {
       const currentY = e.contentOffset.y;
@@ -146,7 +153,11 @@ function InfinityScrollListHome<T>({
       scrollY.value = currentY;
 
       if (onScrollYChange) {
-        runOnJS(onScrollYChange)(currentY);
+        const nextBucket = currentY <= 0 ? 0 : Math.floor(currentY / notifyStep);
+        if (ctx.prevBucket !== nextBucket) {
+          ctx.prevBucket = nextBucket;
+          runOnJS(onScrollYChange)(currentY);
+        }
       }
     }
   });
@@ -231,6 +242,14 @@ function InfinityScrollListHome<T>({
     };
   }, [scrollToTopRef]);
 
+  const isStaticMode = Array.isArray(staticData);
+  const fallbackQueryFn = useCallback(async (): Promise<ListResponse<T>> => ({
+    items: [],
+    hasMore: false,
+    nextPage: undefined,
+    totalPage: 1,
+    total: 0,
+  }), []);
   const {
     data,
     fetchNextPage,
@@ -245,8 +264,9 @@ function InfinityScrollListHome<T>({
     isFetching,
     isPlaceholderData
   } = useInfiniteQuery({
-    queryKey,
-    queryFn,
+    queryKey: queryKey ?? ['infinity-scroll-list-home-fallback'],
+    queryFn: queryFn ?? fallbackQueryFn,
+    enabled: !isStaticMode,
     initialPageParam: initialPage,
     getNextPageParam: (lastPage, allPages) => {
       if (!lastPage.hasMore) return undefined;
@@ -256,11 +276,21 @@ function InfinityScrollListHome<T>({
     ...queryOptions,
   });
 
-  const isChangingFilter = isFetching && !isFetchingNextPage && isPlaceholderData;
+  const isChangingFilter = !isStaticMode && isFetching && !isFetchingNextPage && isPlaceholderData;
+  const effectiveIsLoading = isStaticMode ? false : isLoading;
+  const effectiveIsPending = isStaticMode ? false : isPending;
+  const effectiveIsError = isStaticMode ? false : isError;
+  const effectiveError = isStaticMode ? null : error;
+  const effectiveHasNextPage = isStaticMode ? false : hasNextPage;
+  const effectiveIsFetchingNextPage = isStaticMode ? false : isFetchingNextPage;
+  const effectiveIsRefetching = isStaticMode ? false : isRefetching;
 
   const flattenedData = useMemo(() => {
+    if (isStaticMode) {
+      return staticData ?? [];
+    }
     return data?.pages.flatMap((page) => page.items) ?? [];
-  }, [data]);
+  }, [data, isStaticMode, staticData]);
 
   useEffect(() => {
     if (flattenedData.length > 0 && onDataLoaded) {
@@ -269,30 +299,35 @@ function InfinityScrollListHome<T>({
   }, [flattenedData, onDataLoaded]);
 
   useEffect(() => {
-    if (isError && error && onError) {
-      onError(error);
+    if (effectiveIsError && effectiveError && onError) {
+      onError(effectiveError);
     }
-  }, [isError, error, onError]);
+  }, [effectiveIsError, effectiveError, onError]);
 
   const handleLoadMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage && !isRefetching && !isPending) {
+    if (isStaticMode) return;
+    if (effectiveHasNextPage && !effectiveIsFetchingNextPage && !effectiveIsRefetching && !effectiveIsPending) {
       fetchNextPage();
     }
-  }, [hasNextPage, isFetchingNextPage, isRefetching, isPending, fetchNextPage]);
+  }, [isStaticMode, effectiveHasNextPage, effectiveIsFetchingNextPage, effectiveIsRefetching, effectiveIsPending, fetchNextPage]);
 
   const handleRefresh = useCallback(() => {
     if (onRefresh) {
       onRefresh();
     }
-    refetch();
-  }, [onRefresh, refetch]);
+    if (!isStaticMode) {
+      refetch();
+    }
+  }, [onRefresh, isStaticMode, refetch]);
 
   const handleRetry = useCallback(() => {
-    refetch();
-  }, [refetch]);
+    if (!isStaticMode) {
+      refetch();
+    }
+  }, [isStaticMode, refetch]);
 
   const renderFooter = useCallback(() => {
-    if (!isFetchingNextPage) return null;
+    if (!effectiveIsFetchingNextPage) return null;
 
     return (
       <View style={styles.footerLoader}>
@@ -300,21 +335,21 @@ function InfinityScrollListHome<T>({
         <Text style={styles.footerText}>{t('loading_more')}</Text>
       </View>
     );
-  }, [isFetchingNextPage]);
+  }, [effectiveIsFetchingNextPage, t]);
 
   const renderEmpty = useCallback(() => {
-    if (isLoading || isPending) {
+    if (effectiveIsLoading || effectiveIsPending) {
       return (
         <View style={styles.centerContainer}></View>
       );
     }
 
-    if (isError) {
+    if (effectiveIsError) {
       return (
         <View style={styles.centerContainer}>
           <Text style={styles.errorIcon}>⚠️</Text>
           <Text style={styles.errorText}>
-            {error?.message || errorMessage}
+            {effectiveError?.message || errorMessage}
           </Text>
           <TouchableOpacity
             style={styles.retryButton}
@@ -333,11 +368,12 @@ function InfinityScrollListHome<T>({
         <Text style={styles.emptyText}>{emptyMessage}</Text>
       </View>
     );
-  }, [isLoading, isPending, isError, error, errorMessage, emptyMessage, handleRetry]);
+  }, [effectiveIsLoading, effectiveIsPending, effectiveIsError, effectiveError, errorMessage, emptyMessage, handleRetry]);
 
   const renderEndReached = useCallback(() => {
-    if (isLoading || isError || flattenedData.length === 0) return null;
-    if (hasNextPage) return null;
+    if (!showEndReachedMessage) return null;
+    if (effectiveIsLoading || effectiveIsError || flattenedData.length === 0) return null;
+    if (effectiveHasNextPage) return null;
 
     return (
       <View style={styles.endReachedContainer}>
@@ -346,7 +382,7 @@ function InfinityScrollListHome<T>({
         </Text>
       </View>
     );
-  }, [isLoading, isError, flattenedData.length, hasNextPage]);
+  }, [showEndReachedMessage, effectiveIsLoading, effectiveIsError, flattenedData.length, effectiveHasNextPage]);
 
   const ListHeaderComponent = useCallback(() => {
     if (!headerShown && !renderListHeader) {
@@ -362,11 +398,11 @@ function InfinityScrollListHome<T>({
   }, [headerShown, renderListHeader]);
 
   const renderLoading = useCallback(() => {
-    if (isPending || isLoading || isChangingFilter) {
+    if (effectiveIsPending || effectiveIsLoading || isChangingFilter) {
       return (<Loading />)
     }
     return null;
-  }, [filters, isPending, isLoading, isChangingFilter]);
+  }, [effectiveIsPending, effectiveIsLoading, isChangingFilter]);
 
   return (
     <>
@@ -407,7 +443,7 @@ function InfinityScrollListHome<T>({
           enablePullToRefresh
             ? (
               <RefreshControl
-                refreshing={isRefetching && !isLoading}
+                refreshing={effectiveIsRefetching && !effectiveIsLoading}
                 onRefresh={handleRefresh}
                 progressViewOffset={refreshOffset}
                 colors={[colors.spinner]}

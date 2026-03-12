@@ -1,37 +1,69 @@
-import React, { useState } from 'react';
-import { Dimensions, Image, LayoutAnimation, Platform, UIManager } from 'react-native';
+import React, { useCallback, useMemo } from 'react';
+import { StyleSheet, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
 import { View } from '@/components/ui/themed';
 import Carousel from 'react-native-reanimated-carousel';
 import { useGetBanners } from '@/hooks/services/use-banner-service';
 import { API_ENDPOINTS } from '@/constants/api';
 import { BannerDto } from '@/types/banner-dto';
+import { PaginationDots, usePaginationController } from '@/components/ui/pagination-dots';
 
-const { width } = Dimensions.get('window');
+const styles = StyleSheet.create({
+  bannerImage: {
+    width: '100%',
+    height: '100%',
+  },
+});
 
-if (Platform.OS === 'android') {
-  if (UIManager.setLayoutAnimationEnabledExperimental) {
-    UIManager.setLayoutAnimationEnabledExperimental(true);
-  }
-}
+const normalizeBannerUri = (item: BannerDto) => {
+  const raw = item.media_url || item.image || item.media_mobile_url || '';
+  if (!raw) return '';
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (raw.startsWith('//')) return `https:${raw}`;
+
+  const base = process.env.EXPO_PUBLIC_API_URL || '';
+  if (!base) return raw;
+
+  const normalizedBase = base.replace(/\/$/, '');
+  if (raw.startsWith('/')) return `${normalizedBase}${raw}`;
+  return `${normalizedBase}/${raw}`;
+};
 
 export const BannerSection = () => {
+  const { width } = useWindowDimensions();
   const { data: banners, isLoading } = useGetBanners(API_ENDPOINTS.BANNER.HOME_CODE);
-  const [activeSlide, setActiveSlide] = useState(0);
-  const bannerWidth = width - 32;
+  const normalizedBanners = useMemo(() => {
+    return (banners ?? [])
+      .map((item) => ({
+        id: item.id,
+        imageUri: normalizeBannerUri(item),
+      }))
+      .filter((item) => Boolean(item.imageUri));
+  }, [banners]);
+  const totalPages = normalizedBanners.length;
+  const bannerWidth = Math.max(0, width - 32);
+  const { currentPage, handleCarouselProgress, isAutoPlay } = usePaginationController({
+    totalPages,
+    mode: 'auto',
+    layoutAnimationDuration: 220,
+  });
+  const handleProgressChange = useCallback((_: number, absoluteProgress: number) => {
+    handleCarouselProgress(absoluteProgress);
+  }, [handleCarouselProgress]);
+  const renderBannerItem = useCallback(({ item }: { item: { id?: number; imageUri: string } }) => (
+    <View className="flex-1 justify-center overflow-hidden rounded-2xl">
+      <Image
+        source={{ uri: item.imageUri }}
+        style={styles.bannerImage}
+        contentFit="fill"
+        cachePolicy="memory-disk"
+      />
+    </View>
+  ), []);
 
-  if (isLoading || !banners || banners.length === 0) {
+  if (isLoading || totalPages === 0) {
     return null; 
   }
-
-  const handleSnapToItem = (index: number) => {
-    LayoutAnimation.configureNext({
-      duration: 1000,
-      create: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
-      update: { type: LayoutAnimation.Types.easeInEaseOut },
-      delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
-    });
-    setActiveSlide(index);
-  };
 
   return (
     <View className="relative items-center">
@@ -39,31 +71,20 @@ export const BannerSection = () => {
         loop
         width={bannerWidth}
         height={148}
-        autoPlay={true}
-        autoPlayInterval={3000}
-        data={banners}
+        autoPlay={isAutoPlay}
+        autoPlayInterval={5000}
+        data={normalizedBanners}
         scrollAnimationDuration={1000}
-        onSnapToItem={handleSnapToItem}
-        renderItem={({ item }: { item: BannerDto }) => (
-          <View className="flex-1 justify-center overflow-hidden rounded-2xl">
-            <Image
-              source={{ uri: item.media_url || item.image || item.media_mobile_url }}
-              className="w-full h-full"
-              resizeMode="stretch"
-            />
-          </View>
-        )}
+        onProgressChange={handleProgressChange}
+        renderItem={renderBannerItem}
       />
-      <View className="absolute bottom-sm w-full flex-row justify-center items-center">
-        <View className="flex-row gap-md">
-          {banners.map((_, index) => (
-            <View
-              key={index}
-              className={`h-1.5 rounded-full ${activeSlide === index ? 'w-6 bg-primary' : 'w-1.5 bg-background-dividerDark'}`}
-            />
-          ))}
-        </View>
-      </View>
+      <PaginationDots
+        totalPages={totalPages}
+        currentPage={currentPage}
+        maxVisibleDots={3}
+        trackAnimationDuration={220}
+        wrapperClassName="absolute bottom-sm w-full flex-row justify-center items-center"
+      />
     </View>
   );
 };
