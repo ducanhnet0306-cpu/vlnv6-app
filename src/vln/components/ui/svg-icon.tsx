@@ -1,12 +1,13 @@
 import React, { memo, useMemo } from 'react';
 import JobsIcons from '@/assets/icons/jobs';
+import LogoIcons from '@/assets/icons/logo';
 import { Icon } from './icon';
 import colors from '@/constants/colors';
 import { View } from '@/components/ui/themed';
 
 export type SvgIconProps = {
     id?: number | string;
-    type?: string;
+    type?: 'job' | 'logo'; // Có thể mở rộng thêm các loại icon khác trong tương lai
     size?: number;
     color?: string;
     // Dự phòng icon từ thư viện lucide
@@ -17,7 +18,7 @@ function SvgIconComponent({ id, type = 'job', size = 40, color, fallback = 'Brie
     const Comp = useMemo(() => {
         if (id == null) return null;
         const key = String(id);
-        return type === 'job' ? JobsIcons[key] : null;
+        return type === 'job' ? JobsIcons[key] : LogoIcons[key];
     }, [id, type]);
 
     if (Comp) {

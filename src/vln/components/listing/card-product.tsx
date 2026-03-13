@@ -2,8 +2,10 @@ import ActionBar from '@/components/ui/action-bar'
 import { getServiceCardAddon, getServiceCardDisplay } from '@/constants/service-display'
 import { JobItem } from '@/types/job-dto'
 import { Image } from '@/components/ui/image'
+import SvgIcon from '@/components/ui/svg-icon'
 import React, { useCallback, useMemo, useState } from 'react'
 import { Pressable, Image as RNImage, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import colors from '@/constants/colors'
 import { CheckCircleIcon } from '../icons/check-circle'
 import { PinIcon } from '../icons/pin-icon'
 import { Badge } from '../ui/badge'
@@ -17,7 +19,7 @@ export interface CardProductProps {
     jobTypeNameById?: Map<number, string>,
 }
 
-// Danh sách lợi ích
+// Danh sách lợi ích.
 function BenefitItem({ text }: { text: string }) {
     return (
         <View className="flex-row items-center gap-2 w-full">
@@ -35,7 +37,7 @@ const SPRITE_SOURCE = require('@/assets/images/jobs-default.png')
 const SPRITE_ICON_DISPLAY = 60
 const LOGO_DISPLAY_SIZE = 80
 
-// Component chính.
+// Thành phần chính.
 const CardProduct: React.FC<CardProductProps> = ({
     jobCard,
     onCardPress,
@@ -61,22 +63,13 @@ const CardProduct: React.FC<CardProductProps> = ({
         return DEFAULT_LOGO
     }, [jobCard.company_image, jobCard.is_company])
 
-    const useSprite = !jobCard.company_image && !!jobCard.icon_pos
+    const useDefaultLogo = !jobCard.company_image;
 
-    const spriteMetrics = useMemo(() => {
-        if (!useSprite) return null
-        try {
-            const asset = RNImage.resolveAssetSource(SPRITE_SOURCE as any)
-            return {
-                naturalW: asset.width || 0,
-                naturalH: asset.height || 0,
-                offsetX: Number(jobCard.icon_pos?.x || 0),
-                offsetY: Number(jobCard.icon_pos?.y || 0),
-            }
-        } catch (e) {
-            return null
-        }
-    }, [jobCard.icon_pos, useSprite])
+    // Ưu tiên biểu tượng SVG theo id loại công việc khi có.
+    const svgIconId = useMemo(() => {
+        const firstType = jobCard.job_types && jobCard.job_types.length > 0 ? jobCard.job_types[0] : undefined
+        return firstType ?? jobCard.category_id
+    }, [jobCard.job_types, jobCard.category_id])
 
     const jobCategory = React.useMemo(() => {
         const types = jobCard.job_types || [];
@@ -110,7 +103,7 @@ const CardProduct: React.FC<CardProductProps> = ({
             onPress={onCardPress}
             activeOpacity={0.8}
         >
-            {/* Icon ghim */}
+            {/* Icon ghim. */}
             {isPin && (
                 <Pressable
                     className="absolute top-[-1px] right-[-1px] w-12 h-12 items-center justify-center rounded-tr-[7px] rounded-bl-[13px] p-1 z-10"
@@ -130,20 +123,9 @@ const CardProduct: React.FC<CardProductProps> = ({
                     {/* Logo công ty. */}
                     <View style={styles.avatarOuter}>
                         <View style={styles.avatarInner}>
-                            {useSprite && spriteMetrics ? (
+                            {useDefaultLogo ? (
                                 <View style={[styles.spriteWrapper, { width: SPRITE_ICON_DISPLAY, height: SPRITE_ICON_DISPLAY }]}>
-                                    <Image
-                                        source={SPRITE_SOURCE as any}
-                                        style={{
-                                            width: spriteMetrics.naturalW,
-                                            height: spriteMetrics.naturalH,
-                                            position: 'absolute',
-                                            left: -spriteMetrics.offsetX,
-                                            top: -spriteMetrics.offsetY,
-                                        }}
-                                        contentFit="fill"
-                                        cachePolicy="memory-disk"
-                                    />
+                                    <SvgIcon id={svgIconId} type="logo" size={SPRITE_ICON_DISPLAY} color={colors.primary} />
                                 </View>
                             ) : (
                                 <Image source={logoSource} style={styles.imageLogo} contentFit="cover" />
