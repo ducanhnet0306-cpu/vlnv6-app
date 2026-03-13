@@ -1,9 +1,9 @@
 import React, { memo, useMemo } from 'react';
 import JobsIcons from '@/assets/icons/jobs';
 import LogoIcons from '@/assets/icons/logo';
-import { Icon } from './icon';
 import colors from '@/constants/colors';
 import { View } from '@/components/ui/themed';
+import { Icon } from './icon';
 
 export type SvgIconProps = {
     id?: number | string;

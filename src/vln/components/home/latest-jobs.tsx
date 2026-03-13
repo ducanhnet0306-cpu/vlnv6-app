@@ -1,6 +1,5 @@
 import React, { memo, useCallback, useMemo, useState } from 'react';
-import { TouchableOpacity, StyleSheet } from 'react-native';
-import { Image } from 'expo-image';
+import { TouchableOpacity } from 'react-native';
 import { View, Text } from '@/components/ui/themed';
 import { Badge } from '@/components/ui/badge';
 import { JobListItemDto } from '@/types/job-dto';
@@ -9,19 +8,12 @@ import { commonStyles, createCardSurfaceStyle } from '@/constants/styles';
 import { getTimeAgo as formatTimeAgo } from '@/lib/utils/date';
 import { toast } from '@/components/ui/toast';
 import JobCardMeta from '@/components/ui/job-card-meta';
-import JobIndustryIcon from '@/components/ui/job-industry-icon';
+import LogoCard from '@/components/ui/logo-card';
 
 const DEFAULT_SALARY = 'Thỏa thuận';
 const DEFAULT_LOCATION = 'Toàn quốc';
 const DEFAULT_JOB_TYPE_LABEL = 'Giúp việc, tạp vụ';
 const PARTNER_LABEL = 'Đối tác';
-
-const styles = StyleSheet.create({
-  logoImage: {
-    width: '100%',
-    height: '100%',
-  },
-});
 
 const getFirstMappedLabel = (ids: number[] | undefined, map: Map<number, string>) => {
   if (!Array.isArray(ids) || ids.length === 0) return '';
@@ -78,6 +70,10 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: JobCardProps) => {
   );
 
   const logoUri = job.company_image || job.company_logo || '';
+  const industryId = useMemo(() => {
+    if (!Array.isArray(job.job_types)) return undefined;
+    return job.job_types.find((id) => Number.isFinite(id));
+  }, [job.job_types]);
 
   return (
     <TouchableOpacity
@@ -87,16 +83,7 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: JobCardProps) => {
     >
       <View className="flex-row gap-sm mb-2 items-start">
         <View className="w-sz-logo h-sz-logo rounded-sz-xs border border-background-border overflow-hidden bg-white items-center justify-center">
-          {isCompany && logoUri ? (
-            <Image
-              source={{ uri: logoUri }}
-              style={styles.logoImage}
-              contentFit="contain"
-              transition={200}
-            />
-          ) : (
-            <JobIndustryIcon iconPos={job.icon_pos} industryName={jobTypeLabel} />
-          )}
+          <LogoCard logoUri={logoUri} isCompany={isCompany} industryId={industryId} />
         </View>
 
         <View className="flex-1">
