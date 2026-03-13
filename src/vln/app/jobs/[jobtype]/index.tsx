@@ -187,20 +187,24 @@ export default function JobListingScreen() {
   // Header card hiển thị theo mode (best / suitable)
   const listHeader = useMemo(() => {
     if (mode === 'best') return (
-      <HighlightCards
-        variant="best"
-        title="Việc làm tốt nhất"
-        description="Những công việc nổi bật với phúc lợi tốt và môi trường chuyên nghiệp."
-        bullets={['Phúc lợi tốt', 'Môi trường chuyên nghiệp', 'Cơ hội ổn định']}
-      />
+      <View style={{ backgroundColor: '#f1f5f9' }}>
+        <HighlightCards
+          variant="best"
+          title="Việc làm tốt nhất"
+          description="Những công việc nổi bật với phúc lợi tốt và môi trường chuyên nghiệp."
+          bullets={["Phúc lợi tốt", "Môi trường chuyên nghiệp", "Cơ hội ổn định"]}
+        />
+      </View>
     );
     if (mode === 'suitable') return (
-      <HighlightCards
-        variant="suitable"
-        title="Việc làm phù hợp"
-        description="Những công việc phù hợp nhất với kỹ năng và kinh nghiệm của bạn."
-        bullets={['Cập nhật mỗi ngày', 'Dành cho bạn', 'Việc hot mỗi ngày']}
-      />
+      <View style={{ backgroundColor: '#f1f5f9' }}>
+        <HighlightCards
+          variant="suitable"
+          title="Việc làm phù hợp"
+          description="Những công việc phù hợp nhất với kỹ năng và kinh nghiệm của bạn."
+          bullets={["Cập nhật mỗi ngày", "Dành cho bạn", "Việc hot mỗi ngày"]}
+        />
+      </View>
     );
     return undefined;
   }, [mode]);

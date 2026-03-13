@@ -3,7 +3,7 @@ import { useFilterOptions } from '@/hooks/use-filter-options';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
 import { useFilterStore } from '@/store/use-filter-store';
 import { FilterModalProps } from '@/types/filter-modal';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { Icon } from '../ui/icon';
@@ -44,17 +44,13 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
 
     const toggleEducation = useCallback((option: string) => {
         setEducationLevel(prev =>
-            prev.includes(option)
-                ? prev.filter(item => item !== option)
-                : [...prev, option]
+            prev.includes(option) ? [] : [option]
         );
     }, [setEducationLevel]);
 
     const toggleExperience = useCallback((option: string) => {
         setExperience(prev =>
-            prev.includes(option)
-                ? prev.filter(item => item !== option)
-                : [...prev, option]
+            prev.includes(option) ? [] : [option]
         );
     }, [setExperience]);
 
@@ -68,6 +64,16 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
         });
         onClose();
     }, [onApply, onClose, selectedIndustry, selectedSalary, selectedJobType, educationLevel, experience]);
+
+    const currentFilterCount = useMemo(() => {
+        let count = 0;
+        if (selectedIndustry && selectedIndustry !== 'Tất cả') count += 1;
+        if (selectedSalary && selectedSalary !== 'Tất cả') count += 1;
+        if (selectedJobType && selectedJobType !== 'Tất cả') count += 1;
+        if (educationLevel && educationLevel.length > 0) count += educationLevel.length;
+        if (experience && experience.length > 0) count += experience.length;
+        return count;
+    }, [selectedIndustry, selectedSalary, selectedJobType, educationLevel, experience]);
 
     const openIndustry = useCallback(() => setActiveModal('industry'), [setActiveModal]);
     const openSalary = useCallback(() => setActiveModal('salary'), [setActiveModal]);
@@ -106,7 +112,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
                             className="flex-1 py-3 rounded-lg bg-primary items-center"
                             onPress={handleApply}
                         >
-                            <Text className="text-sm font-semibold text-white">Áp dụng</Text>
+                            <Text className="text-sm font-semibold text-white">Áp dụng {currentFilterCount > 0 && `(${currentFilterCount})`}</Text>
                         </TouchableOpacity>
                     </View>
                 )}

@@ -1,4 +1,4 @@
-// Auto-generated mapping of job id -> SVG component
+// Ánh xạ tự động được tạo giữa job id và component SVG.
 import React from 'react';
 import _10 from '@/assets/icons/logo/10.svg';
 import _11 from '@/assets/icons/logo/11.svg';
@@ -71,7 +71,7 @@ const LogoIcons: Record<string, React.FC<any>> = {
     '182': _182,
     '183': _183,
     '184': _184,
-'185': _185,
+    '185': _185,
     '19': _19,
     '2581': _2581,
     '2583': _2583,

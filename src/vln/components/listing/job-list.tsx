@@ -157,11 +157,7 @@ export default function JobList({
   const categoryGrid = useMemo(() => !appliedFilters?.industry ? (
     <JobCategoryGrid
       items={filtersData?.links ?? []}
-      spriteSource={require('@/assets/images/jobs-listing.png')}
-      iconSpriteSize={80}
-      iconDisplaySize={75}
-      spriteSheetWidth={420}
-      spriteSheetHeight={420}
+      iconDisplaySize={60}
       onPress={handleCategoryPress}
     />
   ) : null, [appliedFilters?.industry, filtersData?.links, handleCategoryPress]);
