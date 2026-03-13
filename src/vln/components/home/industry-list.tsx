@@ -5,9 +5,9 @@ import colors from '@/constants/colors';
 import { HOME_DEFAULT_JOBTYPE_SLUG, HOME_SORT_PARAMS } from '@/constants/home';
 import { commonStyles, createDynamicWidth } from '@/constants/styles';
 import { Icon } from '@/components/ui/icon';
-import { IndustryIcon } from '@/components/ui/industry-icon';
 import { View, Text } from '@/components/ui/themed';
 import { SwipeHandHint } from '@/components/ui/swipe-hand-hint';
+import { SvgIcon } from '@/components/ui/svg-icon';
 import { PaginationDots, usePaginationController } from '@/components/ui/pagination-dots';
 import { useFilterStore } from '@/store/use-filter-store';
 import { QuickLinkDto } from '@/types/filter-dto';
@@ -16,7 +16,6 @@ const LATEST_SORT_PARAM = HOME_SORT_PARAMS.latest;
 const HORIZONTAL_PADDING = 32;
 const ITEMS_PER_PAGE = 5;
 const ICON_VIEW_SIZE = Platform.OS === 'android' ? 46 : 40;
-const INDUSTRY_ICON_SIZE = Platform.OS === 'android' ? 34 : 28;
 const MAX_VISIBLE_DOTS = 3;
 
 interface IndustryListProps {
@@ -34,15 +33,7 @@ const styles = StyleSheet.create({
   },
 });
 
-interface IndustryIconProps {
-  item: QuickLinkDto;
-}
 
-const IndustryItemIcon = memo(({ item }: IndustryIconProps) => {
-  return <IndustryIcon industryName={item.name} industrySlug={item.slug} size={INDUSTRY_ICON_SIZE} />;
-});
-
-IndustryItemIcon.displayName = 'IndustryItemIcon';
 export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, refreshToken = 0 }) => {
   const router = useRouter();
   const flatListRef = useRef<FlatList<QuickLinkDto[]>>(null);
@@ -84,26 +75,27 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, ref
 
   const renderPage = useCallback(({ item: pageItems }: { item: QuickLinkDto[] }) => (
     <View style={[styles.pageContainer, pageWidthStyle]}>
-      {pageItems.map((item, index) => (
-        <TouchableOpacity
-          key={item.id}
-          className={`flex-row items-center p-md ${index < pageItems.length - 1 ? 'border-b border-background-divider' : ''}`}
-          onPress={() => navigateToIndustry(item.name)}
-        >
-          <View
-            className="items-center justify-center mr-sm overflow-hidden"
-            style={styles.iconContainer}
+      {pageItems.map((item, index) => {
+        const jobCount = item.total ?? item.job_count;
+        return (
+          <TouchableOpacity
+            key={item.id}
+            className={`flex-row items-center p-md ${index < pageItems.length - 1 ? 'border-b border-background-divider' : ''}`}
+            onPress={() => navigateToIndustry(item.name)}
           >
-            <IndustryItemIcon item={item} />
-          </View>
-          <Text className="flex-1 font-medium text-text-dark">{item.name}</Text>
-          <Text className="text-xs text-text-subtle">
-            {item.total !== undefined || item.job_count !== undefined
-              ? `${item.total ?? item.job_count}`
-              : '(...)'}
-          </Text>
-        </TouchableOpacity>
-      ))}
+            <View
+              className="items-center justify-center mr-sm overflow-hidden"
+              style={styles.iconContainer}
+            >
+              <SvgIcon id={item.id} size={36} color={colors.primary} fallback="Briefcase" />
+            </View>
+            <Text className="flex-1 font-medium text-text-dark">{item.name}</Text>
+            {typeof jobCount === 'number' && jobCount > 0 ? (
+              <Text className="text-xs text-text-subtle">{jobCount}</Text>
+            ) : null}
+          </TouchableOpacity>
+        );
+      })}
     </View>
   ), [pageWidthStyle, navigateToIndustry]);
 
