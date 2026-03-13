@@ -1,7 +1,7 @@
 import ActionBar from '@/components/ui/action-bar'
 import { getServiceCardAddon, getServiceCardDisplay } from '@/constants/service-display'
 import { JobItem } from '@/types/job-dto'
-import { Image } from 'expo-image'
+import { Image } from '@/components/ui/image'
 import React, { useCallback, useMemo, useState } from 'react'
 import { Pressable, Image as RNImage, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { CheckCircleIcon } from '../icons/check-circle'
