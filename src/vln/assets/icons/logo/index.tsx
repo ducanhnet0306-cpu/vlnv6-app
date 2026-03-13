@@ -1,4 +1,4 @@
-// Auto-generated mapping of job id -> SVG component
+// Ánh xạ tự động được tạo giữa job id và component SVG.
 import React from 'react';
 import _10 from '@/assets/icons/logo/10.svg';
 import _11 from '@/assets/icons/logo/11.svg';
