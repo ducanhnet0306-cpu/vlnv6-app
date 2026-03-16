@@ -118,6 +118,20 @@ export default function JobDetail({ jobId }: { jobId: string }) {
     return names.length ? names.join(', ') : 'Đang cập nhật';
   }, [commonConfig, job?.job_types?.join(',')]);
 
+  const recruitmentQuantityText = useMemo(() => {
+    if (!Array.isArray(job?.parameters) || job.parameters.length === 0) return 'Đang cập nhật';
+
+    const normalizedTarget = 'số lượng tuyển dụng';
+    const target = job.parameters.find((item) => {
+      const normalizedLabel = item?.label?.trim().toLocaleLowerCase('vi-VN');
+      return normalizedLabel === normalizedTarget || normalizedLabel?.includes(normalizedTarget);
+    });
+
+    const value = target?.value?.trim();
+    const label = target?.label?.trim();
+    return value || label || 'Đang cập nhật';
+  }, [job?.parameters]);
+
   // Gom tất cả derived display text vào 1 useMemo.
   const displayTexts = useMemo(
     () => ({
@@ -284,6 +298,11 @@ export default function JobDetail({ jobId }: { jobId: string }) {
               icon="VenusAndMars"
               label="Giới tính"
               value={displayTexts.gender}
+            />
+            <InfoRow
+              icon="UsersRound"
+              label="Số lượng tuyển dụng"
+              value={recruitmentQuantityText}
             />
             <InfoRow
               icon="Star"

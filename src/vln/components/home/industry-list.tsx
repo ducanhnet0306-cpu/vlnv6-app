@@ -15,7 +15,7 @@ import { QuickLinkDto } from '@/types/filter-dto';
 const LATEST_SORT_PARAM = HOME_SORT_PARAMS.latest;
 const HORIZONTAL_PADDING = 32;
 const ITEMS_PER_PAGE = 5;
-const ICON_VIEW_SIZE = Platform.OS === 'android' ? 46 : 40;
+const ICON_VIEW_SIZE = Platform.OS === 'android' ? 40 : 40;
 const MAX_VISIBLE_DOTS = 3;
 
 interface IndustryListProps {

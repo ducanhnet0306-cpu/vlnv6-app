@@ -1,25 +1,21 @@
 import ActionBar from '@/components/ui/action-bar'
 import { getServiceCardAddon, getServiceCardDisplay } from '@/constants/service-display'
 import { JobItem } from '@/types/job-dto'
-import { Image } from '@/components/ui/image'
-import SvgIcon from '@/components/ui/svg-icon'
-import React, { useCallback, useMemo, useState } from 'react'
-import { Pressable, Image as RNImage, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import colors from '@/constants/colors'
-import { CheckCircleIcon } from '../icons/check-circle'
+import React, { useCallback, useState } from 'react'
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { PinIcon } from '../icons/pin-icon'
 import { Badge } from '../ui/badge'
-import { ExpiredServiceOverlay } from '../ui/expired-service-overlay'
-import JobCardMeta from '../ui/job-card-meta'
 import { toast } from '../ui/toast'
-
+import JobCardMeta from '../ui/job-card-meta';
+import { CheckCircleIcon } from '../icons/check-circle'
+import LogoCard from '../ui/logo-card'
 export interface CardProductProps {
     jobCard: JobItem
     onCardPress?: () => void
     jobTypeNameById?: Map<number, string>,
 }
 
-// Danh sách lợi ích.
+// Danh sách lợi ích
 function BenefitItem({ text }: { text: string }) {
     return (
         <View className="flex-row items-center gap-2 w-full">
@@ -31,13 +27,10 @@ function BenefitItem({ text }: { text: string }) {
     )
 }
 
-// Logo mặc định của công ty.
-const DEFAULT_LOGO = require('@/assets/images/default-logo-business.png')
-const SPRITE_SOURCE = require('@/assets/images/jobs-default.png')
-const SPRITE_ICON_DISPLAY = 60
-const LOGO_DISPLAY_SIZE = 80
+const SPRITE_ICON_DISPLAY = 55
+const LOGO_DISPLAY_SIZE = 77
 
-// Thành phần chính.
+// Component chính.
 const CardProduct: React.FC<CardProductProps> = ({
     jobCard,
     onCardPress,
@@ -50,26 +43,17 @@ const CardProduct: React.FC<CardProductProps> = ({
     const serviceAddons = getServiceCardAddon(jobCard.service_ids || [])
 
     const isPin = serviceDisplay?.isPin || serviceAddons?.isPin || false;
-
-    const logoSource = React.useMemo(() => {
-        if (jobCard.is_company === false) return DEFAULT_LOGO
-        const img = jobCard.company_image
-        if (!img) return DEFAULT_LOGO
-        if (typeof img === 'string') {
-            const url = img.trim()
-            return url ? { uri: url } : DEFAULT_LOGO
+    const isCompany = React.useMemo(() => {
+        const value = jobCard?.is_company as unknown;
+        if (value === undefined || value === null) return true;
+        if (typeof value === 'string') {
+            const normalized = value.trim().toLowerCase();
+            if (!normalized) return true;
+            return normalized !== '0' && normalized !== 'false';
         }
-        if (typeof img === 'number') return img
-        return DEFAULT_LOGO
-    }, [jobCard.company_image, jobCard.is_company])
-
-    const useDefaultLogo = !jobCard.company_image;
-
-    // Ưu tiên biểu tượng SVG theo id loại công việc khi có.
-    const svgIconId = useMemo(() => {
-        const firstType = jobCard.job_types && jobCard.job_types.length > 0 ? jobCard.job_types[0] : undefined
-        return firstType ?? jobCard.category_id
-    }, [jobCard.job_types, jobCard.category_id])
+        if (typeof value === 'number') return value !== 0;
+        return value !== false;
+    }, [jobCard?.is_company]);
 
     const jobCategory = React.useMemo(() => {
         const types = jobCard.job_types || [];
@@ -103,7 +87,7 @@ const CardProduct: React.FC<CardProductProps> = ({
             onPress={onCardPress}
             activeOpacity={0.8}
         >
-            {/* Icon ghim. */}
+            {/* Icon ghim */}
             {isPin && (
                 <Pressable
                     className="absolute top-[-1px] right-[-1px] w-12 h-12 items-center justify-center rounded-tr-[7px] rounded-bl-[13px] p-1 z-10"
@@ -122,20 +106,19 @@ const CardProduct: React.FC<CardProductProps> = ({
                 <View className="flex-row gap-2">
                     {/* Logo công ty. */}
                     <View style={styles.avatarOuter}>
-                        <View style={styles.avatarInner}>
-                            {useDefaultLogo ? (
-                                <View style={[styles.spriteWrapper, { width: SPRITE_ICON_DISPLAY, height: SPRITE_ICON_DISPLAY }]}>
-                                    <SvgIcon id={svgIconId} type="logo" size={SPRITE_ICON_DISPLAY} color={colors.primary} />
-                                </View>
-                            ) : (
-                                <Image source={logoSource} style={styles.imageLogo} contentFit="cover" />
-                            )}
-                            {jobCard.is_expired && <ExpiredServiceOverlay />}
-                        </View>
+                       <LogoCard
+                            logoUri={jobCard.company_image}
+                            industryId={jobCard.job_types?.[0]}
+                            isCompany={isCompany}
+                            size={SPRITE_ICON_DISPLAY}
+                            isExpired={jobCard.is_expired}
+                            showExpiredOverlay={true}
+                        />
                     </View>
 
+
                     {/* Bên phải: Badge + Tiêu đề. */}
-                    <View className="flex-1 gap-2">
+                    <View className="flex-1 gap-2" style={isPin ? styles.headerContentPinned : undefined}>
                         {/* Hàng badge. */}
                         <View className="flex-row gap-2">
                             {serviceAddons?.isHot && <Badge type="hot" />}
@@ -145,10 +128,11 @@ const CardProduct: React.FC<CardProductProps> = ({
                         {/* Tiêu đề công việc - tối đa 2 dòng. */}
                         <Text
                             numberOfLines={2}
-                            className="text-[16px] font-bold text-black flex-1"
+                            className="text-[16px] font-bold text-black"
                             style={[
                                 styles.lineHeightLarge,
-                                (serviceDisplay.isPin && !serviceAddons?.isHot && !serviceAddons?.isUrgent) ? styles.titlePinWidth : styles.titleFullWidth,
+                                styles.title,
+                                isPin ? styles.titleWithPin : undefined,
                                 serviceAddons?.isOutstanding ? styles.titleOutstanding : undefined,
                             ]}
                         >
@@ -158,7 +142,7 @@ const CardProduct: React.FC<CardProductProps> = ({
                 </View>
 
                 {/* Tên công ty, trạng thái đối tác và cấp độ tổ chức. */}
-                {jobCard.company_name && jobCard.is_company !== false && (
+                {jobCard.company_name && isCompany && (
                     <View className="flex-row items-center gap-1 h-5">
                         {jobCard.is_partner && (
                             <>
@@ -217,41 +201,26 @@ const styles = StyleSheet.create({
     lineHeightLarge: { lineHeight: 24 },
     lineHeightMedium: { lineHeight: 20 },
     lineHeightSmall: { lineHeight: 18 },
-    lineHeightTiny: { lineHeight: 21 },
-    imageLogo: {
-        width: '100%',
-        height: '100%',
-        borderRadius: 5,
-    },
-    spriteWrapper: {
-        overflow: 'hidden',
-        borderRadius: 5,
+    headerContentPinned: {
+        paddingRight: 16,
     },
     avatarOuter: {
         width: LOGO_DISPLAY_SIZE,
         height: LOGO_DISPLAY_SIZE,
-        borderRadius: 5,
-        padding: 6,
+        borderRadius: 8,
         backgroundColor: '#FFFFFF',
         borderWidth: 1,
         borderColor: '#E8EDF2',
         alignItems: 'center',
         justifyContent: 'center',
         flexShrink: 0,
+        overflow: 'hidden',
     },
-    avatarInner: {
-        width: LOGO_DISPLAY_SIZE - 10,
-        height: LOGO_DISPLAY_SIZE - 10,
-        borderRadius: 5,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#ECEDEF',
+    title: {
+        flexShrink: 1,
     },
-    titlePinWidth: {
-        width: '92%'
-    },
-    titleFullWidth: {
-        width: '100%'
+    titleWithPin: {
+        paddingRight: 8,
     },
     titleOutstanding: {
         color: '#BF1D28'
