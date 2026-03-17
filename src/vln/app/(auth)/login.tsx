@@ -34,10 +34,14 @@ export default function LoginScreen() {
   const normalizePhone = (value: string) => value.replace(/\s+/g, '').trim();
   const getCaptcha = async (action: string) => {
     if (!recaptchaSiteKey) return '';
-    return await recaptchaRef.current?.execute(action);
+    try {
+      return (await recaptchaRef.current?.execute(action)) || '';
+    } catch {
+      return '';
+    }
   };
   const getAuthPayload = (respData: any) => {
-    const data = respData?.data ?? respData;
+    const data = respData?.data?.data ?? respData?.data ?? respData;
     const roleValue = data?.role ?? (data?.role_id === 2 ? 'employer' : data?.role_id === 1 ? 'jobseeker' : undefined);
     return {
       data,
@@ -50,44 +54,71 @@ export default function LoginScreen() {
       message: data?.message,
     };
   };
+  const getResponseMessage = (resp: any) => (
+    resp?.error?.message ||
+    resp?.data?.message ||
+    resp?.data?.error?.message ||
+    ''
+  );
+  const isCredentialError = (message: string) => /mật khẩu|số điện thoại|thử lại|invalid|incorrect/i.test(message);
 
   const handleLogin = async () => {
     if (isLoginDisabled) return;
-    setLoading(true);
-    setError('');
-    const cleanedPhone = normalizePhone(phone);
-    const clientId = await StorageService.getClientId();
-    const captcha = await getCaptcha('login');
-    const encryptedPassword = await encryptPassword(password);
-    const loginPayload: { phone: string; password: string; captcha?: string; client_id?: string } = {
-      phone: cleanedPhone,
-      password: encryptedPassword,
-    };
-    if (captcha) loginPayload.captcha = captcha;
-    if (clientId) loginPayload.client_id = clientId;
-    const resp = await userService.login(loginPayload);
-    if (resp.success && resp.data) {
-      const payload = getAuthPayload(resp.data);
-      if (payload.accessToken) {
-        await login(payload.accessToken, payload.refreshToken || '', { phone: cleanedPhone }, payload.role || 'jobseeker');
-        router.replace(payload.role === 'employer' ? '/(employer)/employer-profile' : '/(jobseeker)/account');
-      } else if (payload.is2faApp || payload.is2faSms) {
-        setOtpMeta({
-          is_2fa_app: payload.is2faApp,
-          is_2fa_sms: payload.is2faSms,
-          mac: payload.mac,
-        });
-        if (payload.is2faSms) {
-          await userService.sendOtp({ phone: cleanedPhone, is_register: false, captcha: '' });
-        }
-        setStep('otp');
-      } else {
-        setError(payload.message || (recaptchaSiteKey ? 'Có lỗi xảy ra trong quá trình xử lý!' : 'Thiếu thông tin bảo mật'));
+    try {
+      setLoading(true);
+      setError('');
+      const cleanedPhone = normalizePhone(phone);
+      const clientId = await StorageService.getClientId();
+      const captcha = await getCaptcha('login');
+      if (recaptchaSiteKey && !captcha) {
+        setError('Không thể xác thực bảo mật, vui lòng thử lại!');
+        return;
       }
-    } else {
-      setError(resp.error?.message || resp.data?.message || resp.data?.error?.message || 'Có lỗi xảy ra trong quá trình xử lý!');
+
+      const callLogin = async (passwordValue: string, captchaValue: string) => {
+        const loginPayload: { phone: string; password: string; captcha?: string; client_id?: string } = {
+          phone: cleanedPhone,
+          password: passwordValue,
+        };
+        if (captchaValue) loginPayload.captcha = captchaValue;
+        if (clientId) loginPayload.client_id = clientId;
+        return await userService.login(loginPayload);
+      };
+
+      let resp = await callLogin(password, captcha);
+      const firstMessage = getResponseMessage(resp);
+      if (!resp.success && isCredentialError(firstMessage)) {
+        const encryptedPassword = await encryptPassword(password);
+        if (encryptedPassword !== password) {
+          const retryCaptcha = (await getCaptcha('login_retry')) || captcha;
+          resp = await callLogin(encryptedPassword, retryCaptcha);
+        }
+      }
+
+      if (resp.success && resp.data) {
+        const payload = getAuthPayload(resp.data);
+        if (payload.accessToken) {
+          await login(payload.accessToken, payload.refreshToken || '', { phone: cleanedPhone }, payload.role || 'jobseeker');
+          router.replace(payload.role === 'employer' ? '/(employer)/employer-profile' : '/(jobseeker)/account');
+        } else if (payload.is2faApp || payload.is2faSms) {
+          setOtpMeta({
+            is_2fa_app: payload.is2faApp,
+            is_2fa_sms: payload.is2faSms,
+            mac: payload.mac,
+          });
+          if (payload.is2faSms) {
+            await userService.sendOtp({ phone: cleanedPhone, is_register: false, captcha: '' });
+          }
+          setStep('otp');
+        } else {
+          setError(payload.message || getResponseMessage(resp) || 'Có lỗi xảy ra trong quá trình xử lý!');
+        }
+      } else {
+        setError(getResponseMessage(resp) || 'Có lỗi xảy ra trong quá trình xử lý!');
+      }
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleOtpLogin = async () => {
