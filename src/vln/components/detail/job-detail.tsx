@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -7,27 +7,17 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  Linking,
   useWindowDimensions,
 } from 'react-native';
 import RenderHTML from 'react-native-render-html';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { toast } from '@/components/ui/toast';
 import { Text, View } from '@/components/ui/themed';
-import { useGetJob } from '@/hooks/services/use-job-service';
 import { Icon, IconName } from '@/components/ui/icon';
 import colors from '@/constants/colors';
-import { useRouter } from 'expo-router';
 import { HuyChuongIcon } from '../icons/huy-chuong';
 import { WarningIcon } from '../icons/warning';
 import ActionBar from '@/components/ui/action-bar';
-import { useGetCommonConfig } from '@/hooks/services/use-common-config-service';
-import slugify from '@/lib/utils/slugify';
-
-const GENDER_LABEL: Record<number, string> = {
-  1: 'Nam',
-  2: 'Nữ',
-};
+import { useJobDetail } from '@/hooks/use-job-detail';
 
 interface InfoRowProps {
   icon: IconName;
@@ -55,6 +45,7 @@ const LoadingView = () => (
 interface ErrorViewProps {
   onRetry: () => void;
 }
+
 const ErrorView = React.memo(function ErrorView({ onRetry }: ErrorViewProps) {
   return (
     <View className="flex-1 bg-white items-center justify-center gap-3">
@@ -67,134 +58,76 @@ const ErrorView = React.memo(function ErrorView({ onRetry }: ErrorViewProps) {
   );
 });
 
+const styles = StyleSheet.create({
+  scrollContent: {
+    paddingBottom: 15,
+  },
+  workplaceImage: {
+    width: 140,
+    height: 105,
+  },
+  companyCardBorder: {
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 12,
+  },
+  companyBg: {
+    height: 100,
+  },
+  companyBody: {
+    marginTop: -40,
+  },
+  personalAvatar: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#f0f1f3',
+  },
+  htmlBase: {
+    fontSize: 14,
+    color: '#212325',
+    lineHeight: 20,
+  },
+  heroShadow: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+});
+
 const ACTION_BAR_PADDING = 12;
 
 export default function JobDetail({ jobId }: { jobId: string }) {
   const { width } = useWindowDimensions();
-  const { data: job, isLoading, isError, refetch } = useGetJob(jobId);
-  const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { data: commonConfig } = useGetCommonConfig();
-  const [isLiked, setIsLiked] = React.useState(false);
 
-  const org = job?.organization;
-
-  const companyLogoSource = useMemo(
-    () => (org?.logo ? { uri: org.logo } : require('@/assets/images/default-logo-business.png')),
-    [org?.logo]
-  );
-
-  // Tính toán quy mô công ty dựa trên org_size của org, mapping với commonConfig đã load
-  const orgSizeName = useMemo(() => {
-    if (!commonConfig || !org?.org_size) return undefined;
-    const list = (commonConfig as any).org_sizes as Array<{ id?: number; name?: string }> | undefined;
-    if (!Array.isArray(list)) return undefined;
-    return list.find((it) => Number(it?.id) === Number(org.org_size))?.name || undefined;
-  }, [commonConfig, org?.org_size]);
-
-  // Tính toán lĩnh vực kinh doanh dựa trên industry_ids của org, mapping với commonConfig đã load
-  const industryText = useMemo(() => {
-    if (!commonConfig || !Array.isArray(org?.industry_ids) || org.industry_ids.length === 0) return undefined;
-    const list = (commonConfig as any).org_industries as Array<{ id?: number; name?: string }> | undefined;
-    if (!Array.isArray(list)) return undefined;
-    const names = org.industry_ids.map((id) => {
-      const found = list.find((it) => Number(it?.id) === Number(id));
-      return found?.name;
-    })
-      .filter(Boolean) as string[];
-    return names.length ? names.join(', ') : undefined;
-  }, [commonConfig, org?.industry_ids?.join(',')]);
-
-  // Tính toán nghành nghề dựa trên job-type của job, mapping với commonConfig đã load
-  const jobTypeText = useMemo(() => {
-    if (!commonConfig || !Array.isArray(job?.job_types) || job.job_types.length === 0) return 'Đang cập nhật';
-    const list = (commonConfig as any).job_types as Array<{ id?: number; name?: string }> | undefined;
-    if (!Array.isArray(list)) return 'Đang cập nhật';
-    const names = job.job_types.map((id) => {
-      const found = list.find((it) => Number(it?.id) === Number(id));
-      return found?.name;
-    })
-      .filter(Boolean) as string[];
-    return names.length ? names.join(', ') : 'Đang cập nhật';
-  }, [commonConfig, job?.job_types?.join(',')]);
-
-  const recruitmentQuantityText = useMemo(() => {
-    if (!Array.isArray(job?.parameters) || job.parameters.length === 0) return 'Đang cập nhật';
-
-    const normalizedTarget = 'số lượng tuyển dụng';
-    const target = job.parameters.find((item) => {
-      const normalizedLabel = item?.label?.trim().toLocaleLowerCase('vi-VN');
-      return normalizedLabel === normalizedTarget || normalizedLabel?.includes(normalizedTarget);
-    });
-
-    const value = target?.value?.trim();
-    const label = target?.label?.trim();
-    return value || label || 'Đang cập nhật';
-  }, [job?.parameters]);
-
-  // Gom tất cả derived display text vào 1 useMemo.
-  const displayTexts = useMemo(
-    () => ({
-      address: org?.address || job?.merge_address || 'Đang cập nhật',
-      price: job?.price_display || 'Thương lượng',
-      updated: job?.publish_display || 'Đang cập nhật',
-      location: job?.location || job?.merge_address || 'Đang cập nhật',
-      company: org?.name || job?.job_company_name || job?.contact_name || 'Đang cập nhật',
-      gender: GENDER_LABEL[job?.job_gender ?? 0] ?? 'Không yêu cầu',
-      age:
-        job?.job_min_age && job?.job_max_age
-          ? `${job.job_min_age}-${job.job_max_age} tuổi`
-          : 'Không yêu cầu',
-    }),
-    [org, job]
-  );
-
-  // Mô tả công việc
-  const source = useMemo(() => ({ html: job?.body || '' }), [job?.body]);
-
-  // Lấy danh sách ảnh nơi làm việc từ job.images
-  const images = useMemo(() => {
-    if (!job?.images) return [];
-    return job.images
-      .map((image) => image.url || image.thumb_url)
-      .filter(Boolean) as string[];
-  }, [job?.images]);
-
-  // Xử lý khi người dùng nhấn "Xem công ty" — mở trang web công ty nếu có
-  const handleViewCompany = useCallback(async () => {
-    const slug = slugify(org?.name ?? job?.job_company_name ?? 'unknown', org?.id ?? 'unknown');
-    if (!slug) {
-      toast.info('Không tìm thấy đường dẫn công ty.');
-      return;
-    }
-
-    const url = 'https://vieclam.net/doanh-nghiep/' + slug;
-
-    try {
-      await Linking.openURL(url);
-    } catch (e) {
-      toast.info('Không thể mở liên kết.');
-    }
-  }, [org?.name, job?.job_company_name, org?.id]);
-
-  // Xử lý khi người dùng nhấn nút báo cáo tin đăng
-  const handleReport = useCallback(() => {
-    toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.');
-  }, []);
-
-  // Xử lý khi người dùng nhấn nút chia sẻ tin đăng
-  const handleShare = useCallback(() => {
-    toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.');
-  }, []);
-
-  // Xử lý khi người dùng nhấn nút thích tin đăng
-  const handlePressLike = useCallback(() => {
-    setIsLiked((prev) => !prev);
-    toast.info('Tính năng sắp ra mắt. Vui lòng thử lại sau.');
-  }, []);
+  const {
+    job,
+    isLoading,
+    isError,
+    isLiked,
+    org,
+    companyLogoSource,
+    orgSizeName,
+    industryText,
+    jobTypeText,
+    recruitmentQuantityText,
+    displayTexts,
+    source,
+    images,
+    refetch,
+    handleBack,
+    handleViewCompany,
+    handleReport,
+    handleShare,
+    handlePressLike,
+  } = useJobDetail(jobId);
 
   if (isLoading) return <LoadingView />;
-  if (isError || !job) return <ErrorView onRetry={refetch} />;
+  if (isError) return <ErrorView onRetry={refetch} />;
+  if (!job) return null;
 
   return (
     <View className="flex-1 bg-white">
@@ -208,7 +141,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
         <View className="flex-row items-center justify-between bg-white p-3">
           <TouchableOpacity
             className="w-5 h-5 p-[2] items-center justify-center"
-            onPress={() => router.back()}
+            onPress={handleBack}
           >
             <Icon name="ChevronLeft" size={22} color="#000000" strokeWidth={2.5} />
           </TouchableOpacity>
@@ -493,42 +426,3 @@ export default function JobDetail({ jobId }: { jobId: string }) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  scrollContent: {
-    paddingBottom: 15,
-  },
-  workplaceImage: {
-    width: 140,
-    height: 105,
-  },
-  companyCardBorder: {
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 12,
-  },
-  companyBg: {
-    height: 100,
-  },
-  companyBody: {
-    marginTop: -40,
-  },
-  personalAvatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#f0f1f3',
-  },
-  htmlBase: {
-    fontSize: 14,
-    color: '#212325',
-    lineHeight: 20,
-  },
-  heroShadow: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-});
