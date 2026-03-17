@@ -9,6 +9,7 @@ import { getTimeAgo as formatTimeAgo } from '@/lib/utils/date';
 import { toast } from '@/components/ui/toast';
 import JobCardMeta from '@/components/ui/job-card-meta';
 import LogoCard from '@/components/ui/logo-card';
+import { CheckCircleIcon } from '../icons/check-circle';
 
 const DEFAULT_SALARY = 'Thỏa thuận';
 const DEFAULT_LOCATION = 'Toàn quốc';
@@ -68,6 +69,13 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: JobCardProps) => {
     () => createCardSurfaceStyle(serviceDisplay.background, serviceDisplay.borderColor),
     [serviceDisplay.background, serviceDisplay.borderColor],
   );
+  // Phân tích an toàn cấp độ tổ chức để tránh NaN.
+  const orgLevel = React.useMemo(() => {
+    const v = job?.org_level;
+    if (v === undefined || v === null) return undefined;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : undefined;
+  }, [job?.org_level]);
 
   const logoUri = job.company_image || job.company_logo || '';
   const industryId = useMemo(() => {
@@ -90,7 +98,7 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: JobCardProps) => {
           <View>
             <Text
               className="text-base font-bold text-text-dark"
-              numberOfLines={3}
+              numberOfLines={2}
               style={[
                 commonStyles.textBase.noFontPadding,
                 hasBadges ? commonStyles.lineHeight.loose : commonStyles.lineHeight.normal
@@ -113,13 +121,22 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: JobCardProps) => {
 
             {showCompany ? (
               <View className="flex-row items-center gap-xs mt-1 h-xl">
-                <Text className="text-xs font-bold text-status-partner">
-                  {PARTNER_LABEL}
-                </Text>
-                <View className="w-px h-sz-divider-sm bg-background-border" />
+                {job.is_partner ? (
+                  <>
+                    <Text className="text-xs font-bold text-status-partner">
+                      {PARTNER_LABEL}
+                    </Text>
+                    <View className="w-px h-sz-divider-sm bg-background-border" />
+                  </>
+                ) : null}
+
                 <Text className="flex-1 text-xs text-text" numberOfLines={1}>
                   {job.company_name}
                 </Text>
+
+                {orgLevel === 3 && (
+                  <CheckCircleIcon width={16} height={16} color='#017A35' />
+                )}
               </View>
             ) : null}
           </View>

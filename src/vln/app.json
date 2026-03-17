@@ -1,18 +1,13 @@
 {
   "expo": {
-    "name": "vieclamnet",
+    "name": "Việc tìm đúng người - Người tìm đúng việc",
     "slug": "vieclamnet",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/logo-vln.png",
     "scheme": "vieclamnet",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/images/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "assetBundlePatterns": [
       "**/*"
     ],

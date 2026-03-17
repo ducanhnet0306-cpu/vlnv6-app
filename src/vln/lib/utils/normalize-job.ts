@@ -118,6 +118,8 @@ export const normalizeJob = (item: any): JobListItemDto => {
     created_at: getCreatedAt(),
     updated_at: getUpdatedAt(),
     company_name: getCompanyName(),
+    org_id: Number(item.org_id ?? item.organization_id ?? item.enterprise_id ?? 0),
+    org_level: item.org_level ?? item.organization_level ?? item.enterprise_level ?? undefined,
     company_image: companyImage,
     company_logo: companyImage,
     salary: getSalary(),
