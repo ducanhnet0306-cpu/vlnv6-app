@@ -66,6 +66,7 @@ export default function LoginScreen() {
     resp?.data?.error?.code ||
     ''
   );
+  const formatMs = (value: number) => `${value}ms`;
   const isCredentialError = (message: string, code: string) => {
     if (/password|credential|invalid_login|invalid_credentials|incorrect/i.test(code || '')) return true;
     return /mật khẩu|số điện thoại|thử lại|invalid|incorrect/i.test(message);
@@ -73,14 +74,31 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (isLoginDisabled) return;
+    const loginStartedAt = Date.now();
+    let clientIdMs = 0;
+    let captchaMs = 0;
+    let apiLoginMs = 0;
+    let apiLoginRetryMs = 0;
     try {
       setLoading(true);
       setError('');
       const cleanedPhone = normalizePhone(phone);
-      const [clientId, captcha] = await Promise.all([
-        StorageService.getClientId(),
-        getCaptcha('login'),
+      const [clientIdResult, captchaResult] = await Promise.all([
+        (async () => {
+          const startedAt = Date.now();
+          const value = await StorageService.getClientId();
+          return { value, ms: Date.now() - startedAt };
+        })(),
+        (async () => {
+          const startedAt = Date.now();
+          const value = await getCaptcha('login');
+          return { value, ms: Date.now() - startedAt };
+        })(),
       ]);
+      const clientId = clientIdResult.value;
+      const captcha = captchaResult.value;
+      clientIdMs = clientIdResult.ms;
+      captchaMs = captchaResult.ms;
       if (recaptchaSiteKey && !captcha) {
         setError('Không thể xác thực bảo mật, vui lòng thử lại!');
         return;
@@ -96,13 +114,17 @@ export default function LoginScreen() {
         return await userService.login(loginPayload);
       };
 
+      const firstApiStartedAt = Date.now();
       let resp = await callLogin(password, captcha);
+      apiLoginMs = Date.now() - firstApiStartedAt;
       const firstMessage = getResponseMessage(resp);
       const firstCode = getResponseCode(resp);
       if (!resp.success && isCredentialError(firstMessage, firstCode)) {
         const encryptedPassword = await encryptPassword(password);
         if (encryptedPassword !== password) {
+          const retryApiStartedAt = Date.now();
           resp = await callLogin(encryptedPassword, captcha);
+          apiLoginRetryMs = Date.now() - retryApiStartedAt;
         }
       }
 
@@ -128,6 +150,14 @@ export default function LoginScreen() {
         setError(getResponseMessage(resp) || 'Có lỗi xảy ra trong quá trình xử lý!');
       }
     } finally {
+      const totalMs = Date.now() - loginStartedAt;
+      console.log('[login-timing]', {
+        total: formatMs(totalMs),
+        captcha: formatMs(captchaMs),
+        clientId: formatMs(clientIdMs),
+        apiLogin: formatMs(apiLoginMs),
+        apiLoginRetry: formatMs(apiLoginRetryMs),
+      });
       setLoading(false);
     }
   };
