@@ -19,7 +19,7 @@ export default function LoginScreen() {
   const router = useRouter();
   const recaptchaRef = useRef<{ execute: (action: string) => Promise<string> }>(null);
   const recaptchaSiteKey = process.env.EXPO_PUBLIC_RECAPTCHA_SITE_KEY || process.env.NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY || '';
-  const recaptchaOrigin = process.env.EXPO_PUBLIC_RECAPTCHA_ORIGIN || process.env.NEXT_PUBLIC_ROOT || 'https://muaban.net';
+  const recaptchaOrigin = process.env.EXPO_PUBLIC_RECAPTCHA_ORIGIN || process.env.NEXT_PUBLIC_ROOT || 'https://vieclam.net';
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -60,7 +60,16 @@ export default function LoginScreen() {
     resp?.data?.error?.message ||
     ''
   );
-  const isCredentialError = (message: string) => /mật khẩu|số điện thoại|thử lại|invalid|incorrect/i.test(message);
+  const getResponseCode = (resp: any) => (
+    resp?.error?.code ||
+    resp?.data?.code ||
+    resp?.data?.error?.code ||
+    ''
+  );
+  const isCredentialError = (message: string, code: string) => {
+    if (/password|credential|invalid_login|invalid_credentials|incorrect/i.test(code || '')) return true;
+    return /mật khẩu|số điện thoại|thử lại|invalid|incorrect/i.test(message);
+  };
 
   const handleLogin = async () => {
     if (isLoginDisabled) return;
@@ -68,8 +77,10 @@ export default function LoginScreen() {
       setLoading(true);
       setError('');
       const cleanedPhone = normalizePhone(phone);
-      const clientId = await StorageService.getClientId();
-      const captcha = await getCaptcha('login');
+      const [clientId, captcha] = await Promise.all([
+        StorageService.getClientId(),
+        getCaptcha('login'),
+      ]);
       if (recaptchaSiteKey && !captcha) {
         setError('Không thể xác thực bảo mật, vui lòng thử lại!');
         return;
@@ -87,11 +98,11 @@ export default function LoginScreen() {
 
       let resp = await callLogin(password, captcha);
       const firstMessage = getResponseMessage(resp);
-      if (!resp.success && isCredentialError(firstMessage)) {
+      const firstCode = getResponseCode(resp);
+      if (!resp.success && isCredentialError(firstMessage, firstCode)) {
         const encryptedPassword = await encryptPassword(password);
         if (encryptedPassword !== password) {
-          const retryCaptcha = (await getCaptcha('login_retry')) || captcha;
-          resp = await callLogin(encryptedPassword, retryCaptcha);
+          resp = await callLogin(encryptedPassword, captcha);
         }
       }
 

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
+import { TouchableOpacity } from 'react-native';
 import { View, Text } from '@/components/ui/themed';
-import Button from '@/components/ui/button';
 import { useAuthStore } from '@/store/use-auth-store';
 import { useRouter } from 'expo-router';
 import { useShallow } from 'zustand/react/shallow';
@@ -29,13 +29,13 @@ export default function AccountScreen() {
         <Text className="text-base text-[#333333]">{accountName}</Text>
       </View>
       <View className="mt-5">
-        <Button
-          title="Đăng xuất"
-          variant="outline"
-          size="lg"
-          full
+        <TouchableOpacity
+          className="h-[40px] w-full items-center justify-center rounded-full bg-primary"
+          activeOpacity={0.85}
           onPress={handleLogout}
-        />
+        >
+          <Text className="text-[14px] font-bold text-white">Đăng xuất</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
