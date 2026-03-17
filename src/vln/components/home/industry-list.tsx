@@ -155,7 +155,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, ref
 
       <SwipeHandHint
         isEnabled={totalPages > 0}
-        triggerKey={industries.length}
+        triggerKey={`${industries.length}-${refreshToken}`}
         className="absolute right-0 top-1/2 flex-row items-center"
       />
     </View>

@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useDeferredValue } from 'react';
-import { View, Text, TouchableOpacity, Modal, TextInput, Pressable, FlatList } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, TextInput, Pressable, FlatList, Platform, StyleSheet } from 'react-native';
 import { SafeModal } from '@/components/ui/safe-modal';
 import { Icon } from '../ui/icon';
 
@@ -12,6 +12,17 @@ interface SelectionModalProps {
     onSelect: (item: string) => void;
     searchPlaceholder?: string;
 }
+
+const styles = StyleSheet.create({
+    searchInput: {
+        height: 36,
+        paddingVertical: 0,
+        ...(Platform.OS === 'android' ? {
+            textAlignVertical: 'center',
+            includeFontPadding: false,
+        } : null),
+    },
+});
 
 const SelectionModalComponent: React.FC<SelectionModalProps> = ({
     visible,
@@ -47,25 +58,27 @@ const SelectionModalComponent: React.FC<SelectionModalProps> = ({
                 <SafeModal
                     header={(
                         <View className="flex-row items-center justify-between py-4 border-b border-background-border">
-                            <TouchableOpacity onPress={onClose} className="w-[24px]">
-                                <Icon name="ChevronLeft" size={24} color="#212325" />
-                            </TouchableOpacity>
+                            
                             <Text className="flex-1 text-center text-[18px] font-bold text-text-main">{title}</Text>
                             <View className="w-[24px]" />
+                            <TouchableOpacity onPress={onClose} className="w-[24px]">
+                                <Icon name="X" size={24} color="#212325" />
+                            </TouchableOpacity>
                         </View>
                     )}
                 >
                     {/* Thanh tìm kiếm. */}
                     <View className="px-4 py-3">
-                        <View className="flex-row items-center bg-[#f5f5f5] rounded-lg px-3">
-                            <Icon name="Search" size={20} color="#64646d" />
+                        <View className="flex-row items-center bg-white border border-[#DDDDE3] rounded-full px-3">
                             <TextInput
                                 className="flex-1 ml-2 text-sm text-text-main"
+                                style={styles.searchInput}
                                 placeholder={searchPlaceholder}
                                 placeholderTextColor="#64646d"
                                 value={searchQuery}
                                 onChangeText={setSearchQuery}
                             />
+                            <Icon name="Search" size={20} color="#64646d" />
                         </View>
                     </View>
 

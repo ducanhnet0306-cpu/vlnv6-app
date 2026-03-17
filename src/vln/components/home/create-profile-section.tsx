@@ -1,13 +1,11 @@
 import { LiveAreaFill } from '@/components/icons/live-area';
-import { Icon } from '@/components/ui/icon';
+import { SelectionModal } from '@/components/listing/selection-modal';
 import colors from '@/constants/colors';
 import { HOME_DEFAULT_JOBTYPE_SLUG } from '@/constants/home';
 import { QuickLinkDto } from '@/types/filter-dto';
 import { useRouter } from 'expo-router';
 import React, { forwardRef, useCallback, useImperativeHandle, useMemo, useState } from 'react';
-import { FlatList, ImageBackground, Modal, Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
-
-const INDUSTRY_ROW_HEIGHT = 49;
+import { ImageBackground, Text, TextInput, TouchableOpacity, View } from 'react-native';
 const CREATE_PROFILE_BACKGROUND = require('@/assets/images/taohs.png');
 
 interface CreateProfileSectionProps {
@@ -23,13 +21,11 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
   const [profileName, setProfileName] = useState('');
   const [selectedIndustry, setSelectedIndustry] = useState<string | null>(null);
   const [industryModalVisible, setIndustryModalVisible] = useState(false);
-  const [industrySearch, setIndustrySearch] = useState('');
 
   useImperativeHandle(ref, () => ({
     reset: () => {
       setProfileName('');
       setSelectedIndustry(null);
-      setIndustrySearch('');
       setIndustryModalVisible(false);
     }
   }));
@@ -47,26 +43,17 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
     return Array.from(map.values());
   }, [quickLinks]);
 
-  const filteredIndustryOptions = useMemo(() => {
-    const needle = industrySearch.trim().toLowerCase();
-    if (!needle) return industryOptions;
-    return industryOptions.filter((item) => item.toLowerCase().includes(needle));
-  }, [industryOptions, industrySearch]);
-
   const handleOpenIndustryModal = useCallback(() => {
-    setIndustrySearch('');
     setIndustryModalVisible(true);
   }, []);
 
   const handleCloseIndustryModal = useCallback(() => {
     setIndustryModalVisible(false);
-    setIndustrySearch('');
   }, []);
 
   const handleSelectIndustry = useCallback((industry: string) => {
     setSelectedIndustry(industry);
     setIndustryModalVisible(false);
-    setIndustrySearch('');
   }, []);
 
   const handleCreateProfile = useCallback(() => {
@@ -78,29 +65,6 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
       },
     });
   }, [router]);
-
-  const keyExtractor = useCallback((item: string) => item, []);
-
-  const getItemLayout = useCallback((_: ArrayLike<string> | null | undefined, index: number) => ({
-    length: INDUSTRY_ROW_HEIGHT,
-    offset: INDUSTRY_ROW_HEIGHT * index,
-    index,
-  }), []);
-
-  const renderIndustryItem = useCallback(({ item }: { item: string }) => {
-    const isSelected = selectedIndustry === item;
-    return (
-      <TouchableOpacity
-        className="flex-row items-center justify-between border-b border-background-gray py-3"
-        onPress={() => handleSelectIndustry(item)}
-      >
-        <Text className={`text-[16px] ${isSelected ? 'font-semibold text-primary' : 'text-text-dark'}`}>
-          {item}
-        </Text>
-        {isSelected ? <Icon name="Check" size={18} color={colors.primary} /> : null}
-      </TouchableOpacity>
-    );
-  }, [handleSelectIndustry, selectedIndustry]);
 
   return (
     <View>
@@ -151,53 +115,15 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
         </ImageBackground>
       </View>
 
-      <Modal
+      <SelectionModal
         visible={industryModalVisible}
-        animationType="slide"
-        transparent
-        onRequestClose={handleCloseIndustryModal}
-      >
-        <View className="flex-1 justify-end bg-black/20">
-          <Pressable className="flex-1" onPress={handleCloseIndustryModal} />
-          <View className="max-h-[88%] rounded-t-3xl bg-white px-4 pt-4 pb-6">
-            <View className="mb-3 flex-row items-center justify-between">
-              <View className="w-6" />
-              <Text className="text-2xl font-bold text-text-dark">Chọn ngành nghề</Text>
-              <TouchableOpacity onPress={handleCloseIndustryModal}>
-                <Icon name="X" size={24} color={colors.text.dark} />
-              </TouchableOpacity>
-            </View>
-
-            <View className="mb-3 flex-row items-center rounded-full border border-border-surface bg-white px-3">
-              <TextInput
-                value={industrySearch}
-                onChangeText={setIndustrySearch}
-                placeholder="Tìm kiếm"
-                placeholderTextColor={colors.text.placeholder}
-                className="h-[44px] flex-1 text-base text-text-dark"
-              />
-              <Icon name="Search" size={20} color={colors.text.dark} />
-            </View>
-
-            <FlatList
-              data={filteredIndustryOptions}
-              keyExtractor={keyExtractor}
-              keyboardShouldPersistTaps="handled"
-              renderItem={renderIndustryItem}
-              getItemLayout={getItemLayout}
-              initialNumToRender={12}
-              maxToRenderPerBatch={12}
-              windowSize={8}
-              removeClippedSubviews
-              ListEmptyComponent={(
-                <View className="items-center py-8">
-                  <Text className="text-base text-text-placeholder">Không tìm thấy ngành nghề phù hợp</Text>
-                </View>
-              )}
-            />
-          </View>
-        </View>
-      </Modal>
+        onClose={handleCloseIndustryModal}
+        title="Ngành nghề"
+        items={industryOptions}
+        selectedItem={selectedIndustry}
+        onSelect={handleSelectIndustry}
+        searchPlaceholder="Tìm Ngành nghề"
+      />
     </View>
   );
 });

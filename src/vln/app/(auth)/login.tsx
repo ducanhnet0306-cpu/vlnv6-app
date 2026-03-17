@@ -1,56 +1,209 @@
-import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text } from '@/components/ui/themed';
 import { useAuthStore } from '@/store/use-auth-store';
-import { Link, Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import Button from '@/components/ui/button';
 import { useShallow } from 'zustand/react/shallow';
+import { Icon } from '@/components/ui/icon';
+import { StorageService } from '@/services/storage-service';
+import { userService } from '@/services/user-service';
+import { Recaptcha } from '@/components/auth/recaptcha';
+import { encryptPassword } from '@/lib/utils/rsa';
+
 
 export default function LoginScreen() {
   const { login } = useAuthStore(useShallow((state) => ({
     login: state.login,
   })));
+  const router = useRouter();
+  const recaptchaRef = useRef<{ execute: (action: string) => Promise<string> }>(null);
+  const recaptchaSiteKey = process.env.EXPO_PUBLIC_RECAPTCHA_SITE_KEY || process.env.NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY || '';
+  const recaptchaOrigin = process.env.EXPO_PUBLIC_RECAPTCHA_ORIGIN || process.env.NEXT_PUBLIC_ROOT || 'https://muaban.net';
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [otp, setOtp] = useState('');
+  const [step, setStep] = useState<'login' | 'otp'>('login');
+  const [otpMeta, setOtpMeta] = useState<{ is_2fa_app?: boolean; is_2fa_sms?: boolean; mac?: string }>({});
 
-  const handleLoginEmployer = () => {
-    login('token', 'refreshToken', { id: 1, name: 'John Doe' }, 'employer');
+  const isLoginDisabled = useMemo(() => !phone || !password || loading, [phone, password, loading]);
+  const isOtpDisabled = useMemo(() => !otp || loading, [otp, loading]);
+  const normalizePhone = (value: string) => value.replace(/\s+/g, '').trim();
+  const getCaptcha = async (action: string) => {
+    if (!recaptchaSiteKey) return '';
+    return await recaptchaRef.current?.execute(action);
+  };
+  const getAuthPayload = (respData: any) => {
+    const data = respData?.data ?? respData;
+    const roleValue = data?.role ?? (data?.role_id === 2 ? 'employer' : data?.role_id === 1 ? 'jobseeker' : undefined);
+    return {
+      data,
+      accessToken: data?.access_token,
+      refreshToken: data?.refresh_token,
+      role: roleValue,
+      is2faApp: data?.is_2fa_app,
+      is2faSms: data?.is_2fa_sms,
+      mac: data?.mac,
+      message: data?.message,
+    };
   };
 
-  const handleLoginJobseeker = () => {
-    login('token', 'refreshToken', { id: 1, name: 'John Doe' }, 'jobseeker');
+  const handleLogin = async () => {
+    if (isLoginDisabled) return;
+    setLoading(true);
+    setError('');
+    const cleanedPhone = normalizePhone(phone);
+    const clientId = await StorageService.getClientId();
+    const captcha = await getCaptcha('login');
+    const encryptedPassword = await encryptPassword(password);
+    const loginPayload: { phone: string; password: string; captcha?: string; client_id?: string } = {
+      phone: cleanedPhone,
+      password: encryptedPassword,
+    };
+    if (captcha) loginPayload.captcha = captcha;
+    if (clientId) loginPayload.client_id = clientId;
+    const resp = await userService.login(loginPayload);
+    if (resp.success && resp.data) {
+      const payload = getAuthPayload(resp.data);
+      if (payload.accessToken) {
+        await login(payload.accessToken, payload.refreshToken || '', { phone: cleanedPhone }, payload.role || 'jobseeker');
+        router.replace(payload.role === 'employer' ? '/(employer)/employer-profile' : '/(jobseeker)/account');
+      } else if (payload.is2faApp || payload.is2faSms) {
+        setOtpMeta({
+          is_2fa_app: payload.is2faApp,
+          is_2fa_sms: payload.is2faSms,
+          mac: payload.mac,
+        });
+        if (payload.is2faSms) {
+          await userService.sendOtp({ phone: cleanedPhone, is_register: false, captcha: '' });
+        }
+        setStep('otp');
+      } else {
+        setError(payload.message || (recaptchaSiteKey ? 'Có lỗi xảy ra trong quá trình xử lý!' : 'Thiếu thông tin bảo mật'));
+      }
+    } else {
+      setError(resp.error?.message || resp.data?.message || resp.data?.error?.message || 'Có lỗi xảy ra trong quá trình xử lý!');
+    }
+    setLoading(false);
   };
+
+  const handleOtpLogin = async () => {
+    if (isOtpDisabled) return;
+    setLoading(true);
+    setError('');
+    const cleanedPhone = normalizePhone(phone);
+    const clientId = await StorageService.getClientId();
+    const resp = await userService.loginOtp({
+      otp,
+      phone: cleanedPhone,
+      is_2fa_app: !!otpMeta.is_2fa_app,
+      is_2fa_sms: !!otpMeta.is_2fa_sms,
+      mac: otpMeta.mac,
+      client_id: clientId || undefined,
+    });
+    const payload = getAuthPayload(resp.data);
+    if (resp.success && payload.accessToken) {
+      await login(payload.accessToken, payload.refreshToken || '', { phone: cleanedPhone }, payload.role || 'jobseeker');
+      router.replace(payload.role === 'employer' ? '/(employer)/employer-profile' : '/(jobseeker)/account');
+    } else {
+      setError(resp.error?.message || payload.message || resp.data?.message || resp.data?.error?.message || 'Có lỗi xảy ra trong quá trình xử lý!');
+    }
+    setLoading(false);
+  };
+
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, title: 'Đăng nhập', presentation: 'modal' }} />
-
-      <View className="flex-1 justify-center items-center bg-white px-6">
-        <Text className="text-3xl font-bold text-gray-800 mb-2">Chào mừng 👋</Text>
-        <Text className="text-gray-500 mb-8 text-center">
-          Vui lòng đăng nhập để tiếp tục sử dụng ứng dụng.
-        </Text>
-
-        <Button
-          variant='primary'
-          title='Đăng nhập - Employer'
-          size='lg'
-          full={true}
-          onPress={handleLoginEmployer}
-        />
-        <Button
-          variant='primary'
-          title='Đăng nhập - Jobseeker'
-          size='lg'
-          full={true}
-          onPress={handleLoginJobseeker}
-          className='m-10'
-        />
-
-        <View>
-          <Link
-            href="/signup">
-            <Text>
-              Đăng ký tài khoản mới
-            </Text>
-          </Link>
+      <Stack.Screen options={{ headerShown: true, title: 'Đăng nhập' }} />
+      <View className="flex-1 bg-white">
+        <ScrollView className="flex-1 px-5 pt-6" keyboardShouldPersistTaps="handled">
+          {recaptchaSiteKey ? <Recaptcha ref={recaptchaRef} siteKey={recaptchaSiteKey} originUrl={recaptchaOrigin} /> : null}
+          {step === 'login' ? (
+            <View className="mt-6 gap-4">
+              <TextInput
+                className="border border-[#e3e3e5] rounded-xl px-4 py-3 text-base text-[#111111]"
+                placeholder="Số điện thoại *"
+                placeholderTextColor="#999"
+                keyboardType="phone-pad"
+                value={phone}
+                onChangeText={setPhone}
+              />
+              <View className="relative">
+                <TextInput
+                  className="border border-[#e3e3e5] rounded-xl px-4 py-3 text-base text-[#111111] pr-12"
+                  placeholder="Mật khẩu *"
+                  placeholderTextColor="#999"
+                  secureTextEntry={!showPassword}
+                  value={password}
+                  onChangeText={setPassword}
+                />
+                <TouchableOpacity onPress={() => setShowPassword(!showPassword)} className="absolute right-3 top-3">
+                  <Icon name={showPassword ? 'EyeOff' : 'Eye'} size={18} color="#666" />
+                </TouchableOpacity>
+              </View>
+              <View className="items-end">
+                <Text className="text-sm text-[#666]">Quên mật khẩu?</Text>
+              </View>
+              {error ? <Text className="text-sm text-red-500">{error}</Text> : null}
+              <Button
+                title="Đăng nhập"
+                variant="primary"
+                size="lg"
+                full
+                loading={loading}
+                disabled={isLoginDisabled}
+                onPress={handleLogin}
+              />
+              <View className="flex-row items-center gap-3 mt-2">
+                <View className="flex-1 h-[1px] bg-[#e3e3e5]" />
+                <Text className="text-xs text-[#666]">Đăng nhập nhanh bằng</Text>
+                <View className="flex-1 h-[1px] bg-[#e3e3e5]" />
+              </View>
+              <View className="flex-row items-center justify-center gap-4">
+                <View className="w-10 h-10 rounded-full border border-[#e3e3e5] items-center justify-center">
+                  <Text className="text-base font-bold text-[#0068FF]">Z</Text>
+                </View>
+                <View className="w-10 h-10 rounded-full border border-[#e3e3e5] items-center justify-center">
+                  <Text className="text-base font-bold text-[#720E9E]">Y</Text>
+                </View>
+              </View>
+            </View>
+          ) : (
+            <View className="mt-8 gap-4">
+              <Text className="text-base text-[#111111] font-semibold">Nhập mã OTP</Text>
+              <TextInput
+                className="border border-[#e3e3e5] rounded-xl px-4 py-3 text-base text-[#111111]"
+                placeholder="Mã OTP"
+                placeholderTextColor="#999"
+                keyboardType="number-pad"
+                value={otp}
+                onChangeText={setOtp}
+              />
+              {error ? <Text className="text-sm text-red-500">{error}</Text> : null}
+              <Button
+                title="Xác nhận"
+                variant="primary"
+                size="lg"
+                full
+                loading={loading}
+                disabled={isOtpDisabled}
+                onPress={handleOtpLogin}
+              />
+              <TouchableOpacity onPress={() => setStep('login')} className="items-center">
+                <Text className="text-sm text-primary">Quay lại đăng nhập</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </ScrollView>
+        <View className="px-5 pb-6">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-sm text-[#ff6f00] font-bold">muaban.net</Text>
+            <Text className="text-sm text-primary font-bold">ViecLam.net</Text>
+            <Text className="text-sm text-[#00a859] font-bold">mogi.vn</Text>
+          </View>
         </View>
       </View>
     </>

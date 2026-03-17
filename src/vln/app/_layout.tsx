@@ -8,7 +8,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { AuthGuard } from '@/components/auth-guard';
 import { createQueryClient } from '@/lib/utils/create-query-client';
@@ -20,7 +20,6 @@ import useAppUpdate from '@/hooks/use-app-update';
 import { userService } from '@/services/user-service';
 import { StatusBar } from "expo-status-bar";
 import { ToastProvider } from '@/components/ui/toast';
-import { AnimatedSplash } from "@/components/layout/animated-splash";
 
 export {
   ErrorBoundary,
@@ -30,15 +29,22 @@ export const unstable_settings = {
   initialRouteName: '(jobseeker)',
 };
 
-// Ngăn native splash tự ẩn.
-// SplashScreen.preventAutoHideAsync().catch(() => { });
-
-// Flag module-level: splash chỉ hiện đúng 1 lần dù RootLayout có re-mount.
-let splashHasShown = false;
+// Prevent the splash screen from auto-hiding before asset loading is complete.
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [showCustomSplash, setShowCustomSplash] = useState(!splashHasShown);
-  const fontsLoadedRef = useRef(false);
+  const [isReady, setIsReady] = useState(false);
+
+
+  // useEffect(() => {
+  //   i18n.on('loaded', () => {
+  //     console.log('loaded')
+  //     setIsReady(true);
+  //     SplashScreen.hideAsync();
+  //   });
+  // }, []);
+
+  // if (!isReady) return null;
 
   const [loaded, error] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
@@ -46,47 +52,18 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    SplashScreen.hide(); // ẩn ngay khi layout mount
-  }, []);
-
-  useEffect(() => {
     if (error) throw error;
   }, [error]);
 
   useEffect(() => {
-    if (error) throw error;
-  }, [error]);
-
-  useEffect(() => {
-    if (loaded) fontsLoadedRef.current = true;
+    if (loaded) {
+      SplashScreen.hideAsync();
+    }
   }, [loaded]);
 
-  // Ẩn native splash ngay khi JS chạy → chỉ còn AnimatedSplash custom hiện.
-  // useEffect(() => {
-  //   SplashScreen.hideAsync().catch(() => { });
-  // }, []);
-
-  const handleSplashFinish = useCallback(async () => {
-    splashHasShown = true;
-    // Đảm bảo fonts đã load trước khi render màn hình chính.
-    if (!fontsLoadedRef.current) {
-      await new Promise<void>((resolve) => {
-        const timer = setInterval(() => {
-          if (fontsLoadedRef.current) {
-            clearInterval(timer);
-            resolve();
-          }
-        }, 50);
-      });
-    }
-    setShowCustomSplash(false);
-  }, []);
-
-  if (showCustomSplash) {
-    return <AnimatedSplash onFinish={handleSplashFinish} />;
+  if (!loaded) {
+    return null;
   }
-
-  if (!loaded) return null;
 
   return <RootLayoutNav />;
 }
@@ -124,7 +101,7 @@ function RootLayoutNav() {
                 headerShown: false,
                 animation: 'default',        // 👈 iOS native
                 gestureEnabled: true,         // 👈 swipe back
-                fullScreenGestureEnabled: false, // 👈 swipe back from edge
+fullScreenGestureEnabled: false, // 👈 swipe back from edge
                 headerStyle: stackHeaderStyle,
                 headerTintColor: '#fff',
                 header: ({ options }) => (

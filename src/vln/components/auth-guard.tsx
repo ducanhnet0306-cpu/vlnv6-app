@@ -32,9 +32,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     if (role === 'employer') {
       return <Redirect href="/(employer)/employer-index" />;
     }
-    else {
-      return <Redirect href="/(jobseeker)" />;
-    }
+    return <Redirect href="/(jobseeker)" />;
   }
 
   return <>{children}</>;
