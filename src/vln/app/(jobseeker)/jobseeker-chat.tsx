@@ -1,5 +1,13 @@
-import React from 'react';
-import { View } from 'react-native';
+import { ComingSoonScreen } from '@/components/ui/coming-soon-screen';
+import { useRouter } from 'expo-router';
+import React, { useCallback } from 'react';
+
 export default function ChatTabProxy() {
-  return <View />;
+  const router = useRouter();
+
+  const handleClose = useCallback(() => {
+    router.replace('/(jobseeker)');
+  }, [router]);
+
+  return <ComingSoonScreen featureKey="chat" onClose={handleClose} />;
 }
