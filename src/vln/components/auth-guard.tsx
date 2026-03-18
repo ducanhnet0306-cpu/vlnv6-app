@@ -48,6 +48,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       setIsResolvingSession(false);
       return;
     }
+    if (hydratedSession.checked) {
+      return;
+    }
     if (hasSession) {
       hasRetriedSessionRef.current = false;
       setIsResolvingSession(false);
@@ -61,7 +64,6 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     const refreshSession = async () => {
       setIsResolvingSession(true);
       await initialize();
-      await new Promise((resolve) => setTimeout(resolve, 280));
       if (!isCancelled) {
         setIsResolvingSession(false);
       }
@@ -70,7 +72,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     return () => {
       isCancelled = true;
     };
-  }, [isInitialized, hasSession, initialize]);
+  }, [isInitialized, hydratedSession.checked, hasSession, initialize]);
 
   React.useEffect(() => {
     if (!isInitialized) {
@@ -114,6 +116,18 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       isCancelled = true;
     };
   }, [isInitialized]);
+
+  React.useEffect(() => {
+    if (!isInitialized) return;
+    if (token || user) return;
+    if (!hydratedSession.token && !hydratedSession.user && !hydratedSession.role) return;
+    setHydratedSession({
+      checked: true,
+      token: null,
+      user: null,
+      role: null,
+    });
+  }, [isInitialized, token, user, hydratedSession.token, hydratedSession.user, hydratedSession.role]);
 
   if (!isGuardReady) {
     return null;
