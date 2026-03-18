@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TextInput, TouchableOpacity, ScrollView } from 'react-native';
 import { View, Text } from '@/components/ui/themed';
 import { useAuthStore } from '@/store/use-auth-store';
@@ -13,6 +13,7 @@ import { encryptPassword } from '@/lib/utils/rsa';
 
 
 export default function LoginScreen() {
+  const CAPTCHA_CACHE_TTL_MS = 90 * 1000;
   const { login } = useAuthStore(useShallow((state) => ({
     login: state.login,
   })));
@@ -28,6 +29,7 @@ export default function LoginScreen() {
   const [otp, setOtp] = useState('');
   const [step, setStep] = useState<'login' | 'otp'>('login');
   const [otpMeta, setOtpMeta] = useState<{ is_2fa_app?: boolean; is_2fa_sms?: boolean; mac?: string }>({});
+  const cachedCaptchaRef = useRef<{ token: string; createdAt: number } | null>(null);
 
   const isLoginDisabled = useMemo(() => !phone || !password || loading, [phone, password, loading]);
   const isOtpDisabled = useMemo(() => !otp || loading, [otp, loading]);
@@ -71,18 +73,38 @@ export default function LoginScreen() {
     if (/password|credential|invalid_login|invalid_credentials|incorrect/i.test(code || '')) return true;
     return /mật khẩu|số điện thoại|thử lại|invalid|incorrect/i.test(message);
   };
+  const prefetchCaptcha = async () => {
+    if (!recaptchaSiteKey) return;
+    const token = await getCaptcha('login_prefetch');
+    if (token) {
+      cachedCaptchaRef.current = {
+        token,
+        createdAt: Date.now(),
+      };
+    }
+  };
+
+  useEffect(() => {
+    prefetchCaptcha();
+  }, [recaptchaSiteKey]);
 
   const handleLogin = async () => {
     if (isLoginDisabled) return;
     const loginStartedAt = Date.now();
     let clientIdMs = 0;
     let captchaMs = 0;
+    let captchaSource = 'execute';
     let apiLoginMs = 0;
     let apiLoginRetryMs = 0;
     try {
       setLoading(true);
       setError('');
       const cleanedPhone = normalizePhone(phone);
+      const cachedCaptcha = cachedCaptchaRef.current;
+      const hasValidCachedCaptcha = Boolean(cachedCaptcha && (Date.now() - cachedCaptcha.createdAt) < CAPTCHA_CACHE_TTL_MS);
+      if (hasValidCachedCaptcha) {
+        captchaSource = 'cache';
+      }
       const [clientIdResult, captchaResult] = await Promise.all([
         (async () => {
           const startedAt = Date.now();
@@ -90,6 +112,11 @@ export default function LoginScreen() {
           return { value, ms: Date.now() - startedAt };
         })(),
         (async () => {
+          if (hasValidCachedCaptcha) {
+            const value = cachedCaptcha?.token || '';
+            cachedCaptchaRef.current = null;
+            return { value, ms: 0 };
+          }
           const startedAt = Date.now();
           const value = await getCaptcha('login');
           return { value, ms: Date.now() - startedAt };
@@ -149,11 +176,13 @@ export default function LoginScreen() {
       } else {
         setError(getResponseMessage(resp) || 'Có lỗi xảy ra trong quá trình xử lý!');
       }
+      prefetchCaptcha();
     } finally {
       const totalMs = Date.now() - loginStartedAt;
       console.log('[login-timing]', {
         total: formatMs(totalMs),
         captcha: formatMs(captchaMs),
+        captchaSource,
         clientId: formatMs(clientIdMs),
         apiLogin: formatMs(apiLoginMs),
         apiLoginRetry: formatMs(apiLoginRetryMs),
