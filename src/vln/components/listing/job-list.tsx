@@ -10,14 +10,13 @@ import { useJobStore } from '@/store/use-job-store';
 import { JobItem, JobListApiResponse } from '@/types/job-dto';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, View, Image } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { toast } from '../ui/toast';
 import CardProduct from './card-product';
-import ProfileCard from './profile-card';
 import JobListHeader from './job-list-header';
-import Paginator from '../ui/paginator';
 import { FilterApiResponse, JobFilterResponse } from '@/types/job-filter-dto';
+import SuitableJobList from './suitable-job-list';
 
 interface JobListItemProps {
   item: JobItem;
@@ -94,7 +93,16 @@ export type ListingMode = 'search' | 'best' | 'suitable';
 
 export const SUITABLE_PAGE_SIZE = 10;
 
-// Danh sach viec lam chinh voi filter + sort + pagination.
+// staleTime 5 phút — tránh re-fetch mỗi lần vào lại trang,
+// refetchOnMount: false — chỉ fetch lại khi queryKey thực sự thay đổi (filter/sort mới).
+const JOB_LIST_QUERY_OPTIONS = {
+  staleTime: 5 * 60 * 1000,
+  refetchOnMount: false,
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: false,
+} as const;
+
+// Danh sách việc làm chính với filter + sort + pagination.
 export default function JobList({
   params: baseParams,
   listHeader,
@@ -132,6 +140,9 @@ export default function JobList({
   const { data: filterConfigData } = useGetJobFilterConfig();
   const { data: filtersData } = useGetJobFilters();
 
+  // Flag: filter config đã sẵn sàng — dùng làm cổng để job query chỉ bắt đầu sau khi filterParams ổn định.
+  const filtersReady = filterConfigData !== undefined && filtersData !== undefined;
+
   // Tạo query params theo filter hiện tại.
   const { filterParams, hasFilterParams } = useMemo(() =>
     buildJobListParams(
@@ -142,6 +153,9 @@ export default function JobList({
     ),
     [baseParams, filterConfigData, filtersData, appliedFilters, salaryMinInput, salaryMaxInput, location]
   );
+
+  // Stable key for filterParams to avoid object identity causing needless refetches
+  const filterParamsKey = useMemo(() => JSON.stringify(filterParams ?? {}), [filterParams]);
 
   // Tham số phân trang mặc định cho listing thông thường.
   const listingPagingDefaults = useMemo(() => {
@@ -196,11 +210,9 @@ export default function JobList({
   // Xử lý khi người dùng nhấn vào ngành nghề trong lưới category.
   const handleCategoryPress = useCallback((item: any) => {
     setSelectedIndustry(item.name);
-    setAppliedFilters({
-      ...useFilterStore.getState().appliedFilters,
-      industry: item.name,
-    });
-  }, []);
+    const current = useFilterStore.getState().appliedFilters;
+    setAppliedFilters({ ...(current ?? {}), industry: item.name });
+  }, [setSelectedIndustry, setAppliedFilters]);
 
   // Chỉ hiển thị lưới ngành nghề khi chưa chọn ngành.
   const categoryGrid = useMemo(() => !appliedFilters?.industry ? (
@@ -236,10 +248,10 @@ export default function JobList({
     [sortBy, mode, filterParams, hasFilterParams, listingPagingDefaults]
   );
 
-  // QueryKey sẽ gồm sortBy và filterParams để đảm bảo refetch đúng.
+  // QueryKey sẽ gồm sortBy và filterParams để đảm bảo refetch đúng lúc.
   const queryKey = useMemo(
-    () => ['jobs', sortBy, mode, filterParams, hasFilterParams],
-    [sortBy, mode, filterParams, hasFilterParams]);
+    () => ['jobs', sortBy, mode, filterParamsKey, hasFilterParams],
+    [sortBy, mode, filterParamsKey, hasFilterParams]);
 
   // Điều hướng sang màn chi tiết với danh sách hiện tại.
   const navigateToJobDetail = useCallback((job: JobItem, index: number) => {
@@ -278,69 +290,20 @@ export default function JobList({
 
   if (mode === 'suitable') {
     return (
-      <View className="flex-1 bg-white">
-        <FlatList<JobItem>
-          data={suitableItems}
-          renderItem={renderListItem}
-          keyExtractor={(item: any, index: number) => `suitable-${item.id}-${index}`}
-          contentContainerStyle={styles.container}
-          ItemSeparatorComponent={() => <View style={styles.itemSeparator} />}
-          ListHeaderComponent={
-            <JobListHeader
-              listHeader={listHeader}
-              showCategoryGrid={showCategoryGrid}
-              categoryGrid={categoryGrid}
-              mode={mode}
-              suitableTotal={suitableTotal ?? 0}
-              sortBy={sortBy}
-              setSortBy={setSortBy}
-            />
-          }
-          ListFooterComponent={() => (
-            <View style={{ marginHorizontal: -16, paddingBottom: 16 }}>
-              {suitableItems.length > 0 ? (
-                <Paginator
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={setCurrentPage}
-                />
-              ) : null}
-              {/* Phần này do chưa có tính năng đăng nhập nên sẽ dùng dữ liệu mẫu. Khi có đăng nhập sẽ fetch thông tin ứng viên thật để hiển thị. */}
-              <ProfileCard
-                name="Nguyễn Văn Nam"
-                fields={[
-                  { label: 'Giới tính', value: 'Nam', span: 'half' },
-                  { label: 'Độ tuổi', value: 25, span: 'half' },
-                  { label: 'Trình độ học vấn', value: 'Đại học' },
-                  { label: 'Ngành nghề ứng tuyển', value: 'Bán hàng tại quầy' },
-                  { label: 'Kinh nghiệm làm việc', value: 'Trên 5 năm' },
-                ]}
-              />
-            </View>
-          )}
-          ListEmptyComponent={
-            suitableLoading ? null : (
-              <View style={styles.emptyContainer}>
-                <Image
-                  source={require('@/assets/images/empty-listing.png')}
-                  style={{ width: 173, height: 160 }}
-                  resizeMode="contain"
-                />
-                <View>
-                  <Text style={styles.emptySubtext}>Rất tiếc, không có công việc nào</Text>
-                  <Text style={styles.emptySubtext}>Bạn có thể điều chỉnh lại bộ lọc để tìm thêm các công việc khác</Text>
-                </View>
-              </View>
-            )
-          }
-          showsVerticalScrollIndicator={false}
-        />
-        {suitableLoading && (
-          <View style={styles.loadingOverlay}>
-            <ActivityIndicator size="large" color="#1e90ff" />
-          </View>
-        )}
-      </View>
+      <SuitableJobList
+        items={suitableItems}
+        isLoading={suitableLoading}
+        listHeader={listHeader}
+        showCategoryGrid={showCategoryGrid}
+        categoryGrid={categoryGrid}
+        sortBy={sortBy}
+        setSortBy={setSortBy}
+        suitableTotal={suitableTotal ?? 0}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+        renderItem={renderListItem}
+      />
     );
   }
 
@@ -353,6 +316,7 @@ export default function JobList({
         filters={filterParams}
         queryKey={queryKey}
         queryFn={queryFn}
+        queryOptions={{ ...JOB_LIST_QUERY_OPTIONS, enabled: filtersReady }}
         renderItem={renderListItem}
         keyExtractor={(item: any, index: number) => `${item.id}-${index}`}
         onDataLoaded={handleDataLoaded}
