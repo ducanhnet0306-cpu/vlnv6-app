@@ -20,15 +20,38 @@ import ActionBar from '@/components/ui/action-bar';
 import { useJobDetail } from '@/hooks/use-job-detail';
 
 interface InfoRowProps {
-  icon: IconName;
+  icon?: IconName;
   label: string;
   value?: string;
+}
+
+// Map label (chuẩn hoá) → IconName; dùng tạm cho đến khi API trả về icon
+const LABEL_ICON_MAP: Record<string, IconName> = {
+  'nhà tuyển dụng': 'UserSearch',
+  'ngành nghề': 'BriefcaseBusiness',
+  'loại hình công việc': 'Layers',
+  'hình thức trả lương': 'BadgeDollarSign',
+  'lương tối thiểu': 'Banknote',
+  'lương tối đa': 'Banknote',
+  'kinh nghiệm': 'Star',
+  'giới tính': 'VenusAndMars',
+  'số lượng tuyển dụng': 'UsersRound',
+  'độ tuổi': 'CalendarDays',
+  'học vấn': 'GraduationCap',
+};
+
+function getIconForLabel(label?: string): IconName | undefined {
+  if (!label) return undefined;
+  const key = label.toLowerCase().trim();
+  if (LABEL_ICON_MAP[key]) return LABEL_ICON_MAP[key];
+  const found = Object.keys(LABEL_ICON_MAP).find((k) => key.includes(k));
+  return found ? LABEL_ICON_MAP[found] : undefined;
 }
 
 const InfoRow = React.memo(function InfoRow({ icon, label, value }: InfoRowProps) {
   return (
     <View className="flex-row items-center gap-2 py-2">
-      <Icon name={icon} size={15} color={colors.darkest} />
+      <Icon name={icon ?? 'Layers'} size={15} color={colors.darkest} />
       <Text className="text-black text-sm font-normal">{label}:</Text>
       <Text className="text-black text-sm font-normal">{value || 'Đang cập nhật'}</Text>
     </View>
@@ -108,7 +131,6 @@ export default function JobDetail({ jobId }: { jobId: string }) {
     isLoading,
     isError,
     isLiked,
-    org,
     companyLogoSource,
     orgSizeName,
     industryText,
@@ -123,6 +145,7 @@ export default function JobDetail({ jobId }: { jobId: string }) {
     handleReport,
     handleShare,
     handlePressLike,
+    basicInfo,
   } = useJobDetail(jobId);
 
   if (isLoading) return <LoadingView />;
@@ -207,46 +230,29 @@ export default function JobDetail({ jobId }: { jobId: string }) {
         <View className="px-4 py-4 bg-white border-b border-[#cfd1d6]">
           <Text className="text-base font-bold text-[#000000] mb-3">Thông tin cơ bản</Text>
           <View className="flex-col gap-3">
-            <InfoRow
-              icon="BriefcaseBusiness"
-              label="Ngành nghề"
-              value={jobTypeText}
-            />
-            <InfoRow
-              icon="GraduationCap"
-              label="Học vấn"
-              value={job?.job_education_name}
-            />
-            <InfoRow
-              icon="Layers"
-              label="Loại công việc"
-              value={job?.job_contract_type_name}
-            />
-            <InfoRow
-              icon="CalendarDays"
-              label="Độ tuổi"
-              value={displayTexts.age}
-            />
-            <InfoRow
-              icon="VenusAndMars"
-              label="Giới tính"
-              value={displayTexts.gender}
-            />
-            <InfoRow
-              icon="UsersRound"
-              label="Số lượng tuyển dụng"
-              value={recruitmentQuantityText}
-            />
-            <InfoRow
-              icon="Star"
-              label="Kinh nghiệm"
-              value={job.job_experience_name || 'Không yêu cầu'}
-            />
-            <InfoRow
-              icon="UsersRound"
-              label="Mức lương"
-              value={job.job_salary_type_name || 'Thương lượng'}
-            />
+            {basicInfo && basicInfo.length > 0 ? (
+              basicInfo
+                .filter((it) => !!getIconForLabel(it.label))
+                .map((it, idx) => (
+                  <InfoRow
+                    key={`basic-${idx}-${it.label}`}
+                    icon={getIconForLabel(it.label)}
+                    label={it.label}
+                    value={it.value}
+                  />
+                ))
+            ) : (
+              <>
+                <InfoRow icon="BriefcaseBusiness" label="Ngành nghề" value={jobTypeText} />
+                <InfoRow icon="GraduationCap" label="Học vấn" value={job?.job_education_name} />
+                <InfoRow icon="Layers" label="Loại công việc" value={job?.job_contract_type_name} />
+                <InfoRow icon="CalendarDays" label="Độ tuổi" value={displayTexts.age} />
+                <InfoRow icon="VenusAndMars" label="Giới tính" value={displayTexts.gender} />
+                <InfoRow icon="UsersRound" label="Số lượng tuyển dụng" value={recruitmentQuantityText} />
+                <InfoRow icon="Star" label="Kinh nghiệm" value={job.job_experience_name || 'Không yêu cầu'} />
+                <InfoRow icon="UsersRound" label="Mức lương" value={job.job_salary_type_name || 'Thương lượng'} />
+              </>
+            )}
           </View>
         </View>
 

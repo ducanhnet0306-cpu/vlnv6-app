@@ -14,7 +14,6 @@ export interface JobDetailData {
     isLoading: boolean;
     isError: boolean;
     isLiked: boolean;
-    org: ReturnType<typeof useGetJob>['data'] extends null | undefined ? undefined : NonNullable<ReturnType<typeof useGetJob>['data']>['organization'] | undefined;
     companyLogoSource: { uri: string } | number;
     orgSizeName: string | undefined;
     industryText: string | undefined;
@@ -37,6 +36,14 @@ export interface JobDetailData {
     handleReport: () => void;
     handleShare: () => void;
     handlePressLike: () => void;
+
+    // Basic info parsed from parameters as dynamic label/value pairs
+    basicInfo: Array<{
+        label: string;
+        value?: string;
+        icon?: string;
+        url?: string;
+    }>;
 }
 
 export function useJobDetail(jobId: string): JobDetailData {
@@ -98,6 +105,17 @@ export function useJobDetail(jobId: string): JobDetailData {
             return normalized === normalizedTarget || normalized.includes(normalizedTarget);
         });
         return target?.value?.trim() || target?.label?.trim() || FALLBACK;
+    }, [job?.parameters]);
+
+    const basicInfo = useMemo(() => {
+        const params: Array<any> = Array.isArray(job?.parameters) ? job!.parameters : [];
+        if (!Array.isArray(params) || params.length === 0) return [];
+        return params.map((p) => ({
+            label: (p?.label ?? '').toString().trim(),
+            value: (p?.value ?? p?.label ?? '').toString().trim() || undefined,
+            icon: p?.icon,
+            url: p?.url,
+        }));
     }, [job?.parameters]);
 
     const displayTexts = useMemo(
@@ -162,7 +180,6 @@ export function useJobDetail(jobId: string): JobDetailData {
         isLoading,
         isError,
         isLiked,
-        org,
         companyLogoSource,
         orgSizeName,
         industryText,
@@ -177,5 +194,6 @@ export function useJobDetail(jobId: string): JobDetailData {
         handleReport,
         handleShare,
         handlePressLike,
+        basicInfo,
     } as JobDetailData;
 }
