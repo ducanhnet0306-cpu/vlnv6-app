@@ -1,5 +1,6 @@
 import { StarPurple } from '@/components/icons/star-purple';
 import { Icon } from '@/components/ui/icon';
+import { NotificationPermissionModal } from '@/components/ui/notification-permission-modal';
 import { COMING_SOON_FEATURES, ComingSoonFeatureKey } from '@/constants/coming-soon';
 import { useComingSoonNotificationStore } from '@/store/use-coming-soon-notification-store';
 import { Image } from 'expo-image';
@@ -9,8 +10,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Linking,
-  Modal,
-  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -33,28 +32,32 @@ export function ComingSoonScreen({ featureKey, onClose }: ComingSoonScreenProps)
   const isFeatureNotificationSubscribed = featureNotifications[featureKey];
 
   const notifyLabel = useMemo(() => {
-    if (isFeatureNotificationSubscribed) return `Đã đăng ký nhận thông báo ${feature.label}`;
-    return `Nhận thông báo khi ${feature.label.toLowerCase()} ra mắt`;
-  }, [feature.label, isFeatureNotificationSubscribed]);
+    if (isFeatureNotificationSubscribed) return 'Đã đăng ký nhận thông báo';
+    return 'Nhận thông báo';
+  }, [isFeatureNotificationSubscribed]);
 
   const requestPermission = useCallback(async (allowProvisional = false) => {
     let permissionResult = await Notifications.getPermissionsAsync();
 
     if (!permissionResult.granted) {
-      const permissionOptions = allowProvisional
-        ? {
-          ios: {
-            allowAlert: true,
-            allowBadge: true,
-            allowSound: true,
-            allowProvisional: true,
-          },
-        }
-        : undefined;
-      permissionResult = await Notifications.requestPermissionsAsync(permissionOptions);
+      permissionResult = await Notifications.requestPermissionsAsync(
+        allowProvisional
+          ? {
+            ios: {
+              allowAlert: true,
+              allowBadge: true,
+              allowSound: true,
+              allowProvisional: true,
+            },
+          }
+          : undefined,
+      );
     }
 
-    const isGranted = permissionResult.granted || permissionResult.status === 'granted';
+    const isGranted =
+      permissionResult.granted ||
+      permissionResult.status === 'granted' ||
+      permissionResult.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
 
     if (!isGranted && permissionResult.canAskAgain === false) {
       Alert.alert(
@@ -131,15 +134,9 @@ export function ComingSoonScreen({ featureKey, onClose }: ComingSoonScreenProps)
 
         <TouchableOpacity
           style={[styles.notifyButton, isFeatureNotificationSubscribed && styles.notifyButtonSuccess]}
-          activeOpacity={0.85}
-          onPress={handleRequestPermission}
+          activeOpacity={isFeatureNotificationSubscribed ? 1 : 0.85}
+          onPress={isFeatureNotificationSubscribed ? undefined : handleRequestPermission}
         >
-          <Icon
-            name="Bell"
-            size={20}
-            color={isFeatureNotificationSubscribed ? '#05A84B' : '#0037CD'}
-            strokeWidth={2}
-          />
           <Text
             style={[
               styles.notifyButtonText,
@@ -161,35 +158,13 @@ export function ComingSoonScreen({ featureKey, onClose }: ComingSoonScreenProps)
         />
       </View>
 
-      <Modal
+      <NotificationPermissionModal
         visible={isPermissionModalVisible}
-        transparent
-        animationType="fade"
+        onAllow={handleAllow}
+        onAllowScheduledSummary={handleAllowScheduledSummary}
+        onDeny={() => setIsPermissionModalVisible(false)}
         onRequestClose={() => setIsPermissionModalVisible(false)}
-      >
-        <View style={styles.permissionOverlay}>
-          <View style={styles.permissionDialog}>
-            <Text style={styles.permissionTitle}>“Vieclam.net” Would Like to Send You Notifications</Text>
-            <Text style={styles.permissionDescription}>
-              Notifications may include alerts, sounds, and icon badges. These can be configured in
-              Settings.
-            </Text>
-
-            <Pressable style={styles.permissionAction} onPress={handleAllow}>
-              <Text style={styles.permissionActionText}>Allow</Text>
-            </Pressable>
-            <Pressable style={styles.permissionAction} onPress={handleAllowScheduledSummary}>
-              <Text style={styles.permissionActionText}>Allow in Scheduled Summary</Text>
-            </Pressable>
-            <Pressable
-              style={styles.permissionAction}
-              onPress={() => setIsPermissionModalVisible(false)}
-            >
-              <Text style={styles.permissionActionText}>{"Don't Allow"}</Text>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
+      />
     </LinearGradient>
   );
 }
@@ -237,14 +212,12 @@ const styles = StyleSheet.create({
   notifyButton: {
     marginTop: 16,
     minHeight: 40,
-    paddingHorizontal: 16,
+    paddingHorizontal: 24,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#0037CD',
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
     backgroundColor: '#FFFFFF',
   },
   notifyButtonSuccess: {
@@ -259,53 +232,6 @@ const styles = StyleSheet.create({
   },
   notifyButtonTextSuccess: {
     color: '#05A84B',
-  },
-  permissionOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 28,
-  },
-  permissionDialog: {
-    width: '100%',
-    maxWidth: 300,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    overflow: 'hidden',
-    alignItems: 'center',
-  },
-  permissionTitle: {
-    marginTop: 16,
-    paddingHorizontal: 18,
-    textAlign: 'center',
-    fontSize: 17,
-    lineHeight: 22,
-    fontWeight: '700',
-    color: '#111827',
-  },
-  permissionDescription: {
-    marginTop: 8,
-    marginBottom: 10,
-    paddingHorizontal: 18,
-    textAlign: 'center',
-    fontSize: 13,
-    lineHeight: 18,
-    color: '#374151',
-  },
-  permissionAction: {
-    width: '100%',
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  permissionActionText: {
-    fontSize: 17,
-    lineHeight: 22,
-    color: '#007AFF',
-    fontWeight: '500',
   },
   backgroundSection: {
     flex: 1,

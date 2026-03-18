@@ -7,7 +7,10 @@ type FeatureNotificationState = Record<ComingSoonFeatureKey, boolean>;
 
 interface ComingSoonNotificationState {
   featureNotifications: FeatureNotificationState;
+  hasHandledInitialPermissionPrompt: boolean;
   setFeatureNotificationSubscribed: (featureKey: ComingSoonFeatureKey, subscribed: boolean) => void;
+  setAllFeatureNotificationSubscribed: (subscribed: boolean) => void;
+  setHasHandledInitialPermissionPrompt: (handled: boolean) => void;
 }
 
 const comingSoonNotificationStorage = {
@@ -27,6 +30,7 @@ export const useComingSoonNotificationStore = create<ComingSoonNotificationState
   persist(
     (set) => ({
       featureNotifications: defaultFeatureNotifications,
+      hasHandledInitialPermissionPrompt: false,
       setFeatureNotificationSubscribed: (featureKey, subscribed) =>
         set((state) => ({
           featureNotifications: {
@@ -34,13 +38,27 @@ export const useComingSoonNotificationStore = create<ComingSoonNotificationState
             [featureKey]: subscribed,
           },
         })),
+      setAllFeatureNotificationSubscribed: (subscribed) =>
+        set(() => ({
+          featureNotifications: {
+            notification: subscribed,
+            messages: subscribed,
+            chat: subscribed,
+            account: subscribed,
+          },
+        })),
+      setHasHandledInitialPermissionPrompt: (handled) =>
+        set(() => ({
+          hasHandledInitialPermissionPrompt: handled,
+        })),
     }),
     {
       name: 'coming-soon-notification-store',
       storage: createJSONStorage(() => comingSoonNotificationStorage),
-      version: 2,
+      version: 3,
       migrate: () => ({
         featureNotifications: defaultFeatureNotifications,
+        hasHandledInitialPermissionPrompt: false,
       }),
     },
   ),

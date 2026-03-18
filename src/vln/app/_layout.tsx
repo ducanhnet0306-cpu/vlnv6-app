@@ -20,6 +20,10 @@ import useAppUpdate from '@/hooks/use-app-update';
 import { userService } from '@/services/user-service';
 import { StatusBar } from "expo-status-bar";
 import { ToastProvider } from '@/components/ui/toast';
+import * as Notifications from 'expo-notifications';
+import { Alert, Linking } from 'react-native';
+import { useComingSoonNotificationStore } from '@/store/use-coming-soon-notification-store';
+import { NotificationPermissionModal } from '@/components/ui/notification-permission-modal';
 
 export {
   ErrorBoundary,
@@ -70,9 +74,22 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
   const [queryClient] = React.useState(createQueryClient);
+  const [isNotificationPromptVisible, setIsNotificationPromptVisible] = useState(false);
+  const [isNotificationStoreHydrated, setIsNotificationStoreHydrated] = useState(
+    useComingSoonNotificationStore.persist.hasHydrated(),
+  );
   const { initialize, user } = useAuthStore(useShallow((state) => ({
     initialize: state.initialize,
     user: state.user,
+  })));
+  const {
+    hasHandledInitialPermissionPrompt,
+    setHasHandledInitialPermissionPrompt,
+    setAllFeatureNotificationSubscribed,
+  } = useComingSoonNotificationStore(useShallow((state) => ({
+    hasHandledInitialPermissionPrompt: state.hasHandledInitialPermissionPrompt,
+    setHasHandledInitialPermissionPrompt: state.setHasHandledInitialPermissionPrompt,
+    setAllFeatureNotificationSubscribed: state.setAllFeatureNotificationSubscribed,
   })));
 
   useEffect(() => {
@@ -89,6 +106,83 @@ function RootLayoutNav() {
   }, [user]);
 
   useAppUpdate();
+
+  useEffect(() => {
+    const unsubscribe = useComingSoonNotificationStore.persist.onFinishHydration(() => {
+      setIsNotificationStoreHydrated(true);
+    });
+    setIsNotificationStoreHydrated(useComingSoonNotificationStore.persist.hasHydrated());
+    return unsubscribe;
+  }, []);
+
+  const requestNotificationPermission = React.useCallback(async (allowProvisional = false) => {
+    let permissionResult = await Notifications.getPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      permissionResult = await Notifications.requestPermissionsAsync(
+        allowProvisional
+          ? {
+            ios: {
+              allowAlert: true,
+              allowBadge: true,
+              allowSound: true,
+              allowProvisional: true,
+            },
+          }
+          : undefined,
+      );
+    }
+
+    const isGranted =
+      permissionResult.granted ||
+      permissionResult.status === 'granted' ||
+      permissionResult.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
+
+    if (!isGranted && permissionResult.canAskAgain === false) {
+      Alert.alert(
+        'Quyền thông báo đang bị tắt',
+        'Vui lòng mở Cài đặt để cho phép nhận thông báo từ ứng dụng.',
+        [
+          { text: 'Để sau', style: 'cancel' },
+          {
+            text: 'Mở cài đặt',
+            onPress: () => Linking.openSettings(),
+          },
+        ],
+      );
+    }
+
+    return isGranted;
+  }, []);
+
+  useEffect(() => {
+    if (!isNotificationStoreHydrated) return;
+    if (hasHandledInitialPermissionPrompt) return;
+    setIsNotificationPromptVisible(true);
+  }, [hasHandledInitialPermissionPrompt, isNotificationStoreHydrated]);
+
+  const handleInitialPermissionAllow = React.useCallback(async () => {
+    setIsNotificationPromptVisible(false);
+    const isGranted = await requestNotificationPermission(false);
+    setHasHandledInitialPermissionPrompt(true);
+    if (isGranted) {
+      setAllFeatureNotificationSubscribed(true);
+    }
+  }, [requestNotificationPermission, setAllFeatureNotificationSubscribed, setHasHandledInitialPermissionPrompt]);
+
+  const handleInitialPermissionAllowScheduledSummary = React.useCallback(async () => {
+    setIsNotificationPromptVisible(false);
+    const isGranted = await requestNotificationPermission(true);
+    setHasHandledInitialPermissionPrompt(true);
+    if (isGranted) {
+      setAllFeatureNotificationSubscribed(true);
+    }
+  }, [requestNotificationPermission, setAllFeatureNotificationSubscribed, setHasHandledInitialPermissionPrompt]);
+
+  const handleInitialPermissionDeny = React.useCallback(() => {
+    setIsNotificationPromptVisible(false);
+    setHasHandledInitialPermissionPrompt(true);
+  }, [setHasHandledInitialPermissionPrompt]);
 
   return (
     <GestureHandlerRootView className="flex-1">
@@ -132,6 +226,13 @@ function RootLayoutNav() {
           </AuthGuard>
           <ToastProvider />
         </QueryClientProvider >
+        <NotificationPermissionModal
+          visible={isNotificationPromptVisible}
+          onAllow={handleInitialPermissionAllow}
+          onAllowScheduledSummary={handleInitialPermissionAllowScheduledSummary}
+          onDeny={handleInitialPermissionDeny}
+          onRequestClose={handleInitialPermissionDeny}
+        />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
