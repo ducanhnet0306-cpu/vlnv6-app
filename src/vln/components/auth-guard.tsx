@@ -40,7 +40,6 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const resolvedRole = mergedRole || 'jobseeker';
   const [isResolvingSession, setIsResolvingSession] = React.useState(false);
   const hasRetriedSessionRef = React.useRef(false);
-  const [canRedirectToLogin, setCanRedirectToLogin] = React.useState(false);
   const isGuardReady = isInitialized && hydratedSession.checked && !isResolvingSession;
 
   React.useEffect(() => {
@@ -116,56 +115,11 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     };
   }, [isInitialized]);
 
-  React.useEffect(() => {
-    if (!isGuardReady) {
-      setCanRedirectToLogin(false);
-      return;
-    }
-    if (hasSession) {
-      setCanRedirectToLogin(false);
-      return;
-    }
-    let isCancelled = false;
-    const confirmUnauthenticated = async () => {
-      for (let attempt = 0; attempt < 5; attempt += 1) {
-        if (attempt > 0) {
-          await new Promise((resolve) => setTimeout(resolve, 150 * attempt));
-        }
-        const [nextToken, nextUser, nextRole] = await Promise.all([
-          StorageService.getToken(),
-          StorageService.getUser(),
-          StorageService.getRole(),
-        ]);
-        if (isCancelled) return;
-        if (nextToken || nextUser) {
-          setHydratedSession({
-            checked: true,
-            token: nextToken,
-            user: nextUser,
-            role: nextRole,
-          });
-          setCanRedirectToLogin(false);
-          return;
-        }
-      }
-      if (!isCancelled) {
-        setCanRedirectToLogin(true);
-      }
-    };
-    confirmUnauthenticated();
-    return () => {
-      isCancelled = true;
-    };
-  }, [isGuardReady, hasSession]);
-
   if (!isGuardReady) {
     return null;
   }
 
   if (isPrivateRoute && !hasSession) {
-    if (!canRedirectToLogin) {
-      return null;
-    }
     return <Redirect href="/(auth)/login" />;
   }
 

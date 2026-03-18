@@ -21,6 +21,11 @@ const EMPTY_AUTH_STATE = {
   role: null,
 };
 
+const LOGGED_OUT_AUTH_STATE = {
+  ...EMPTY_AUTH_STATE,
+  isInitialized: true,
+};
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -59,7 +64,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
   logout: async () => {
     await StorageService.clearToken();
-    set(EMPTY_AUTH_STATE);
+    set(LOGGED_OUT_AUTH_STATE);
   },
   switchRole: async () => {
     set(state => {
