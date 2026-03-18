@@ -45,7 +45,7 @@ class Http {
     }
 
     if (this.useToken) {
-      const token = this.accToken ? this.accToken : StorageService.getToken();
+      const token = this.accToken ? this.accToken : await StorageService.getToken();
       res.headers['Authorization'] = `Bearer ${token}`;
     }
     const clientId = await StorageService.getClientId();

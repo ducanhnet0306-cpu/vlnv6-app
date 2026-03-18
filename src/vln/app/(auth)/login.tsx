@@ -69,6 +69,11 @@ export default function LoginScreen() {
     ''
   );
   const formatMs = (value: number) => `${value}ms`;
+  const maskToken = (value: string | null | undefined) => {
+    if (!value) return null;
+    if (value.length <= 14) return value;
+    return `${value.slice(0, 8)}...${value.slice(-6)}`;
+  };
   const isCredentialError = (message: string, code: string) => {
     if (/password|credential|invalid_login|invalid_credentials|incorrect/i.test(code || '')) return true;
     return /mật khẩu|số điện thoại|thử lại|invalid|incorrect/i.test(message);
@@ -158,6 +163,11 @@ export default function LoginScreen() {
       if (resp.success && resp.data) {
         const payload = getAuthPayload(resp.data);
         if (payload.accessToken) {
+          console.log('[login-screen] API trả token', {
+            hasToken: !!payload.accessToken,
+            token: maskToken(payload.accessToken),
+            role: payload.role || 'jobseeker',
+          });
           await login(payload.accessToken, payload.refreshToken || '', { phone: cleanedPhone }, payload.role || 'jobseeker');
           router.replace(payload.role === 'employer' ? '/(employer)/employer-profile' : '/(jobseeker)/account');
         } else if (payload.is2faApp || payload.is2faSms) {

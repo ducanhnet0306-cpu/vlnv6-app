@@ -23,11 +23,14 @@ export const StorageService = {
     }
   },
 
-  async setToken(accessToken: string, refreshToken: string, user: any): Promise<void> {
+  async setToken(accessToken: string, refreshToken: string, user: any, role?: string): Promise<void> {
     try {
       await this.set(ACCESS_TOKEN_KEY, accessToken);
       await this.set(REFRESH_TOKEN_KEY, refreshToken);
       await this.set(USER_DATA_KEY, JSON.stringify(user));
+      if (role) {
+        await this.set(USER_ROLE_KEY, role);
+      }
     } catch (error) {
       console.error('Lỗi khi lưu token:', error);
     }
@@ -51,6 +54,7 @@ export const StorageService = {
     await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
     await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
     await SecureStore.deleteItemAsync(USER_DATA_KEY);
+    await SecureStore.deleteItemAsync(USER_ROLE_KEY);
   },
 
   async isAuthenticated(): Promise<boolean> {

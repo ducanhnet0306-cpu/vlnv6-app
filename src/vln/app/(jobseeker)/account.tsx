@@ -7,9 +7,10 @@ import { useShallow } from 'zustand/react/shallow';
 
 export default function AccountScreen() {
   const router = useRouter();
-  const { user, logout } = useAuthStore(useShallow((state) => ({
+  const { user, logout, isAuthenticated } = useAuthStore(useShallow((state) => ({
     user: state.user,
     logout: state.logout,
+    isAuthenticated: state.isAuthenticated,
   })));
 
   const accountName = useMemo(() => {
@@ -21,6 +22,9 @@ export default function AccountScreen() {
     await logout();
     router.replace('/(auth)/login');
   };
+  const handleLogin = () => {
+    router.replace('/(auth)/login');
+  };
 
   return (
     <View className="flex-1 bg-white px-5 justify-center">
@@ -29,13 +33,23 @@ export default function AccountScreen() {
         <Text className="text-base text-[#333333]">{accountName}</Text>
       </View>
       <View className="mt-5">
-        <TouchableOpacity
-          className="h-[40px] w-full items-center justify-center rounded-full bg-primary"
-          activeOpacity={0.85}
-          onPress={handleLogout}
-        >
-          <Text className="text-[14px] font-bold text-white">Đăng xuất</Text>
-        </TouchableOpacity>
+        {isAuthenticated ? (
+          <TouchableOpacity
+            className="h-[40px] w-full items-center justify-center rounded-full bg-primary"
+            activeOpacity={0.85}
+            onPress={handleLogout}
+          >
+            <Text className="text-[14px] font-bold text-white">Đăng xuất</Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            className="h-[40px] w-full items-center justify-center rounded-full bg-primary"
+            activeOpacity={0.85}
+            onPress={handleLogin}
+          >
+            <Text className="text-[14px] font-bold text-white">Đăng nhập</Text>
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );
