@@ -1,120 +1,55 @@
-import React, { useRef, useState, useMemo, useCallback } from 'react';
+import React, { useRef, useState, useMemo, useCallback, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
 import { Stack, useRouter } from 'expo-router';
-import { HomeHeader } from '@/components/home/home-header';
-import { BestJobsSection } from '@/components/home/best-jobs-section';
-import { CreateProfileSection, CreateProfileSectionRef } from '@/components/home/create-profile-section';
-import { EnterpriseJobsSection } from '@/components/home/enterprise-jobs-section';
-import { LatestJobsSection } from '@/components/home/latest-jobs-section';
+import { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollView } from 'react-native';
+import { CreateProfileSectionRef } from '@/components/home/create-profile-section';
+import { HomeScrollContent } from '@/components/home/home-scroll-content';
 import { StickyHeader } from '@/components/home/sticky-header';
-import InfinityScrollListHome from '@/components/ui/infinity-scroll-list-home';
-import { View } from '@/components/ui/themed';
-import { API_ENDPOINTS } from '@/constants/api';
-import { HOME_DEFAULT_JOBTYPE_SLUG, HOME_SECTION_QUERY_KEYS } from '@/constants/home';
+import { HOME_DEFAULT_JOBTYPE_SLUG, HOME_REFRESH_QUERY_KEYS } from '@/constants/home';
 import { useGetFilterValues } from '@/hooks/services/use-filter-service';
 import { useFilterStore } from '@/store/use-filter-store';
+import { buildJobDetailParams } from '@/lib/utils/home-navigation';
 import { buildJobTypeNameMap } from '@/lib/utils/job-list';
 import { QuickLinkDto } from '@/types/filter-dto';
 import { JobListItemDto } from '@/types/job-dto';
 
-type HomeContentItem = {
-  id: string;
-};
-
-type HomeJobSectionProps = {
-  onJobPress: (job: JobListItemDto) => void;
-  jobTypeNameById: Map<number, string>;
-  refreshKey?: number;
-};
-
-const HOME_CONTENT_ITEMS: HomeContentItem[] = [
-  { id: 'best-jobs' },
-  { id: 'enterprise-jobs' },
-  { id: 'create-profile' },
-  { id: 'latest-jobs' },
-];
-
-const HOME_JOB_SECTION_MAP: Record<string, React.ComponentType<HomeJobSectionProps>> = {
-  'best-jobs': BestJobsSection,
-  'enterprise-jobs': EnterpriseJobsSection,
-  'latest-jobs': LatestJobsSection,
-};
-
-const HOME_REFRESH_QUERY_KEYS: readonly (readonly unknown[])[] = [
-  ['banners', API_ENDPOINTS.BANNER.HOME_CODE],
-  HOME_SECTION_QUERY_KEYS.bestJobsHorizontal,
-  HOME_SECTION_QUERY_KEYS.enterpriseJobsHorizontal,
-  HOME_SECTION_QUERY_KEYS.latestJobsHorizontal,
-] as const;
-
 const EMPTY_QUICK_LINKS: QuickLinkDto[] = [];
-const HOME_LIST_QUERY_OPTIONS = {
-  staleTime: Number.POSITIVE_INFINITY,
-  gcTime: Number.POSITIVE_INFINITY,
-  refetchOnWindowFocus: false,
-  refetchOnReconnect: false,
-  refetchOnMount: false,
-  retry: false,
-} as const;
-
-const buildJobDetailParams = (job: JobListItemDto) => {
-  const rawUrl = job.url ?? '';
-  const normalizedUrl = rawUrl.replace(/^https?:\/\/[^/]+/i, '');
-  const segments = normalizedUrl.split('/').filter(Boolean);
-  const urlDetail = segments.length ? segments[segments.length - 1] : undefined;
-  const urlJobtype = segments.length > 1 ? segments[segments.length - 2] : undefined;
-
-  const stripQueryHash = (value?: string) => value?.split('?')[0].split('#')[0];
-  let detail = stripQueryHash(urlDetail);
-  const fallbackId = job.id ? String(job.id) : undefined;
-
-  if (detail) {
-    if (/^\d+$/.test(detail)) {
-      detail = `job-id${detail}`;
-    } else if (!/-id\d+/.test(detail) && fallbackId) {
-      detail = `job-id${fallbackId}`;
-    }
-  } else if (fallbackId) {
-    detail = `job-id${fallbackId}`;
-  }
-
-  return {
-    jobtype: urlJobtype || HOME_DEFAULT_JOBTYPE_SLUG,
-    detail,
-  };
-};
+const HOME_SCROLL_NOTIFY_STEP = 24;
+const HOME_REFRESH_INDICATOR_MIN_MS = 300;
+const HOME_REFRESH_INDICATOR_MAX_WAIT_MS = 900;
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export default function JobSeekerHomeScreen() {
   const queryClient = useQueryClient();
+  const scrollViewRef = useRef<ScrollView>(null);
   const scrollToTopRef = useRef<(() => void) | null>(null);
+  const lastNotifiedScrollYRef = useRef(0);
   const createProfileRef = useRef<CreateProfileSectionRef>(null);
   const stickyVisibleRef = useRef(false);
   const [showStickyHeader, setShowStickyHeader] = useState(false);
-  const [headerThreshold, setHeaderThreshold] = useState(60);
-  const [industryThreshold, setIndustryThreshold] = useState<number | null>(null);
-  const [searchButtonThreshold, setSearchButtonThreshold] = useState<number | null>(null);
+  const headerThresholdRef = useRef(60);
+  const industryThresholdRef = useRef<number | null>(null);
+  const searchButtonThresholdRef = useRef<number | null>(null);
   const headerTopYRef = useRef(0);
+  const isRefreshingRef = useRef(false);
   const router = useRouter();
   const [searchKeyword, setSearchKeyword] = useState('');
   const [homeRefreshKey, setHomeRefreshKey] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const { data: quickLinks, refetch: refetchQuickLinks } = useGetFilterValues();
   const quickLinksData = quickLinks ?? EMPTY_QUICK_LINKS;
   const jobTypeNameById = useMemo(() => buildJobTypeNameMap(quickLinksData), [quickLinksData]);
 
   const handleScroll = useCallback((scrollY: number) => {
-    const stickyTrigger = searchButtonThreshold ?? industryThreshold ?? headerThreshold;
+    const stickyTrigger = searchButtonThresholdRef.current ?? industryThresholdRef.current ?? headerThresholdRef.current;
     const next = scrollY >= stickyTrigger;
     if (stickyVisibleRef.current === next) {
       return;
     }
     stickyVisibleRef.current = next;
     setShowStickyHeader(next);
-  }, [
-    headerThreshold,
-    industryThreshold,
-    searchButtonThreshold,
-  ]);
+  }, []);
 
   const handleJobPress = useCallback((job: JobListItemDto) => {
     const { jobtype, detail } = buildJobDetailParams(job);
@@ -127,7 +62,7 @@ export default function JobSeekerHomeScreen() {
 
   const handleSearch = useCallback((keywordInput: string = '') => {
     const normalizedKeyword = keywordInput.trim();
-    setSearchKeyword(normalizedKeyword);
+    setSearchKeyword((prev) => (prev === normalizedKeyword ? prev : normalizedKeyword));
     useFilterStore.getState().setSearchKeyword(normalizedKeyword);
     const params: { jobtype: string; keyword?: string } = { jobtype: HOME_DEFAULT_JOBTYPE_SLUG };
     if (normalizedKeyword) {
@@ -140,79 +75,94 @@ export default function JobSeekerHomeScreen() {
     });
   }, [router]);
 
-  const handleHomeRefresh = useCallback(() => {
+  const handleHomeRefresh = useCallback(async () => {
+    // Chặn gọi refresh chồng nhau khi người dùng kéo làm mới liên tiếp.
+    if (isRefreshingRef.current) {
+      return;
+    }
+    isRefreshingRef.current = true;
     scrollToTopRef.current?.();
+    lastNotifiedScrollYRef.current = 0;
     stickyVisibleRef.current = false;
     setShowStickyHeader(false);
+    setIsRefreshing(true);
     setHomeRefreshKey((prev) => prev + 1);
     createProfileRef.current?.reset();
-    void refetchQuickLinks();
-    void Promise.all(
-      HOME_REFRESH_QUERY_KEYS.map((queryKey) =>
-        queryClient.invalidateQueries({ queryKey, refetchType: 'active' })
-      )
-    );
+    const refreshStartTime = Date.now();
+    try {
+      const refreshTasks = Promise.all([
+        refetchQuickLinks(),
+        ...HOME_REFRESH_QUERY_KEYS.map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey, refetchType: 'active' })
+        )
+      ]).catch(() => undefined);
+
+      await Promise.race([
+        refreshTasks,
+        wait(HOME_REFRESH_INDICATOR_MAX_WAIT_MS),
+      ]);
+
+      const elapsed = Date.now() - refreshStartTime;
+      if (elapsed < HOME_REFRESH_INDICATOR_MIN_MS) {
+        await wait(HOME_REFRESH_INDICATOR_MIN_MS - elapsed);
+      }
+    } finally {
+      isRefreshingRef.current = false;
+      setIsRefreshing(false);
+    }
   }, [queryClient, refetchQuickLinks]);
 
-  const renderHomeHeader = useCallback(
-    () => (
-      <View
-        onLayout={(event) => {
-          const { y, height } = event.nativeEvent.layout;
-          headerTopYRef.current = y;
-          const nextThreshold = Math.max(0, y + height - 8);
-          setHeaderThreshold((prev) => (prev === nextThreshold ? prev : nextThreshold));
-        }}
-      >
-        <HomeHeader
-          refreshKey={homeRefreshKey}
-          defaultKeyword={searchKeyword}
-          onSearch={handleSearch}
-          industries={quickLinksData}
-          onSearchButtonLayout={(event) => {
-            const { y, height } = event.nativeEvent.layout;
-            const nextThreshold = Math.max(0, headerTopYRef.current + y + height * 0.3);
-            setSearchButtonThreshold((prev) => (prev === nextThreshold ? prev : nextThreshold));
-          }}
-          onIndustryHeaderLayout={(event) => {
-            const { y } = event.nativeEvent.layout;
-            const nextThreshold = Math.max(0, headerTopYRef.current + y);
-            setIndustryThreshold((prev) => (prev === nextThreshold ? prev : nextThreshold));
-          }}
-        />
-      </View>
-    ),
-    [handleSearch, searchKeyword, quickLinksData, homeRefreshKey],
-  );
-
-  const renderHomeContentItem = useCallback(({ item }: { item: HomeContentItem }) => {
-    if (item.id === 'create-profile') {
-      return (
-        <CreateProfileSection
-          ref={createProfileRef}
-          quickLinks={quickLinksData}
-        />
-      );
+  const handleHomeHeaderLayout = useCallback((event: LayoutChangeEvent) => {
+    const { y, height } = event.nativeEvent.layout;
+    headerTopYRef.current = y;
+    const nextThreshold = Math.max(0, y + height - 8);
+    if (headerThresholdRef.current === nextThreshold) {
+      return;
     }
+    headerThresholdRef.current = nextThreshold;
+    handleScroll(lastNotifiedScrollYRef.current);
+  }, [handleScroll]);
 
-    const SectionComponent = HOME_JOB_SECTION_MAP[item.id];
-    if (SectionComponent) {
-      return (
-        <View>
-          <View className="h-2xl bg-background-band" />
-          <SectionComponent
-            onJobPress={handleJobPress}
-            jobTypeNameById={jobTypeNameById}
-            refreshKey={homeRefreshKey}
-          />
-        </View>
-      );
+  const handleSearchButtonLayout = useCallback((event: LayoutChangeEvent) => {
+    const { y, height } = event.nativeEvent.layout;
+    const nextThreshold = Math.max(0, headerTopYRef.current + y + height * 0.3);
+    if (searchButtonThresholdRef.current === nextThreshold) {
+      return;
     }
+    searchButtonThresholdRef.current = nextThreshold;
+    handleScroll(lastNotifiedScrollYRef.current);
+  }, [handleScroll]);
 
-    return <View />;
-  }, [handleJobPress, homeRefreshKey, jobTypeNameById, quickLinksData]);
+  const handleIndustryHeaderLayout = useCallback((event: LayoutChangeEvent) => {
+    const { y } = event.nativeEvent.layout;
+    const nextThreshold = Math.max(0, headerTopYRef.current + y);
+    if (industryThresholdRef.current === nextThreshold) {
+      return;
+    }
+    industryThresholdRef.current = nextThreshold;
+    handleScroll(lastNotifiedScrollYRef.current);
+  }, [handleScroll]);
 
-  const keyExtractor = useCallback((item: HomeContentItem) => item.id, []);
+  const handleNativeScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const scrollY = event.nativeEvent.contentOffset.y;
+    // Chỉ thông báo theo nhịp để giảm số lần setState cho sticky header.
+    const shouldNotify = scrollY <= 0 || Math.abs(scrollY - lastNotifiedScrollYRef.current) >= HOME_SCROLL_NOTIFY_STEP;
+    if (!shouldNotify) {
+      return;
+    }
+    lastNotifiedScrollYRef.current = scrollY;
+    handleScroll(scrollY);
+  }, [handleScroll]);
+
+  useEffect(() => {
+    scrollToTopRef.current = () => {
+      scrollViewRef.current?.scrollTo({ x: 0, y: 0, animated: false });
+    };
+
+    return () => {
+      scrollToTopRef.current = null;
+    };
+  }, []);
 
   return (
     <>
@@ -225,29 +175,21 @@ export default function JobSeekerHomeScreen() {
         onSearch={handleSearch}
       />
 
-      <InfinityScrollListHome
-        headerShown={false}
-        showStatusBar={false}
-        headerTheme="white"
-        headerHeight={56}
-        initialPage={1}
-        enablePullToRefresh={true}
-        removeClippedSubviews
-        windowSize={7}
-        initialNumToRender={3}
-        maxToRenderPerBatch={3}
-        updateCellsBatchingPeriod={50}
+      <HomeScrollContent
+        scrollViewRef={scrollViewRef}
+        onScroll={handleNativeScroll}
+        isRefreshing={isRefreshing}
         onRefresh={handleHomeRefresh}
-        staticData={HOME_CONTENT_ITEMS}
-        queryOptions={HOME_LIST_QUERY_OPTIONS}
-        onEndReachedThreshold={0.1}
-        showEndReachedMessage={false}
-        renderItem={renderHomeContentItem}
-        keyExtractor={keyExtractor}
-        renderListHeader={renderHomeHeader}
-        onScrollYChange={handleScroll}
-        scrollNotifyStep={24}
-        scrollToTopRef={scrollToTopRef}
+        onHomeHeaderLayout={handleHomeHeaderLayout}
+        homeRefreshKey={homeRefreshKey}
+        searchKeyword={searchKeyword}
+        onSearch={handleSearch}
+        quickLinksData={quickLinksData}
+        onSearchButtonLayout={handleSearchButtonLayout}
+        onIndustryHeaderLayout={handleIndustryHeaderLayout}
+        createProfileRef={createProfileRef}
+        onJobPress={handleJobPress}
+        jobTypeNameById={jobTypeNameById}
       />
     </>
   );
