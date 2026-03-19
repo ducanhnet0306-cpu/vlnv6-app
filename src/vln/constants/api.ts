@@ -15,8 +15,7 @@ export const API_ENDPOINTS = {
         QUICK_LINKS: "/v1/classifieds/quicklinks",
         LISTING: "/v1/classifieds/listing",
         TOP_ADS: "/v1/jobclassifieds/topads",
-        BEST_JOBS: "/v1/classifieds/listing",
-        RECOMMENDED_BY_CV: "/v1/classifieds/suggest?city_id=30&district_ids=370&job_types=14",
+        SIUTABLE_LISTING: "/v1/classifieds/suitable?is_listing=true&category_id=2&subcategory_id=3",
         DETAIL: (id: string | number) => `/v1/classifieds/${id}/job`,
         SIMILAR: "/v1/classifieds/similar",
         SUGGEST: "/v1/classifieds/suggest",
@@ -40,7 +39,6 @@ export const API_ENDPOINTS = {
 
     COMMON: {
         FOOTER: "/v1/common/footer",
-        MENU_CONFIG: "/v1/common/config",
         JOB_CONFIG: "/v1/common/config",
     },
 
@@ -57,6 +55,7 @@ export const API_ENDPOINTS = {
 
     USER: {
         PROFILE: (id: string | number) => `/v1/users/${id}/profile`,
+        SELF: "/v1/jobseekers/self",
     },
 
     TRACKING: {

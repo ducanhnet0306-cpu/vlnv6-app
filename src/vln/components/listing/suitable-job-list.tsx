@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { ActivityIndicator, FlatList, Image, StyleSheet, Text, View } from 'react-native';
 import JobListHeader from './job-list-header';
 import ProfileCard from './profile-card';
 import Paginator from '../ui/paginator';
 import { JobItem } from '@/types/job-dto';
+import { useGetSelfProfile } from '@/hooks/services/use-user-service';
 
 interface SuitableJobListProps {
     items: JobItem[];
@@ -56,6 +57,8 @@ const styles = StyleSheet.create({
     },
 });
 
+const ItemSeparator = () => <View style={styles.itemSeparator} />;
+
 export default React.memo(function SuitableJobList({
     items,
     isLoading,
@@ -70,6 +73,33 @@ export default React.memo(function SuitableJobList({
     onPageChange,
     renderItem,
 }: SuitableJobListProps) {
+    const { data: userProfile } = useGetSelfProfile();
+
+    // Memoize để tránh tạo array mới mỗi render.
+    const profileFields = useMemo(() => [
+        { label: 'Giới tính', value: userProfile?.gender_name, span: 'half' as const },
+        { label: 'Độ tuổi', value: userProfile?.age, span: 'half' as const },
+        { label: 'Trình độ học vấn', value: userProfile?.education_name },
+        { label: 'Ngành nghề ứng tuyển', value: userProfile?.job_type_names?.join(', ') },
+        { label: 'Kinh nghiệm làm việc', value: userProfile?.experience_name },
+    ], [userProfile]);
+
+    const renderFooter = useCallback(() => (
+        <View style={{ marginHorizontal: -16, paddingBottom: 16 }}>
+            {items.length > 0 ? (
+                <Paginator
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={onPageChange}
+                />
+            ) : null}
+            <ProfileCard
+                name={userProfile?.full_name ?? ''}
+                fields={profileFields}
+            />
+        </View>
+    ), [items.length, currentPage, totalPages, onPageChange, userProfile, profileFields]);
+
     return (
         <View className="flex-1 bg-white">
             <FlatList<JobItem>
@@ -77,7 +107,7 @@ export default React.memo(function SuitableJobList({
                 renderItem={renderItem}
                 keyExtractor={(item: any) => String(item.id)}
                 contentContainerStyle={styles.container}
-                ItemSeparatorComponent={() => <View style={styles.itemSeparator} />}
+                ItemSeparatorComponent={ItemSeparator}
                 showsVerticalScrollIndicator={false}
                 initialNumToRender={6}
                 maxToRenderPerBatch={6}
@@ -94,27 +124,7 @@ export default React.memo(function SuitableJobList({
                         setSortBy={setSortBy}
                     />
                 }
-                ListFooterComponent={() => (
-                    <View style={{ marginHorizontal: -16, paddingBottom: 16 }}>
-                        {items.length > 0 ? (
-                            <Paginator
-                                currentPage={currentPage}
-                                totalPages={totalPages}
-                                onPageChange={onPageChange}
-                            />
-                        ) : null}
-                        <ProfileCard
-                            name="Nguyễn Văn Nam"
-                            fields={[
-                                { label: 'Giới tính', value: 'Nam', span: 'half' },
-                                { label: 'Độ tuổi', value: 25, span: 'half' },
-                                { label: 'Trình độ học vấn', value: 'Đại học' },
-                                { label: 'Ngành nghề ứng tuyển', value: 'Bán hàng tại quầy' },
-                                { label: 'Kinh nghiệm làm việc', value: 'Trên 5 năm' },
-                            ]}
-                        />
-                    </View>
-                )}
+                ListFooterComponent={renderFooter}
                 ListEmptyComponent={
                     isLoading ? null : (
                         <View style={styles.emptyContainer}>

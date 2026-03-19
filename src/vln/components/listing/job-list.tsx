@@ -154,7 +154,7 @@ export default function JobList({
     [baseParams, filterConfigData, filtersData, appliedFilters, salaryMinInput, salaryMaxInput, location]
   );
 
-  // Stable key for filterParams to avoid object identity causing needless refetches
+ // Key ổn định cho filterParams để tránh việc thay đổi reference của object gây refetch không cần thiết.
   const filterParamsKey = useMemo(() => JSON.stringify(filterParams ?? {}), [filterParams]);
 
   // Tham số phân trang mặc định cho listing thông thường.
@@ -193,9 +193,6 @@ export default function JobList({
     setCurrentPage,
     totalPages,
   } = useSuitableJobs({
-    filterParams,
-    hasFilterParams,
-    listingPagingDefaults,
     enabled: mode === 'suitable',
   });
 
