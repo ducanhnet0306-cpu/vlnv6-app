@@ -4,6 +4,7 @@ import { View, Text } from '@/components/ui/themed';
 import { useAuthStore } from '@/store/use-auth-store';
 import { useRouter } from 'expo-router';
 import { useShallow } from 'zustand/react/shallow';
+import { useGetSelfProfile } from '@/hooks/services/use-user-service';
 
 export default function AccountScreen() {
   const router = useRouter();
@@ -12,11 +13,14 @@ export default function AccountScreen() {
     logout: state.logout,
     isAuthenticated: state.isAuthenticated,
   })));
+  const { data: selfProfile } = useGetSelfProfile();
 
   const accountName = useMemo(() => {
+    const profileFullName = selfProfile?.full_name?.trim();
+    if (profileFullName) return profileFullName;
     if (typeof user === 'string') return user;
-    return user?.name || user?.username || user?.phone || user?.email || 'Tài khoản';
-  }, [user]);
+    return user?.full_name || user?.name || user?.username || user?.phone || user?.email || 'Tài khoản';
+  }, [selfProfile?.full_name, user]);
 
   const handleLogout = async () => {
     await logout();

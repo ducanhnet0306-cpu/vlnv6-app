@@ -139,8 +139,10 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
   refreshKey,
 }, ref) => {
   const router = useRouter();
-  const { isAuthenticated } = useAuthStore(useShallow((state) => ({
+  const { isAuthenticated, token, user } = useAuthStore(useShallow((state) => ({
     isAuthenticated: state.isAuthenticated,
+    token: state.token,
+    user: state.user,
   })));
   const [profileName, setProfileName] = useState('');
   const [selectedIndustry, setSelectedIndustry] = useState<string | null>(null);
@@ -181,7 +183,7 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
   }, []);
 
   const { data: selfProfile } = useQuery({
-    queryKey: ['home-self-profile', isAuthenticated],
+    queryKey: ['home-self-profile', isAuthenticated, token, user?.id, user?.phone],
     queryFn: () => userService.self<any>(),
     enabled: isAuthenticated,
     staleTime: 5 * 60 * 1000,
@@ -194,9 +196,14 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
   const hasCvFromProfile = useMemo(() => extractHasCv(selfProfile), [selfProfile]);
 
   const { data: suitablePreview } = useQuery({
-    queryKey: ['home-suitable-preview', isAuthenticated],
-    queryFn: () => jobService.getSuitableJobs<HomeJobsListResponse<JobItem>>({ offset: 0, limit: 1 }),
-    enabled: isAuthenticated && hasCvFromProfile === undefined,
+    queryKey: ['home-suitable-preview', isAuthenticated, token, user?.id, user?.phone],
+    queryFn: () => jobService.getSuitableJobs<HomeJobsListResponse<JobItem>>({
+      offset: 0,
+      limit: 1,
+      category_id: 2,
+      subcategory_id: 3,
+    }),
+    enabled: isAuthenticated,
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -211,6 +218,17 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
     if (typeof suitablePreview?.total === 'number') return suitablePreview.total > 0;
     return (suitablePreview?.items?.length ?? 0) > 0;
   }, [hasCvFromProfile, isAuthenticated, suitablePreview]);
+
+  const hasSuitableJobs = useMemo(() => {
+    if (!isAuthenticated) return undefined;
+    if (typeof suitablePreview?.total === 'number') {
+      return suitablePreview.total > 0;
+    }
+    if (Array.isArray(suitablePreview?.items)) {
+      return suitablePreview.items.length > 0;
+    }
+    return undefined;
+  }, [hasCv, isAuthenticated, suitablePreview]);
 
   const fetchSuitablePage = useCallback(async ({ offset, limit }: JobsPageParam): Promise<JobsPage> => {
     const payload = await jobService.getSuitableJobs<HomeJobsListResponse<JobItem>>({
@@ -243,6 +261,10 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
 
     toast.info(FEATURE_IN_DEVELOPMENT_MESSAGE);
   }, [hasCv, isAuthenticated, router]);
+
+  if (isAuthenticated && hasSuitableJobs === false) {
+    return null;
+  }
 
   if (isAuthenticated && hasCv) {
     return (
