@@ -1,5 +1,6 @@
 import { SUITABLE_PAGE_SIZE } from '@/components/listing/job-list';
-import { jobService } from '@/services/job-service';
+import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
+import { GetJobsParams, jobService } from '@/services/job-service';
 import { useAuthStore } from '@/store/use-auth-store';
 import { JobItem, JobListApiResponse } from '@/types/job-dto';
 import { useQuery } from '@tanstack/react-query';
@@ -22,7 +23,12 @@ export function useSuitableJobs({ enabled = true }: UseSuitableJobsOptions = {})
 
     const queryFn = async (): Promise<{ items: JobItem[]; total: number }> => {
         if (!token) return { items: [], total: 0 };
-        const resp = await jobService.getSiutableJobs<JobListApiResponse>(token);
+        const params: GetJobsParams = {
+            is_listing: true,
+            category_id: DEFAULT_CATEGORY_ID,
+            subcategory_id: DEFAULT_SUBCATEGORY_ID,
+        };
+        const resp = await jobService.getSuitableJobs<JobListApiResponse>(params, token);
         if (!resp) return { items: [], total: 0 };
         const items = resp.items ?? [];
         return { items, total: resp.total ?? items.length };

@@ -15,7 +15,7 @@ export const API_ENDPOINTS = {
         QUICK_LINKS: "/v1/classifieds/quicklinks",
         LISTING: "/v1/classifieds/listing",
         TOP_ADS: "/v1/jobclassifieds/topads",
-        SIUTABLE_LISTING: "/v1/classifieds/suitable?is_listing=true&category_id=2&subcategory_id=3",
+        SUITABLE: "/v1/classifieds/suitable",
         DETAIL: (id: string | number) => `/v1/classifieds/${id}/job`,
         SIMILAR: "/v1/classifieds/similar",
         SUGGEST: "/v1/classifieds/suggest",
