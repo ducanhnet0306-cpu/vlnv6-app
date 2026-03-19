@@ -360,7 +360,7 @@ function InfinityScrollList<T>({
         ListEmptyComponent={renderEmpty}
         refreshControl={
           <RefreshControl
-            refreshing={isRefetching && !isLoading}
+            refreshing={isRefetching && !isLoading && !isChangingFilter}
             onRefresh={handleRefresh}
             progressViewOffset={refreshOffset}
             colors={[colors.spinner]}

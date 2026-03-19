@@ -1,38 +1,33 @@
 import { FilterModal } from '@/components/listing/filter-modal';
-import HighlightCards from '@/components/listing/highlight-cards';
 import JobList from '@/components/listing/job-list';
 import { LocationFilterModal } from '@/components/listing/location-filter-modal';
 import SearchHeader from '@/components/listing/search-header';
 import { Icon } from '@/components/ui/icon';
 import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import colors from '@/constants/colors';
-import { getSalaryDisplay } from '@/lib/utils/salary-format';
 import { useFilterStore } from '@/store/use-filter-store';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
+import {
+  AppliedFilters,
+  useFilterTags,
+  useJobListingActions,
+  useJobListingUrlSync,
+  useListingMode,
+} from '@/hooks/use-job-listing';
 
-export interface AppliedFilters {
-  industry?: string;
-  salary?: string;
-  jobType?: string;
-  educationLevel?: string[];
-  experience?: string[];
-}
+export type { AppliedFilters };
 
-// Hằng số params.
 const LISTING_PARAMS = {
   category_id: DEFAULT_CATEGORY_ID,
   subcategory_id: DEFAULT_SUBCATEGORY_ID,
 } as const;
 
 export default function JobListingScreen() {
-  const router = useRouter();
-
-  // Chỉ dùng useShallow cho reactive state — actions là stable ref, lấy trực tiếp.
   const { selectedLocation, appliedFilters } = useFilterStore(
     useShallow((state) => ({
       selectedLocation: state.selectedLocation,
@@ -40,177 +35,46 @@ export default function JobListingScreen() {
     })),
   );
 
+  const { sort, cityId, cityName, districtId, districtName, keyword, industryName, mode } =
+    useLocalSearchParams<{
+      sort?: string;
+      cityId?: string;
+      cityName?: string;
+      districtId?: string;
+      districtName?: string;
+      keyword?: string;
+      industryName?: string;
+      mode?: 'best' | 'suitable';
+    }>();
+
+  // Đồng bộ URL params → filter store
+  useJobListingUrlSync({ sort, cityId, cityName, districtId, districtName, keyword, industryName });
+
+  // Trạng thái modal + tất cả các action handler
   const {
-    resetLocation,
-    setAppliedFilters,
+    filterModalVisible,
+    locationModalVisible,
+    setFilterModalVisible,
+    setLocationModalVisible,
+    handleSearch,
+    handleFilterApply,
+    handleLocationApply,
+    handleBackHome,
     removeFilter,
-    setLocationSelection,
-    setSortBy,
-    setSearchKeyword,
-    setSelectedIndustry,
-    resetFilters,
-  } = useFilterStore.getState();
+  } = useJobListingActions();
 
-  const [filterModalVisible, setFilterModalVisible] = useState(false);
-  const [locationModalVisible, setLocationModalVisible] = useState(false);
+  // Danh sách tag bộ lọc đang áp dụng, dùng để hiển thị trên UI và tính số lượng filter đã chọn
+  const selectedFilterTags = useFilterTags(appliedFilters);
+  const filterCount = selectedFilterTags.length;
 
-  const { sort, cityId, cityName, districtId, districtName, keyword, industryName, mode } = useLocalSearchParams<{
-    sort?: string;
-    cityId?: string;
-    cityName?: string;
-    districtId?: string;
-    districtName?: string;
-    keyword?: string;
-    industryName?: string;
-    mode?: 'best' | 'suitable';
-  }>();
+  // Mở FilterModal khi người dùng nhấn vào một tag filter đã chọn
+  const handleFilterTagPress = useCallback(
+    (_type: string) => setFilterModalVisible(true),
+    [setFilterModalVisible],
+  );
 
-  // Ref xử lý trùng khi industryName từ URL params thay đổi.
-  const processedIndustryRef = useRef<string | null>(null);
-
-  // Đồng bộ industryName từ URL params vào filter store (chỉ xử lý khi giá trị thực sự thay đổi)
-  useEffect(() => {
-    if (industryName && industryName !== processedIndustryRef.current) {
-      processedIndustryRef.current = industryName;
-      const currentAppliedFilters = useFilterStore.getState().appliedFilters;
-      setSelectedIndustry(industryName);
-      setAppliedFilters({
-        ...(currentAppliedFilters ?? {}),
-        industry: industryName,
-      });
-    }
-  }, [industryName, setSelectedIndustry, setAppliedFilters]);
-
-  // Đồng bộ tham số sắp xếp từ URL params: 'latest' → '1', 'default' → '0' 
-  useEffect(() => {
-    if (!sort) return;
-    if (sort === 'latest') {
-      setSortBy('1');
-      return;
-    }
-    if (sort === 'default') {
-      setSortBy('0');
-      return;
-    }
-    setSortBy(sort);
-  }, [setSortBy, sort]);
-
-  // Đồng bộ thông tin địa điểm (tỉnh/thành, quận/huyện) từ URL params vào store 
-  useEffect(() => {
-    if (cityId || districtId || cityName || districtName) {
-      setLocationSelection({
-        provinceName: cityName ?? null,
-        provinceId: cityId ? Number(cityId) : null,
-        districtName: districtName ?? null,
-        districtId: districtId ? Number(districtId) : null,
-      });
-    }
-  }, [cityId, cityName, districtId, districtName, setLocationSelection]);
-
-  // Đồng bộ từ khóa tìm kiếm từ URL params vào store
-  useEffect(() => {
-    if (typeof keyword === 'string' && keyword.trim()) {
-      setSearchKeyword(keyword);
-    }
-  }, [keyword, setSearchKeyword]);
-
-  // Xử lý tìm kiếm khi người dùng nhập từ khóa trên thanh SearchHeader 
-  const handleSearch = useCallback((searchText: string) => {
-    setSearchKeyword(searchText);
-  }, [setSearchKeyword]);
-
-  // Xử lý khi người dùng xác nhận áp dụng bộ lọc từ FilterModal 
-  const handleFilterApply = useCallback((filters: AppliedFilters) => {
-    setAppliedFilters(filters);
-  }, [setAppliedFilters]);
-
-  // Xử lý khi người dùng xác nhận chọn địa điểm từ LocationFilterModal.
-  const handleLocationApply = useCallback((location: {
-    provinceName?: string;
-    provinceId?: number | null;
-    districtName?: string | null;
-    districtId?: number | null;
-  }) => {
-    if (!location.provinceName && !location.districtName) {
-      resetLocation();
-      return;
-    }
-
-    setLocationSelection({
-      provinceName: location.provinceName,
-      provinceId: location.provinceId ?? null,
-      districtName: location.districtName ?? null,
-      districtId: location.districtId ?? null,
-    });
-  }, [resetLocation, setLocationSelection]);
-
-  // Tạo danh sách tag hiển thị các bộ lọc đang áp dụng (ngành, lương, loại hình, học vấn, kinh nghiệm).
-  const selectedFilterTags = useMemo(() => {
-    const af = appliedFilters;
-    if (!af) return [];
-    const tags: { label: string; type: string }[] = [];
-    if (af.industry && af.industry !== 'Tất cả') tags.push({ label: af.industry, type: 'industry' });
-    if (af.salary && af.salary !== 'Tất cả') tags.push({ label: getSalaryDisplay(af.salary, af.salary), type: 'salary' });
-    if (af.jobType && af.jobType !== 'Tất cả') tags.push({ label: af.jobType, type: 'jobType' });
-    if (af.educationLevel && af.educationLevel.length > 0) af.educationLevel.forEach((it: string) => tags.push({ label: it, type: 'education' }));
-    if (af.experience && af.experience.length > 0) af.experience.forEach((it: string) => tags.push({ label: it, type: 'experience' }));
-    return tags;
-  }, [appliedFilters]);
-
-  // Mở FilterModal khi người dùng nhấn vào một tag filter đã chọn 
-  const handleFilterTagPress = useCallback((_type: string) => {
-    setFilterModalVisible(true);
-  }, [setFilterModalVisible]);
-
-  // Số lượng bộ lọc đang áp dụng — hiển thị badge trên nút "Lọc" 
-  const filterCount = useMemo(() => selectedFilterTags.length, [selectedFilterTags]);
-
-  // Quay về trang chủ, đồng thời reset toàn bộ bộ lọc và địa điểm 
-  const handleBackHome = useCallback(() => {
-    resetLocation();
-    resetFilters();
-    router.replace('/');
-  }, [resetLocation, resetFilters, router]);
-
-  // Đóng FilterModal 
-  const handleCloseFilter = useCallback(() => setFilterModalVisible(false), []);
-  // Đóng LocationFilterModal 
-  const handleCloseLocation = useCallback(() => setLocationModalVisible(false), []);
-
-  // Cleanup reset ref khi component unmount tránh memory leak
-  useEffect(() => {
-    return () => {
-      processedIndustryRef.current = null;
-    };
-  }, []);
-
-  // Header card hiển thị theo mode (best / suitable)
-  const listHeader = useMemo(() => {
-    if (mode === 'best') return (
-      <View style={{ backgroundColor: '#f1f5f9' }}>
-        <HighlightCards
-          variant="best"
-          title="Việc làm tốt nhất"
-          description="Những công việc nổi bật với phúc lợi tốt và môi trường chuyên nghiệp."
-          bullets={["Phúc lợi tốt", "Môi trường chuyên nghiệp", "Cơ hội ổn định"]}
-        />
-      </View>
-    );
-    if (mode === 'suitable') return (
-      <View style={{ backgroundColor: '#f1f5f9' }}>
-        <HighlightCards
-          variant="suitable"
-          title="Việc làm phù hợp"
-          description="Những công việc phù hợp nhất với kỹ năng và kinh nghiệm của bạn."
-          bullets={["Cập nhật mỗi ngày", "Dành cho bạn", "Việc hot mỗi ngày"]}
-        />
-      </View>
-    );
-    return undefined;
-  }, [mode]);
-
-  // Ẩn lưới ngành nghề khi đang ở mode best/suitable
-  const showCategoryGrid = mode !== 'best' && mode !== 'suitable';
+  // Header card sẽ hiển thị ở cả 2 mode, 
+  const { listHeader, showCategoryGrid } = useListingMode(mode);
 
   return (
     <>
@@ -295,8 +159,6 @@ export default function JobListingScreen() {
             )}
           </View>
 
-
-
           {/* Khu vực 2 + 3: Danh sách ngành nghề và danh sách việc scroll cùng nhau */}
           <View className="overflow-hidden flex-1 pt-3 bg-[#f1f5f9]">
             <JobList
@@ -311,13 +173,13 @@ export default function JobListingScreen() {
         {/* Các modal filter */}
         <FilterModal
           visible={filterModalVisible}
-          onClose={handleCloseFilter}
+          onClose={() => setFilterModalVisible(false)}
           onApply={handleFilterApply}
         />
 
         <LocationFilterModal
           visible={locationModalVisible}
-          onClose={handleCloseLocation}
+          onClose={() => setLocationModalVisible(false)}
           onApply={handleLocationApply}
         />
       </SafeAreaView>

@@ -77,7 +77,10 @@ import {
   VenusAndMars,
   X,
   Zap,
-  BadgeCheck
+  BadgeCheck,
+  Banknote,
+  BadgeDollarSign,
+  UserSearch,
 } from 'lucide-react-native';
 import React from 'react';
 import { TouchableOpacity } from 'react-native';
@@ -173,7 +176,10 @@ const iconRegistry = {
   CalendarDays,
   VenusAndMars,
   Layers,
-  UsersRound
+  UsersRound,
+  Banknote,
+  BadgeDollarSign,
+  UserSearch
 } as const;
 
 export type IconName = keyof typeof iconRegistry;

@@ -1,5 +1,11 @@
+import { API_ENDPOINTS } from '@/constants/api';
 import { DeviceInfo } from '@/lib/utils/device-info';
-import { ApiResponse, privateIdentity, publicIdentity, publicListing } from '@/services/fetch-base';
+import { ApiResponse, privateIdentity, privateJob, publicIdentity, publicListing } from '@/services/fetch-base';
+
+const privateJobGet = async <T>(url: string, token?: string): Promise<T | null> => {
+  const resp = await privateJob(token).get(url);
+  return resp.success ? (resp.data as T) : null;
+};
 
 export const userService = {
   registerDevice: async <T>(deviceInfo: DeviceInfo) => {
@@ -70,4 +76,7 @@ export const userService = {
   selfIdentity: async (): Promise<ApiResponse<any>> => {
     return await privateIdentity().get('/v1/users/self');
   },
+  selfListing: async <T>(token?: string): Promise<T | null> => {
+    return await privateJobGet(`${API_ENDPOINTS.USER.SELF}`, token);
+  }
 };

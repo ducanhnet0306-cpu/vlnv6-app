@@ -66,7 +66,7 @@ class Http {
       const res = await fetch(this.baseUrl + url, options);
       const status = res.status;
 
-      if ([400, 401, 403, 404].includes(status) || status >= 500) {
+      if ([400, 403, 404].includes(status) || status >= 500) {
         return {
           success: false,
           data: null,
