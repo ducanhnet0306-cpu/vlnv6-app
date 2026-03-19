@@ -27,7 +27,7 @@ export function SafeModal({
     return (
         <SafeAreaView style={[styles.container, { backgroundColor }]} edges={edges}>
             {header ? (
-                <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>{header}</View>
+                <View style={[styles.header, { paddingTop: Math.min(insets.top, 12) }]}>{header}</View>
             ) : null}
             <View style={[styles.content, { paddingBottom: contentPaddingBottom }, contentStyle]}>{children}</View>
             {footer ? (
@@ -48,8 +48,8 @@ export function SafeModal({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        borderTopLeftRadius: 8,
-        borderTopRightRadius: 8,
+        borderTopLeftRadius: 16,
+        borderTopRightRadius: 16,
         overflow: 'hidden',
     },
     header: {

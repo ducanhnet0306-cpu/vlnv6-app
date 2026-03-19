@@ -1,5 +1,5 @@
 import { DeviceInfo } from '@/lib/utils/device-info';
-import { publicIdentity, publicListing } from '@/services/fetch-base';
+import { ApiResponse, privateIdentity, publicIdentity, publicListing } from '@/services/fetch-base';
 
 export const userService = {
   registerDevice: async <T>(deviceInfo: DeviceInfo) => {
@@ -17,5 +17,57 @@ export const userService = {
   self: async <T>(): Promise<T | null> => {
     const resp = await publicListing().get('/v1/users/self');
     return resp.success ? (resp.data as T) : null;
-  }
+  },
+  login: async (payload: {
+    phone: string;
+    password: string;
+    captcha?: string;
+    client_id?: string;
+  }): Promise<ApiResponse<any>> => {
+    return await publicIdentity().post('/v1/users/login', payload);
+  },
+  loginOtp: async (payload: {
+    otp: string;
+    phone: string;
+    is_2fa_app?: boolean;
+    is_2fa_sms?: boolean;
+    mac?: string;
+    client_id?: string;
+  }): Promise<ApiResponse<any>> => {
+    return await publicIdentity().post('/v1/users/login-otp', payload);
+  },
+  checkPhoneExist: async (phone: string): Promise<ApiResponse<any>> => {
+    return await publicIdentity().get(`/v1/users/phone-exist?phone=${encodeURIComponent(phone)}`);
+  },
+  sendOtp: async (payload: {
+    phone: string;
+    captcha?: string;
+    is_register?: boolean;
+    client_id?: string;
+  }): Promise<ApiResponse<any>> => {
+    return await publicIdentity().post('/v1/otps/send', payload);
+  },
+  verifyOtp: async (payload: {
+    phone: string;
+    otp: string;
+    captcha?: string;
+    client_id?: string;
+  }): Promise<ApiResponse<any>> => {
+    return await publicIdentity().post('/v1/otps/verify', payload);
+  },
+  register: async (payload: {
+    phone: string;
+    password: string;
+    otp: string;
+    otp_verify?: string;
+    verify_hash?: string;
+    role_id?: number;
+    captcha?: string;
+    client_id?: string;
+  }): Promise<ApiResponse<any>> => {
+    return await publicIdentity().post('/v1/users/register', payload);
+  },
+  selfIdentity: async (): Promise<ApiResponse<any>> => {
+    return await privateIdentity().get('/v1/users/self');
+  },
 };

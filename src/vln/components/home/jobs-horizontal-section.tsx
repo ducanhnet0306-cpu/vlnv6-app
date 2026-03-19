@@ -302,7 +302,7 @@ export const JobsHorizontalSection: React.FC<JobsHorizontalSectionProps> = memo(
   }), [pageWidth]);
 
   return (
-    <View className="bg-white px-lg pt-5 pb-4">
+    <View className="bg-white px-lg pt-5 pb-4 gap-3">
       <View className="flex-row justify-between items-center">
         <Text className="text-lg font-bold text-brand-deep">{title}</Text>
         <TouchableOpacity className="flex-row items-center gap-1" onPress={handleViewAll}>

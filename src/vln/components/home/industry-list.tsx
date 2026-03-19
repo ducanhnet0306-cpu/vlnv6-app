@@ -15,7 +15,7 @@ import { QuickLinkDto } from '@/types/filter-dto';
 const LATEST_SORT_PARAM = HOME_SORT_PARAMS.latest;
 const HORIZONTAL_PADDING = 32;
 const ITEMS_PER_PAGE = 5;
-const ICON_VIEW_SIZE = Platform.OS === 'android' ? 46 : 40;
+const ICON_VIEW_SIZE = Platform.OS === 'android' ? 40 : 40;
 const MAX_VISIBLE_DOTS = 3;
 
 interface IndustryListProps {
@@ -112,7 +112,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, ref
   }, [refreshToken, setCurrentPage]);
 
   return (
-    <View 
+    <View
       className="bg-white rounded-xl overflow-hidden pt-4 pb-2"
       style={commonStyles.shadow.sm}
     >
@@ -155,7 +155,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, ref
 
       <SwipeHandHint
         isEnabled={totalPages > 0}
-        triggerKey={industries.length}
+        triggerKey={`${industries.length}-${refreshToken}`}
         className="absolute right-0 top-1/2 flex-row items-center"
       />
     </View>

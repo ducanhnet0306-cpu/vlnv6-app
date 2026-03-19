@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { StorageService } from "./storage-service";
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL || '';
@@ -21,7 +22,7 @@ const errors: { [key: string]: string } = {
   general: 'Có lỗi xảy ra trong quá trình xử lý, bạn hãy thử lại sau!'
 };
 
-export const version = process.env.NEXT_PUBLIC_VERSION;
+export const version = process.env.NEXT_PUBLIC_VERSION || process.env.EXPO_PUBLIC_VERSION;
 
 class Http {
   private baseUrl: string;
@@ -44,9 +45,17 @@ class Http {
     }
 
     if (this.useToken) {
-      const token = this.accToken ? this.accToken : StorageService.getToken();
+      const token = this.accToken ? this.accToken : await StorageService.getToken();
       res.headers['Authorization'] = `Bearer ${token}`;
     }
+    const clientId = await StorageService.getClientId();
+    if (clientId) {
+      res.headers['X-Client-Id'] = clientId;
+    }
+    if (version) {
+      res.headers['X-App-Version'] = version;
+    }
+    res.headers['X-Platform'] = Platform.OS;
     return res;
   }
 
@@ -92,8 +101,8 @@ class Http {
   upload = <T>(url: string, body?: any): Promise<ApiResponse<T>> => this.execute<T>('POST', url, body, true);
 }
 
-export const getApiUrl = (p: string): string => {
-  return BASE_URL + p;
+export const getApiUrl = (baseUrl: string, p: string): string => {
+  return baseUrl + p;
 };
 
 export const callApi = async <T>(fn: (p: any) => Promise<ApiResponse<T>>, p: any): Promise<T | null> => {
@@ -101,7 +110,7 @@ export const callApi = async <T>(fn: (p: any) => Promise<ApiResponse<T>>, p: any
   return resp.success ? (resp.data as T) : null;
 };
 
-export const createFetch = (appName: string, useToken: boolean, accToken: string = '') => new Http(getApiUrl(appName), useToken, accToken);
+export const createFetch = (appName: string, useToken: boolean, accToken: string = '', baseUrl: string = BASE_URL) => new Http(getApiUrl(baseUrl,appName), useToken, accToken);
 
 export const publicApi = () => createFetch('', false);
 export const publicJob = () => createFetch('/job', false);

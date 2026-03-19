@@ -35,6 +35,8 @@ export interface JobListItemDto {
   updated_at: string;
   uniqueKey?: string;
   uniqueIndex?: number
+  org_id: number;
+  org_level: string | number;
   company_name?: string;
   company_image?: string;
   company_logo?: string;
