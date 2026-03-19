@@ -10,6 +10,7 @@ import { StorageService } from '@/services/storage-service';
 import { userService } from '@/services/user-service';
 import { Recaptcha } from '@/components/auth/recaptcha';
 import { encryptPassword } from '@/lib/utils/rsa';
+import { useSafeBack } from '@/hooks/use-safe-back';
 
 
 export default function LoginScreen() {
@@ -30,6 +31,7 @@ export default function LoginScreen() {
   const [step, setStep] = useState<'login' | 'otp'>('login');
   const [otpMeta, setOtpMeta] = useState<{ is_2fa_app?: boolean; is_2fa_sms?: boolean; mac?: string }>({});
   const cachedCaptchaRef = useRef<{ token: string; createdAt: number } | null>(null);
+  const { goBack } = useSafeBack({ href: '/(jobseeker)', enableHardwareBack: true });
 
   const isLoginDisabled = useMemo(() => !phone || !password || loading, [phone, password, loading]);
   const isOtpDisabled = useMemo(() => !otp || loading, [otp, loading]);
@@ -228,7 +230,17 @@ export default function LoginScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, title: 'Đăng nhập' }} />
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: 'Đăng nhập',
+          headerLeft: () => (
+            <TouchableOpacity className="flex-row items-center gap-1" onPress={goBack}>
+              <Icon name="ChevronLeft" size={22} color="#111111" />
+            </TouchableOpacity>
+          ),
+        }}
+      />
       <View className="flex-1 bg-white">
         <ScrollView className="flex-1 px-5 pt-6" keyboardShouldPersistTaps="handled">
           {recaptchaSiteKey ? <Recaptcha ref={recaptchaRef} siteKey={recaptchaSiteKey} originUrl={recaptchaOrigin} /> : null}
