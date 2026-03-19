@@ -40,6 +40,7 @@ const styles = StyleSheet.create({
   logoImage: {
     width: '100%',
     height: '100%',
+    borderRadius: 4,
   },
 });
 
@@ -66,23 +67,26 @@ export const LogoCard = memo(({
   })();
 
   const hasCompanyLogo = isCompany && !!resolvedLogoSource;
-  const isIndustryLogo = !hasCompanyLogo;
   return (
-    <View style={[styles.logoContainer, isIndustryLogo ? styles.industryContainer : null]}>
+    <View style={[styles.logoContainer, styles.industryContainer]}>
       {hasCompanyLogo ? (
-        <Image
-          source={resolvedLogoSource as ImageSource}
-          style={styles.logoImage}
-          contentFit="contain"
-          transition={200}
-          cachePolicy="memory-disk"
-        />
+        <View style={styles.industrySurface}>
+          <Image
+            source={resolvedLogoSource as ImageSource}
+            style={styles.logoImage}
+            contentFit="contain"
+            transition={200}
+            cachePolicy="memory-disk"
+          />
+          {showExpiredOverlay && isExpired && <ExpiredServiceOverlay />}
+        </View>
       ) : (
         <View style={styles.industrySurface}>
           <SvgIcon id={industryId} type="logo" size={size} fallback="Briefcase" />
+          {showExpiredOverlay && isExpired && <ExpiredServiceOverlay />}
         </View>
       )}
-      {showExpiredOverlay && isExpired && <ExpiredServiceOverlay />}
+
     </View>
   );
 });
