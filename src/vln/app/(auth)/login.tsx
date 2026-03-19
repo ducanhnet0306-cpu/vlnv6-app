@@ -309,13 +309,6 @@ export default function LoginScreen() {
             </View>
           )}
         </ScrollView>
-        <View className="px-5 pb-6">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-sm text-[#ff6f00] font-bold">muaban.net</Text>
-            <Text className="text-sm text-primary font-bold">ViecLam.net</Text>
-            <Text className="text-sm text-[#00a859] font-bold">mogi.vn</Text>
-          </View>
-        </View>
       </View>
     </>
   );
