@@ -3,8 +3,9 @@ import { Redirect, useSegments } from 'expo-router';
 import { useAuthStore } from '@/store/use-auth-store';
 import { useShallow } from 'zustand/react/shallow';
 import { StorageService } from '@/services/storage-service';
+import { Platform } from 'react-native';
 
-const PRIVATE_GROUPS = ['dashboard', 'chat', 'profile'];
+const PRIVATE_GROUPS = ['(employer)', 'dashboard', 'chat', 'profile'];
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { isInitialized, isAuthenticated, role, token, user, initialize } = useAuthStore(useShallow((state) => ({
@@ -35,10 +36,12 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const isRootModalRoute = firstSegment === '(modals)' && !segments[1];
   const isModalLoginRoute = firstSegment === '(modals)' && segments[1] === 'login';
   const isAuthLikeRoute = isAuthRoute || isModalLoginRoute;
+  const isJobseekerRoute = firstSegment === '(jobseeker)';
   const isPrivateRoute = PRIVATE_GROUPS.includes(firstSegment);
   const hasSession = isAuthenticated || !!mergedToken;
   const resolvedRole = mergedRole || 'jobseeker';
   const [isResolvingSession, setIsResolvingSession] = React.useState(false);
+  const [shouldForceAndroidHomeOnStartup, setShouldForceAndroidHomeOnStartup] = React.useState(Platform.OS === 'android');
   const hasRetriedSessionRef = React.useRef(false);
   const isGuardReady = isInitialized && hydratedSession.checked && !isResolvingSession;
 
@@ -129,8 +132,19 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     });
   }, [isInitialized, token, user, hydratedSession.token, hydratedSession.user, hydratedSession.role]);
 
+  React.useEffect(() => {
+    if (!isGuardReady) return;
+    if (!shouldForceAndroidHomeOnStartup) return;
+    if (!isJobseekerRoute) return;
+    setShouldForceAndroidHomeOnStartup(false);
+  }, [isGuardReady, shouldForceAndroidHomeOnStartup, isJobseekerRoute]);
+
   if (!isGuardReady) {
     return null;
+  }
+
+  if (shouldForceAndroidHomeOnStartup && !isJobseekerRoute) {
+    return <Redirect href="/(jobseeker)" />;
   }
 
   if (isPrivateRoute && !hasSession) {
