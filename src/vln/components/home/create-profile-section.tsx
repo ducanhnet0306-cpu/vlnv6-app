@@ -195,7 +195,7 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
 
   const { data: suitablePreview } = useQuery({
     queryKey: ['home-suitable-preview', isAuthenticated],
-    queryFn: () => jobService.getRecommendedByCVJobs<HomeJobsListResponse<JobItem>>({ offset: 0, limit: 1 }),
+    queryFn: () => jobService.getSuitableJobs<HomeJobsListResponse<JobItem>>({ offset: 0, limit: 1 }),
     enabled: isAuthenticated && hasCvFromProfile === undefined,
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
@@ -213,7 +213,7 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
   }, [hasCvFromProfile, isAuthenticated, suitablePreview]);
 
   const fetchSuitablePage = useCallback(async ({ offset, limit }: JobsPageParam): Promise<JobsPage> => {
-    const payload = await jobService.getRecommendedByCVJobs<HomeJobsListResponse<JobItem>>({
+    const payload = await jobService.getSuitableJobs<HomeJobsListResponse<JobItem>>({
       offset,
       limit,
       category_id: 2,
