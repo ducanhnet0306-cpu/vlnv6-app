@@ -268,19 +268,6 @@ export default function LoginScreen() {
                 disabled={isLoginDisabled}
                 onPress={handleLogin}
               />
-              <View className="flex-row items-center gap-3 mt-2">
-                <View className="flex-1 h-[1px] bg-[#e3e3e5]" />
-                <Text className="text-xs text-[#666]">Đăng nhập nhanh bằng</Text>
-                <View className="flex-1 h-[1px] bg-[#e3e3e5]" />
-              </View>
-              <View className="flex-row items-center justify-center gap-4">
-                <View className="w-10 h-10 rounded-full border border-[#e3e3e5] items-center justify-center">
-                  <Text className="text-base font-bold text-[#0068FF]">Z</Text>
-                </View>
-                <View className="w-10 h-10 rounded-full border border-[#e3e3e5] items-center justify-center">
-                  <Text className="text-base font-bold text-[#720E9E]">Y</Text>
-                </View>
-              </View>
             </View>
           ) : (
             <View className="mt-8 gap-4">
