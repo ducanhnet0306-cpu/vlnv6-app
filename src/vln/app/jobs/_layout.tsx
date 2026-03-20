@@ -2,12 +2,13 @@ import { HomeIcon } from '@/components/icons/home-icon';
 import { UserIcon } from '@/components/icons/user-icon';
 import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
-import { Tabs } from 'expo-router';
+import { Stack, Tabs } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-export default function JobsLayout() {
+// Bottom tabs bar
+function JobsTabs() {
   const { t } = useTranslation('common');
   const insets = useSafeAreaInsets();
 
@@ -71,6 +72,18 @@ export default function JobsLayout() {
         }}
       />
     </Tabs>
+  );
+}
+
+// Stack bao ngoài — cho phép navigate đến các màn ngoài tabs (modal, detail...)
+export default function JobsLayout() {
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="[jobtype]" />
+      <Stack.Screen name="notification" />
+      <Stack.Screen name="messages" />
+      <Stack.Screen name="account" />
+    </Stack>
   );
 }
 
