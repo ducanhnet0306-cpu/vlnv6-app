@@ -15,6 +15,7 @@
     "phonePlaceholder": "Phone number *",
     "passwordPlaceholder": "Password *",
     "forgotPassword": "Forgot password?",
+    "forgotPasswordComingSoon": "This feature is currently under development.",
     "submit": "Login",
     "otpTitle": "Enter OTP code",
     "otpPlaceholder": "OTP code",
@@ -22,7 +23,9 @@
     "backToLogin": "Back to login",
     "errors": {
       "processing": "An error occurred during processing!",
-      "captcha": "Security verification failed, please try again!"
+      "captcha": "Security verification failed, please try again!",
+      "captchaLoad": "Unable to load security verification. Please try again later.",
+      "captchaBusy": "Security verification is still processing. Please try again."
     }
   }
 }

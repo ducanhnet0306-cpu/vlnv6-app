@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { TouchableOpacity, ScrollView } from 'react-native';
 import { View } from '@/components/ui/themed';
 import { useAuthStore } from '@/store/use-auth-store';
@@ -12,6 +12,7 @@ import { useLoginFlow } from '@/hooks/use-login-flow';
 import colors from '@/constants/colors';
 import { useTranslation } from 'react-i18next';
 import { UserRole } from '@/types/auth';
+import { toast } from '@/components/ui/toast';
 
 const resolveLoginRedirect = (role: UserRole | string) => (
   role === 'employer' ? '/(employer)/employer-profile' : '/(jobseeker)/account'
@@ -27,6 +28,9 @@ export default function LoginScreen() {
   const recaptchaSiteKey = process.env.EXPO_PUBLIC_RECAPTCHA_SITE_KEY || process.env.NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY || '';
   const recaptchaOrigin = process.env.EXPO_PUBLIC_RECAPTCHA_ORIGIN || process.env.NEXT_PUBLIC_ROOT || 'https://vieclam.net';
   const { goBack } = useSafeBack({ href: '/(jobseeker)', enableHardwareBack: true });
+  const handleForgotPassword = useCallback(() => {
+    toast.info(t('loginScreen.forgotPasswordComingSoon'));
+  }, [t]);
 
   const {
     phone,
@@ -54,6 +58,8 @@ export default function LoginScreen() {
     recaptchaRef,
     errorMessage: t('loginScreen.errors.processing'),
     captchaErrorMessage: t('loginScreen.errors.captcha'),
+    captchaLoadErrorMessage: t('loginScreen.errors.captchaLoad'),
+    captchaRequestReplacedMessage: t('loginScreen.errors.captchaBusy'),
   });
 
   const credentialLabels = useMemo(() => ({
@@ -97,6 +103,7 @@ export default function LoginScreen() {
               onChangePhone={setPhone}
               onChangePassword={setPassword}
               onToggleShowPassword={toggleShowPassword}
+              onForgotPassword={handleForgotPassword}
               onSubmit={handleLogin}
               isDisabled={isLoginDisabled}
               labels={credentialLabels}

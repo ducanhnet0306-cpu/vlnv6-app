@@ -1,9 +1,24 @@
 {
-  "welcomeTitle": "Welcome",
+  "welcomeTitle": "Xin chào",
   "defaultAccount": "Tài khoản",
   "loadingProfile": "Đang tải thông tin tài khoản...",
+  "syncingProfile": "Đang đồng bộ thông tin...",
   "profileError": "Không tải được hồ sơ. Vui lòng thử lại sau.",
+  "logoutError": "Đăng xuất thất bại. Vui lòng thử lại.",
   "actionLogin": "Đăng nhập",
   "actionLogout": "Đăng xuất",
-  "loggingOut": "Đang đăng xuất..."
+  "loggingOut": "Đang đăng xuất...",
+  "roleEmployer": "Vai trò: Nhà tuyển dụng",
+  "roleJobseeker": "Vai trò: Người tìm việc",
+  "roleGuest": "Vai trò: Khách",
+  "accountId": "Mã tài khoản",
+  "unknownId": "Chưa có mã",
+  "verificationStatus": "Trạng thái xác minh",
+  "statusVerified": "Đã xác minh",
+  "statusPending": "Chờ xác minh",
+  "statusUnknown": "Chưa rõ",
+  "confirmLogoutTitle": "Xác nhận đăng xuất",
+  "confirmLogoutMessage": "Bạn có chắc chắn muốn đăng xuất không?",
+  "cancel": "Hủy",
+  "confirmLogout": "Đăng xuất"
 }

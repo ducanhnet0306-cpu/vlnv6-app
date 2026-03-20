@@ -16,6 +16,7 @@ type LoginCredentialsSectionProps = {
   onChangePhone: (value: string) => void;
   onChangePassword: (value: string) => void;
   onToggleShowPassword: () => void;
+  onForgotPassword: () => void;
   onSubmit: () => void;
   isDisabled: boolean;
   labels: {
@@ -51,6 +52,7 @@ export const LoginCredentialsSection: React.FC<LoginCredentialsSectionProps> = (
   onChangePhone,
   onChangePassword,
   onToggleShowPassword,
+  onForgotPassword,
   onSubmit,
   isDisabled,
   labels,
@@ -63,6 +65,10 @@ export const LoginCredentialsSection: React.FC<LoginCredentialsSectionProps> = (
       keyboardType="phone-pad"
       value={phone}
       onChangeText={onChangePhone}
+      textContentType="telephoneNumber"
+      autoCorrect={false}
+      autoCapitalize="none"
+      accessibilityLabel={labels.phonePlaceholder}
     />
     <View className="relative">
       <TextInput
@@ -72,13 +78,28 @@ export const LoginCredentialsSection: React.FC<LoginCredentialsSectionProps> = (
         secureTextEntry={!showPassword}
         value={password}
         onChangeText={onChangePassword}
+        autoCorrect={false}
+        autoCapitalize="none"
+        textContentType="password"
+        accessibilityLabel={labels.passwordPlaceholder}
       />
-      <TouchableOpacity onPress={onToggleShowPassword} className="absolute right-md top-md">
+      <TouchableOpacity
+        onPress={onToggleShowPassword}
+        className="absolute right-md top-md"
+        accessibilityRole="button"
+        accessibilityLabel={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+      >
         <Icon name={showPassword ? 'EyeOff' : 'Eye'} size={18} color={colors.text.muted} />
       </TouchableOpacity>
     </View>
     <View className="items-end">
-      <Text className="text-sm text-text-muted">{labels.forgotPassword}</Text>
+      <TouchableOpacity
+        onPress={onForgotPassword}
+        accessibilityRole="button"
+        accessibilityLabel={labels.forgotPassword}
+      >
+        <Text className="text-sm text-text-muted">{labels.forgotPassword}</Text>
+      </TouchableOpacity>
     </View>
     {error ? <Text className="text-sm text-status-dangerDeep">{error}</Text> : null}
     <Button
@@ -112,6 +133,7 @@ export const LoginOtpSection: React.FC<LoginOtpSectionProps> = ({
       keyboardType="number-pad"
       value={otp}
       onChangeText={onChangeOtp}
+      maxLength={8}
     />
     {error ? <Text className="text-sm text-status-dangerDeep">{error}</Text> : null}
     <Button

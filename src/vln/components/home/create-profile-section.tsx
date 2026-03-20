@@ -13,14 +13,13 @@ import { useAuthStore } from '@/store/use-auth-store';
 import { QuickLinkDto } from '@/types/filter-dto';
 import { JobItem, JobListItemDto } from '@/types/job-dto';
 import { useRouter } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
-import React, { forwardRef, useCallback, useImperativeHandle, useMemo, useState } from 'react';
+import React, { forwardRef, useCallback, useImperativeHandle } from 'react';
 import { ImageBackground, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { HomeJobsListResponse } from '@/lib/utils/home-jobs';
 import { normalizeJob } from '@/lib/utils/normalize-job';
 import { jobService } from '@/services/job-service';
-import { userService } from '@/services/user-service';
+import { useHomeCreateProfile } from '@/hooks/use-home-create-profile';
 const CREATE_PROFILE_BACKGROUND = require('@/assets/images/taohs.png');
 
 interface CreateProfileSectionProps {
@@ -40,102 +39,6 @@ const SUITABLE_VIEW_ALL_PARAMS = {
   mode: 'suitable' as const,
 };
 
-const getBooleanField = (source: Record<string, any> | null | undefined, keys: string[]) => {
-  if (!source) return undefined;
-  for (const key of keys) {
-    const value = source[key];
-    if (typeof value === 'boolean') {
-      return value;
-    }
-    if (typeof value === 'number') {
-      if (value === 1) return true;
-      if (value === 0) return false;
-    }
-    if (typeof value === 'string') {
-      const normalized = value.trim().toLowerCase();
-      if (normalized === 'true' || normalized === '1') return true;
-      if (normalized === 'false' || normalized === '0') return false;
-    }
-  }
-  return undefined;
-};
-
-const getNumberField = (source: Record<string, any> | null | undefined, keys: string[]) => {
-  if (!source) return undefined;
-  for (const key of keys) {
-    const value = source[key];
-    if (typeof value === 'number') {
-      return value;
-    }
-    if (typeof value === 'string') {
-      const normalized = Number(value);
-      if (Number.isFinite(normalized)) {
-        return normalized;
-      }
-    }
-  }
-  return undefined;
-};
-
-const getArrayFieldLength = (source: Record<string, any> | null | undefined, keys: string[]) => {
-  if (!source) return undefined;
-  for (const key of keys) {
-    const value = source[key];
-    if (Array.isArray(value)) {
-      return value.length;
-    }
-  }
-  return undefined;
-};
-
-const extractHasCv = (payload: any): boolean | undefined => {
-  const root = payload?.data ?? payload;
-  const candidates = [root, root?.data, root?.user, root?.profile, root?.jobseeker]
-    .filter((item): item is Record<string, any> => Boolean(item && typeof item === 'object'));
-
-  const boolKeys = [
-    'has_cv',
-    'hasCv',
-    'has_profile',
-    'hasProfile',
-    'has_profile_cv',
-    'hasProfileCv',
-    'is_cv_created',
-    'isCvCreated',
-    'is_profile_created',
-    'isProfileCreated',
-  ];
-  const countKeys = ['cv_count', 'cvCount', 'profile_count', 'profileCount', 'resume_count', 'resumeCount'];
-  const listKeys = ['cvs', 'cv_list', 'cvList', 'resumes', 'profiles', 'job_profiles', 'jobProfiles'];
-  const objectKeys = ['cv', 'resume', 'profile_cv', 'profileCv', 'candidate_profile', 'candidateProfile'];
-
-  for (const source of candidates) {
-    const booleanValue = getBooleanField(source, boolKeys);
-    if (typeof booleanValue === 'boolean') {
-      return booleanValue;
-    }
-
-    const countValue = getNumberField(source, countKeys);
-    if (typeof countValue === 'number') {
-      return countValue > 0;
-    }
-
-    const listLength = getArrayFieldLength(source, listKeys);
-    if (typeof listLength === 'number') {
-      return listLength > 0;
-    }
-
-    for (const key of objectKeys) {
-      const value = source[key];
-      if (value && typeof value === 'object') {
-        return true;
-      }
-    }
-  }
-
-  return undefined;
-};
-
 export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreateProfileSectionProps>(({
   quickLinks,
   onJobPress,
@@ -148,91 +51,28 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
     token: state.token,
     user: state.user,
   })));
-  const [profileName, setProfileName] = useState('');
-  const [selectedIndustry, setSelectedIndustry] = useState<string | null>(null);
-  const [industryModalVisible, setIndustryModalVisible] = useState(false);
+  const {
+    profileName,
+    setProfileName,
+    selectedIndustry,
+    industryModalVisible,
+    industryOptions,
+    hasCv,
+    hasSuitableJobs,
+    handleOpenIndustryModal,
+    handleCloseIndustryModal,
+    handleSelectIndustry,
+    reset,
+  } = useHomeCreateProfile({
+    quickLinks,
+    isAuthenticated,
+    token,
+    user,
+  });
 
   useImperativeHandle(ref, () => ({
-    reset: () => {
-      setProfileName('');
-      setSelectedIndustry(null);
-      setIndustryModalVisible(false);
-    }
-  }));
-
-  const industryOptions = useMemo(() => {
-    const source = quickLinks;
-    const map = new Map<string, string>();
-    source.forEach((item) => {
-      const name = item.name?.trim();
-      if (!name) return;
-      if (!map.has(name.toLowerCase())) {
-        map.set(name.toLowerCase(), name);
-      }
-    });
-    return Array.from(map.values());
-  }, [quickLinks]);
-
-  const handleOpenIndustryModal = useCallback(() => {
-    setIndustryModalVisible(true);
-  }, []);
-
-  const handleCloseIndustryModal = useCallback(() => {
-    setIndustryModalVisible(false);
-  }, []);
-
-  const handleSelectIndustry = useCallback((industry: string) => {
-    setSelectedIndustry(industry);
-    setIndustryModalVisible(false);
-  }, []);
-
-  const { data: selfProfile } = useQuery({
-    queryKey: ['home-self-profile', isAuthenticated, token, user?.id, user?.phone],
-    queryFn: () => userService.self<any>(),
-    enabled: isAuthenticated,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    refetchOnMount: false,
-  });
-
-  const hasCvFromProfile = useMemo(() => extractHasCv(selfProfile), [selfProfile]);
-
-  const { data: suitablePreview } = useQuery({
-    queryKey: ['home-suitable-preview', isAuthenticated, token, user?.id, user?.phone],
-    queryFn: () => jobService.getSuitableJobs<HomeJobsListResponse<JobItem>>({
-      offset: 0,
-      limit: 1,
-      category_id: DEFAULT_CATEGORY_ID,
-      subcategory_id: DEFAULT_SUBCATEGORY_ID,
-    }),
-    enabled: isAuthenticated,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    refetchOnMount: false,
-  });
-
-  const hasCv = useMemo(() => {
-    if (!isAuthenticated) return false;
-    if (hasCvFromProfile === true) return true;
-    if (hasCvFromProfile === false) return false;
-    if (typeof suitablePreview?.total === 'number') return suitablePreview.total > 0;
-    return (suitablePreview?.items?.length ?? 0) > 0;
-  }, [hasCvFromProfile, isAuthenticated, suitablePreview]);
-
-  const hasSuitableJobs = useMemo(() => {
-    if (!isAuthenticated) return undefined;
-    if (typeof suitablePreview?.total === 'number') {
-      return suitablePreview.total > 0;
-    }
-    if (Array.isArray(suitablePreview?.items)) {
-      return suitablePreview.items.length > 0;
-    }
-    return undefined;
-  }, [isAuthenticated, suitablePreview]);
+    reset,
+  }), [reset]);
 
   const fetchSuitablePage = useCallback(async ({ offset, limit }: JobsPageParam): Promise<JobsPage> => {
     const payload = await jobService.getSuitableJobs<HomeJobsListResponse<JobItem>>({

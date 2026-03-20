@@ -10,6 +10,8 @@ const CAPTCHA_EXTENDED_TTL_MS = 3 * 60 * 1000;
 const CAPTCHA_PREFETCH_INTERVAL_MS = 50 * 1000;
 
 const normalizePhone = (value: string) => value.replace(/\s+/g, '').trim();
+const sanitizePhoneInput = (value: string) => value.replace(/[^\d+\s()-]/g, '');
+const sanitizeOtpInput = (value: string) => value.replace(/\D/g, '').slice(0, 8);
 const formatMs = (value: number) => `${value}ms`;
 
 type UnknownRecord = Record<string, unknown>;
@@ -24,6 +26,8 @@ type UseLoginFlowParams = {
   recaptchaRef: React.RefObject<RecaptchaExecutor | null>;
   errorMessage: string;
   captchaErrorMessage: string;
+  captchaLoadErrorMessage: string;
+  captchaRequestReplacedMessage: string;
 };
 
 const asRecord = (value: unknown): UnknownRecord | null => {
@@ -144,6 +148,12 @@ const isCredentialError = (message: string, code: string) => {
   return /mật khẩu|số điện thoại|thử lại|invalid|incorrect/i.test(message);
 };
 
+const getCaptchaErrorCode = (error: unknown) => {
+  const record = asRecord(error);
+  const message = getStringValue(record?.message) || '';
+  return message.toLowerCase();
+};
+
 export const useLoginFlow = ({
   login,
   onAuthenticated,
@@ -151,6 +161,8 @@ export const useLoginFlow = ({
   recaptchaRef,
   errorMessage,
   captchaErrorMessage,
+  captchaLoadErrorMessage,
+  captchaRequestReplacedMessage,
 }: UseLoginFlowParams) => {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -162,17 +174,29 @@ export const useLoginFlow = ({
   const [otpMeta, setOtpMeta] = useState<OtpMeta>({});
   const cachedCaptchaRef = useRef<{ token: string; createdAt: number } | null>(null);
   const prefetchingCaptchaRef = useRef(false);
+  const lastCaptchaErrorCodeRef = useRef('');
 
-  const isLoginDisabled = useMemo(() => !phone || !password || loading, [phone, password, loading]);
+  const normalizedPhone = useMemo(() => normalizePhone(phone), [phone]);
+  const normalizedPassword = useMemo(() => password.trim(), [password]);
+  const isLoginDisabled = useMemo(
+    () => !normalizedPhone || !normalizedPassword || loading,
+    [loading, normalizedPassword, normalizedPhone],
+  );
   const normalizedOtp = useMemo(() => otp.trim(), [otp]);
   const isOtpDisabled = useMemo(() => !normalizedOtp || loading, [normalizedOtp, loading]);
 
-  const getCaptcha = useCallback(async (action: string) => {
+  const getCaptcha = useCallback(async (action: string, trackError: boolean = true) => {
     if (!recaptchaSiteKey) return '';
     try {
       const token = await (recaptchaRef.current?.execute(action) ?? Promise.resolve(''));
+      if (trackError) {
+        lastCaptchaErrorCodeRef.current = '';
+      }
       return token || '';
-    } catch {
+    } catch (errorValue: unknown) {
+      if (trackError) {
+        lastCaptchaErrorCodeRef.current = getCaptchaErrorCode(errorValue);
+      }
       return '';
     }
   }, [recaptchaRef, recaptchaSiteKey]);
@@ -184,7 +208,7 @@ export const useLoginFlow = ({
     if (cachedCaptcha && (Date.now() - cachedCaptcha.createdAt) < CAPTCHA_CACHE_TTL_MS) return;
     prefetchingCaptchaRef.current = true;
     try {
-      const token = await getCaptcha('login_prefetch');
+      const token = await getCaptcha('login_prefetch', false);
       if (token) {
         cachedCaptchaRef.current = {
           token,
@@ -197,21 +221,30 @@ export const useLoginFlow = ({
   }, [getCaptcha, recaptchaSiteKey]);
 
   useEffect(() => {
+    if (step !== 'login') return;
     void prefetchCaptcha();
     if (!recaptchaSiteKey) return;
     const timer = setInterval(() => {
       void prefetchCaptcha();
     }, CAPTCHA_PREFETCH_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [prefetchCaptcha, recaptchaSiteKey]);
+  }, [prefetchCaptcha, recaptchaSiteKey, step]);
 
   useEffect(() => {
     if (!recaptchaSiteKey || step !== 'login') return;
-    if (!phone && !password) return;
+    if (!normalizedPhone && !normalizedPassword) return;
     const cachedCaptcha = cachedCaptchaRef.current;
     if (cachedCaptcha && (Date.now() - cachedCaptcha.createdAt) < CAPTCHA_CACHE_TTL_MS) return;
     void prefetchCaptcha();
-  }, [password, phone, prefetchCaptcha, recaptchaSiteKey, step]);
+  }, [normalizedPassword, normalizedPhone, prefetchCaptcha, recaptchaSiteKey, step]);
+
+  const handlePhoneChange = useCallback((value: string) => {
+    setPhone(sanitizePhoneInput(value));
+  }, []);
+
+  const handleOtpChange = useCallback((value: string) => {
+    setOtp(sanitizeOtpInput(value));
+  }, []);
 
   const toggleShowPassword = useCallback(() => {
     setShowPassword((prev) => !prev);
@@ -233,7 +266,8 @@ export const useLoginFlow = ({
     try {
       setLoading(true);
       setError('');
-      const cleanedPhone = normalizePhone(phone);
+      lastCaptchaErrorCodeRef.current = '';
+      const cleanedPhone = normalizedPhone;
       const cachedCaptcha = cachedCaptchaRef.current;
       const cachedCaptchaAge = cachedCaptcha ? (Date.now() - cachedCaptcha.createdAt) : Number.POSITIVE_INFINITY;
       const hasValidCachedCaptcha = Boolean(cachedCaptcha && cachedCaptchaAge < CAPTCHA_CACHE_TTL_MS);
@@ -272,6 +306,15 @@ export const useLoginFlow = ({
       captchaMs = captchaResult.ms;
 
       if (recaptchaSiteKey && !captcha) {
+        const captchaErrorCode = lastCaptchaErrorCodeRef.current;
+        if (captchaErrorCode.includes('captcha_load_error')) {
+          setError(captchaLoadErrorMessage);
+          return;
+        }
+        if (captchaErrorCode.includes('captcha_request_replaced')) {
+          setError(captchaRequestReplacedMessage);
+          return;
+        }
         setError(captchaErrorMessage);
         return;
       }
@@ -287,13 +330,13 @@ export const useLoginFlow = ({
       };
 
       const firstApiStartedAt = Date.now();
-      let resp = await callLogin(password, captcha);
+      let resp = await callLogin(normalizedPassword, captcha);
       apiLoginMs = Date.now() - firstApiStartedAt;
       const firstMessage = getResponseMessage(resp);
       const firstCode = getResponseCode(resp);
       if (!resp.success && isCredentialError(firstMessage, firstCode)) {
-        const encryptedPassword = await encryptPassword(password);
-        if (encryptedPassword !== password) {
+        const encryptedPassword = await encryptPassword(normalizedPassword);
+        if (encryptedPassword !== normalizedPassword) {
           const retryApiStartedAt = Date.now();
           resp = await callLogin(encryptedPassword, captcha);
           apiLoginRetryMs = Date.now() - retryApiStartedAt;
@@ -341,14 +384,27 @@ export const useLoginFlow = ({
       }
       setLoading(false);
     }
-  }, [captchaErrorMessage, errorMessage, getCaptcha, isLoginDisabled, login, onAuthenticated, password, phone, prefetchCaptcha, recaptchaSiteKey]);
+  }, [
+    captchaErrorMessage,
+    captchaLoadErrorMessage,
+    captchaRequestReplacedMessage,
+    errorMessage,
+    getCaptcha,
+    isLoginDisabled,
+    login,
+    normalizedPassword,
+    normalizedPhone,
+    onAuthenticated,
+    prefetchCaptcha,
+    recaptchaSiteKey,
+  ]);
 
   const handleOtpLogin = useCallback(async () => {
     if (isOtpDisabled) return;
     try {
       setLoading(true);
       setError('');
-      const cleanedPhone = normalizePhone(phone);
+      const cleanedPhone = normalizedPhone;
       const clientId = await StorageService.getClientId();
       const resp = await userService.loginOtp<unknown>({
         otp: normalizedOtp,
@@ -372,11 +428,21 @@ export const useLoginFlow = ({
     } finally {
       setLoading(false);
     }
-  }, [errorMessage, isOtpDisabled, login, normalizedOtp, onAuthenticated, otpMeta.is_2fa_app, otpMeta.is_2fa_sms, otpMeta.mac, phone]);
+  }, [
+    errorMessage,
+    isOtpDisabled,
+    login,
+    normalizedOtp,
+    normalizedPhone,
+    onAuthenticated,
+    otpMeta.is_2fa_app,
+    otpMeta.is_2fa_sms,
+    otpMeta.mac,
+  ]);
 
   return {
     phone,
-    setPhone,
+    setPhone: handlePhoneChange,
     password,
     setPassword,
     showPassword,
@@ -384,7 +450,7 @@ export const useLoginFlow = ({
     loading,
     error,
     otp,
-    setOtp,
+    setOtp: handleOtpChange,
     step,
     isLoginDisabled,
     isOtpDisabled,
