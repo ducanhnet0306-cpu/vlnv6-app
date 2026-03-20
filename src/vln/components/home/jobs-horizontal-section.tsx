@@ -303,8 +303,8 @@ export const JobsHorizontalSection: React.FC<JobsHorizontalSectionProps> = memo(
 
   return (
     <View className="bg-white px-lg pt-5 pb-4 gap-3">
-      <View className="flex-row justify-between items-center">
-        <Text className="text-lg font-bold text-brand-deep">{title}</Text>
+      <View className="flex-row justify-between items-center gap-2">
+        <Text className="flex-1 text-lg font-bold text-brand-deep" numberOfLines={2}>{title}</Text>
         <TouchableOpacity className="flex-row items-center gap-1" onPress={handleViewAll}>
           <Text className="text-xs font-medium text-brand-bright">Xem tất cả</Text>
           <Icon name="ChevronRight" size={12} color={colors.brandBright} />

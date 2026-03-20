@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TextInput, TouchableOpacity, ScrollView } from 'react-native';
 import { View, Text } from '@/components/ui/themed';
 import { useAuthStore } from '@/store/use-auth-store';
@@ -14,7 +14,9 @@ import { useSafeBack } from '@/hooks/use-safe-back';
 
 
 export default function LoginScreen() {
-  const CAPTCHA_CACHE_TTL_MS = 90 * 1000;
+  const CAPTCHA_CACHE_TTL_MS = 110 * 1000;
+  const CAPTCHA_EXTENDED_TTL_MS = 3 * 60 * 1000;
+  const CAPTCHA_PREFETCH_INTERVAL_MS = 50 * 1000;
   const { login } = useAuthStore(useShallow((state) => ({
     login: state.login,
   })));
@@ -31,19 +33,21 @@ export default function LoginScreen() {
   const [step, setStep] = useState<'login' | 'otp'>('login');
   const [otpMeta, setOtpMeta] = useState<{ is_2fa_app?: boolean; is_2fa_sms?: boolean; mac?: string }>({});
   const cachedCaptchaRef = useRef<{ token: string; createdAt: number } | null>(null);
+  const prefetchingCaptchaRef = useRef(false);
   const { goBack } = useSafeBack({ href: '/(jobseeker)', enableHardwareBack: true });
 
   const isLoginDisabled = useMemo(() => !phone || !password || loading, [phone, password, loading]);
   const isOtpDisabled = useMemo(() => !otp || loading, [otp, loading]);
   const normalizePhone = (value: string) => value.replace(/\s+/g, '').trim();
-  const getCaptcha = async (action: string) => {
+  const getCaptcha = useCallback(async (action: string) => {
     if (!recaptchaSiteKey) return '';
     try {
-      return (await recaptchaRef.current?.execute(action)) || '';
+      const token = await (recaptchaRef.current?.execute(action) ?? Promise.resolve(''));
+      return token || '';
     } catch {
       return '';
     }
-  };
+  }, [recaptchaSiteKey]);
   const getAuthPayload = (respData: any) => {
     const data = respData?.data?.data ?? respData?.data ?? respData;
     const roleValue = data?.role ?? (data?.role_id === 2 ? 'employer' : data?.role_id === 1 ? 'jobseeker' : undefined);
@@ -80,20 +84,41 @@ export default function LoginScreen() {
     if (/password|credential|invalid_login|invalid_credentials|incorrect/i.test(code || '')) return true;
     return /mật khẩu|số điện thoại|thử lại|invalid|incorrect/i.test(message);
   };
-  const prefetchCaptcha = async () => {
+  const prefetchCaptcha = useCallback(async () => {
     if (!recaptchaSiteKey) return;
-    const token = await getCaptcha('login_prefetch');
-    if (token) {
-      cachedCaptchaRef.current = {
-        token,
-        createdAt: Date.now(),
-      };
+    if (prefetchingCaptchaRef.current) return;
+    const cachedCaptcha = cachedCaptchaRef.current;
+    if (cachedCaptcha && (Date.now() - cachedCaptcha.createdAt) < CAPTCHA_CACHE_TTL_MS) return;
+    prefetchingCaptchaRef.current = true;
+    try {
+      const token = await getCaptcha('login_prefetch');
+      if (token) {
+        cachedCaptchaRef.current = {
+          token,
+          createdAt: Date.now(),
+        };
+      }
+    } finally {
+      prefetchingCaptchaRef.current = false;
     }
-  };
+  }, [CAPTCHA_CACHE_TTL_MS, getCaptcha, recaptchaSiteKey]);
 
   useEffect(() => {
-    prefetchCaptcha();
-  }, [recaptchaSiteKey]);
+    void prefetchCaptcha();
+    if (!recaptchaSiteKey) return;
+    const timer = setInterval(() => {
+      void prefetchCaptcha();
+    }, CAPTCHA_PREFETCH_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [CAPTCHA_PREFETCH_INTERVAL_MS, prefetchCaptcha, recaptchaSiteKey]);
+
+  useEffect(() => {
+    if (!recaptchaSiteKey || step !== 'login') return;
+    if (!phone && !password) return;
+    const cachedCaptcha = cachedCaptchaRef.current;
+    if (cachedCaptcha && (Date.now() - cachedCaptcha.createdAt) < CAPTCHA_CACHE_TTL_MS) return;
+    void prefetchCaptcha();
+  }, [CAPTCHA_CACHE_TTL_MS, password, phone, prefetchCaptcha, recaptchaSiteKey, step]);
 
   const handleLogin = async () => {
     if (isLoginDisabled) return;
@@ -108,7 +133,9 @@ export default function LoginScreen() {
       setError('');
       const cleanedPhone = normalizePhone(phone);
       const cachedCaptcha = cachedCaptchaRef.current;
-      const hasValidCachedCaptcha = Boolean(cachedCaptcha && (Date.now() - cachedCaptcha.createdAt) < CAPTCHA_CACHE_TTL_MS);
+      const cachedCaptchaAge = cachedCaptcha ? (Date.now() - cachedCaptcha.createdAt) : Number.POSITIVE_INFINITY;
+      const hasValidCachedCaptcha = Boolean(cachedCaptcha && cachedCaptchaAge < CAPTCHA_CACHE_TTL_MS);
+      const hasExtendedCachedCaptcha = Boolean(cachedCaptcha && cachedCaptchaAge < CAPTCHA_EXTENDED_TTL_MS);
       if (hasValidCachedCaptcha) {
         captchaSource = 'cache';
       }
@@ -126,7 +153,13 @@ export default function LoginScreen() {
           }
           const startedAt = Date.now();
           const value = await getCaptcha('login');
-          return { value, ms: Date.now() - startedAt };
+          const ms = Date.now() - startedAt;
+          if (!value && hasExtendedCachedCaptcha) {
+            captchaSource = 'stale-cache';
+            cachedCaptchaRef.current = null;
+            return { value: cachedCaptcha?.token || '', ms };
+          }
+          return { value, ms };
         })(),
       ]);
       const clientId = clientIdResult.value;
@@ -188,7 +221,7 @@ export default function LoginScreen() {
       } else {
         setError(getResponseMessage(resp) || 'Có lỗi xảy ra trong quá trình xử lý!');
       }
-      prefetchCaptcha();
+      void prefetchCaptcha();
     } finally {
       const totalMs = Date.now() - loginStartedAt;
       console.log('[login-timing]', {
