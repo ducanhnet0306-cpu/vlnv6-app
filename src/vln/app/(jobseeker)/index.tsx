@@ -33,6 +33,7 @@ export default function JobSeekerHomeScreen() {
   const searchButtonThresholdRef = useRef<number | null>(null);
   const headerTopYRef = useRef(0);
   const isRefreshingRef = useRef(false);
+  const lastSearchSignatureRef = useRef('');
   const router = useRouter();
   const [searchKeyword, setSearchKeyword] = useState('');
   const [homeRefreshKey, setHomeRefreshKey] = useState(0);
@@ -68,8 +69,10 @@ export default function JobSeekerHomeScreen() {
     if (normalizedKeyword) {
       params.keyword = normalizedKeyword;
     }
-
-    router.push({
+    const signature = `${params.jobtype}|${params.keyword || ''}`;
+    const navigate = signature === lastSearchSignatureRef.current ? router.replace : router.push;
+    lastSearchSignatureRef.current = signature;
+    navigate({
       pathname: '/jobs/[jobtype]',
       params,
     });

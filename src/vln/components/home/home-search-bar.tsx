@@ -1,12 +1,8 @@
 import React, { memo } from 'react';
-import { LayoutChangeEvent, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
+import { LayoutChangeEvent, TextInput, TouchableOpacity } from 'react-native';
 import { View } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
-
-const styles = StyleSheet.create({
-  searchInput: { lineHeight: 16 },
-});
 
 interface HomeSearchBarProps {
   keyword: string;
@@ -25,7 +21,7 @@ export const HomeSearchBar: React.FC<HomeSearchBarProps> = memo(({
 }) => {
   return (
     <View className="w-full flex-row items-center gap-lg" onLayout={onLayout}>
-      <View className="w-6 h-6 items-center justify-center">
+      <View className="sz-icon-md items-center justify-center">
         <Icon name="Menu" size={24} color={colors.darkest} strokeWidth={2} />
       </View>
 
@@ -33,8 +29,7 @@ export const HomeSearchBar: React.FC<HomeSearchBarProps> = memo(({
         <TextInput
           placeholder="Nhập tên công việc, công ty..."
           placeholderTextColor={colors.cement}
-          className="flex-1 text-xs text-text-dark p-0"
-          style={styles.searchInput}
+          className="flex-1 text-xs text-text-dark leading-4 p-0"
           value={keyword}
           onChangeText={onKeywordChange}
           returnKeyType="search"

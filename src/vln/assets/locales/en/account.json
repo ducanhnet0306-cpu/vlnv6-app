@@ -1,1 +1,9 @@
-{}
+{
+  "welcomeTitle": "Welcome",
+  "defaultAccount": "Account",
+  "loadingProfile": "Loading account information...",
+  "profileError": "Failed to load profile. Please try again later.",
+  "actionLogin": "Login",
+  "actionLogout": "Logout",
+  "loggingOut": "Logging out..."
+}

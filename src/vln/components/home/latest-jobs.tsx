@@ -10,6 +10,7 @@ import { toast } from '@/components/ui/toast';
 import JobCardMeta from '@/components/ui/job-card-meta';
 import LogoCard from '@/components/ui/logo-card';
 import { CheckCircleIcon } from '../icons/check-circle';
+import colors from '@/constants/colors';
 
 const DEFAULT_SALARY = 'Thỏa thuận';
 const DEFAULT_LOCATION = 'Toàn quốc';
@@ -85,7 +86,7 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: JobCardProps) => {
 
   return (
     <TouchableOpacity
-      className="p-4 rounded-sz-sm border mb-3"
+      className="p-lg rounded-sz-sm border mb-md"
       style={[commonStyles.cardBase, cardDynamicStyle]}
       onPress={handlePress}
     >
@@ -120,7 +121,7 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: JobCardProps) => {
             </Text>
 
             {showCompany ? (
-              <View className="flex-row items-center gap-xs mt-1 h-xl">
+              <View className="flex-row items-center gap-xs mt-xs h-xl">
                 {job.is_partner ? (
                   <>
                     <Text className="text-xs font-bold text-status-partner">
@@ -135,7 +136,7 @@ export const JobCard = memo(({ job, onPress, jobTypeLabel }: JobCardProps) => {
                 </Text>
 
                 {orgLevel === 3 && (
-                  <CheckCircleIcon width={16} height={16} color='#017A35' />
+                  <CheckCircleIcon width={16} height={16} color={colors.status.urgent} />
                 )}
               </View>
             ) : null}

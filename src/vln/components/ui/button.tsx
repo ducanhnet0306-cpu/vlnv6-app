@@ -1,6 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 import { cn } from '@/lib/utils/cn';
+import colors from '@/constants/colors';
 
 type ButtonProps = {
   title: string;
@@ -69,7 +70,7 @@ export default function Button({
       activeOpacity={0.8}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'outline' || variant === 'lighter' ? '#084ab9' : '#fff'} />
+        <ActivityIndicator color={variant === 'outline' || variant === 'lighter' ? colors.primary : colors.white} />
       ) : (
         <Text className={cn(textVariantStyles[variant], textSizeStyles[size], 'font-semibold')}>
           {title}

@@ -1,1 +1,9 @@
-{}
+{
+  "welcomeTitle": "Welcome",
+  "defaultAccount": "Tài khoản",
+  "loadingProfile": "Đang tải thông tin tài khoản...",
+  "profileError": "Không tải được hồ sơ. Vui lòng thử lại sau.",
+  "actionLogin": "Đăng nhập",
+  "actionLogout": "Đăng xuất",
+  "loggingOut": "Đang đăng xuất..."
+}

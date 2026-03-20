@@ -3,8 +3,12 @@ import { JobCard, getJobTypeLabel } from '@/components/home/latest-jobs';
 import { JobsPage, JobsPageParam, JobsHorizontalSection } from '@/components/home/jobs-horizontal-section';
 import { SelectionModal } from '@/components/listing/selection-modal';
 import { toast } from '@/components/ui/toast';
+import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import colors from '@/constants/colors';
-import { HOME_DEFAULT_JOBTYPE_SLUG, HOME_SECTION_QUERY_KEYS } from '@/constants/home';
+import {
+  HOME_DEFAULT_JOBTYPE_SLUG,
+  HOME_SECTION_QUERY_KEYS,
+} from '@/constants/home';
 import { useAuthStore } from '@/store/use-auth-store';
 import { QuickLinkDto } from '@/types/filter-dto';
 import { JobItem, JobListItemDto } from '@/types/job-dto';
@@ -200,8 +204,8 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
     queryFn: () => jobService.getSuitableJobs<HomeJobsListResponse<JobItem>>({
       offset: 0,
       limit: 1,
-      category_id: 2,
-      subcategory_id: 3,
+      category_id: DEFAULT_CATEGORY_ID,
+      subcategory_id: DEFAULT_SUBCATEGORY_ID,
     }),
     enabled: isAuthenticated,
     staleTime: 5 * 60 * 1000,
@@ -228,14 +232,14 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
       return suitablePreview.items.length > 0;
     }
     return undefined;
-  }, [hasCv, isAuthenticated, suitablePreview]);
+  }, [isAuthenticated, suitablePreview]);
 
   const fetchSuitablePage = useCallback(async ({ offset, limit }: JobsPageParam): Promise<JobsPage> => {
     const payload = await jobService.getSuitableJobs<HomeJobsListResponse<JobItem>>({
       offset,
       limit,
-      category_id: 2,
-      subcategory_id: 3,
+      category_id: DEFAULT_CATEGORY_ID,
+      subcategory_id: DEFAULT_SUBCATEGORY_ID,
     });
     return {
       items: (payload?.items ?? []).map(normalizeJob),

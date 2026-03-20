@@ -125,6 +125,7 @@ module.exports = {
         'image-xl': '120px',
         // Kích thước Control/Button (sz-control-*)
         'control-sm': '36px',
+        'control-base': '40px',
         'control-md': '48px',
         'control-lg': '56px',
         // Border Radius chuẩn hóa (rounded-sz-*)

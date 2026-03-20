@@ -76,6 +76,7 @@ export const commonStyles = {
     },
     control: {
       sm: 36,
+      base: 40,
       md: 48,
       lg: 56,
     },
