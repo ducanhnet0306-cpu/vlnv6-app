@@ -118,6 +118,9 @@ export const HomeScrollContent: React.FC<HomeScrollContentProps> = React.memo(({
         <CreateProfileSection
           ref={createProfileRef}
           quickLinks={quickLinksData}
+          onJobPress={onJobPress}
+          jobTypeNameById={jobTypeNameById}
+          refreshKey={homeRefreshKey}
         />
       );
     }
