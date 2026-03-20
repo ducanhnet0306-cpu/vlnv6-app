@@ -2,8 +2,6 @@ import React from 'react';
 import { Modal, Pressable, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/themed';
 import { Icon } from '../ui/icon';
-import { useCommonStore } from '@/store/use-comon-store';
-import { useShallow } from 'zustand/react/shallow';
 import { useGetCommonConfig } from '@/hooks/services/use-common-config-service';
 
 interface SortDropdownProps {
@@ -12,19 +10,15 @@ interface SortDropdownProps {
 }
 
 export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) => {
-    const { sortDropdownOpen, setSortDropdownOpen } = useCommonStore(useShallow((state) => ({
-        sortDropdownOpen: state.sortDropdownOpen,
-        setSortDropdownOpen: state.setSortDropdownOpen,
-    })));
+    const [sortDropdownOpen, setSortDropdownOpen] = React.useState(false);
 
     const { data: filterConfigData } = useGetCommonConfig();
 
-    const rawJobSort = (filterConfigData as any)?.job_sort ?? [];
-
     const sortItems = React.useMemo(() => {
-        if (Array.isArray(rawJobSort) && rawJobSort.length > 0) return rawJobSort;
+        const raw = filterConfigData?.job_sort ?? [];
+        if (Array.isArray(raw) && raw.length > 0) return raw;
         return [];
-    }, [filterConfigData]);
+    }, [filterConfigData?.job_sort]);
 
     const options: { value: string; label: string }[] = React.useMemo(() =>
         sortItems

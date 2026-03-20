@@ -95,6 +95,8 @@ export default React.memo(function SuitableJobList({
             ) : null}
             <ProfileCard
                 name={userProfile?.full_name ?? ''}
+                statusCV={userProfile?.is_ready}
+                avatar={userProfile?.avatar}
                 fields={profileFields}
             />
         </View>
