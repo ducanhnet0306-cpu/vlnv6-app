@@ -37,7 +37,6 @@ export default function RootLayout() {
   const [isReady, setIsReady] = useState(false);
 
   const [loaded, error] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
     ...FontAwesome.font,
   });
 
@@ -48,6 +47,10 @@ export default function RootLayout() {
   useEffect(() => {
     // Hide native splash immediately — our custom splash takes over
     SplashScreen.hideAsync();
+
+    // Max splash time: 500ms, không chờ font lâu hơn
+    const timer = setTimeout(() => setIsReady(true), 500);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
