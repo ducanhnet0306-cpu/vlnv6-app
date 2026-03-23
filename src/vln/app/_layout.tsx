@@ -20,6 +20,7 @@ import useAppUpdate from '@/hooks/use-app-update';
 import { userService } from '@/services/user-service';
 import { StatusBar } from "expo-status-bar";
 import { ToastProvider } from '@/components/ui/toast';
+import { CustomSplashScreen } from '@/components/splash-screen';
 
 export {
   ErrorBoundary,
@@ -35,17 +36,6 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const [isReady, setIsReady] = useState(false);
 
-
-  // useEffect(() => {
-  //   i18n.on('loaded', () => {
-  //     console.log('loaded')
-  //     setIsReady(true);
-  //     SplashScreen.hideAsync();
-  //   });
-  // }, []);
-
-  // if (!isReady) return null;
-
   const [loaded, error] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
     ...FontAwesome.font,
@@ -56,13 +46,18 @@ export default function RootLayout() {
   }, [error]);
 
   useEffect(() => {
+    // Hide native splash immediately — our custom splash takes over
+    SplashScreen.hideAsync();
+  }, []);
+
+  useEffect(() => {
     if (loaded) {
-      SplashScreen.hideAsync();
+      setIsReady(true);
     }
   }, [loaded]);
 
-  if (!loaded) {
-    return null;
+  if (!isReady) {
+    return <CustomSplashScreen />;
   }
 
   return <RootLayoutNav />;
