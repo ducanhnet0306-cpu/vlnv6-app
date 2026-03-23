@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { ImageBackground, LayoutChangeEvent, StyleSheet } from 'react-native';
+import { ImageBackground, LayoutChangeEvent } from 'react-native';
 import { View, Text } from '@/components/ui/themed';
 import { BannerSection } from '@/components/home/banner-section';
 import { IndustryList } from './industry-list';
@@ -7,10 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { QuickLinkDto } from '@/types/filter-dto';
 import { createSafeTopPadding } from '@/constants/styles';
 import { HomeSearchBar } from './home-search-bar';
-
-const styles = StyleSheet.create({
-  backgroundImage: { top: -12 },
-});
 
 const HOME_HEADER_BACKGROUND = require('@/assets/images/bg-home-screens.png');
 
@@ -45,12 +41,11 @@ export const HomeHeader: React.FC<HomeHeaderProps> = memo(({
   }, [keywordInput, onSearch]);
 
   return (
-    <View>
+    <View className="-mb-3">
       <ImageBackground
         source={HOME_HEADER_BACKGROUND}
-        className="w-full px-lg pb-2xl flex-col items-center gap-lg"
+        className="w-full px-lg pb-2xl flex-col items-center gap-lg -top-3"
         style={safeTopStyle}
-        imageStyle={styles.backgroundImage}
         resizeMode="stretch"
       >
         <HomeSearchBar

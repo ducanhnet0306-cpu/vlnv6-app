@@ -1,5 +1,5 @@
 import React, { useMemo, memo, useCallback, useEffect, useRef } from 'react';
-import { FlatList, TouchableOpacity, StyleSheet, useWindowDimensions, Platform } from 'react-native';
+import { FlatList, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import colors from '@/constants/colors';
 import { HOME_DEFAULT_JOBTYPE_SLUG, HOME_SORT_PARAMS } from '@/constants/home';
@@ -15,24 +15,12 @@ import { QuickLinkDto } from '@/types/filter-dto';
 const LATEST_SORT_PARAM = HOME_SORT_PARAMS.latest;
 const HORIZONTAL_PADDING = 32;
 const ITEMS_PER_PAGE = 5;
-const ICON_VIEW_SIZE = Platform.OS === 'android' ? 40 : 40;
 const MAX_VISIBLE_DOTS = 3;
 
 interface IndustryListProps {
   industries: QuickLinkDto[];
   refreshToken?: number;
 }
-
-const styles = StyleSheet.create({
-  pageContainer: {
-    width: '100%',
-  },
-  iconContainer: {
-    width: ICON_VIEW_SIZE,
-    height: ICON_VIEW_SIZE,
-  },
-});
-
 
 export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, refreshToken = 0 }) => {
   const router = useRouter();
@@ -74,7 +62,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, ref
   const pageKeyExtractor = useCallback((_: QuickLinkDto[], index: number) => `industry-page-${index + 1}`, []);
 
   const renderPage = useCallback(({ item: pageItems }: { item: QuickLinkDto[] }) => (
-    <View style={[styles.pageContainer, pageWidthStyle]}>
+    <View style={pageWidthStyle}>
       {pageItems.map((item, index) => {
         const jobCount = item.total ?? item.job_count;
         return (
@@ -84,8 +72,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, ref
             onPress={() => navigateToIndustry(item.name)}
           >
             <View
-              className="items-center justify-center mr-sm overflow-hidden"
-              style={styles.iconContainer}
+              className="sz-image-sm items-center justify-center mr-sm overflow-hidden"
             >
               <SvgIcon id={item.id} size={36} color={colors.primary} fallback="Briefcase" />
             </View>
@@ -113,10 +100,10 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, ref
 
   return (
     <View
-      className="bg-white rounded-xl overflow-hidden pt-4 pb-2"
+      className="bg-white rounded-sz-md overflow-hidden pt-lg pb-sm"
       style={commonStyles.shadow.sm}
     >
-      <View className="flex-row justify-between items-center px-lg mb-2">
+      <View className="flex-row justify-between items-center px-lg mb-sm">
         <Text className="font-bold text-base text-text-dark">Việc theo ngành nghề</Text>
         <TouchableOpacity
           className="flex-row items-center gap-1"
@@ -126,7 +113,7 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, ref
           <Icon name="ChevronRight" size={12} color={colors.brandBright} />
         </TouchableOpacity>
       </View>
-      <View className="h-px bg-background-divider mx-md mb-2" />
+      <View className="h-px bg-background-divider mx-md mb-sm" />
 
       <FlatList
         ref={flatListRef}

@@ -1,4 +1,4 @@
-import CheckCircleSvg from "@/assets/images/check-circle.svg";
+import CheckCircleSvg from "@/assets/icons/check-circle.svg";
 import { IconProps } from "./icon-props";
 import React from "react";
 

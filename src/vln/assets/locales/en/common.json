@@ -1,13 +1,31 @@
 {
-  "findJob": "Tìm việc",
-  "findCandidate": "Tìm ứng viên",
-  "candidate": "Ứng viên",
+  "findJob": "Find job",
+  "findCandidate": "Find candidate",
+  "candidate": "Candidate",
   "chat": "Chat",
-  "favorite": "Yêu thích",
-  "account": "Tài khoản",
-  "me": "Tôi",
-  "postAd": "Đăng tuyển",
-  "postManage": "Quản lý tin",
-  "loading": "Đang tải dữ liệu...",
-  "loading_more": "Đang tải thêm..."
+  "favorite": "Favorites",
+  "account": "Account",
+  "me": "Me",
+  "postAd": "Post ad",
+  "postManage": "Post management",
+  "loading": "Loading data...",
+  "loading_more": "Loading more...",
+  "loginScreen": {
+    "title": "Login",
+    "phonePlaceholder": "Phone number *",
+    "passwordPlaceholder": "Password *",
+    "forgotPassword": "Forgot password?",
+    "forgotPasswordComingSoon": "This feature is currently under development.",
+    "submit": "Login",
+    "otpTitle": "Enter OTP code",
+    "otpPlaceholder": "OTP code",
+    "otpSubmit": "Confirm",
+    "backToLogin": "Back to login",
+    "errors": {
+      "processing": "An error occurred during processing!",
+      "captcha": "Security verification failed, please try again!",
+      "captchaLoad": "Unable to load security verification. Please try again later.",
+      "captchaBusy": "Security verification is still processing. Please try again."
+    }
+  }
 }
