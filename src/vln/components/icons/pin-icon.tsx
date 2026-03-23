@@ -1,4 +1,4 @@
-import PinSvg from "@/assets/images/pin.svg";
+import PinSvg from "@/assets/icons/pin.svg";
 import { IconProps } from "./icon-props";
 import React from "react";
 

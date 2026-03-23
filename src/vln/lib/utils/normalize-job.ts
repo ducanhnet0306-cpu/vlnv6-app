@@ -2,21 +2,7 @@ import { JobListItemDto } from '@/types/job-dto';
 import { SERVICE_ADDON, getDisplayServiceTypes } from '@/constants/service-display';
 
 export const normalizeJob = (item: any): JobListItemDto => {
-  const getId = () => Number(item.id ?? item.classified_id ?? item.code ?? 0);
-
-  const getTitle = () => item.title ?? item.name ?? '';
-
-  const getCreatedAt = () =>
-    item.publish_at ??
-    item.created_at ??
-    item.createdAt ??
-    item.published_at ??
-    item.publish_time ??
-    item.updated_at ??
-    new Date().toISOString();
-
-  const getUpdatedAt = () =>
-    item.updated_at ?? item.updatedAt ?? item.modified_at ?? item.created_at ?? new Date().toISOString();
+  if (!item) return {} as JobListItemDto;
 
   const getCompanyImage = () => {
     const logo =
@@ -49,34 +35,6 @@ export const normalizeJob = (item: any): JobListItemDto => {
     });
   };
 
-  const getCompanyName = () =>
-    item.company_name ??
-    item.companyName ??
-    item.org_name ??
-    item.organization_name ??
-    item.enterprise_name ??
-    '';
-
-  const getSalary = () =>
-    item.salary ??
-    item.salary_text ??
-    item.price_text ??
-    item.price_display ??
-    item.priceShow ??
-    '';
-
-  const getLocation = () =>
-    item.location ??
-    item.address ??
-    item.city_name ??
-    item.city ??
-    item.province_name ??
-    item.province ??
-    item.district_name ??
-    item.district ??
-    '';
-
-  const labels = Array.isArray(item.labels) ? item.labels : [];
   const companyImage = getCompanyImage();
 
   const rawServiceIds: unknown[] = Array.isArray(item.service_ids)
@@ -105,8 +63,8 @@ export const normalizeJob = (item: any): JobListItemDto => {
       : undefined;
 
   return {
-    id: getId(),
-    title: getTitle(),
+    id: Number(item.id ?? item.classified_id ?? item.code ?? 0),
+    title: item.title ?? item.name ?? '',
     description: item.description ?? item.body ?? '',
     price: Number(item.price ?? 0),
     category_id: Number(item.category_id ?? item.categoryId ?? 0),
@@ -115,15 +73,15 @@ export const normalizeJob = (item: any): JobListItemDto => {
     job_types: Array.isArray(item.job_types) ? item.job_types : undefined,
     images: getImages(),
     url: item.url ?? item.slug ?? item.path ?? '',
-    created_at: getCreatedAt(),
-    updated_at: getUpdatedAt(),
-    company_name: getCompanyName(),
+    created_at: item.publish_at ?? item.created_at ?? item.createdAt ?? item.published_at ?? item.publish_time ?? item.updated_at ?? new Date().toISOString(),
+    updated_at: item.updated_at ?? item.updatedAt ?? item.modified_at ?? item.created_at ?? new Date().toISOString(),
+    company_name: item.company_name ?? item.companyName ?? item.org_name ?? item.organization_name ?? item.enterprise_name ?? '',
     org_id: Number(item.org_id ?? item.organization_id ?? item.enterprise_id ?? 0),
     org_level: item.org_level ?? item.organization_level ?? item.enterprise_level ?? undefined,
     company_image: companyImage,
     company_logo: companyImage,
-    salary: getSalary(),
-    location: getLocation(),
+    salary: item.salary ?? item.salary_text ?? item.price_text ?? item.price_display ?? item.priceShow ?? '',
+    location: item.location ?? item.address ?? item.city_name ?? item.city ?? item.province_name ?? item.province ?? item.district_name ?? item.district ?? '',
     is_hot: isHot,
     is_urgent: isUrgent,
     is_partner: typeof isPartner === 'boolean' ? isPartner : Boolean(item.is_partner),
@@ -131,7 +89,7 @@ export const normalizeJob = (item: any): JobListItemDto => {
     service_id: serviceId,
     service_ids: serviceIds,
     display_service_ids: displayServiceIds,
-    labels,
+    labels: Array.isArray(item.labels) ? item.labels : [],
     icon_pos: iconPos,
   };
 };

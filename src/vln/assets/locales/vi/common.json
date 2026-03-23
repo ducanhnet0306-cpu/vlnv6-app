@@ -10,5 +10,23 @@
   "postAd": "Đăng tuyển",
   "postManage": "Quản lý tin",
   "loading": "Đang tải dữ liệu...",
-  "loading_more": "Đang tải thêm..."
+  "loading_more": "Đang tải thêm...",
+  "loginScreen": {
+    "title": "Đăng nhập",
+    "phonePlaceholder": "Số điện thoại *",
+    "passwordPlaceholder": "Mật khẩu *",
+    "forgotPassword": "Quên mật khẩu?",
+    "forgotPasswordComingSoon": "Tính năng hiện tại đang phát triển.",
+    "submit": "Đăng nhập",
+    "otpTitle": "Nhập mã OTP",
+    "otpPlaceholder": "Mã OTP",
+    "otpSubmit": "Xác nhận",
+    "backToLogin": "Quay lại đăng nhập",
+    "errors": {
+      "processing": "Có lỗi xảy ra trong quá trình xử lý!",
+      "captcha": "Không thể xác thực bảo mật, vui lòng thử lại!",
+      "captchaLoad": "Không thể tải xác thực bảo mật. Vui lòng thử lại sau.",
+      "captchaBusy": "Hệ thống đang xử lý xác thực bảo mật. Vui lòng thử lại."
+    }
+  }
 }

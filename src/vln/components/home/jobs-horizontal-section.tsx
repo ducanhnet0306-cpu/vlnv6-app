@@ -4,7 +4,6 @@ import {
   FlatList,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  StyleSheet,
   TouchableOpacity,
   useWindowDimensions,
 } from 'react-native';
@@ -83,12 +82,6 @@ interface CreateHomeJobsSectionOptions {
   CardComponent: React.ComponentType<JobCardComponentProps>;
   fetchPage: (pageParam: JobsPageParam) => Promise<JobsPage>;
 }
-
-const styles = StyleSheet.create({
-  pageContainer: {
-    width: '100%',
-  },
-});
 
 const buildPages = (items: JobListItemDto[]) => {
   const pages: JobListItemDto[][] = [];
@@ -283,7 +276,7 @@ export const JobsHorizontalSection: React.FC<JobsHorizontalSectionProps> = memo(
   }, [jobs, onJobPress, sectionId, setJobs]);
 
   const renderPage = useCallback(({ item: pageItems }: { item: JobListItemDto[] }) => (
-    <View style={[styles.pageContainer, pageWidthStyle]}>
+    <View style={pageWidthStyle}>
       {pageItems.map((job) => (
         <CardComponent
           key={`${sectionId}-job-${job.id}`}
@@ -302,7 +295,7 @@ export const JobsHorizontalSection: React.FC<JobsHorizontalSectionProps> = memo(
   }), [pageWidth]);
 
   return (
-    <View className="bg-white px-lg pt-5 pb-4 gap-3">
+    <View className="bg-white px-lg pt-xl pb-lg gap-md">
       <View className="flex-row justify-between items-center gap-2">
         <Text className="flex-1 text-lg font-bold text-brand-deep" numberOfLines={2}>{title}</Text>
         <TouchableOpacity className="flex-row items-center gap-1" onPress={handleViewAll}>
@@ -312,13 +305,13 @@ export const JobsHorizontalSection: React.FC<JobsHorizontalSectionProps> = memo(
       </View>
 
       {isLoading ? (
-        <View className="py-6 items-center">
+        <View className="py-2xl items-center">
           <ActivityIndicator size="small" color={colors.spinner} />
         </View>
       ) : null}
 
       {isError ? (
-        <View className="py-6 items-center gap-2">
+        <View className="py-2xl items-center gap-sm">
           <Text className="text-sm text-status-dangerDeep">{error?.message || 'Không tải được dữ liệu'}</Text>
           <TouchableOpacity onPress={() => refetch()}>
             <Text className="text-sm font-semibold text-brand-bright">Thử lại</Text>
@@ -327,7 +320,7 @@ export const JobsHorizontalSection: React.FC<JobsHorizontalSectionProps> = memo(
       ) : null}
 
       {!isLoading && !isError && totalPages === 0 ? (
-        <View className="py-6 items-center">
+        <View className="py-2xl items-center">
           <Text className="text-sm text-text-subtle">Chưa có tin đăng phù hợp</Text>
         </View>
       ) : null}
@@ -356,7 +349,7 @@ export const JobsHorizontalSection: React.FC<JobsHorizontalSectionProps> = memo(
             totalPages={totalPages}
             currentPage={currentPage}
             maxVisibleDots={MAX_VISIBLE_DOTS}
-            wrapperClassName="mt-1 items-center justify-center"
+            wrapperClassName="mt-xs items-center justify-center"
           />
         </>
       ) : null}

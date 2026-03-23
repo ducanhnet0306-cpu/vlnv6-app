@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
-import { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, RefreshControl, ScrollView } from 'react-native';
+import { FlatList, LayoutChangeEvent, ListRenderItemInfo, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { View } from '@/components/ui/themed';
 import { HomeHeader } from '@/components/home/home-header';
 import { BestJobsSection } from '@/components/home/best-jobs-section';
@@ -33,7 +33,7 @@ const HOME_JOB_SECTION_MAP: Record<string, React.ComponentType<HomeJobSectionPro
 };
 
 type HomeScrollContentProps = {
-  scrollViewRef: React.RefObject<ScrollView | null>;
+  scrollViewRef: React.RefObject<FlatList<HomeContentItem> | null>;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   isRefreshing: boolean;
   onRefresh: () => void;
@@ -49,31 +49,6 @@ type HomeScrollContentProps = {
   jobTypeNameById: Map<number, string>;
 };
 
-const pickComparableProps = (props: HomeScrollContentProps) => ({
-  scrollViewRef: props.scrollViewRef,
-  onScroll: props.onScroll,
-  isRefreshing: props.isRefreshing,
-  onRefresh: props.onRefresh,
-  onHomeHeaderLayout: props.onHomeHeaderLayout,
-  homeRefreshKey: props.homeRefreshKey,
-  searchKeyword: props.searchKeyword,
-  onSearch: props.onSearch,
-  quickLinksData: props.quickLinksData,
-  onSearchButtonLayout: props.onSearchButtonLayout,
-  onIndustryHeaderLayout: props.onIndustryHeaderLayout,
-  createProfileRef: props.createProfileRef,
-  onJobPress: props.onJobPress,
-  jobTypeNameById: props.jobTypeNameById,
-} satisfies Record<keyof HomeScrollContentProps, unknown>);
-
-const areHomeScrollContentPropsEqual = (prev: HomeScrollContentProps, next: HomeScrollContentProps) => {
-  const prevComparable = pickComparableProps(prev);
-  const nextComparable = pickComparableProps(next);
-  const keys = Object.keys(prevComparable) as Array<keyof typeof prevComparable>;
-  return keys.every((key) => Object.is(prevComparable[key], nextComparable[key]));
-};
-
-// Component này chỉ re-render khi props thực sự thay đổi để cô lập ảnh hưởng từ sticky state.
 export const HomeScrollContent: React.FC<HomeScrollContentProps> = React.memo(({
   scrollViewRef,
   onScroll,
@@ -112,7 +87,7 @@ export const HomeScrollContent: React.FC<HomeScrollContentProps> = React.memo(({
   ]);
 
   // Nhóm section theo id để giữ cấu trúc Home cố định và dễ quản lý.
-  const renderHomeContentItem = useCallback((item: HomeContentItem) => {
+  const renderHomeContentItem = useCallback(({ item }: ListRenderItemInfo<HomeContentItem>) => {
     if (item.id === 'create-profile') {
       return (
         <CreateProfileSection
@@ -129,7 +104,7 @@ export const HomeScrollContent: React.FC<HomeScrollContentProps> = React.memo(({
     if (SectionComponent) {
       return (
         <View>
-          <View className="h-2xl bg-background-band" />
+          <View className="h-lg bg-background-band" />
           <SectionComponent
             onJobPress={onJobPress}
             jobTypeNameById={jobTypeNameById}
@@ -142,30 +117,26 @@ export const HomeScrollContent: React.FC<HomeScrollContentProps> = React.memo(({
     return null;
   }, [onJobPress, homeRefreshKey, jobTypeNameById, quickLinksData, createProfileRef]);
 
-  const homeContentNodes = useMemo(() => HOME_CONTENT_ITEMS.map((item) => (
-    <React.Fragment key={item.id}>
-      {renderHomeContentItem(item)}
-    </React.Fragment>
-  )), [renderHomeContentItem]);
+  const keyExtractor = useCallback((item: HomeContentItem) => item.id, []);
 
   return (
-    <ScrollView
+    <FlatList
       ref={scrollViewRef}
+      data={HOME_CONTENT_ITEMS}
+      keyExtractor={keyExtractor}
+      renderItem={renderHomeContentItem}
+      ListHeaderComponent={homeHeaderNode}
       onScroll={onScroll}
       scrollEventThrottle={16}
-      // Pull-to-refresh được giữ trong body để trải nghiệm vuốt làm mới ổn định.
-      refreshControl={(
-        <RefreshControl
-          refreshing={isRefreshing}
-          onRefresh={onRefresh}
-        />
-      )}
+      refreshing={isRefreshing}
+      onRefresh={onRefresh}
       showsVerticalScrollIndicator={false}
-    >
-      {homeHeaderNode}
-      {homeContentNodes}
-    </ScrollView>
+      initialNumToRender={2}
+      maxToRenderPerBatch={2}
+      windowSize={5}
+      removeClippedSubviews
+    />
   );
-}, areHomeScrollContentPropsEqual);
+});
 
 HomeScrollContent.displayName = 'HomeScrollContent';

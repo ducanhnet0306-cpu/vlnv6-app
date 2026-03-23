@@ -2,7 +2,7 @@ import React, { useRef, useState, useMemo, useCallback, useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
 import { Stack, useRouter } from 'expo-router';
-import { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollView } from 'react-native';
+import { FlatList, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { CreateProfileSectionRef } from '@/components/home/create-profile-section';
 import { HomeScrollContent } from '@/components/home/home-scroll-content';
 import { StickyHeader } from '@/components/home/sticky-header';
@@ -22,7 +22,7 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 
 export default function JobSeekerHomeScreen() {
   const queryClient = useQueryClient();
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<FlatList<{ id: string }>>(null);
   const scrollToTopRef = useRef<(() => void) | null>(null);
   const lastNotifiedScrollYRef = useRef(0);
   const createProfileRef = useRef<CreateProfileSectionRef>(null);
@@ -33,6 +33,7 @@ export default function JobSeekerHomeScreen() {
   const searchButtonThresholdRef = useRef<number | null>(null);
   const headerTopYRef = useRef(0);
   const isRefreshingRef = useRef(false);
+  const lastSearchSignatureRef = useRef('');
   const router = useRouter();
   const [searchKeyword, setSearchKeyword] = useState('');
   const [homeRefreshKey, setHomeRefreshKey] = useState(0);
@@ -68,8 +69,10 @@ export default function JobSeekerHomeScreen() {
     if (normalizedKeyword) {
       params.keyword = normalizedKeyword;
     }
-
-    router.push({
+    const signature = `${params.jobtype}|${params.keyword || ''}`;
+    const navigate = signature === lastSearchSignatureRef.current ? router.replace : router.push;
+    lastSearchSignatureRef.current = signature;
+    navigate({
       pathname: '/jobs/[jobtype]',
       params,
     });
@@ -156,7 +159,7 @@ export default function JobSeekerHomeScreen() {
 
   useEffect(() => {
     scrollToTopRef.current = () => {
-      scrollViewRef.current?.scrollTo({ x: 0, y: 0, animated: false });
+      scrollViewRef.current?.scrollToOffset({ offset: 0, animated: false });
     };
 
     return () => {

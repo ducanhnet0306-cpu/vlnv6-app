@@ -1,4 +1,4 @@
-import WarningSvg from "@/assets/images/warning.svg";
+import WarningSvg from "@/assets/icons/warning.svg";
 import { IconProps } from "./icon-props";
 import React from "react";
 

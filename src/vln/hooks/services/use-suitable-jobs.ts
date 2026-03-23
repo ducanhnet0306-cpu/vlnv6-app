@@ -38,6 +38,11 @@ export function useSuitableJobs({ enabled = true }: UseSuitableJobsOptions = {})
         queryKey,
         queryFn,
         enabled: enabled && !!token,
+        staleTime: 5 * 60 * 1000,
+        gcTime: 30 * 60 * 1000,
+        refetchOnWindowFocus: false,
+        refetchOnMount: false,
+        refetchOnReconnect: false,
     });
 
     const items = data?.items ?? [];

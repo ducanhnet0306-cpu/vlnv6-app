@@ -1,13 +1,8 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet } from 'react-native';
 import { View } from '@/components/ui/themed';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createSafeTopPadding } from '@/constants/styles';
 import { HomeSearchBar } from './home-search-bar';
-
-const styles = StyleSheet.create({
-  searchPadding: { paddingHorizontal: 12, paddingVertical: 16 },
-});
 
 interface StickyHeaderProps {
   visible: boolean;
@@ -39,7 +34,7 @@ export const StickyHeader: React.FC<StickyHeaderProps> = memo(({
       className="absolute top-0 left-0 right-0 bg-white z-header border-b border-background-divider"
       style={safeTopStyle}
     >
-      <View style={styles.searchPadding}>
+      <View className="px-md py-lg">
         <HomeSearchBar
           keyword={keywordInput}
           onKeywordChange={setKeywordInput}

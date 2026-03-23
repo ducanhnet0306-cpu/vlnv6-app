@@ -1,4 +1,4 @@
-import BlingSvg from "@/assets/images/bling-fill.svg";
+import BlingSvg from "@/assets/icons/bling-fill.svg";
 import { IconProps } from "./icon-props";
 import React from "react";
 
