@@ -89,14 +89,14 @@ function RootLayoutNav() {
       try {
         const deviceInfo = await getDeviceInfo();
         // Set user_id nếu đã đăng nhập, anonymous vẫn đăng ký để nhận push token
-        if (user) deviceInfo.user_id = user.id;
+        if (user) deviceInfo.user_id = Number(user.id ?? user.user_id ?? 0);
         await userService.registerDevice(deviceInfo);
       } catch (e) {
         if (__DEV__) console.warn('registerDevice failed:', e);
       }
     };
     register();
-  }, [isInitialized, user?.id]);
+  }, [isInitialized, user?.id ?? user?.user_id]);
 
   useAppUpdate();
 
