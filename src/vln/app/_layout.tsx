@@ -68,25 +68,35 @@ export default function RootLayout() {
   return <RootLayoutNav />;
 }
 
+const renderHeader = ({ options }: { options: { title?: string } }) => (
+  <Header title={options.title as string} />
+);
+
 function RootLayoutNav() {
   const [queryClient] = React.useState(createQueryClient);
-  const { initialize, user } = useAuthStore(useShallow((state) => ({
-    initialize: state.initialize,
-    user: state.user,
-  })));
+  const initialize = useAuthStore((s) => s.initialize);
+  const isInitialized = useAuthStore((s) => s.isInitialized);
+  const user = useAuthStore(useShallow((s) => s.user));
 
   useEffect(() => {
     initialize();
-  }, []);
+  }, [initialize]);
 
   useEffect(() => {
+    // Chờ store hydrate xong mới đăng ký — tránh gọi 2 lần (lúc null + lúc có user)
+    if (!isInitialized) return;
     const register = async () => {
-      const deviceInfo = await getDeviceInfo();
-      if (user) deviceInfo.user_id = user.id;
-      await userService.registerDevice(deviceInfo);
+      try {
+        const deviceInfo = await getDeviceInfo();
+        // Set user_id nếu đã đăng nhập, anonymous vẫn đăng ký để nhận push token
+        if (user) deviceInfo.user_id = user.id;
+        await userService.registerDevice(deviceInfo);
+      } catch (e) {
+        if (__DEV__) console.warn('registerDevice failed:', e);
+      }
     };
     register();
-  }, [user]);
+  }, [isInitialized, user?.id]);
 
   useAppUpdate();
 
@@ -104,9 +114,7 @@ function RootLayoutNav() {
                 fullScreenGestureEnabled: false, // 👈 swipe back from edge
                 headerStyle: stackHeaderStyle,
                 headerTintColor: '#fff',
-                header: ({ options }) => (
-                  <Header title={options.title as string} />
-                )
+                header: renderHeader,
               }}
             >
               <Stack.Screen
@@ -129,8 +137,8 @@ function RootLayoutNav() {
                 }}
               />
             </Stack>
+            <ToastProvider />
           </AuthGuard>
-          <ToastProvider />
         </QueryClientProvider >
       </SafeAreaProvider>
     </GestureHandlerRootView>
