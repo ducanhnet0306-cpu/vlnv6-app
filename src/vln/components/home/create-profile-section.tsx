@@ -141,10 +141,10 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
         >
           <View className="gap-4">
             <View className="gap-1">
-              <Text className="text-[18px] font-bold leading-[26px] text-text-dark">
+              <Text className="text-lg font-bold leading-[26px] text-text-dark">
                 Tạo hồ sơ miễn phí - Cơ hội việc làm trong tầm tay!
               </Text>
-              <Text className="text-[12px] leading-[16px] text-text-darker">
+              <Text className="text-xs leading-[16px] text-text-darker">
                 Hoàn thiện hồ sơ chỉ trong vài bước đơn giản để nhanh chóng tiếp cận nhiều nhà tuyển dụng và gia tăng cơ hội việc làm phù hợp
               </Text>
             </View>
@@ -154,11 +154,11 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
               onChangeText={setProfileName}
               placeholder="Họ tên"
               placeholderTextColor={colors.text.placeholder}
-              className="h-[40px] rounded-lg border border-border-surface bg-white px-2 text-sm text-text-dark"
+              className="h-sz-control-base rounded-lg border border-border-surface bg-white px-2 text-sm text-text-dark"
             />
 
             <TouchableOpacity
-              className="h-[40px] flex-row items-center justify-between rounded-lg border border-border-surface bg-white pl-4 pr-2"
+              className="h-sz-control-base flex-row items-center justify-between rounded-lg border border-border-surface bg-white pl-4 pr-2"
               activeOpacity={0.8}
               onPress={handleOpenIndustryModal}
             >
@@ -169,7 +169,7 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
             </TouchableOpacity>
 
             <TouchableOpacity
-              className="h-[32px] w-[129px] items-center justify-center rounded-full bg-primary"
+              className="h-sz-control-xs w-[129px] items-center justify-center rounded-full bg-primary"
               activeOpacity={0.85}
               onPress={handleCreateProfile}
             >

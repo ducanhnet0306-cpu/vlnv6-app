@@ -126,17 +126,10 @@ export const Recaptcha = forwardRef<RecaptchaRef, RecaptchaProps>(({ siteKey, or
       source={{ uri: originUrl }}
       injectedJavaScript={injectedJavaScript}
       onMessage={handleMessage}
-      style={styles.hidden}
+      className="w-0 h-0"
       javaScriptEnabled
       originWhitelist={['https://*', 'http://*']}
       incognito
     />
   );
-});
-
-const styles = StyleSheet.create({
-  hidden: {
-    width: 0,
-    height: 0,
-  },
 });

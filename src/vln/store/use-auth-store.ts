@@ -1,13 +1,14 @@
 import { create } from 'zustand';
 import { StorageService } from '@/services/storage-service';
+import { AuthUser, UserRole } from '@/types/auth';
 
 interface AuthState {
   isAuthenticated: boolean;
   isInitialized: boolean;
-  user: any | null;
+  user: AuthUser | null;
   token: string | null;
-  role: string | null;
-  login: (token: string, refreshToken: string, user: any, role: string) => Promise<void>;
+  role: UserRole | null;
+  login: (token: string, refreshToken: string, user: AuthUser, role: UserRole) => Promise<void>;
   logout: () => Promise<void>;
   initialize: () => Promise<void>;
   switchRole: () => Promise<void>;
@@ -33,8 +34,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   
   initialize: async () => {
     let token: string | null = null;
-    let user: any | null = null;
-    let role: string | null = null;
+    let user: AuthUser | null = null;
+    let role: UserRole | null = null;
     for (let attempt = 0; attempt < 3; attempt += 1) {
       if (attempt > 0) {
         await sleep(120 * attempt);
@@ -45,8 +46,8 @@ export const useAuthStore = create<AuthState>((set) => ({
         StorageService.getRole(),
       ]);
       token = nextToken;
-      user = nextUser;
-      role = nextRole;
+      user = (typeof nextUser === 'string' ? JSON.parse(nextUser) : nextUser) as AuthUser | null;
+      role = nextRole as UserRole | null;
       if (token) break;
     }
     const resolvedRole = token ? role : null;

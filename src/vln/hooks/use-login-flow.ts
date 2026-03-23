@@ -185,7 +185,7 @@ export const useLoginFlow = ({
   const normalizedOtp = useMemo(() => otp.trim(), [otp]);
   const isOtpDisabled = useMemo(() => !normalizedOtp || loading, [normalizedOtp, loading]);
 
-  const getCaptcha = useCallback(async (action: string, trackError: boolean = true) => {
+  const getCaptcha = useCallback(async (action: string, trackError = true) => {
     if (!recaptchaSiteKey) return '';
     try {
       const token = await (recaptchaRef.current?.execute(action) ?? Promise.resolve(''));

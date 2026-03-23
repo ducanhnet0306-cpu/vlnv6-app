@@ -106,6 +106,12 @@ export default function AccountScreen() {
   const isActionDisabled = isLoggingOut || isFetching;
   const avatarSource = selfProfile?.avatar ? { uri: selfProfile.avatar } : DEFAULT_AVATAR;
 
+  const dynamicStyles = useMemo(() => {
+    return {
+      actionButton: isActionDisabled ? { opacity: 0.7 } : undefined,
+    };
+  }, [isActionDisabled]);
+
   return (
     <View className="flex-1 bg-white px-xl justify-center">
       <View className="rounded-sz-lg border border-border p-xl gap-sm">
@@ -125,7 +131,7 @@ export default function AccountScreen() {
             <View className="flex-row items-center gap-md">
               <Image
                 source={avatarSource}
-                style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 1, borderColor: colors.background.border }}
+                className="sz-image-base rounded-full border border-background-border"
                 defaultSource={DEFAULT_AVATAR}
               />
               <View className="flex-1 gap-1">
@@ -149,7 +155,7 @@ export default function AccountScreen() {
           activeOpacity={0.85}
           onPress={handleActionPress}
           disabled={isActionDisabled}
-          style={isActionDisabled ? { opacity: 0.7 } : undefined}
+          style={dynamicStyles.actionButton}
           accessibilityRole="button"
           accessibilityLabel={actionLabel}
         >

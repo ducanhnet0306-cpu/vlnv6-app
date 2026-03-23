@@ -120,10 +120,12 @@ module.exports = {
         // Kích thước Image/Avatar (sz-image-*)
         'image-xs': '32px',
         'image-sm': '40px',
+        'image-base': '52px',
         'image-md': '64px',
         'image-lg': '80px',
         'image-xl': '120px',
         // Kích thước Control/Button (sz-control-*)
+        'control-xs': '32px',
         'control-sm': '36px',
         'control-base': '40px',
         'control-md': '48px',
