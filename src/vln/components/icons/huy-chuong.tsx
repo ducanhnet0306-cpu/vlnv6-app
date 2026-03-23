@@ -1,4 +1,4 @@
-import HuyChuongSvg from "@/assets/images/huy-chuong.svg";
+import HuyChuongSvg from "@/assets/icons/huy-chuong.svg";
 import { IconProps } from "./icon-props";
 import React from "react";
 

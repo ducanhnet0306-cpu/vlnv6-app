@@ -13,4 +13,4 @@ declare module "*.png" {
 }
 
 // Chỉ cho typescript biết về module SVG, ví dụ khi import SVG như một component React
-// import LightningSvg from "@/assets/images/lightning-fill.svg";
+// import LightningSvg from "@/assets/icons/lightning-fill.svg";

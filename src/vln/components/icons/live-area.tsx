@@ -1,4 +1,4 @@
-import LiveAreaSvg from "@/assets/images/live-area.svg";
+import LiveAreaSvg from "@/assets/icons/live-area.svg";
 import { IconProps } from "./icon-props";
 import React from "react";
 

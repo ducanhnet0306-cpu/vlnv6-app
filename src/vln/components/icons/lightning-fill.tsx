@@ -1,4 +1,4 @@
-import LightningSvg from "@/assets/images/lightning-fill.svg";
+import LightningSvg from "@/assets/icons/lightning-fill.svg";
 import { IconProps } from "./icon-props";
 import React from "react";
 

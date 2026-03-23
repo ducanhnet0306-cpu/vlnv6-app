@@ -1,4 +1,4 @@
-import NganhNgheSvg from "@/assets/images/nganh-nghe.svg";
+import NganhNgheSvg from "@/assets/icons/nganh-nghe.svg";
 import { IconProps } from "./icon-props";
 import React from "react";
 
