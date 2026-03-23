@@ -1,31 +1,19 @@
-import { Icon } from '@/components/ui/icon';
 import { PaginationDots, usePaginationController } from '@/components/ui/pagination-dots';
+// import { SwipeHandHint } from '@/components/ui/swipe-hand-hint';
 import SvgIcon from '@/components/ui/svg-icon';
 import { Text, View } from '@/components/ui/themed';
 import colors from '@/constants/colors';
 import { QuickLinkDto } from '@/types/filter-dto';
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import {
-    Dimensions,
     FlatList,
-    ImageSourcePropType,
     LayoutChangeEvent,
     StyleSheet,
     TouchableOpacity,
 } from 'react-native';
 import Animated, {
-    cancelAnimation,
-    Easing,
     FadeIn,
-    useAnimatedStyle,
-    useSharedValue,
-    withRepeat,
-    withSequence,
-    withTiming,
 } from 'react-native-reanimated';
-
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const ITEMS_PER_PAGE = 6; // 3 cột × 2 hàng.
 const COLUMNS = 3;
 const GRID_HEIGHT = 276;
@@ -53,7 +41,6 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     page: {
-        width: SCREEN_WIDTH,
         flexDirection: 'row',
         flexWrap: 'wrap',
     },
@@ -93,60 +80,9 @@ const styles = StyleSheet.create({
         width: 6,
         backgroundColor: '#c4c9d4',
     },
-    hintWrapper: {
-        position: 'absolute',
-        right: 12,
-        top: '50%',
-        marginTop: -16,
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
 });
 
 // Các style.
-
-// SwipeHint 
-const SwipeHint = memo(() => {
-    const translateX = useSharedValue(0);
-    const opacity = useSharedValue(1);
-
-    useEffect(() => {
-        // Trượt qua lại sang trái để gợi ý vuốt.
-        translateX.value = withRepeat(
-            withSequence(
-                withTiming(-14, { duration: 450, easing: Easing.inOut(Easing.quad) }),
-                withTiming(0, { duration: 350, easing: Easing.inOut(Easing.quad) }),
-                withTiming(-14, { duration: 450, easing: Easing.inOut(Easing.quad) }),
-                withTiming(0, { duration: 350, easing: Easing.inOut(Easing.quad) }),
-            ),
-            -1,
-            false
-        );
-
-        // Mờ dần sau 4 giây.
-        const timer = setTimeout(() => {
-            opacity.value = withTiming(0, { duration: 600 });
-        }, 4000);
-
-        return () => {
-            clearTimeout(timer);
-            cancelAnimation(translateX);
-            cancelAnimation(opacity);
-        };
-    }, []);
-
-    const animStyle = useAnimatedStyle(() => ({
-        transform: [{ translateX: translateX.value }],
-        opacity: opacity.value,
-    }));
-
-    return (
-        <Animated.View style={[styles.hintWrapper, animStyle]} pointerEvents="none">
-            <Icon name="ChevronLeft" size={20} color={colors.primary} />
-            <Icon name="Hand" size={22} color={colors.primary} />
-        </Animated.View>
-    );
-});
 
 // JobCategoryGrid.
 export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
@@ -241,9 +177,13 @@ export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
                             maxToRenderPerBatch={2}
                             windowSize={3}
                         />
-
-                        {/* Gợi ý vuốt. */}
-                        {totalPages > 1 && <SwipeHint key="hint" />}
+                        {/* animation bàn tay swipable */}
+                        {/* <SwipeHandHint
+                            isEnabled={totalPages > 1}
+                            triggerKey={items.length}
+                            baseTranslateY={-16}
+                            style={{ position: 'absolute', right: 12, top: '50%' }}
+                        /> */}
                     </View>
 
                     {/* Các chấm phân trang — luôn render để giữ chiều cao cố định. */}

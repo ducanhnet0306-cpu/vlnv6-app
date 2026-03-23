@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { filterService } from '@/services/filter-service';
-import { jobFilterService } from '@/services/job-fillter-service';
+import { filterService as jobFilterService } from '@/services/filter-service';
 import { QuickLinkDto, FilterValuesResponse } from '@/types/filter-dto';
 import { FilterApiResponse, JobFilterResponse } from '@/types/job-filter-dto';
 import { CityDto } from '@/types/location-dto';
@@ -113,9 +113,11 @@ export const useGetCitiesConfig = () => {
         return [];
       };
 
-      const config = await filterService.getFilterConfig<any>();
+      const [config, data] = await Promise.all([
+        filterService.getFilterConfig<any>(),
+        filterService.getCitiesConfig<any>(),
+      ]);
       const configList = extractFromFilterConfig(config);
-      const data = await filterService.getCitiesConfig<any>();
       const cityList = extractFromCitiesConfig(data);
       const merged = [...configList, ...cityList].filter((item) => item && item.id);
       if (!merged.length) return [];

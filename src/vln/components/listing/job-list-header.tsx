@@ -7,10 +7,10 @@ type Props = {
     listHeader?: React.ReactNode;
     showCategoryGrid?: boolean;
     categoryGrid?: React.ReactNode;
-    mode: any;
+    mode: 'search' | 'best' | 'suitable';
     suitableTotal: number;
-    sortBy: any;
-    setSortBy: (v: any) => void;
+    sortBy: string;
+    setSortBy: (v: string) => void;
 };
 
 function JobListHeader({

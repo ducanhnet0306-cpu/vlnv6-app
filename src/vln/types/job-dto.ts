@@ -25,8 +25,8 @@ export interface JobListItemDto {
   title: string;
   description: string;
   price: number;
-  category_id: number;
-  subcategory_id: number;
+  category_id?: number;
+  subcategory_id?: number;
   category_ids?: number[];
   job_types?: number[];
   images: string[];
@@ -35,6 +35,8 @@ export interface JobListItemDto {
   updated_at: string;
   uniqueKey?: string;
   uniqueIndex?: number
+  org_id: number;
+  org_level: string | number;
   company_name?: string;
   company_image?: string;
   company_logo?: string;
@@ -103,9 +105,9 @@ export interface JobItem {
   user_id: number;
   city_id: number;
   district_id: number;
-  category_id: number;
-  subcategory_id: number;
-  category_ids: number[];
+  category_id?: number;
+  subcategory_id?: number;
+  category_ids?: number[];
   is_company?: boolean;
   job_types: number[];
   title: string;

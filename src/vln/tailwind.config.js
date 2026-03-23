@@ -29,7 +29,7 @@ module.exports = {
           divider: '#F0F0F0',
           lighter: '#ECEDEF',
           dividerDark: '#E3E3E5',
-          band: '#F5F7F9', // Dải phân cách giữa các section lớn
+          band: '#F4F4F4', // Dải phân cách giữa các section lớn
           tint: '#F0F4FF', // Nền nhẹ cho icon hoặc badge
           gray: '#F3F4F6',
         },
@@ -120,11 +120,14 @@ module.exports = {
         // Kích thước Image/Avatar (sz-image-*)
         'image-xs': '32px',
         'image-sm': '40px',
+        'image-base': '52px',
         'image-md': '64px',
         'image-lg': '80px',
         'image-xl': '120px',
         // Kích thước Control/Button (sz-control-*)
+        'control-xs': '32px',
         'control-sm': '36px',
+        'control-base': '40px',
         'control-md': '48px',
         'control-lg': '56px',
         // Border Radius chuẩn hóa (rounded-sz-*)

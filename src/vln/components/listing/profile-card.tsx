@@ -1,8 +1,11 @@
 import React from "react";
-import { View, Text, Image, StyleSheet } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
+import { Image } from "@/components/ui/image";
 import { HuyChuong2Icon } from "../icons/huy-chuong-2";
 import { LightningStatusIcon } from "../icons/lightning-status";
 import AvatarPlaceholder from "@/assets/images/default-logo-business.png";
+import colors from "@/constants/colors";
+import { Icon } from "../ui/icon";
 
 export type ProfileField = {
   label: string;
@@ -14,119 +17,12 @@ export type ProfileCardProps = {
   name: string;
   avatar?: any;
   badge?: string;
-  status?: string;
-  statusColor?: string;
+  statusCV?: boolean | null;
   fields?: ProfileField[];
 };
 
 const AVATAR_SIZE = 115;
 const AVATAR_OVERLAP = 15; // Avatar nhô lên khỏi top bar.
-
-export const ProfileCard: React.FC<ProfileCardProps> = ({
-  name,
-  avatar,
-  badge = "Hồ sơ tốt",
-  status = "Sẵn sàng đi làm ngay",
-  statusColor = "#16a34a",
-  fields = [],
-}) => {
-  const renderFields = () => {
-    const nodes: React.ReactNode[] = [];
-    let i = 0;
-
-    while (i < fields.length) {
-      const f = fields[i];
-      const next = fields[i + 1];
-
-      const isCurrentHalf = f?.span === "half";
-      const isNextHalf = next?.span === "half";
-
-      if (!f) {
-        i++;
-        continue;
-      }
-
-      // Trường hợp 1: Cả hai đều 'half' — hiển thị thành một hàng hai cột.
-      if (isCurrentHalf && isNextHalf) {
-        nodes.push(
-          <View key={`pair-${f.label}-${next.label}`} style={styles.fieldRow}>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.fieldLabel}>{f.label}</Text>
-              <Text style={styles.fieldValue}>{f.value ?? "Đang cập nhật"}</Text>
-            </View>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.fieldLabel}>{next.label}</Text>
-              <Text style={styles.fieldValue}>{next.value ?? "Đang cập nhật"}</Text>
-            </View>
-          </View>
-        );
-        i += 2;
-        continue;
-      }
-
-      // Trường hợp 2: Current là 'half' nhưng next không phải 'half' (hoặc không có next).
-      if (isCurrentHalf && !isNextHalf) {
-        nodes.push(
-          <View key={`half-solo-${f.label}`} style={styles.fieldRow}>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.fieldLabel}>{f.label}</Text>
-              <Text style={styles.fieldValue}>{f.value ?? "Đang cập nhật"}</Text>
-            </View>
-            {/* Giữ layout cân bằng, không bị lệch. */}
-            <View style={styles.fieldHalf} />
-          </View>
-        );
-        i++;
-        continue;
-      }
-
-      // Trường hợp 3: 'full' (hoặc span undefined) — hiển thị full width.
-      nodes.push(
-        <View key={`full-${f.label}`} style={styles.fieldRowFull}>
-          <Text style={styles.fieldLabel}>{f.label}</Text>
-          <Text style={styles.fieldValue}>{f.value ?? "Đang cập nhật"}</Text>
-        </View>
-      );
-      i++;
-    }
-
-    return nodes;
-  };
-
-  return (
-    <View style={styles.wrapper}>
-      {/* Phần header. */}
-      <View style={styles.headerCard}>
-        <View style={styles.topBar} />
-        {/* Avatars and badge */}
-        <View style={styles.headerRow}>
-          <Image source={avatar ?? AvatarPlaceholder} style={styles.avatar} defaultSource={AvatarPlaceholder} />
-
-          <View style={styles.headerInfo}>
-            <Text style={styles.name}>{name}</Text>
-
-            <View style={styles.badge}>
-              <HuyChuong2Icon size={14} color="#fff" />
-              <Text style={styles.badgeText}>{badge}</Text>
-            </View>
-
-            <View style={styles.status}>
-              <LightningStatusIcon width={16} height={16} />
-              <Text style={[styles.statusText, { color: statusColor }]}>
-                {status}
-              </Text>
-            </View>
-          </View>
-        </View>
-      </View>
-
-      {/* Phần thông tin. */}
-      <View style={styles.infoCard}>{renderFields()}</View>
-    </View>
-  );
-};
-
-export default ProfileCard;
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -235,3 +131,131 @@ const styles = StyleSheet.create({
     color: "#111827",
   },
 });
+
+export const ProfileCard: React.FC<ProfileCardProps> = ({
+  name,
+  avatar,
+  statusCV,
+  badge = "Hồ sơ tốt",
+  fields = [],
+}) => {
+  const renderFields = () => {
+    const nodes: React.ReactNode[] = [];
+    let i = 0;
+
+    while (i < fields.length) {
+      const f = fields[i];
+      const next = fields[i + 1];
+
+      const isCurrentHalf = f?.span === "half";
+      const isNextHalf = next?.span === "half";
+
+      if (!f) {
+        i++;
+        continue;
+      }
+
+      // Trường hợp 1: Cả hai đều 'half' — hiển thị thành một hàng hai cột.
+      if (isCurrentHalf && isNextHalf) {
+        nodes.push(
+          <View key={`pair-${f.label}-${next.label}`} style={styles.fieldRow}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.fieldLabel}>{f.label}</Text>
+              <Text style={styles.fieldValue}>{f.value ?? "Đang cập nhật"}</Text>
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.fieldLabel}>{next.label}</Text>
+              <Text style={styles.fieldValue}>{next.value ?? "Đang cập nhật"}</Text>
+            </View>
+          </View>
+        );
+        i += 2;
+        continue;
+      }
+
+      // Trường hợp 2: Current là 'half' nhưng next không phải 'half' (hoặc không có next).
+      if (isCurrentHalf && !isNextHalf) {
+        nodes.push(
+          <View key={`half-solo-${f.label}`} style={styles.fieldRow}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.fieldLabel}>{f.label}</Text>
+              <Text style={styles.fieldValue}>{f.value ?? "Đang cập nhật"}</Text>
+            </View>
+            {/* Giữ layout cân bằng, không bị lệch. */}
+            <View style={styles.fieldHalf} />
+          </View>
+        );
+        i++;
+        continue;
+      }
+
+      // Trường hợp 3: 'full' (hoặc span undefined) — hiển thị full width.
+      nodes.push(
+        <View key={`full-${f.label}`} style={styles.fieldRowFull}>
+          <Text style={styles.fieldLabel}>{f.label}</Text>
+          <Text style={styles.fieldValue}>{f.value ?? "Đang cập nhật"}</Text>
+        </View>
+      );
+      i++;
+    }
+
+    return nodes;
+  };
+
+  return (
+    <View style={styles.wrapper}>
+      {/* Phần header. */}
+      <View style={styles.headerCard}>
+        <View style={styles.topBar} />
+        {/* Avatars and badge */}
+        <View style={styles.headerRow}>
+          <Image source={avatar ? { uri: avatar } : AvatarPlaceholder} style={styles.avatar} defaultSource={AvatarPlaceholder} />
+
+          <View style={styles.headerInfo}>
+            <Text style={styles.name}>{name}</Text>
+
+            <View style={styles.badge}>
+              <HuyChuong2Icon size={14} color="#fff" />
+              <Text style={styles.badgeText}>{badge}</Text>
+            </View>
+
+            <View style={styles.status}>
+              {statusCV ?
+                <>
+                  <LightningStatusIcon width={16} height={16} />
+                  <Text style={[styles.statusText, { color: colors.text.success }]}>
+                    Sẵn sàng đi làm ngay
+                  </Text>
+                </>
+                :
+                <>
+                  <View style={{
+                    width: 18,
+                    height: 18,
+                    borderRadius: 9,
+                    borderWidth: 2,
+                    borderColor: colors.text.warning,
+                    backgroundColor: colors.white,
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>
+                    <Icon name="Clock4" size={12} color={colors.text.warning} />
+                  </View>
+                  <Text style={[styles.statusText, { color: colors.text.warning }]}>
+                    Cần thêm thời gian chuẩn bị
+                  </Text>
+                </>
+              }
+            </View>
+          </View>
+        </View>
+      </View>
+
+      {/* Phần thông tin. */}
+      <View style={styles.infoCard}>{renderFields()}</View>
+    </View>
+  );
+};
+
+export default React.memo(ProfileCard);
+

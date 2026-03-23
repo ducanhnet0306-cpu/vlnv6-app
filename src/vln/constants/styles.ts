@@ -70,12 +70,14 @@ export const commonStyles = {
     image: {
       xs: 32,
       sm: 40,
+      base: 52,
       md: 64,
       lg: 80,
       xl: 120,
     },
     control: {
       sm: 36,
+      base: 40,
       md: 48,
       lg: 56,
     },
@@ -100,7 +102,7 @@ export const commonStyles = {
     overlay: 300,
   },
 
-  // 7. SHADOW SYSTEM
+  // 8. SHADOW SYSTEM
   shadow: StyleSheet.create({
     sm: {
       shadowColor: '#000',
@@ -119,7 +121,7 @@ export const commonStyles = {
   }),
 };
 
-// 6. SAFE AREA HELPERS
+// 9. SAFE AREA HELPERS
 export const createSafeTopPadding = (top: number) =>
   StyleSheet.create({
     container: { paddingTop: top },

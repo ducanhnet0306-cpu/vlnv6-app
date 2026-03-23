@@ -1,9 +1,7 @@
-import React, { useRef } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { Icon } from '../ui/icon';
-import { useCommonStore } from '@/store/use-comon-store';
 import { defaultSeoTags } from '@/lib/data/mock-data';
-import { useShallow } from 'zustand/react/shallow';
 
 interface SeoTag {
   id: string;
@@ -23,26 +21,23 @@ export const SeoTags: React.FC<SeoTagsProps> = ({
   onTagPress
 }) => {
   const scrollViewRef = useRef<ScrollView>(null);
-  const { seoTagsScrollPosition, setSeoTagsScrollPosition } = useCommonStore(useShallow((state) => ({
-    seoTagsScrollPosition: state.seoTagsScrollPosition,
-    setSeoTagsScrollPosition: state.setSeoTagsScrollPosition,
-  })));
+  const scrollPositionRef = useRef(0);
 
-  const handleScrollLeft = () => {
-    const newPosition = Math.max(0, seoTagsScrollPosition - 200);
+  const handleScrollLeft = useCallback(() => {
+    const newPosition = Math.max(0, scrollPositionRef.current - 200);
     scrollViewRef.current?.scrollTo({ x: newPosition, y: 0, animated: true });
-    setSeoTagsScrollPosition(newPosition);
-  };
+    scrollPositionRef.current = newPosition;
+  }, []);
 
-  const handleScrollRight = () => {
-    const newPosition = seoTagsScrollPosition + 200;
+  const handleScrollRight = useCallback(() => {
+    const newPosition = scrollPositionRef.current + 200;
     scrollViewRef.current?.scrollTo({ x: newPosition, y: 0, animated: true });
-    setSeoTagsScrollPosition(newPosition);
-  };
+    scrollPositionRef.current = newPosition;
+  }, []);
 
-  const handleTagPress = (tag: SeoTag) => {
+  const handleTagPress = useCallback((tag: SeoTag) => {
     onTagPress?.(tag);
-  };
+  }, [onTagPress]);
 
   return (
     <View className="bg-white relative py-3">

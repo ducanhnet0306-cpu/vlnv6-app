@@ -80,8 +80,8 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
     const openJobType = useCallback(() => setActiveModal('jobType'), [setActiveModal]);
     const closeModal = useCallback(() => setActiveModal(null), [setActiveModal]);
     const handleSelectIndustry = useCallback((val: string) => { setSelectedIndustry(val); setActiveModal(null); }, [setSelectedIndustry]);
-    const handleApplySalary = useCallback((val: any) => { setSelectedSalary(val); setActiveModal(null); }, [setSelectedSalary]);
-    const handleApplyJobType = useCallback((val: any) => { setSelectedJobType(val); setActiveModal(null); }, [setSelectedJobType]);
+    const handleApplySalary = useCallback((val: string) => { setSelectedSalary(val); setActiveModal(null); }, [setSelectedSalary]);
+    const handleApplyJobType = useCallback((val: string | null) => { setSelectedJobType(val); setActiveModal(null); }, [setSelectedJobType]);
 
     return (
         <Modal

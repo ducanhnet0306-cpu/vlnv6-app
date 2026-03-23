@@ -27,4 +27,12 @@ export const filterService = {
   getCitiesConfig: async <T>(): Promise<T | null> => {
     return await publicJobGet(API_ENDPOINTS.LOCATION.CITIES_CONFIG);
   },
+  getJobFilter: async <T>(): Promise<T | null> => {
+    return await publicListingGet(
+      `${API_ENDPOINTS.FILTER.VALUES}?category_id=${DEFAULT_CATEGORY_ID}&subcategory_id=${DEFAULT_SUBCATEGORY_ID}`
+    );
+  },
+  getJobFilterConfig: async <T>(): Promise<T | null> => {
+    return await publicJobGet(API_ENDPOINTS.FILTER.CONFIG);
+  },
 };

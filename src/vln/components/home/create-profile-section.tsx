@@ -1,110 +1,138 @@
 import { LiveAreaFill } from '@/components/icons/live-area';
-import { Icon } from '@/components/ui/icon';
+import { JobCard, getJobTypeLabel } from '@/components/home/latest-jobs';
+import { JobsPage, JobsPageParam, JobsHorizontalSection } from '@/components/home/jobs-horizontal-section';
+import { SelectionModal } from '@/components/listing/selection-modal';
+import { toast } from '@/components/ui/toast';
+import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import colors from '@/constants/colors';
-import { HOME_DEFAULT_JOBTYPE_SLUG } from '@/constants/home';
+import {
+  HOME_DEFAULT_JOBTYPE_SLUG,
+  HOME_SECTION_QUERY_KEYS,
+} from '@/constants/home';
+import { useAuthStore } from '@/store/use-auth-store';
 import { QuickLinkDto } from '@/types/filter-dto';
+import { JobItem, JobListItemDto } from '@/types/job-dto';
 import { useRouter } from 'expo-router';
-import React, { forwardRef, useCallback, useImperativeHandle, useMemo, useState } from 'react';
-import { FlatList, ImageBackground, Modal, Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
-
-const INDUSTRY_ROW_HEIGHT = 49;
+import React, { forwardRef, useCallback, useImperativeHandle } from 'react';
+import { ImageBackground, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { useShallow } from 'zustand/react/shallow';
+import { HomeJobsListResponse } from '@/lib/utils/home-jobs';
+import { normalizeJob } from '@/lib/utils/normalize-job';
+import { jobService } from '@/services/job-service';
+import { useHomeCreateProfile } from '@/hooks/use-home-create-profile';
 const CREATE_PROFILE_BACKGROUND = require('@/assets/images/taohs.png');
 
 interface CreateProfileSectionProps {
   quickLinks: QuickLinkDto[];
+  onJobPress: (job: JobListItemDto) => void;
+  jobTypeNameById: Map<number, string>;
+  refreshKey?: number;
 }
 
 export interface CreateProfileSectionRef {
   reset: () => void;
 }
 
-export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreateProfileSectionProps>(({ quickLinks }, ref) => {
+const FEATURE_IN_DEVELOPMENT_MESSAGE = 'Tính năng sắp ra mắt. Vui lòng thử lại sau.';
+const SUITABLE_VIEW_ALL_PARAMS = {
+  jobtype: HOME_DEFAULT_JOBTYPE_SLUG,
+  mode: 'suitable' as const,
+};
+
+export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreateProfileSectionProps>(({
+  quickLinks,
+  onJobPress,
+  jobTypeNameById,
+  refreshKey,
+}, ref) => {
   const router = useRouter();
-  const [profileName, setProfileName] = useState('');
-  const [selectedIndustry, setSelectedIndustry] = useState<string | null>(null);
-  const [industryModalVisible, setIndustryModalVisible] = useState(false);
-  const [industrySearch, setIndustrySearch] = useState('');
+  const { isAuthenticated, token, user } = useAuthStore(useShallow((state) => ({
+    isAuthenticated: state.isAuthenticated,
+    token: state.token,
+    user: state.user,
+  })));
+  const {
+    profileName,
+    setProfileName,
+    selectedIndustry,
+    industryModalVisible,
+    industryOptions,
+    hasCv,
+    hasSuitableJobs,
+    handleOpenIndustryModal,
+    handleCloseIndustryModal,
+    handleSelectIndustry,
+    reset,
+  } = useHomeCreateProfile({
+    quickLinks,
+    isAuthenticated,
+    token,
+    user,
+  });
 
   useImperativeHandle(ref, () => ({
-    reset: () => {
-      setProfileName('');
-      setSelectedIndustry(null);
-      setIndustrySearch('');
-      setIndustryModalVisible(false);
-    }
-  }));
+    reset,
+  }), [reset]);
 
-  const industryOptions = useMemo(() => {
-    const source = quickLinks;
-    const map = new Map<string, string>();
-    source.forEach((item) => {
-      const name = item.name?.trim();
-      if (!name) return;
-      if (!map.has(name.toLowerCase())) {
-        map.set(name.toLowerCase(), name);
-      }
+  const fetchSuitablePage = useCallback(async ({ offset, limit }: JobsPageParam): Promise<JobsPage> => {
+    const payload = await jobService.getSuitableJobs<HomeJobsListResponse<JobItem>>({
+      offset,
+      limit,
+      category_id: DEFAULT_CATEGORY_ID,
+      subcategory_id: DEFAULT_SUBCATEGORY_ID,
     });
-    return Array.from(map.values());
-  }, [quickLinks]);
-
-  const filteredIndustryOptions = useMemo(() => {
-    const needle = industrySearch.trim().toLowerCase();
-    if (!needle) return industryOptions;
-    return industryOptions.filter((item) => item.toLowerCase().includes(needle));
-  }, [industryOptions, industrySearch]);
-
-  const handleOpenIndustryModal = useCallback(() => {
-    setIndustrySearch('');
-    setIndustryModalVisible(true);
-  }, []);
-
-  const handleCloseIndustryModal = useCallback(() => {
-    setIndustryModalVisible(false);
-    setIndustrySearch('');
-  }, []);
-
-  const handleSelectIndustry = useCallback((industry: string) => {
-    setSelectedIndustry(industry);
-    setIndustryModalVisible(false);
-    setIndustrySearch('');
+    return {
+      items: (payload?.items ?? []).map(normalizeJob),
+      total: payload?.total,
+    };
   }, []);
 
   const handleCreateProfile = useCallback(() => {
-    router.push({
-      pathname: '/jobs/[jobtype]',
-      params: {
-        jobtype: HOME_DEFAULT_JOBTYPE_SLUG,
-        mode: 'suitable',
-      },
-    });
-  }, [router]);
+    if (!isAuthenticated) {
+      router.push('/(auth)/login');
+      return;
+    }
 
-  const keyExtractor = useCallback((item: string) => item, []);
+    if (hasCv) {
+      router.push({
+        pathname: '/jobs/[jobtype]',
+        params: {
+          ...SUITABLE_VIEW_ALL_PARAMS,
+        },
+      });
+      return;
+    }
 
-  const getItemLayout = useCallback((_: ArrayLike<string> | null | undefined, index: number) => ({
-    length: INDUSTRY_ROW_HEIGHT,
-    offset: INDUSTRY_ROW_HEIGHT * index,
-    index,
-  }), []);
+    toast.info(FEATURE_IN_DEVELOPMENT_MESSAGE);
+  }, [hasCv, isAuthenticated, router]);
 
-  const renderIndustryItem = useCallback(({ item }: { item: string }) => {
-    const isSelected = selectedIndustry === item;
+  if (isAuthenticated && hasSuitableJobs === false) {
+    return null;
+  }
+
+  if (isAuthenticated && hasCv) {
     return (
-      <TouchableOpacity
-        className="flex-row items-center justify-between border-b border-background-gray py-3"
-        onPress={() => handleSelectIndustry(item)}
-      >
-        <Text className={`text-[16px] ${isSelected ? 'font-semibold text-primary' : 'text-text-dark'}`}>
-          {item}
-        </Text>
-        {isSelected ? <Icon name="Check" size={18} color={colors.primary} /> : null}
-      </TouchableOpacity>
+      <View>
+        <View className="h-lg bg-background-band" />
+        <JobsHorizontalSection
+          sectionId="suitable-jobs"
+          title="Việc làm đề xuất theo CV"
+          viewAllParams={SUITABLE_VIEW_ALL_PARAMS}
+          queryKey={HOME_SECTION_QUERY_KEYS.suitableJobsHorizontal}
+          refreshKey={refreshKey}
+          jobTypeNameById={jobTypeNameById}
+          onJobPress={onJobPress}
+          getJobTypeLabel={getJobTypeLabel}
+          CardComponent={JobCard}
+          fetchPage={fetchSuitablePage}
+        />
+      </View>
     );
-  }, [handleSelectIndustry, selectedIndustry]);
+  }
 
   return (
     <View>
-      <View className="h-2xl bg-background-band" />
+      <View className="h-lg bg-background-band" />
       <View className="bg-white">
         <ImageBackground
           source={CREATE_PROFILE_BACKGROUND}
@@ -113,10 +141,10 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
         >
           <View className="gap-4">
             <View className="gap-1">
-              <Text className="text-[18px] font-bold leading-[26px] text-text-dark">
+              <Text className="text-lg font-bold leading-[26px] text-text-dark">
                 Tạo hồ sơ miễn phí - Cơ hội việc làm trong tầm tay!
               </Text>
-              <Text className="text-[12px] leading-[16px] text-text-darker">
+              <Text className="text-xs leading-[16px] text-text-darker">
                 Hoàn thiện hồ sơ chỉ trong vài bước đơn giản để nhanh chóng tiếp cận nhiều nhà tuyển dụng và gia tăng cơ hội việc làm phù hợp
               </Text>
             </View>
@@ -126,11 +154,11 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
               onChangeText={setProfileName}
               placeholder="Họ tên"
               placeholderTextColor={colors.text.placeholder}
-              className="h-[40px] rounded-lg border border-border-surface bg-white px-2 text-sm text-text-dark"
+              className="h-sz-control-base rounded-lg border border-border-surface bg-white px-2 text-sm text-text-dark"
             />
 
             <TouchableOpacity
-              className="h-[40px] flex-row items-center justify-between rounded-lg border border-border-surface bg-white pl-4 pr-2"
+              className="h-sz-control-base flex-row items-center justify-between rounded-lg border border-border-surface bg-white pl-4 pr-2"
               activeOpacity={0.8}
               onPress={handleOpenIndustryModal}
             >
@@ -141,7 +169,7 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
             </TouchableOpacity>
 
             <TouchableOpacity
-              className="h-[32px] w-[129px] items-center justify-center rounded-full bg-primary"
+              className="h-sz-control-xs w-[129px] items-center justify-center rounded-full bg-primary"
               activeOpacity={0.85}
               onPress={handleCreateProfile}
             >
@@ -151,53 +179,15 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
         </ImageBackground>
       </View>
 
-      <Modal
+      <SelectionModal
         visible={industryModalVisible}
-        animationType="slide"
-        transparent
-        onRequestClose={handleCloseIndustryModal}
-      >
-        <View className="flex-1 justify-end bg-black/20">
-          <Pressable className="flex-1" onPress={handleCloseIndustryModal} />
-          <View className="max-h-[88%] rounded-t-3xl bg-white px-4 pt-4 pb-6">
-            <View className="mb-3 flex-row items-center justify-between">
-              <View className="w-6" />
-              <Text className="text-2xl font-bold text-text-dark">Chọn ngành nghề</Text>
-              <TouchableOpacity onPress={handleCloseIndustryModal}>
-                <Icon name="X" size={24} color={colors.text.dark} />
-              </TouchableOpacity>
-            </View>
-
-            <View className="mb-3 flex-row items-center rounded-full border border-border-surface bg-white px-3">
-              <TextInput
-                value={industrySearch}
-                onChangeText={setIndustrySearch}
-                placeholder="Tìm kiếm"
-                placeholderTextColor={colors.text.placeholder}
-                className="h-[44px] flex-1 text-base text-text-dark"
-              />
-              <Icon name="Search" size={20} color={colors.text.dark} />
-            </View>
-
-            <FlatList
-              data={filteredIndustryOptions}
-              keyExtractor={keyExtractor}
-              keyboardShouldPersistTaps="handled"
-              renderItem={renderIndustryItem}
-              getItemLayout={getItemLayout}
-              initialNumToRender={12}
-              maxToRenderPerBatch={12}
-              windowSize={8}
-              removeClippedSubviews
-              ListEmptyComponent={(
-                <View className="items-center py-8">
-                  <Text className="text-base text-text-placeholder">Không tìm thấy ngành nghề phù hợp</Text>
-                </View>
-              )}
-            />
-          </View>
-        </View>
-      </Modal>
+        onClose={handleCloseIndustryModal}
+        title="Ngành nghề"
+        items={industryOptions}
+        selectedItem={selectedIndustry}
+        onSelect={handleSelectIndustry}
+        searchPlaceholder="Tìm Ngành nghề"
+      />
     </View>
   );
 });
