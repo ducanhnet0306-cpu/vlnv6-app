@@ -81,6 +81,7 @@ import {
   Banknote,
   BadgeDollarSign,
   UserSearch,
+  Clock4,
 } from 'lucide-react-native';
 import React from 'react';
 import { TouchableOpacity } from 'react-native';
@@ -145,6 +146,7 @@ const iconRegistry = {
   MoreHorizontal,
   ExternalLink,
   BadgeCheck,
+  Clock4 ,
 
   // Auth
   LogIn,

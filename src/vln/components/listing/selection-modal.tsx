@@ -58,9 +58,8 @@ const SelectionModalComponent: React.FC<SelectionModalProps> = ({
                 <SafeModal
                     header={(
                         <View className="flex-row items-center justify-between py-4 border-b border-background-border">
-                            
-                            <Text className="flex-1 text-center text-[18px] font-bold text-text-main">{title}</Text>
                             <View className="w-[24px]" />
+                            <Text className="flex-1 text-center text-[18px] font-bold text-text-main">{title}</Text>
                             <TouchableOpacity onPress={onClose} className="w-[24px]">
                                 <Icon name="X" size={24} color="#212325" />
                             </TouchableOpacity>

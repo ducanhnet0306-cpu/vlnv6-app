@@ -1,3 +1,5 @@
+import { Warning } from "postcss";
+
 const tintColorLight = '#004DCD';
 const tintColorDark = '#fff';
 
@@ -45,6 +47,9 @@ export default {
     dark: '#333333',
     darker: '#717375',
     placeholder: '#A3A3A3',
+    warning: '#E59900',
+    success: '#078959',
+    white: '#FFFFFF',
   },
 
   // Status & Semantic Colors

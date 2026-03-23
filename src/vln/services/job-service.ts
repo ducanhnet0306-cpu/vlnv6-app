@@ -63,7 +63,7 @@ const privateJobGet = async <T>(url: string, token?: string): Promise<T | null> 
   const resp = await privateJob(token).get(url);
   return resp.success ? (resp.data as T) : null;
 };
-
+  
 export const jobService = {
   getJobs: async <T>(params: GetJobsParams): Promise<T | null> => {
     return await publicJobGet(`${API_ENDPOINTS.CLASSIFIED.LISTING}${createQueryString(params)}`);

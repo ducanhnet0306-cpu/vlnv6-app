@@ -4,6 +4,7 @@ import { useGetJobFilterConfig, useGetJobFilters } from '@/hooks/services/use-fi
 import { useSuitableJobs } from '@/hooks/services/use-suitable-jobs';
 import { JobCategoryGrid } from './job-category-grid';
 import { buildJobTypeNameMap } from '@/lib/utils/job-list';
+import { buildJobListParams } from '@/lib/utils/build-job-list-params';
 import { GetJobsParams, jobService } from '@/services/job-service';
 import { useFilterStore } from '@/store/use-filter-store';
 import { useJobStore } from '@/store/use-job-store';
@@ -93,6 +94,8 @@ export type ListingMode = 'search' | 'best' | 'suitable';
 
 export const SUITABLE_PAGE_SIZE = 10;
 
+const ItemSeparator = () => <View style={styles.itemSeparator} />;
+
 // staleTime 5 phút — tránh re-fetch mỗi lần vào lại trang,
 // refetchOnMount: false — chỉ fetch lại khi queryKey thực sự thay đổi (filter/sort mới).
 const JOB_LIST_QUERY_OPTIONS = {
@@ -118,7 +121,6 @@ export default function JobList({
   const {
     sortBy,
     setSortBy,
-    buildJobListParams,
     setSelectedIndustry,
     setAppliedFilters,
     appliedFilters,
@@ -128,7 +130,6 @@ export default function JobList({
   } = useFilterStore(useShallow((state) => ({
     sortBy: state.sortBy,
     setSortBy: state.setSortBy,
-    buildJobListParams: state.buildJobListParams,
     setSelectedIndustry: state.setSelectedIndustry,
     setAppliedFilters: state.setAppliedFilters,
     appliedFilters: state.appliedFilters,
@@ -154,7 +155,7 @@ export default function JobList({
     [baseParams, filterConfigData, filtersData, appliedFilters, salaryMinInput, salaryMaxInput, location]
   );
 
- // Key ổn định cho filterParams để tránh việc thay đổi reference của object gây refetch không cần thiết.
+  // Key ổn định cho filterParams để tránh việc thay đổi reference của object gây refetch không cần thiết.
   const filterParamsKey = useMemo(() => JSON.stringify(filterParams ?? {}), [filterParams]);
 
   // Tham số phân trang mặc định cho listing thông thường.
@@ -169,12 +170,6 @@ export default function JobList({
       return {
         is_best_homepage: true,
         is_best: true,
-      };
-    } else if (mode === 'suitable') {
-      return {
-        category_id: DEFAULT_CATEGORY_ID,
-        subcategory_id: DEFAULT_SUBCATEGORY_ID,
-        is_listing: true,
       };
     }
     else return {};
@@ -309,7 +304,7 @@ export default function JobList({
       <InfinityScrollList<JobItem>
         headerShown={false}
         contentContainerStyle={styles.container}
-        ItemSeparatorComponent={() => <View style={styles.itemSeparator} />}
+        ItemSeparatorComponent={ItemSeparator}
         filters={filterParams}
         queryKey={queryKey}
         queryFn={queryFn}

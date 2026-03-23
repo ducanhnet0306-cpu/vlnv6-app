@@ -70,3 +70,25 @@ export interface LookupData {
 export function lookupName(key: keyof LookupData, id: number, data: LookupData): string | undefined {
     return data[key]?.find((item) => item.id === id)?.name;
 }
+
+export const getCandidateStatus = (is_ready: boolean | null, showAll = false) => {
+    if (is_ready === true)
+        return {
+            id: 1,
+            name: 'Đi làm ngay',
+            color: '#187741',
+            icon: '/icons/candidate-status-already.svg'
+        };
+
+    // TODO: Xóa showAll sau khi cho hiển thị status khác is_ready.
+    if (showAll) {
+        if (is_ready === false)
+            return {
+                id: 2,
+                name: 'Cần thêm thời gian chuẩn bị',
+                color: '#E59900',
+                icon: '/icons/candidate-status-not-ready.svg'
+            };
+    }
+    return {};
+};

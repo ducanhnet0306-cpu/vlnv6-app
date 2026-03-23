@@ -6,7 +6,6 @@ import colors from '@/constants/colors';
 import { QuickLinkDto } from '@/types/filter-dto';
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import {
-    Dimensions,
     FlatList,
     LayoutChangeEvent,
     StyleSheet,
@@ -15,9 +14,6 @@ import {
 import Animated, {
     FadeIn,
 } from 'react-native-reanimated';
-
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const ITEMS_PER_PAGE = 6; // 3 cột × 2 hàng.
 const COLUMNS = 3;
 const GRID_HEIGHT = 276;
@@ -45,7 +41,6 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     page: {
-        width: SCREEN_WIDTH,
         flexDirection: 'row',
         flexWrap: 'wrap',
     },

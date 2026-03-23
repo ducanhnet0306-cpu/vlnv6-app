@@ -9,6 +9,7 @@ import { toast } from '../ui/toast'
 import JobCardMeta from '../ui/job-card-meta';
 import { CheckCircleIcon } from '../icons/check-circle'
 import LogoCard from '../ui/logo-card'
+
 export interface CardProductProps {
     jobCard: JobItem
     onCardPress?: () => void
@@ -29,6 +30,36 @@ function BenefitItem({ text }: { text: string }) {
 
 const SPRITE_ICON_DISPLAY = 55
 const LOGO_DISPLAY_SIZE = 77
+
+const styles = StyleSheet.create({
+    lineHeightLarge: { lineHeight: 24 },
+    lineHeightMedium: { lineHeight: 20 },
+    lineHeightSmall: { lineHeight: 18 },
+    headerContentPinned: {
+        paddingRight: 16,
+    },
+    avatarOuter: {
+        width: LOGO_DISPLAY_SIZE,
+        height: LOGO_DISPLAY_SIZE,
+        borderRadius: 8,
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: '#E8EDF2',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+        overflow: 'hidden',
+    },
+    title: {
+        flexShrink: 1,
+    },
+    titleWithPin: {
+        paddingRight: 8,
+    },
+    titleOutstanding: {
+        color: '#BF1D28'
+    }
+})
 
 // Component chính.
 const CardProduct: React.FC<CardProductProps> = ({
@@ -106,7 +137,7 @@ const CardProduct: React.FC<CardProductProps> = ({
                 <View className="flex-row gap-2">
                     {/* Logo công ty. */}
                     <View style={styles.avatarOuter}>
-                       <LogoCard
+                        <LogoCard
                             logoUri={jobCard.company_image}
                             industryId={jobCard.job_types?.[0]}
                             isCompany={isCompany}
@@ -195,34 +226,6 @@ const CardProduct: React.FC<CardProductProps> = ({
     )
 }
 
-export default CardProduct
+export default React.memo(CardProduct)
 
-const styles = StyleSheet.create({
-    lineHeightLarge: { lineHeight: 24 },
-    lineHeightMedium: { lineHeight: 20 },
-    lineHeightSmall: { lineHeight: 18 },
-    headerContentPinned: {
-        paddingRight: 16,
-    },
-    avatarOuter: {
-        width: LOGO_DISPLAY_SIZE,
-        height: LOGO_DISPLAY_SIZE,
-        borderRadius: 8,
-        backgroundColor: '#FFFFFF',
-        borderWidth: 1,
-        borderColor: '#E8EDF2',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexShrink: 0,
-        overflow: 'hidden',
-    },
-    title: {
-        flexShrink: 1,
-    },
-    titleWithPin: {
-        paddingRight: 8,
-    },
-    titleOutstanding: {
-        color: '#BF1D28'
-    }
-})
+
