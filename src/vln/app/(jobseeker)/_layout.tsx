@@ -61,7 +61,6 @@ export default function JobseekerTabLayout() {
         name="account"
         options={{
           title: 'Cá nhân',
-          headerShown: false,
           tabBarIcon: ({ focused, color }) => (
             <UserIcon color={color} isActive={focused} />
           ),

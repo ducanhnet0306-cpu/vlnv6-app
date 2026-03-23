@@ -1,13 +1,10 @@
-import { ComingSoonScreen } from '@/components/ui/coming-soon-screen';
-import { useRouter } from 'expo-router';
-import React, { useCallback } from 'react';
+import React from 'react';
+import { View, Text } from 'react-native';
 
 export default function AccountScreen() {
-  const router = useRouter();
-
-  const handleClose = useCallback(() => {
-    router.replace('/(jobseeker)');
-  }, [router]);
-
-  return <ComingSoonScreen featureKey="account" onClose={handleClose} />;
+return (
+    <View className="flex-1 items-center justify-center">
+      <Text className="text-lg">Cá nhân</Text>
+    </View>
+  );
 }
