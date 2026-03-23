@@ -113,7 +113,7 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
   if (isAuthenticated && hasCv) {
     return (
       <View>
-        <View className="h-2xl bg-background-band" />
+        <View className="h-lg bg-background-band" />
         <JobsHorizontalSection
           sectionId="suitable-jobs"
           title="Việc làm đề xuất theo CV"
@@ -132,7 +132,7 @@ export const CreateProfileSection = forwardRef<CreateProfileSectionRef, CreatePr
 
   return (
     <View>
-      <View className="h-2xl bg-background-band" />
+      <View className="h-lg bg-background-band" />
       <View className="bg-white">
         <ImageBackground
           source={CREATE_PROFILE_BACKGROUND}

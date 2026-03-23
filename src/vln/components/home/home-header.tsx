@@ -41,7 +41,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = memo(({
   }, [keywordInput, onSearch]);
 
   return (
-    <View>
+    <View className="-mb-3">
       <ImageBackground
         source={HOME_HEADER_BACKGROUND}
         className="w-full px-lg pb-2xl flex-col items-center gap-lg -top-3"

@@ -104,7 +104,7 @@ export const HomeScrollContent: React.FC<HomeScrollContentProps> = React.memo(({
     if (SectionComponent) {
       return (
         <View>
-          <View className="h-2xl bg-background-band" />
+          <View className="h-lg bg-background-band" />
           <SectionComponent
             onJobPress={onJobPress}
             jobTypeNameById={jobTypeNameById}

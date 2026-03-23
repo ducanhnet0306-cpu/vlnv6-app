@@ -29,7 +29,7 @@ module.exports = {
           divider: '#F0F0F0',
           lighter: '#ECEDEF',
           dividerDark: '#E3E3E5',
-          band: '#F5F7F9', // Dải phân cách giữa các section lớn
+          band: '#F4F4F4', // Dải phân cách giữa các section lớn
           tint: '#F0F4FF', // Nền nhẹ cho icon hoặc badge
           gray: '#F3F4F6',
         },
