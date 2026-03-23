@@ -11,6 +11,12 @@ interface SortDropdownProps {
 
 export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) => {
     const [sortDropdownOpen, setSortDropdownOpen] = React.useState(false);
+    const [localValue, setLocalValue] = React.useState(value);
+
+    // Đồng bộ khi prop thay đổi từ bên ngoài (ví dụ: URL sync, reset)
+    React.useEffect(() => {
+        setLocalValue(value);
+    }, [value]);
 
     const { data: filterConfigData } = useGetCommonConfig();
 
@@ -28,11 +34,12 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) =
     );
 
     const selectedLabel = React.useMemo(
-        () => options.find((opt) => opt.value === value)?.label || options[0]?.label || 'Sắp xếp',
-        [options, value]
+        () => options.find((opt) => opt.value === localValue)?.label || options[0]?.label || 'Sắp xếp',
+        [options, localValue]
     );
 
     const handleSelect = (optionValue: string) => {
+        setLocalValue(optionValue); // cập nhật UI ngay lập tức
         onChange(optionValue);
         setSortDropdownOpen(false);
     };
@@ -40,7 +47,8 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) =
     return (
         <>
             <TouchableOpacity
-                className="flex-row items-center gap-1 pt-4 pb-1"
+                className="flex-row items-center gap-1 pt-4 pb-2"
+                hitSlop={{ top: 6, bottom: 10, left: 8, right: 8 }}
                 onPress={() => setSortDropdownOpen(true)}
             >
                 <Text className="text-sm text-text-main font-normal">{selectedLabel}</Text>
@@ -68,7 +76,7 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) =
                         </View>
                         <View className="px-4 pb-36">
                             {options.map((option) => {
-                                const isSelected = option.value === value;
+                                const isSelected = option.value === localValue;
                                 return (
                                     <TouchableOpacity
                                         key={option.value}

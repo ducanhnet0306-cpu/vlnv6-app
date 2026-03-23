@@ -101,7 +101,7 @@ function RootLayoutNav() {
                 headerShown: false,
                 animation: 'default',        // 👈 iOS native
                 gestureEnabled: true,         // 👈 swipe back
-fullScreenGestureEnabled: false, // 👈 swipe back from edge
+                fullScreenGestureEnabled: false, // 👈 swipe back from edge
                 headerStyle: stackHeaderStyle,
                 headerTintColor: '#fff',
                 header: ({ options }) => (

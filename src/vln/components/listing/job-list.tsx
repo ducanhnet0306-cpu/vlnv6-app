@@ -4,6 +4,7 @@ import { useGetJobFilterConfig, useGetJobFilters } from '@/hooks/services/use-fi
 import { useSuitableJobs } from '@/hooks/services/use-suitable-jobs';
 import { JobCategoryGrid } from './job-category-grid';
 import { buildJobTypeNameMap } from '@/lib/utils/job-list';
+import { buildJobListParams } from '@/lib/utils/build-job-list-params';
 import { GetJobsParams, jobService } from '@/services/job-service';
 import { useFilterStore } from '@/store/use-filter-store';
 import { useJobStore } from '@/store/use-job-store';
@@ -120,7 +121,6 @@ export default function JobList({
   const {
     sortBy,
     setSortBy,
-    buildJobListParams,
     setSelectedIndustry,
     setAppliedFilters,
     appliedFilters,
@@ -130,7 +130,6 @@ export default function JobList({
   } = useFilterStore(useShallow((state) => ({
     sortBy: state.sortBy,
     setSortBy: state.setSortBy,
-    buildJobListParams: state.buildJobListParams,
     setSelectedIndustry: state.setSelectedIndustry,
     setAppliedFilters: state.setAppliedFilters,
     appliedFilters: state.appliedFilters,

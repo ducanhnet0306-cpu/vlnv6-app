@@ -87,7 +87,8 @@ export default function JobListingScreen() {
           <View className="pt-3 pb-2 gap-2 bg-white overflow-hidden">
             <View className="px-4 flex-row items-center gap-2">
               <TouchableOpacity
-                className="w-9 h-9 items-center justify-center"
+                className="w-10 h-10 items-center justify-center"
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 onPress={handleBackHome}
               >
                 <Icon name="ChevronLeft" size={22} color={colors.darkest} strokeWidth={2.5} />
@@ -101,10 +102,11 @@ export default function JobListingScreen() {
             <View className="px-4 flex-row items-center gap-2">
               <View className="relative">
                 <TouchableOpacity
-                  className={`flex-row items-center gap-1 px-3 py-2 rounded-lg border ${filterCount > 0
+                  className={`flex-row items-center gap-1 px-3 py-2.5 rounded-lg border ${filterCount > 0
                     ? 'bg-background-tint border-primary'
                     : 'bg-white border-background-border'
                     }`}
+                  hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
                   onPress={() => setFilterModalVisible(true)}
                 >
                   <Icon name="Filter" size={16} color={filterCount > 0 ? colors.primary : colors.text.main} />
@@ -119,7 +121,8 @@ export default function JobListingScreen() {
               </View>
               <View className="w-[1px] h-4 bg-background-border" />
               <TouchableOpacity
-                className="flex-row items-center gap-1 px-3 py-2 rounded-lg border border-background-border bg-white self-stretch"
+                className="flex-row items-center gap-1 px-3 py-2.5 rounded-lg border border-background-border bg-white self-stretch"
+                hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
                 onPress={() => setLocationModalVisible(true)}
               >
                 <Text className="text-sm text-text-main" numberOfLines={1}>
@@ -137,17 +140,19 @@ export default function JobListingScreen() {
                     {selectedFilterTags.map((filter, index) => (
                       <View
                         key={`${filter.type}-${index}`}
-                        className="flex-row items-center px-3 py-1 bg-background-gray rounded-full border border-background-border"
+                        className="flex-row items-center px-3 py-2 bg-background-gray rounded-full border border-background-border"
                       >
                         <TouchableOpacity
                           onPress={() => handleFilterTagPress(filter.type)}
+                          hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
                           className="flex-1"
                         >
                           <Text className="text-xs text-text-main">{filter.label}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                           onPress={() => removeFilter(filter.type, filter.label)}
-                          className="ml-2 w-5 h-5 bg-red-500 rounded-full items-center justify-center"
+                          hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+                          className="ml-2 w-6 h-6 bg-red-500 rounded-full items-center justify-center"
                         >
                           <Icon name="X" size={12} color="white" />
                         </TouchableOpacity>
