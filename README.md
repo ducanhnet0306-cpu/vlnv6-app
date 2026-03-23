@@ -566,5 +566,135 @@ export default function MyFeatureLayout() {
 }
 ```
 
+---
+
+## 6. Quy Tắc Tailwind / NativeWind
+
+### 6.1 Dùng Token Đã Định Nghĩa Trong Config
+
+Toàn bộ color, spacing, fontSize, pixels đã được chuẩn hóa trong `tailwind.config.js`. **LUÔN** dùng token thay vì hardcode giá trị.
+
+```tsx
+// ✅ Dùng semantic token
+<View className="bg-primary p-lg gap-sm rounded-sz-sm">
+  <Text className="text-sm text-text-muted">Mô tả</Text>
+</View>
+
+// ❌ Hardcode giá trị
+<View className="bg-[#084ab9] p-[16px] gap-[8px] rounded-[8px]">
+  <Text className="text-[14px] text-[#64646D]">Mô tả</Text>
+</View>
+```
+
+### 6.2 Bảng Token Tham Khảo Nhanh
+
+#### Colors
+| Token | Giá trị | Dùng cho |
+|-------|---------|----------|
+| `primary` | `#084ab9` | Brand primary |
+| `brand` / `brand-deep` / `brand-bright` | `#004DCD` / `#003082` / `#0030B2` | Brand variants |
+| `bg-background` | `#ffffff` | Nền chính |
+| `bg-background-band` | `#F4F4F4` | Dải phân cách section |
+| `bg-background-tint` | `#F0F4FF` | Nền nhẹ icon/badge |
+| `bg-background-gray` | `#F3F4F6` | Nền xám nhẹ |
+| `text-text-main` | `#212325` | Chữ chính |
+| `text-text-muted` | `#64646D` | Chữ phụ |
+| `text-text-subtle` | `#999999` | Chữ nhạt |
+| `text-status-hot` | `#D90000` | Tin hot |
+| `text-status-urgent` | `#007536` | Tin gấp |
+| `text-status-salary` | `#CF1322` | Lương |
+| `border-border` | `#E3E3E5` | Viền mặc định |
+
+#### Spacing (`p-`, `m-`, `gap-`)
+| Token | Giá trị |
+|-------|---------|
+| `xxs` | 2px |
+| `xs` | 4px |
+| `sm` | 8px |
+| `md` | 12px |
+| `lg` | 16px |
+| `xl` | 20px |
+| `2xl` | 24px |
+| `3xl` | 32px |
+
+#### Typography (`text-`, `font-`)
+| Token | Giá trị |
+|-------|---------|
+| `text-tiny` | 10px / 14px |
+| `text-xs` | 12px / 18px |
+| `text-sm` | 14px / 20px |
+| `text-base` | 16px / 24px |
+| `text-lg` | 18px / 24px |
+| `text-xl` | 20px / 28px |
+| `font-regular` | 400 |
+| `font-medium` | 500 |
+| `font-semibold` | 600 |
+| `font-bold` | 700 |
+
+#### Size Pixels (`sz-`, `w-sz-`, `h-sz-`, `rounded-sz-`)
+| Token | Giá trị | Ví dụ class |
+|-------|---------|-------------|
+| `icon-xs` | 12px | `sz-icon-xs` |
+| `icon-sm` | 16px | `sz-icon-sm` |
+| `icon-md` | 24px | `sz-icon-md` |
+| `icon-lg` | 32px | `sz-icon-lg` |
+| `image-sm` | 40px | `sz-image-sm` |
+| `image-base` | 52px | `sz-image-base` |
+| `image-md` | 64px | `sz-image-md` |
+| `control-sm` | 36px | `h-sz-control-sm` |
+| `control-base` | 40px | `h-sz-control-base` |
+| `sm` | 8px | `rounded-sz-sm` |
+| `md` | 12px | `rounded-sz-md` |
+
+#### Percentage (`w-pc-`, `h-pc-`)
+| Token | Giá trị |
+|-------|---------|
+| `full` | 100% |
+| `half` | 50% |
+| `third` | 33.33% |
+| `quarter` | 25% |
+
+### 6.3 Khi Nào Thêm Token Vào Config
+
+**Quy tắc:** Nếu một giá trị (color, spacing, size) xuất hiện ở **≥ 3 file** → thêm vào `tailwind.config.js` thay vì dùng arbitrary value `[...]`.
+
+```tsx
+// ❌ Giá trị lặp lại ở nhiều file → KHÔNG dùng arbitrary
+<View className="bg-[#F8F9FA]" />   // file A
+<View className="bg-[#F8F9FA]" />   // file B
+<View className="bg-[#F8F9FA]" />   // file C
+
+// ✅ Thêm vào tailwind.config.js → dùng token
+// tailwind.config.js: background: { ... card: '#F8F9FA' }
+<View className="bg-background-card" />
+```
+
+**Checklist trước khi dùng `[arbitrary-value]`:**
+1. Giá trị này đã có trong config chưa? → Dùng token có sẵn
+2. Giá trị này dùng ở ≥ 3 nơi? → Thêm vào config, đặt tên semantic
+3. Chỉ dùng 1–2 nơi và rất đặc thù? → OK dùng arbitrary, nhưng để comment giải thích
+
+### 6.4 Custom Plugins Trong Config
+
+Tailwind config có 2 plugin tạo class tự động từ `percent` và `pixels`:
+
+```
+pc-*         → width + height theo %     (pc-full = w:100% h:100%)
+w-pc-*       → width theo %              (w-pc-half = width: 50%)
+h-pc-*       → height theo %
+sz-*         → width + height theo px    (sz-icon-md = w:24px h:24px)
+w-sz-*       → width theo px             (w-sz-logo = width: 77px)
+h-sz-*       → height theo px            (h-sz-header = height: 56px)
+rounded-sz-* → borderRadius theo px      (rounded-sz-sm = 8px)
+gap-sz-*     → gap theo px
+```
+
+### 6.5 Đồng Bộ Colors Giữa Tailwind Và StyleSheet
+
+`constants/colors.ts` phải đồng bộ với `tailwind.config.js`. Khi thêm màu mới:
+1. Thêm vào `tailwind.config.js` → `theme.extend.colors`
+2. Thêm vào `constants/colors.ts` (cho trường hợp cần dùng trong StyleSheet)
+3. Khi chỉ dùng trong `className` → chỉ cần thêm vào `tailwind.config.js`
+
 
 
