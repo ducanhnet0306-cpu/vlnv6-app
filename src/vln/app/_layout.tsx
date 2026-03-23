@@ -2,28 +2,28 @@ import "@/global.css";
 import '@/i18n';
 import 'react-native-gesture-handler';
 import 'react-native-reanimated';
+import React, { useEffect } from 'react';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, ErrorBoundary } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import React, { useEffect, useState } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { StatusBar } from "expo-status-bar";
+
 import { AuthGuard } from '@/components/auth-guard';
+import { Header } from '@/components/layout/header';
+import { ToastProvider } from '@/components/ui/toast';
+import { NotificationPermissionModal } from '@/components/ui/notification-permission-modal';
+
 import { createQueryClient } from '@/lib/utils/create-query-client';
 import { useAuthStore } from '@/store/use-auth-store';
-import { useShallow } from 'zustand/react/shallow';
-import { Header } from '@/components/layout/header';
-import { getDeviceInfo } from '@/lib/utils/device-info';
 import useAppUpdate from '@/hooks/use-app-update';
-import { userService } from '@/services/user-service';
-import { StatusBar } from "expo-status-bar";
-import { ToastProvider } from '@/components/ui/toast';
+import { useNotificationPermissions } from '@/hooks/use-notification-permissions';
+import { useDeviceRegistration } from '@/hooks/use-device-registration';
 
-export {
-  ErrorBoundary,
-} from 'expo-router';
+export { ErrorBoundary };
 
 export const unstable_settings = {
   initialRouteName: '(jobseeker)',
@@ -33,19 +33,6 @@ export const unstable_settings = {
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [isReady, setIsReady] = useState(false);
-
-
-  // useEffect(() => {
-  //   i18n.on('loaded', () => {
-  //     console.log('loaded')
-  //     setIsReady(true);
-  //     SplashScreen.hideAsync();
-  //   });
-  // }, []);
-
-  // if (!isReady) return null;
-
   const [loaded, error] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
     ...FontAwesome.font,
@@ -75,30 +62,20 @@ const renderHeader = ({ options }: { options: { title?: string } }) => (
 function RootLayoutNav() {
   const [queryClient] = React.useState(createQueryClient);
   const initialize = useAuthStore((s) => s.initialize);
-  const isInitialized = useAuthStore((s) => s.isInitialized);
-  const user = useAuthStore(useShallow((s) => s.user));
+  
+  const {
+    isNotificationPromptVisible,
+    handleInitialPermissionAllow,
+    handleInitialPermissionAllowScheduledSummary,
+    handleInitialPermissionDeny,
+  } = useNotificationPermissions();
+
+  useDeviceRegistration();
+  useAppUpdate();
 
   useEffect(() => {
     initialize();
   }, [initialize]);
-
-  useEffect(() => {
-    // Chờ store hydrate xong mới đăng ký — tránh gọi 2 lần (lúc null + lúc có user)
-    if (!isInitialized) return;
-    const register = async () => {
-      try {
-        const deviceInfo = await getDeviceInfo();
-        // Set user_id nếu đã đăng nhập, anonymous vẫn đăng ký để nhận push token
-        if (user) deviceInfo.user_id = Number(user.id ?? user.user_id ?? 0);
-        await userService.registerDevice(deviceInfo);
-      } catch (e) {
-        if (__DEV__) console.warn('registerDevice failed:', e);
-      }
-    };
-    register();
-  }, [isInitialized, user?.id ?? user?.user_id]);
-
-  useAppUpdate();
 
   return (
     <GestureHandlerRootView className="flex-1">
@@ -140,6 +117,13 @@ function RootLayoutNav() {
             <ToastProvider />
           </AuthGuard>
         </QueryClientProvider >
+        <NotificationPermissionModal
+          visible={isNotificationPromptVisible}
+          onAllow={handleInitialPermissionAllow}
+          onAllowScheduledSummary={handleInitialPermissionAllowScheduledSummary}
+          onDeny={handleInitialPermissionDeny}
+          onRequestClose={handleInitialPermissionDeny}
+        />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
