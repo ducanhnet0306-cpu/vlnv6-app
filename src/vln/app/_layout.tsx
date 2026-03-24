@@ -8,7 +8,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { AuthGuard } from '@/components/auth-guard';
 import { createQueryClient } from '@/lib/utils/create-query-client';
@@ -20,7 +20,7 @@ import useAppUpdate from '@/hooks/use-app-update';
 import { userService } from '@/services/user-service';
 import { StatusBar } from "expo-status-bar";
 import { ToastProvider } from '@/components/ui/toast';
-import { CustomSplashScreen } from '@/components/splash-screen';
+import { SplashScreen as AppSplashScreen } from '@/components/ui/splash-screen';
 
 export {
   ErrorBoundary,
@@ -30,11 +30,16 @@ export const unstable_settings = {
   initialRouteName: '(jobseeker)',
 };
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
+// Tắt animation fade-out của native splash.
+SplashScreen.setOptions({ duration: 0, fade: false });
+// Giữ native splash cho đến khi ta chủ động ẩn trong useEffect.
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [isReady, setIsReady] = useState(false);
+  const [splashDone, setSplashDone] = useState(false);
+
+  // Tham chiếu ổn định — không tạo mới mỗi render, tránh re-render SplashScreen.
+  const handleSplashReady = useCallback(() => setSplashDone(true), []);
 
   const [loaded, error] = useFonts({
     ...FontAwesome.font,
@@ -44,23 +49,16 @@ export default function RootLayout() {
     if (error) throw error;
   }, [error]);
 
+  // Ẩn native splash ngay frame đầu tiên — custom splash tiếp quản.
   useEffect(() => {
-    // Hide native splash immediately — our custom splash takes over
     SplashScreen.hideAsync();
-
-    // Max splash time: 500ms, không chờ font lâu hơn
-    const timer = setTimeout(() => setIsReady(true), 500);
-    return () => clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    if (loaded) {
-      setIsReady(true);
-    }
-  }, [loaded]);
+  // Chờ cả animation xong lẫn font loaded mới vào app.
+  const isReady = !!loaded && splashDone;
 
   if (!isReady) {
-    return <CustomSplashScreen />;
+    return <AppSplashScreen onReady={handleSplashReady} />;
   }
 
   return <RootLayoutNav />;
@@ -81,17 +79,15 @@ function RootLayoutNav() {
   }, [initialize]);
 
   useEffect(() => {
-    // Chờ store hydrate xong mới đăng ký — tránh gọi 2 lần (lúc null + lúc có user)
+    // Chờ store hydrate xong mới đăng ký — tránh gọi 2 lần (lúc null + lúc có user).
     if (!isInitialized) return;
     const register = async () => {
       try {
         const deviceInfo = await getDeviceInfo();
-        // Set user_id nếu đã đăng nhập, anonymous vẫn đăng ký để nhận push token
+        // Gán user_id nếu đã đăng nhập, anonymous vẫn đăng ký để nhận push token.
         if (user) deviceInfo.user_id = Number(user.id ?? user.user_id ?? 0);
         await userService.registerDevice(deviceInfo);
-      } catch (e) {
-        if (__DEV__) console.warn('registerDevice failed:', e);
-      }
+      } catch { }
     };
     register();
   }, [isInitialized, user?.id ?? user?.user_id]);
@@ -107,9 +103,9 @@ function RootLayoutNav() {
             <Stack
               screenOptions={{
                 headerShown: false,
-                animation: 'default',        // 👈 iOS native
-                gestureEnabled: true,         // 👈 swipe back
-                fullScreenGestureEnabled: false, // 👈 swipe back from edge
+                animation: 'default',        // Animation mặc định của iOS.
+                gestureEnabled: true,         // Cho phép vuốt để quay lại.
+                fullScreenGestureEnabled: false, // Không cho phép vuốt toàn màn hình để quay lại.
                 headerStyle: stackHeaderStyle,
                 headerTintColor: '#fff',
                 header: renderHeader,
