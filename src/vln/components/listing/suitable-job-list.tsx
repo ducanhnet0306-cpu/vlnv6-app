@@ -122,7 +122,7 @@ export default React.memo(function SuitableJobList({
                         categoryGrid={categoryGrid}
                         mode="suitable"
                         suitableTotal={suitableTotal}
-                        sortBy={sortBy}
+                        sortBy={sortBy ?? ''}
                         setSortBy={setSortBy}
                     />
                 }

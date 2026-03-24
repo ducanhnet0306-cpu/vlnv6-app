@@ -20,7 +20,7 @@ type OtpMeta = { is_2fa_app?: boolean; is_2fa_sms?: boolean; mac?: string };
 type RecaptchaExecutor = { execute: (action: string) => Promise<string> };
 
 type UseLoginFlowParams = {
-  login: (token: string, refreshToken: string, user: AuthUser | string, role: UserRole | string) => Promise<void>;
+  login: (token: string, refreshToken: string, user: AuthUser, role: UserRole) => Promise<void>;
   onAuthenticated: (role: UserRole | string) => void;
   recaptchaSiteKey: string;
   recaptchaRef: React.RefObject<RecaptchaExecutor | null>;
