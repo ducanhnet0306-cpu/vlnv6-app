@@ -74,6 +74,9 @@ function RootLayoutNav() {
   const isInitialized = useAuthStore((s) => s.isInitialized);
   const user = useAuthStore((s) => s.user);
 
+  // Trì hoãn hiển thị modal sau khi app đã ổn định sau splash.
+  const [canShowNotification, setCanShowNotification] = useState(false);
+
   const {
     isNotificationPromptVisible,
     handleInitialPermissionAllow,
@@ -87,6 +90,12 @@ function RootLayoutNav() {
   useEffect(() => {
     initialize();
   }, [initialize]);
+
+  // Chỉ cho phép hiển thị notification modal sau 600ms để tránh chồng lên splash.
+  useEffect(() => {
+    const timer = setTimeout(() => setCanShowNotification(true), 600);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     // Chờ store hydrate xong mới đăng ký — tránh gọi 2 lần (lúc null + lúc có user).
@@ -145,7 +154,7 @@ function RootLayoutNav() {
           </AuthGuard>
         </QueryClientProvider >
         <NotificationPermissionModal
-          visible={isNotificationPromptVisible}
+          visible={isNotificationPromptVisible && canShowNotification}
           onAllow={handleInitialPermissionAllow}
           onAllowScheduledSummary={handleInitialPermissionAllowScheduledSummary}
           onDeny={handleInitialPermissionDeny}

@@ -2,10 +2,11 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { Image } from "@/components/ui/image";
 import { HuyChuong2Icon } from "../icons/huy-chuong-2";
-import { LightningStatusIcon } from "../icons/lightning-status";
+import { CandidateStatusAlreadyIcon } from "../icons/candidate-status-already";
+import { CandidateStatusNotReadyIcon } from "../icons/candidate-status-not-ready";
+import { CandidateNotPublishIcon } from "../icons/candidate-not-publish";
 import AvatarPlaceholder from "@/assets/images/default-logo-business.png";
 import colors from "@/constants/colors";
-import { Icon } from "../ui/icon";
 
 export type ProfileField = {
   label: string;
@@ -17,6 +18,7 @@ export type ProfileCardProps = {
   name: string;
   avatar?: any;
   badge?: string;
+  isCandidate?: boolean | null;
   statusCV?: boolean | null;
   fields?: ProfileField[];
 };
@@ -96,7 +98,7 @@ const styles = StyleSheet.create({
 
   statusText: {
     fontSize: 12,
-    fontWeight: "600",
+    fontWeight: "400",
     marginLeft: 4,
   },
 
@@ -135,6 +137,7 @@ const styles = StyleSheet.create({
 export const ProfileCard: React.FC<ProfileCardProps> = ({
   name,
   avatar,
+  isCandidate,
   statusCV,
   badge = "Hồ sơ tốt",
   fields = [],
@@ -220,32 +223,28 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
             </View>
 
             <View style={styles.status}>
-              {statusCV ?
+              {isCandidate === false ? (
                 <>
-                  <LightningStatusIcon width={16} height={16} />
-                  <Text style={[styles.statusText, { color: colors.text.success }]}>
-                    Sẵn sàng đi làm ngay
+                  <CandidateNotPublishIcon width={17} height={17} color={colors.text.red} />
+                  <Text style={[styles.statusText, { color: colors.text.red }]}>
+                    Chưa muốn tìm việc
                   </Text>
                 </>
-                :
+              ) : statusCV === false ? (
                 <>
-                  <View style={{
-                    width: 18,
-                    height: 18,
-                    borderRadius: 9,
-                    borderWidth: 2,
-                    borderColor: colors.text.warning,
-                    backgroundColor: colors.white,
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
-                    <Icon name="Clock4" size={12} color={colors.text.warning} />
-                  </View>
+                  <CandidateStatusNotReadyIcon width={17} height={17} color={colors.text.warning} />
                   <Text style={[styles.statusText, { color: colors.text.warning }]}>
                     Cần thêm thời gian chuẩn bị
                   </Text>
                 </>
-              }
+              ) : (
+                <>
+                  <CandidateStatusAlreadyIcon width={17} height={17} color={colors.text.success} />
+                  <Text style={[styles.statusText, { color: colors.text.success }]}>
+                    Sẵn sàng đi làm ngay
+                  </Text>
+                </>
+              )}
             </View>
           </View>
         </View>

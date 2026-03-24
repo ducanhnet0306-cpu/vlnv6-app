@@ -9,7 +9,7 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated';
 
-const logo = require('@/assets/images/logo.png');
+const logo = require('@/assets/images/logo2.png');
 
 interface Props {
     onReady?: () => void;

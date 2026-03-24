@@ -7,4 +7,5 @@ export type IconProps = {
   width?: number
   height?: number
   style?: StyleProp<ViewStyle>
+  fill?: string
 };
