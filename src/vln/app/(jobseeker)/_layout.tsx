@@ -3,14 +3,13 @@ import { UserIcon } from '@/components/icons/user-icon';
 import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
 import { useClientOnlyValue } from '@/hooks/use-client-only-value';
-import { Tabs, useRouter } from 'expo-router';
+import { Tabs } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function JobseekerTabLayout() {
   const { t } = useTranslation('common');
-  const router = useRouter();
   const insets = useSafeAreaInsets();
 
   return (
@@ -46,6 +45,7 @@ export default function JobseekerTabLayout() {
         name="notification"
         options={{
           title: 'Thông báo',
+          headerShown: false,
           tabBarIcon: ({ color }) => <Icon name="Bell" size={24} color={color} strokeWidth={2} />,
         }}
       />
@@ -53,6 +53,7 @@ export default function JobseekerTabLayout() {
         name="jobseeker-chat"
         options={{
           title: 'Tin nhắn',
+          headerShown: false,
           tabBarIcon: ({ color }) => <Icon name="MessageCircleMore" size={24} color={color} strokeWidth={2}/>,
         }}
       />

@@ -4,27 +4,27 @@ import 'react-native-gesture-handler';
 import 'react-native-reanimated';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, ErrorBoundary } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import React, { useCallback, useEffect, useState } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { StatusBar } from "expo-status-bar";
 import { AuthGuard } from '@/components/auth-guard';
+import { Header } from '@/components/layout/header';
+import { ToastProvider } from '@/components/ui/toast';
+import { NotificationPermissionModal } from '@/components/ui/notification-permission-modal';
 import { createQueryClient } from '@/lib/utils/create-query-client';
 import { useAuthStore } from '@/store/use-auth-store';
-import { useShallow } from 'zustand/react/shallow';
-import { Header } from '@/components/layout/header';
-import { getDeviceInfo } from '@/lib/utils/device-info';
 import useAppUpdate from '@/hooks/use-app-update';
 import { userService } from '@/services/user-service';
-import { StatusBar } from "expo-status-bar";
-import { ToastProvider } from '@/components/ui/toast';
 import { SplashScreen as AppSplashScreen } from '@/components/ui/splash-screen';
+import { useNotificationPermissions } from '@/hooks/use-notification-permissions';
+import { useDeviceRegistration } from '@/hooks/use-device-registration';
+import { getDeviceInfo } from "@/lib/utils/device-info";
 
-export {
-  ErrorBoundary,
-} from 'expo-router';
+export { ErrorBoundary };
 
 export const unstable_settings = {
   initialRouteName: '(jobseeker)',
@@ -72,7 +72,17 @@ function RootLayoutNav() {
   const [queryClient] = React.useState(createQueryClient);
   const initialize = useAuthStore((s) => s.initialize);
   const isInitialized = useAuthStore((s) => s.isInitialized);
-  const user = useAuthStore(useShallow((s) => s.user));
+  const user = useAuthStore((s) => s.user);
+
+  const {
+    isNotificationPromptVisible,
+    handleInitialPermissionAllow,
+    handleInitialPermissionAllowScheduledSummary,
+    handleInitialPermissionDeny,
+  } = useNotificationPermissions();
+
+  useDeviceRegistration();
+  useAppUpdate();
 
   useEffect(() => {
     initialize();
@@ -134,6 +144,13 @@ function RootLayoutNav() {
             <ToastProvider />
           </AuthGuard>
         </QueryClientProvider >
+        <NotificationPermissionModal
+          visible={isNotificationPromptVisible}
+          onAllow={handleInitialPermissionAllow}
+          onAllowScheduledSummary={handleInitialPermissionAllowScheduledSummary}
+          onDeny={handleInitialPermissionDeny}
+          onRequestClose={handleInitialPermissionDeny}
+        />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
