@@ -53,10 +53,16 @@ export const IndustryList: React.FC<IndustryListProps> = memo(({ industries, ref
 
   const navigateToAllJobs = useCallback(() => {
     useFilterStore.getState().setSortBy(LATEST_SORT_PARAM);
-    router.push({
-      pathname: '/jobs/[jobtype]',
-      params: { jobtype: HOME_DEFAULT_JOBTYPE_SLUG, sort: LATEST_SORT_PARAM },
-    });
+    try {
+      router.push({
+        pathname: '/jobs/[jobtype]',
+        params: { jobtype: HOME_DEFAULT_JOBTYPE_SLUG, sort: LATEST_SORT_PARAM },
+      });
+    } catch (err: unknown) {
+      // eslint-disable-next-line no-console
+      console.error('[IndustryList] navigateToAllJobs error', { jobtype: HOME_DEFAULT_JOBTYPE_SLUG, sort: LATEST_SORT_PARAM }, err instanceof Error ? err.stack : err);
+      throw err;
+    }
   }, [router]);
 
   const pageKeyExtractor = useCallback((_: QuickLinkDto[], index: number) => `industry-page-${index + 1}`, []);

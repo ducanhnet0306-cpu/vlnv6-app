@@ -1,4 +1,4 @@
-export const getSalaryDisplay = (value: string | null, fallback = 'Chọn mức lương') => {
+export const getSalaryDisplay = (value: string | null, fallback = '') => {
     if (!value || value === 'Tất cả') return fallback;
     const normalized = value.toLowerCase();
     if (normalized.includes('trieu') || normalized.includes('triệu') || normalized.includes('ty') || normalized.includes('tỷ')) {

@@ -261,13 +261,20 @@ export const JobsHorizontalSection: React.FC<JobsHorizontalSectionProps> = memo(
     if (sortBy) {
       useFilterStore.getState().setSortBy(sortBy);
     }
-    router.push({
-      pathname: '/jobs/[jobtype]',
-      params: {
-        ...viewAllParams,
-        ...(sortBy ? { sort: sortBy } : {}),
-      },
-    });
+    try {
+      router.push({
+        pathname: '/jobs/[jobtype]',
+        params: {
+          ...viewAllParams,
+          ...(sortBy ? { sort: sortBy } : {}),
+        },
+      });
+    } catch (err: unknown) {
+      // debug log to capture navigation params and error stack
+      // eslint-disable-next-line no-console
+      console.error('[JobsHorizontalSection] handleViewAll navigation failed', { viewAllParams, sortBy }, err instanceof Error ? err.stack : err);
+      throw err;
+    }
   }, [router, viewAllParams]);
 
   const handleCardPress = useCallback((job: JobListItemDto) => {
