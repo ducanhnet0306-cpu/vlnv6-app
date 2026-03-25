@@ -50,6 +50,7 @@ export default {
     warning: '#E59900',
     success: '#078959',
     white: '#FFFFFF',
+    red: '#BF1D28',
   },
 
   // Status & Semantic Colors

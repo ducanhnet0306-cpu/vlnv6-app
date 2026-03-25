@@ -95,6 +95,7 @@ export default React.memo(function SuitableJobList({
             ) : null}
             <ProfileCard
                 name={userProfile?.full_name ?? ''}
+                isCandidate={userProfile?.publish}
                 statusCV={userProfile?.is_ready}
                 avatar={userProfile?.avatar}
                 fields={profileFields}
@@ -122,7 +123,7 @@ export default React.memo(function SuitableJobList({
                         categoryGrid={categoryGrid}
                         mode="suitable"
                         suitableTotal={suitableTotal}
-                        sortBy={sortBy}
+                        sortBy={sortBy ?? ''}
                         setSortBy={setSortBy}
                     />
                 }
