@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useMemo, useRef } from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 
 type RecaptchaRef = {
@@ -10,6 +10,44 @@ type RecaptchaProps = {
   siteKey: string;
   originUrl: string;
 };
+
+const buildRecaptchaHtml = (siteKey: string) => `
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;padding:0;background:transparent;}</style>
+</head>
+<body>
+<script>
+function post(msg){window.ReactNativeWebView.postMessage(JSON.stringify(msg));}
+function loadScript(){
+  var s=document.createElement('script');
+  s.src='https://www.google.com/recaptcha/api.js?render=${siteKey}';
+  s.onerror=function(){post({type:'error',message:'captcha_load_error'});};
+  document.head.appendChild(s);
+}
+window.__runRecaptcha=function(action){
+  if(!window.grecaptcha){
+    post({type:'error',message:'captcha_load_error'});
+    return;
+  }
+  try{
+    grecaptcha.ready(function(){
+      grecaptcha.execute('${siteKey}',{action:action||'init'})
+        .then(function(token){post({type:'token',token:token});})
+        .catch(function(err){post({type:'error',message:err&&err.message?err.message:'captcha_error'});});
+    });
+  }catch(err){
+    post({type:'error',message:err&&err.message?err.message:'captcha_error'});
+  }
+};
+loadScript();
+post({type:'ready'});
+</script>
+</body>
+</html>
+`;
 
 export const Recaptcha = forwardRef<RecaptchaRef, RecaptchaProps>(({ siteKey, originUrl }, ref) => {
   const webViewRef = useRef<WebView>(null);
@@ -52,48 +90,12 @@ export const Recaptcha = forwardRef<RecaptchaRef, RecaptchaProps>(({ siteKey, or
     },
   }), [runAction, siteKey]);
 
-  const injectedJavaScript = useMemo(() => {
-    if (!siteKey) return 'true;';
-    return `
-      (function () {
-        function post(msg) {
-          window.ReactNativeWebView.postMessage(JSON.stringify(msg));
-        }
-        function loadScript(cb) {
-          if (window.grecaptcha) {
-            cb();
-            return;
-          }
-          var script = document.createElement('script');
-          script.src = 'https://www.google.com/recaptcha/api.js?render=${siteKey}';
-          script.onload = cb;
-          script.onerror = function () {
-            post({ type: 'error', message: 'captcha_load_error' });
-          };
-          document.head.appendChild(script);
-        }
-        window.__runRecaptcha = function (action) {
-          loadScript(function () {
-            try {
-              grecaptcha.ready(function () {
-                grecaptcha.execute('${siteKey}', { action: action || 'init' }).then(function (token) {
-                  post({ type: 'token', token: token });
-                }).catch(function (err) {
-                  post({ type: 'error', message: err && err.message ? err.message : 'captcha_error' });
-                });
-              });
-            } catch (err) {
-              post({ type: 'error', message: err && err.message ? err.message : 'captcha_error' });
-            }
-          });
-        };
-        post({ type: 'ready' });
-      })();
-      true;
-    `;
+  const html = useMemo(() => {
+    if (!siteKey) return '';
+    return buildRecaptchaHtml(siteKey);
   }, [siteKey]);
 
-  const handleMessage = (event: WebViewMessageEvent) => {
+  const handleMessage = useCallback((event: WebViewMessageEvent) => {
     try {
       const payload = JSON.parse(event.nativeEvent.data || '{}');
       if (payload.type === 'ready') {
@@ -118,18 +120,21 @@ export const Recaptcha = forwardRef<RecaptchaRef, RecaptchaProps>(({ siteKey, or
         pendingRef.current = null;
       }
     }
-  };
+  }, [runAction]);
+
+  if (!html) return null;
 
   return (
     <WebView
       ref={webViewRef}
-      source={{ uri: originUrl }}
-      injectedJavaScript={injectedJavaScript}
+      source={{ html, baseUrl: originUrl }}
       onMessage={handleMessage}
       className="w-0 h-0"
       javaScriptEnabled
       originWhitelist={['https://*', 'http://*']}
-      incognito
+      cacheEnabled
+      setSupportMultipleWindows={false}
+      {...(Platform.OS === 'android' ? { overScrollMode: 'never' as const } : {})}
     />
   );
 });
