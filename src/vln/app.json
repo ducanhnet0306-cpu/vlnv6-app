@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "",
+    "name": "vieclamnet",
     "slug": "vieclamnet",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -76,7 +76,7 @@
     "experiments": {
       "typedRoutes": true
     },
-    "owner": "Công Ty Cổ Phần Định Anh",
+    "owner": "dinhanhjsc",
     "updates": {
       "enabled": true,
       "checkAutomatically": "ON_LOAD",
