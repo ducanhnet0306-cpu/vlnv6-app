@@ -83,6 +83,7 @@ import {
   UserSearch,
   Clock4,
 } from 'lucide-react-native';
+import { AdjustmentsHorizontalIcon } from 'react-native-heroicons/outline';
 import React from 'react';
 import { TouchableOpacity } from 'react-native';
 
@@ -146,7 +147,7 @@ const iconRegistry = {
   MoreHorizontal,
   ExternalLink,
   BadgeCheck,
-  Clock4 ,
+  Clock4,
 
   // Auth
   LogIn,
@@ -181,7 +182,8 @@ const iconRegistry = {
   UsersRound,
   Banknote,
   BadgeDollarSign,
-  UserSearch
+  UserSearch,
+  AdjustmentsHorizontalIcon,
 } as const;
 
 export type IconName = keyof typeof iconRegistry;

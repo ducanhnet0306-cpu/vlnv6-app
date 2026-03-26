@@ -105,7 +105,8 @@ export function useFilterTags(appliedFilters: AppliedFilters | null) {
 // Quản lý trạng thái hiển thị modal lọc / địa điểm và toàn bộ action handler liên quan.
 export function useJobListingActions() {
     const router = useRouter();
-    const [filterModalVisible, setFilterModalVisible] = useState(false);
+    const [advancedFilterModalVisible, setAdvancedFilterModalVisible] = useState(false);
+    const [basicFilterModalVisible, setBasicFilterModalVisible] = useState(false);
     const [locationModalVisible, setLocationModalVisible] = useState(false);
 
     const {
@@ -159,9 +160,11 @@ export function useJobListingActions() {
     }, [resetLocation, resetFilters, router]);
 
     return {
-        filterModalVisible,
+        advancedFilterModalVisible,
+        basicFilterModalVisible,
         locationModalVisible,
-        setFilterModalVisible,
+        setAdvancedFilterModalVisible,
+        setBasicFilterModalVisible,
         setLocationModalVisible,
         handleSearch,
         handleFilterApply,

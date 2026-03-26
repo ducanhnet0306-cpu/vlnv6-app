@@ -1,9 +1,9 @@
 import React from 'react';
 import { ActiveView } from './hooks/use-filter-logic';
-import { IndustryView } from './views/industry-view';
-import { JobTypeView } from './views/job-type-view';
-import { MainFilterView } from './views/main-filter-view';
-import { SalaryView } from './views/salary-view';
+import { IndustryView } from './views/filter-industry-view';
+import { JobTypeView } from './views/filter-job-type-view';
+import { MainFilterView } from './views/filter-main-view';
+import { SalaryView } from './views/filter-salary-view';
 
 interface Props {
     activeView: ActiveView;
