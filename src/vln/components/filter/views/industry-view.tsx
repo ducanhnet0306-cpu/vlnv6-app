@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { Icon } from '@/components/ui/icon';
 
-const ITEM_HEIGHT = 50;
+const ITEM_HEIGHT = 46;
 
 const styles = StyleSheet.create({
     container: { flex: 1 },
@@ -41,9 +41,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 16,
-        height: ITEM_HEIGHT,
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: '#D1D5DB',
+        height: ITEM_HEIGHT
     },
     itemText: { flex: 1, fontSize: 14, color: '#111827' },
     itemTextSel: { color: '#084ab9', fontWeight: '600' as const },

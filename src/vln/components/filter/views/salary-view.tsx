@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     floatBorderActive: { borderColor: '#084ab9' },
     floatInput: {
         fontSize: 14,
-        color: '#111827',
+        color: '#262626',
         padding: 0,
         margin: 0,
         ...(Platform.OS === 'android' ? {
@@ -59,8 +59,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: 16,
         height: ITEM_HEIGHT,
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: '#D1D5DB',
     },
     listItemSel: { backgroundColor: '#F5F7FA' },
     radio: {
@@ -98,7 +96,7 @@ const FloatingInput = React.memo<FloatingInputProps>(({ label, value, onChangeTe
                 style={styles.floatInput}
                 value={value}
                 placeholder={label}
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor="#262626"
                 keyboardType="numeric"
                 onChangeText={onChangeText}
                 onBlur={onBlur}
