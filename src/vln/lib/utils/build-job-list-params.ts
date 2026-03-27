@@ -9,6 +9,7 @@ export interface FilterSnapshot {
     location: {
         province: { id: number | null; name: string } | null;
         district: { id: number | null; name: string } | null;
+        ward: { id: number | null; name: string } | null;
     } | null;
     searchKeyword?: string;
 }
@@ -78,6 +79,7 @@ export function buildJobListParams(
 
     const cityId = location?.province?.id ?? undefined;
     const districtId = location?.district?.id ?? undefined;
+    const wardId = location?.ward?.id ?? undefined;
 
     const {
         job_type: _job_type,
@@ -86,6 +88,7 @@ export function buildJobListParams(
         subcategory_id: _subcategory_id,
         city_id: _city_id,
         district_id: _district_id,
+        ward_id: _ward_id,
         education: _education,
         experience: _experience,
         salary_from: _salary_from,
@@ -96,8 +99,9 @@ export function buildJobListParams(
 
     const filterParams: GetJobsParams = {
         ...restParams,
-        city_id: districtId ? undefined : cityId,
-        district_id: districtId,
+        city_id: wardId || districtId ? undefined : cityId,
+        district_id: wardId ? undefined : districtId,
+        ward_id: wardId,
         job_type: selectedIndustryId,
         contract_type: selectedContractTypeId,
         education: educationIds ? educationIds.join(',') : undefined,
@@ -110,6 +114,7 @@ export function buildJobListParams(
     const hasFilterParams = Boolean(
         filterParams.city_id ||
         filterParams.district_id ||
+        filterParams.ward_id ||
         filterParams.job_type ||
         filterParams.contract_type ||
         filterParams.education ||

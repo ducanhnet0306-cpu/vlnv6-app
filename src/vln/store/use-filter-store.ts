@@ -13,6 +13,7 @@ interface FilterState {
     location: {
         province: { id: number | null; name: string } | null;
         district: { id: number | null; name: string } | null;
+        ward: { id: number | null; name: string } | null;
     } | null;
     availableDistricts: string[];
 
@@ -44,6 +45,8 @@ interface FilterState {
         provinceId?: number | null;
         districtName?: string | null;
         districtId?: number | null;
+        wardName?: string | null;
+        wardId?: number | null;
     }) => void;
 
     setFilterModalVisible: (visible: boolean) => void;
@@ -53,7 +56,7 @@ interface FilterState {
     setSalaryMinInput: (value: string) => void;
     setSalaryMaxInput: (value: string) => void;
     setSalarySelectedRange: (value: string | null) => void;
-    // Hàm setters chấp nhận một mảng mới hoặc một hàm cập nhật giống như state của React
+    // Hàm setter chấp nhận một mảng mới hoặc một hàm cập nhật giống state của React
     setEducationLevel: (levels: string[] | ((prev: string[]) => string[])) => void;
     setExperience: (exp: string[] | ((prev: string[]) => string[])) => void;
 
@@ -101,16 +104,22 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     setSearchModalVisible: (visible) => set({ searchModalVisible: visible }),
     setLocationModalVisible: (visible) => set({ locationModalVisible: visible }),
     setAvailableDistricts: (districts) => set({ availableDistricts: districts }),
-    setLocationSelection: (payload) => set((state) => {
+    setLocationSelection: (payload) => set(() => {
         const provinceName = payload.provinceName ?? 'Toàn quốc';
         const districtName = payload.districtName ?? null;
+        const wardName = payload.wardName ?? null;
         const provinceId = payload.provinceId ?? null;
         const districtId = payload.districtId ?? null;
-        const selectedLocation = districtName || (provinceName && provinceName !== 'Toàn quốc' ? provinceName : 'Toàn quốc');
+        const wardId = payload.wardId ?? null;
+        const selectedLocation =
+            wardName ||
+            districtName ||
+            (provinceName && provinceName !== 'Toàn quốc' ? provinceName : 'Toàn quốc');
         const location = provinceName && provinceName !== 'Toàn quốc'
             ? {
                 province: { id: provinceId, name: provinceName },
                 district: districtName ? { id: districtId, name: districtName } : null,
+                ward: wardName ? { id: wardId, name: wardName } : null,
             }
             : null;
 

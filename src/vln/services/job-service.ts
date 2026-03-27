@@ -7,6 +7,7 @@ export interface GetJobsParams {
   subcategory_id?: number;
   city_id?: number;
   district_id?: number;
+  ward_id?: number;
   job_type?: number;
   contract_type?: number;
   education?: string;
@@ -32,6 +33,7 @@ export interface GetJobFeedParams {
   subcategory_id?: number;
   city_id?: number;
   district_id?: number;
+  ward_id?: number;
   job_type?: number;
   contract_type?: number;
   education?: string;

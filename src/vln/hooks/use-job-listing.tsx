@@ -12,6 +12,11 @@ export interface AppliedFilters {
     jobType?: string;
     educationLevel?: string[];
     experience?: string[];
+    keyword?: string | null;
+    province?: { id: number; name: string } | null;
+    district?: { id: number; name: string } | null;
+    ward?: { id: number; name: string } | null;
+    locationLabel?: string | null;
 }
 
 interface UrlSyncParams {
@@ -70,7 +75,7 @@ export function useJobListingUrlSync({
         if (typeof keyword === 'string' && keyword.trim()) setSearchKeyword(keyword);
     }, [keyword, setSearchKeyword]);
 
-    // Đồng bộ ngành nghề từ URL params vào filter store (chỉ xử lý khi giá trị thực sự thay đổi)
+    // Đồng bộ ngành nghề từ URL params vào filter store
     useEffect(() => {
         if (industryName && industryName !== processedIndustryRef.current) {
             processedIndustryRef.current = industryName;
@@ -80,7 +85,6 @@ export function useJobListingUrlSync({
         }
     }, [industryName, setSelectedIndustry, setAppliedFilters]);
 
-    // Dọn dẹp ref khi component unmount
     useEffect(() => () => { processedIndustryRef.current = null; }, []);
 }
 
@@ -124,10 +128,27 @@ export function useJobListingActions() {
         [setSearchKeyword],
     );
 
-    // Xử lý khi người dùng xác nhận áp dụng bộ lọc từ FilterModal
+    // Xử lý khi người dùng xác nhận áp dụng bộ lọc.
     const handleFilterApply = useCallback(
-        (filters: AppliedFilters) => setAppliedFilters(filters),
-        [setAppliedFilters],
+        (filters: AppliedFilters) => {
+            setAppliedFilters(filters);
+
+            if (typeof filters.keyword === 'string') {
+                setSearchKeyword(filters.keyword);
+            }
+
+            if (filters.province || filters.district || filters.ward) {
+                setLocationSelection({
+                    provinceName: filters.province?.name ?? null,
+                    provinceId: filters.province?.id ?? null,
+                    districtName: filters.district?.name ?? null,
+                    districtId: filters.district?.id ?? null,
+                    wardName: filters.ward?.name ?? null,
+                    wardId: filters.ward?.id ?? null,
+                });
+            }
+        },
+        [setAppliedFilters, setLocationSelection, setSearchKeyword],
     );
 
     // Xử lý khi người dùng xác nhận chọn địa điểm từ LocationFilterModal
@@ -137,8 +158,10 @@ export function useJobListingActions() {
             provinceId?: number | null;
             districtName?: string | null;
             districtId?: number | null;
+            wardName?: string | null;
+            wardId?: number | null;
         }) => {
-            if (!location.provinceName && !location.districtName) {
+            if (!location.provinceName && !location.districtName && !location.wardName) {
                 resetLocation();
                 return;
             }
@@ -147,6 +170,8 @@ export function useJobListingActions() {
                 provinceId: location.provinceId ?? null,
                 districtName: location.districtName ?? null,
                 districtId: location.districtId ?? null,
+                wardName: location.wardName ?? null,
+                wardId: location.wardId ?? null,
             });
         },
         [resetLocation, setLocationSelection],
@@ -205,7 +230,6 @@ export function useListingMode(mode?: 'best' | 'suitable') {
 
     return {
         listHeader,
-        // Ẩn lưới ngành nghề khi đang ở chế độ best hoặc suitable
         showCategoryGrid: mode !== 'best' && mode !== 'suitable',
     };
 }
