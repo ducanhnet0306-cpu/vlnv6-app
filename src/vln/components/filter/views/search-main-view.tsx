@@ -25,16 +25,6 @@ interface Props {
     onSelectIndustry: (item: string | null) => void;
 }
 
-/**
- * Three independent accordion cards on the gray backdrop.
- *
- * When `activeLevel` is not null (user is picking a location level):
- *   - Keyword and Industry cards are hidden.
- *   - LocationSection fills the entire card at full height.
- *
- * When `activeLevel` is null:
- *   - All 3 cards are visible; one is expanded, others are collapsed (52 px).
- */
 const SearchMainView: React.FC<Props> = ({
     form,
     expandedSection,
@@ -52,29 +42,6 @@ const SearchMainView: React.FC<Props> = ({
     const openLocation = useCallback(() => setSection('location'), [setSection]);
     const openIndustry = useCallback(() => setSection('industry'), [setSection]);
 
-    const isPicking = activeLevel !== null;
-
-    // ── Picker active: only the location card is visible, full height ─────────
-    if (isPicking) {
-        return (
-            <View style={styles.container}>
-                <View style={styles.fullCard}>
-                    <LocationSection
-                        province={form.province}
-                        district={form.district}
-                        ward={form.ward}
-                        activeLevel={activeLevel}
-                        setActiveLevel={setActiveLevel}
-                        onSelectProvince={onSelectProvince}
-                        onSelectDistrict={onSelectDistrict}
-                        onSelectWard={onSelectWard}
-                    />
-                </View>
-            </View>
-        );
-    }
-
-    // ── Default: 3 accordion cards ────────────────────────────────────────────
     return (
         <View style={styles.container}>
             <SearchSection
@@ -96,7 +63,7 @@ const SearchMainView: React.FC<Props> = ({
                     province={form.province}
                     district={form.district}
                     ward={form.ward}
-                    activeLevel={null}
+                    activeLevel={activeLevel}
                     setActiveLevel={setActiveLevel}
                     onSelectProvince={onSelectProvince}
                     onSelectDistrict={onSelectDistrict}
@@ -128,11 +95,4 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingBottom: 4,
     },
-    fullCard: {
-        flex: 1,
-        backgroundColor: '#ffffff',
-        borderRadius: 18,
-        overflow: 'hidden',
-    },
 });
-

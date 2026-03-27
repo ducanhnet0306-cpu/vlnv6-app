@@ -1,28 +1,23 @@
 import { Icon } from '@/components/ui/icon';
 import { useGetLocations } from '@/hooks/services/use-location-service';
 import { Location } from '@/types/location-dto';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
     ActivityIndicator,
     FlatList,
     ListRenderItemInfo,
     StyleSheet,
     Text,
-    TextInput,
     TouchableOpacity,
     View,
 } from 'react-native';
 import { LocationItem } from '../hooks/use-search-filter-logic';
-
-// ─── Types ────────────────────────────────────────────────────────────────────
 
 export type LocationLevel = 'province' | 'district' | 'ward';
 
 interface ListEntry extends LocationItem {
     isSelected: boolean;
 }
-
-// ─── Row item (memoized) ──────────────────────────────────────────────────────
 
 interface RowProps {
     item: ListEntry;
@@ -44,16 +39,13 @@ const PickerRow: React.FC<RowProps> = React.memo(({ item, onPress }) => {
 });
 PickerRow.displayName = 'PickerRow';
 
-// ─── Main component ───────────────────────────────────────────────────────────
-
 export interface LocationPickerListProps {
     level: LocationLevel;
     selectedProvince: LocationItem | null;
     selectedDistrict: LocationItem | null;
     currentValue: LocationItem | null;
     onSelect: (item: LocationItem | null) => void;
-    placeholder?: string;
-    /** Show a "Toàn quốc" option at the top (province level only). */
+    query: string;
     showAllOption?: boolean;
 }
 
@@ -71,14 +63,11 @@ const LocationPickerList: React.FC<LocationPickerListProps> = ({
     selectedDistrict,
     currentValue,
     onSelect,
-    placeholder = 'Tìm kiếm...',
+    query,
     showAllOption = false,
 }) => {
-    const [query, setQuery] = useState('');
     const { data: locationData, isLoading } = useGetLocations();
 
-    // Build the filtered + searched list. React Query caches raw data for 24 h,
-    // so this memo only re-runs when the selection or search query changes.
     const items = useMemo<ListEntry[]>(() => {
         if (!locationData) return [];
 
@@ -134,8 +123,6 @@ const LocationPickerList: React.FC<LocationPickerListProps> = ({
 
     const keyExtractor = useCallback((item: ListEntry) => String(item.id), []);
 
-    const clearQuery = useCallback(() => setQuery(''), []);
-
     if (isLoading) {
         return (
             <View style={styles.loader}>
@@ -146,28 +133,6 @@ const LocationPickerList: React.FC<LocationPickerListProps> = ({
 
     return (
         <View style={styles.container}>
-            {/* Search bar */}
-            <View style={styles.searchBar}>
-                <Icon name="Search" size={16} color="#8E8E93" />
-                <TextInput
-                    style={styles.searchInput}
-                    value={query}
-                    onChangeText={setQuery}
-                    placeholder={placeholder}
-                    placeholderTextColor="#C7C7CC"
-                    returnKeyType="search"
-                    autoFocus
-                />
-                {query.length > 0 && (
-                    <TouchableOpacity
-                        onPress={clearQuery}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    >
-                        <Icon name="X" size={14} color="#8E8E93" />
-                    </TouchableOpacity>
-                )}
-            </View>
-
             <FlatList
                 data={items}
                 renderItem={renderItem}
@@ -202,25 +167,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    searchBar: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginHorizontal: 16,
-        marginBottom: 8,
-        paddingHorizontal: 14,
-        paddingVertical: 10,
-        backgroundColor: '#F4F3F6',
-        borderRadius: 100,
-        gap: 8,
-    },
-    searchInput: {
-        flex: 1,
-        fontSize: 15,
-        color: '#1C1C1E',
-        paddingVertical: 0,
-    },
     listContent: {
-        paddingHorizontal: 16,
         paddingBottom: 8,
     },
     row: {
