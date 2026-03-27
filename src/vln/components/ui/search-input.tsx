@@ -21,11 +21,12 @@ export interface SearchInputProps {
      */
     variant?: 'pill' | 'bar';
     placeholder?: string;
+    autoFocus?: boolean;
     style?: StyleProp<ViewStyle>;
 }
 
 const SearchInput: React.FC<SearchInputProps> = React.memo(
-    ({ value, onChange, inputRef, variant = 'pill', placeholder, style }) => {
+    ({ value, onChange, inputRef, variant = 'pill', placeholder, autoFocus, style }) => {
         const handleClear = useCallback(() => onChange(''), [onChange]);
         const isBar = variant === 'bar';
 
@@ -61,6 +62,7 @@ const SearchInput: React.FC<SearchInputProps> = React.memo(
                     }
                     placeholderTextColor={isBar ? '#C7C7CC' : '#9CA3AF'}
                     returnKeyType="search"
+                    autoFocus={autoFocus}
                 />
                 {isBar
                     ? value.length > 0 ? clearBtn : null

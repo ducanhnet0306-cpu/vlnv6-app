@@ -1,3 +1,4 @@
+import SearchInput from '@/components/ui/search-input';
 import { Icon } from '@/components/ui/icon';
 import { useFilterOptions } from '@/hooks/use-filter-options';
 import React, { useCallback, useDeferredValue, useMemo, useState } from 'react';
@@ -10,9 +11,8 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import SearchInput from '@/components/ui/search-input';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+const ITEM_HEIGHT = 52;
 
 interface Props {
     selectedValue: string | null;
@@ -25,10 +25,15 @@ interface RowProps {
     onPress: (name: string) => void;
 }
 
-// ─── Row item (self-contained, memoized) ──────────────────────────────────────
+const getItemLayout = (_: ArrayLike<string> | null | undefined, index: number) => ({
+    length: ITEM_HEIGHT,
+    offset: ITEM_HEIGHT * index,
+    index,
+});
 
 const IndustryRow: React.FC<RowProps> = React.memo(({ name, isSelected, onPress }) => {
     const handlePress = useCallback(() => onPress(name), [name, onPress]);
+
     return (
         <TouchableOpacity style={styles.row} onPress={handlePress} activeOpacity={0.7}>
             <Text style={[styles.rowText, isSelected && styles.rowTextSelected]}>
@@ -40,31 +45,25 @@ const IndustryRow: React.FC<RowProps> = React.memo(({ name, isSelected, onPress 
         </TouchableOpacity>
     );
 });
+
 IndustryRow.displayName = 'SearchIndustryRow';
 
-// ─── Main view ────────────────────────────────────────────────────────────────
-
-// Intentionally mirrors IndustryView UX (search + deferred filtering) but owns
-// its selection state externally – no coupling to useFilterStore.
 const SearchIndustryView: React.FC<Props> = ({ selectedValue, onSelect }) => {
     const [query, setQuery] = useState('');
     const deferredQuery = useDeferredValue(query);
     const { industries, isLoading } = useFilterOptions();
 
-    const filtered = useMemo(() => {
+    const filteredIndustries = useMemo(() => {
         const term = deferredQuery.trim().toLowerCase();
         return term
             ? industries.filter((name) => name.toLowerCase().includes(term))
             : industries;
-    }, [industries, deferredQuery]);
+    }, [deferredQuery, industries]);
 
-    const handlePress = useCallback(
-        (name: string) => {
-            // Tapping the selected item deselects it ("Tất cả" always deselects)
-            onSelect(selectedValue === name || name === 'Tất cả' ? null : name);
-        },
-        [selectedValue, onSelect],
-    );
+    // Chọn lại item đang active để bỏ chọn nhanh.
+    const handlePress = useCallback((name: string) => {
+        onSelect(selectedValue === name || name === 'Tất cả' ? null : name);
+    }, [onSelect, selectedValue]);
 
     const renderItem = useCallback(
         ({ item }: ListRenderItemInfo<string>) => (
@@ -74,7 +73,7 @@ const SearchIndustryView: React.FC<Props> = ({ selectedValue, onSelect }) => {
                 onPress={handlePress}
             />
         ),
-        [selectedValue, handlePress],
+        [handlePress, selectedValue],
     );
 
     const keyExtractor = useCallback((item: string) => item, []);
@@ -100,17 +99,17 @@ const SearchIndustryView: React.FC<Props> = ({ selectedValue, onSelect }) => {
             />
 
             <FlatList
-                data={filtered}
+                data={filteredIndustries}
                 renderItem={renderItem}
                 keyExtractor={keyExtractor}
+                getItemLayout={getItemLayout}
                 contentContainerStyle={styles.listContent}
                 keyboardShouldPersistTaps="handled"
                 initialNumToRender={20}
                 maxToRenderPerBatch={20}
                 windowSize={5}
-                ListEmptyComponent={
-                    <Text style={styles.empty}>Không tìm thấy ngành nghề</Text>
-                }
+                removeClippedSubviews
+                ListEmptyComponent={<Text style={styles.empty}>Không tìm thấy ngành nghề.</Text>}
             />
         </View>
     );
@@ -147,13 +146,16 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingVertical: 14,
+        minHeight: ITEM_HEIGHT,
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: '#E5E5EA',
     },
     rowText: {
+        flex: 1,
         fontSize: 15,
         color: '#1C1C1E',
+        paddingVertical: 14,
+        paddingRight: 12,
     },
     rowTextSelected: {
         color: '#1992F5',

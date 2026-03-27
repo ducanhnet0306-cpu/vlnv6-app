@@ -1,5 +1,5 @@
 import { Icon } from '@/components/ui/icon';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const COLLAPSED_HEIGHT = 52;
@@ -22,32 +22,40 @@ interface SearchSectionProps {
  * section takes flex:1 while collapsed siblings have a fixed height.
  */
 const SearchSection: React.FC<SearchSectionProps> = React.memo(
-    ({ isActive, onPress, label, summary, children }) => (
-        <View style={[styles.card, isActive ? styles.expanded : styles.collapsed]}>
-            {/* Header row — always visible, acts as the "collapse handle" */}
-            {isActive ?
-                (
-                    <View style={styles.content}>{children}</View>
-                ) :
-                (
-                    <TouchableOpacity
-                        style={styles.header}
-                        onPress={onPress}
-                        activeOpacity={0.7}
-                        disabled={isActive}
-                    >
-                        <Text style={[styles.label, isActive && styles.labelActive]} numberOfLines={1}>
-                            {label}
-                        </Text>
-                        {summary ? (
-                            <Text style={styles.summary} numberOfLines={1}>
-                                {summary}
+    ({ isActive, onPress, label, summary, children }) => {
+
+        const summaryText = useMemo(() => {
+            return label === "Tìm kiếm theo từ khóa" ? "Thêm từ khóa" :
+                label === "Khu vực" ? "Thêm khu vực" : "Thêm ngành nghề";
+        }, [label]);
+
+        return (
+            <View style={[styles.card, isActive ? styles.expanded : styles.collapsed]}>
+                {/* Header row — always visible, acts as the "collapse handle" */}
+                {isActive ?
+                    (
+                        <View style={styles.content}>{children}</View>
+                    ) :
+                    (
+                        <TouchableOpacity
+                            style={styles.header}
+                            onPress={onPress}
+                            activeOpacity={0.7}
+                            disabled={isActive}
+                        >
+                            <Text style={[styles.label, isActive && styles.labelActive]} numberOfLines={1}>
+                                {label}
                             </Text>
-                        ) : <Text style={styles.summary} numberOfLines={1}>+ Thêm cái gì đó</Text>}
-                    </TouchableOpacity>
-                )}
-        </View>
-    ),
+                            {summary ? (
+                                <Text style={styles.summary} numberOfLines={1}>
+                                    {summary}
+                                </Text>
+                            ) : <Text style={styles.summary} numberOfLines={1}>+ {summaryText}</Text>}
+                        </TouchableOpacity>
+                    )}
+            </View>
+        );
+    }
 );
 
 SearchSection.displayName = 'SearchSection';

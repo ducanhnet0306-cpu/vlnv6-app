@@ -9,7 +9,7 @@ import {
     View,
 } from 'react-native';
 
-// ─── Mock data ────────────────────────────────────────────────────────────────
+const HOT_TITLE = 'Các vị trí đang hot';
 
 const SUGGESTIONS: string[] = [
     'Nhân viên kinh doanh',
@@ -32,16 +32,26 @@ const HOT_KEYWORDS: string[] = [
     'Điều dưỡng',
 ];
 
-// ─── KeywordItem ──────────────────────────────────────────────────────────────
-
 interface KeywordItemProps {
     label: string;
     prefix?: string;
     onPress: (label: string) => void;
 }
 
+interface SuggestionGroupProps {
+    title: string;
+    items: string[];
+    prefix?: string;
+    onSelectItem: (label: string) => void;
+}
+
+interface Props {
+    value: string;
+    onChange: (value: string) => void;
+}
+
 const KeywordItem: React.FC<KeywordItemProps> = React.memo(({ label, prefix, onPress }) => {
-    const handlePress = useCallback(() => onPress(prefix ? label : label), [label, prefix, onPress]);
+    const handlePress = useCallback(() => onPress(label), [label, onPress]);
 
     return (
         <Pressable
@@ -55,16 +65,8 @@ const KeywordItem: React.FC<KeywordItemProps> = React.memo(({ label, prefix, onP
         </Pressable>
     );
 });
+
 KeywordItem.displayName = 'KeywordItem';
-
-// ─── SuggestionGroup ──────────────────────────────────────────────────────────
-
-interface SuggestionGroupProps {
-    title: string;
-    items: string[];
-    prefix?: string;
-    onSelectItem: (label: string) => void;
-}
 
 const SuggestionGroup: React.FC<SuggestionGroupProps> = React.memo(
     ({ title, items, prefix, onSelectItem }) => (
@@ -81,14 +83,8 @@ const SuggestionGroup: React.FC<SuggestionGroupProps> = React.memo(
         </View>
     ),
 );
+
 SuggestionGroup.displayName = 'SuggestionGroup';
-
-// ─── KeywordSection ───────────────────────────────────────────────────────────
-
-interface Props {
-    value: string;
-    onChange: (v: string) => void;
-}
 
 const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
     const inputRef = useRef<TextInput>(null);
@@ -98,7 +94,7 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
         return () => clearTimeout(timer);
     }, []);
 
-    // Selecting a suggestion fills the input
+    // Chọn gợi ý để đổ nhanh vào ô tìm kiếm.
     const handleSelectItem = useCallback((label: string) => onChange(label), [onChange]);
 
     return (
@@ -119,13 +115,13 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
             />
 
             <SuggestionGroup
-                title="Từ khoá tìm kiếm gần đây"
+                title="Từ khóa tìm kiếm gần đây"
                 items={RECENT_KEYWORDS}
                 onSelectItem={handleSelectItem}
             />
 
             <SuggestionGroup
-                title="Các vị trí đang HOT 🔥"
+                title={HOT_TITLE}
                 items={HOT_KEYWORDS}
                 prefix="# "
                 onSelectItem={handleSelectItem}
@@ -135,8 +131,6 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
 };
 
 export default React.memo(KeywordSection);
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
     scroll: {
@@ -153,8 +147,6 @@ const styles = StyleSheet.create({
         fontWeight: '700',
         color: '#212325',
     },
-
-    // ── SuggestionGroup ──
     group: {
         gap: 8,
     },
@@ -164,8 +156,6 @@ const styles = StyleSheet.create({
         color: '#595959',
         letterSpacing: 0.4,
     },
-
-    // ── KeywordItem ──
     keywordItem: {
         paddingVertical: 8,
         paddingHorizontal: 4,
@@ -181,5 +171,3 @@ const styles = StyleSheet.create({
         color: '#6B7280',
     },
 });
-
-
