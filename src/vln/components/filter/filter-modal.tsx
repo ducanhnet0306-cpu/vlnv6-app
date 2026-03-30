@@ -7,6 +7,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FilterContent } from './filter-content';
 import { FilterHeader } from './filter-header';
 import { useFilterLogic } from './hooks/use-filter-logic';
+import { CityView } from './views/filter-city-view';
+import { DistrictView } from './views/filter-district-view';
+import { IndustryView } from './views/filter-industry-view';
+import { JobTypeView } from './views/filter-job-type-view';
+import { SalaryView } from './views/filter-salary-view';
 
 const styles = StyleSheet.create({
     // Lớp nền nằm phía sau tất cả nội dung thông qua absoluteFillObject + thứ tự hiển thị.
@@ -59,12 +64,12 @@ const styles = StyleSheet.create({
 export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onApply }) => {
     const {
         activeView,
-        gender,
         goMain,
         openIndustry,
         openSalary,
         openJobType,
-        toggleGender,
+        openCity,
+        openDistrict,
         handleApply,
         handleReset,
         handleRequestClose,
@@ -90,18 +95,34 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
                 </View>
 
                 <View style={styles.card}>
-                    <FilterHeader activeView={activeView} onBack={goMain} />
-                    <FilterContent
-                        activeView={activeView}
-                        gender={gender}
-                        onOpenIndustry={openIndustry}
-                        onOpenSalary={openSalary}
-                        onOpenJobType={openJobType}
-                        onToggleGender={toggleGender}
-                    />
+                    {activeView === 'main' ? (
+                        <>
+                            <FilterHeader activeView={activeView} onBack={goMain} />
+                            <FilterContent
+                                onOpenIndustry={openIndustry}
+                                onOpenSalary={openSalary}
+                                onOpenJobType={openJobType}
+                                onOpenCity={openCity}
+                                onOpenDistrict={openDistrict}
+                            />
+                        </>
+                    ) : activeView === 'city' ? (
+                        <CityView onSelectCity={openDistrict} onBack={goMain} />
+                    ) : activeView === 'district' ? (
+                        <DistrictView onSelectDistrict={goMain} onBack={goMain} />
+                    ) : (
+                        <>
+                            <FilterHeader activeView={activeView} onBack={goMain} />
+                            {activeView === 'industry' && <IndustryView />}
+                            {activeView === 'salary' && <SalaryView onApply={goMain} />}
+                            {activeView === 'jobType' && <JobTypeView />}
+                        </>
+                    )}
                 </View>
 
-                <FooterActions onReset={handleReset} onApply={handleApply} />
+                {activeView === 'main' && (
+                    <FooterActions onReset={handleReset} onApply={handleApply} />
+                )}
             </SafeAreaView>
         </Modal>
     );

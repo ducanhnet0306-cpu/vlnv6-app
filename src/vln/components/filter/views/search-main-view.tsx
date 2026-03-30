@@ -21,7 +21,6 @@ interface Props {
     setActiveLevel: (level: LocationLevel) => void;
     onSelectProvince: (item: LocationItem | null) => void;
     onSelectDistrict: (item: LocationItem | null) => void;
-    onSelectWard: (item: LocationItem | null) => void;
     onSelectIndustry: (item: string | null) => void;
 }
 
@@ -35,7 +34,6 @@ const SearchMainView: React.FC<Props> = ({
     setActiveLevel,
     onSelectProvince,
     onSelectDistrict,
-    onSelectWard,
     onSelectIndustry,
 }) => {
     const openKeyword = useCallback(() => setSection('keyword'), [setSection]);
@@ -62,12 +60,10 @@ const SearchMainView: React.FC<Props> = ({
                 <LocationSection
                     province={form.province}
                     district={form.district}
-                    ward={form.ward}
                     activeLevel={activeLevel}
                     setActiveLevel={setActiveLevel}
                     onSelectProvince={onSelectProvince}
                     onSelectDistrict={onSelectDistrict}
-                    onSelectWard={onSelectWard}
                 />
             </SearchSection>
 

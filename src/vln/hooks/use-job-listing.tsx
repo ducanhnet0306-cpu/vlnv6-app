@@ -13,10 +13,13 @@ export interface AppliedFilters {
     educationLevel?: string[];
     experience?: string[];
     keyword?: string | null;
-    province?: { id: number; name: string } | null;
-    district?: { id: number; name: string } | null;
-    ward?: { id: number; name: string } | null;
+    location: {
+        province: { id: number | null; name: string } | null;
+        district: { id: number | null; name: string } | null;
+        ward: { id: number | null; name: string } | null;
+    } | null;
     locationLabel?: string | null;
+    gender?: string;
 }
 
 interface UrlSyncParams {
@@ -27,6 +30,7 @@ interface UrlSyncParams {
     districtName?: string;
     keyword?: string;
     industryName?: string;
+    gender?: string;
 }
 
 // Đọc các tham số tìm kiếm từ URL và đồng bộ vào filter store.
@@ -102,6 +106,12 @@ export function useFilterTags(appliedFilters: AppliedFilters | null) {
             tags.push({ label: af.jobType, type: 'jobType' });
         af.educationLevel?.forEach((it) => tags.push({ label: it, type: 'education' }));
         af.experience?.forEach((it) => tags.push({ label: it, type: 'experience' }));
+        if (af.location?.province && af.location.province.name !== 'Toàn quốc')
+            tags.push({ label: af.location.province.name, type: 'province' });
+        if (af.location?.district)
+            tags.push({ label: af.location.district.name, type: 'district' });
+        if (af?.gender)
+            tags.push({ label: af?.gender, type: 'gender' });
         return tags;
     }, [appliedFilters]);
 }
@@ -137,14 +147,12 @@ export function useJobListingActions() {
                 setSearchKeyword(filters.keyword);
             }
 
-            if (filters.province || filters.district || filters.ward) {
+            if (filters.location?.province || filters.location?.district) {
                 setLocationSelection({
-                    provinceName: filters.province?.name ?? null,
-                    provinceId: filters.province?.id ?? null,
-                    districtName: filters.district?.name ?? null,
-                    districtId: filters.district?.id ?? null,
-                    wardName: filters.ward?.name ?? null,
-                    wardId: filters.ward?.id ?? null,
+                    provinceName: filters.location?.province?.name ?? null,
+                    provinceId: filters.location?.province?.id ?? null,
+                    districtName: filters.location?.district?.name ?? null,
+                    districtId: filters.location?.district?.id ?? null,
                 });
             }
         },

@@ -9,7 +9,7 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 /** Which level of the location picker is currently open (null = closed). */
-export type LocationLevel = 'province' | 'district' | 'ward' | null;
+export type LocationLevel = 'province' | 'district' | null;
 export type ExpandedSection = 'keyword' | 'location' | 'industry';
 
 export interface LocationItem {
@@ -21,7 +21,6 @@ export interface SearchFormState {
     keyword: string;
     province: LocationItem | null;
     district: LocationItem | null;
-    ward: LocationItem | null;
     industry: string | null;
 }
 
@@ -29,7 +28,6 @@ export interface SearchAppliedFilters {
     keyword: string | null;
     province: LocationItem | null;
     district: LocationItem | null;
-    ward: LocationItem | null;
     locationLabel: string | null;
     industry: string | null;
 }
@@ -40,7 +38,6 @@ type SearchFormAction =
     | { type: 'SET_KEYWORD'; payload: string }
     | { type: 'SET_PROVINCE'; payload: LocationItem | null }
     | { type: 'SET_DISTRICT'; payload: LocationItem | null }
-    | { type: 'SET_WARD'; payload: LocationItem | null }
     | { type: 'SET_INDUSTRY'; payload: string | null }
     | { type: 'RESET' };
 
@@ -48,7 +45,6 @@ const INITIAL_FORM: SearchFormState = {
     keyword: '',
     province: null,
     district: null,
-    ward: null,
     industry: null,
 };
 
@@ -57,13 +53,10 @@ function formReducer(state: SearchFormState, action: SearchFormAction): SearchFo
         case 'SET_KEYWORD':
             return { ...state, keyword: action.payload };
         case 'SET_PROVINCE':
-            // Reset cascade: changing province clears district and ward
-            return { ...state, province: action.payload, district: null, ward: null };
+            // Reset cascade: changing province clears district
+            return { ...state, province: action.payload, district: null };
         case 'SET_DISTRICT':
-            // Reset cascade: changing district clears ward
-            return { ...state, district: action.payload, ward: null };
-        case 'SET_WARD':
-            return { ...state, ward: action.payload };
+            return { ...state, district: action.payload };
         case 'SET_INDUSTRY':
             return { ...state, industry: action.payload };
         case 'RESET':
@@ -96,11 +89,10 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
     const locationLabel = useMemo<string | null>(() => {
         if (!form.province) return null;
         const parts: string[] = [];
-        if (form.ward) parts.push(form.ward.name);
         if (form.district) parts.push(form.district.name);
         parts.push(form.province.name);
         return parts.join(', ');
-    }, [form.province, form.district, form.ward]);
+    }, [form.province, form.district]);
 
     // ── Location level picker ─────────────────────────────────────────────────
 
@@ -130,16 +122,9 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
         dispatchLevel(item === null ? null : 'district');
     }, []);
 
-    // District → auto-advance to ward (or close picker if deselected)
+    // District → close picker after selection
     const handleSelectDistrict = useCallback((item: LocationItem | null) => {
         dispatch({ type: 'SET_DISTRICT', payload: item });
-        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-        dispatchLevel(item === null ? null : 'ward');
-    }, []);
-
-    // Ward → close picker (selection complete)
-    const handleSelectWard = useCallback((item: LocationItem | null) => {
-        dispatch({ type: 'SET_WARD', payload: item });
         LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
         dispatchLevel(null);
     }, []);
@@ -156,7 +141,6 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
             keyword: form.keyword.trim() || null,
             province: form.province,
             district: form.district,
-            ward: form.ward,
             locationLabel,
             industry: form.industry,
         });
@@ -190,7 +174,6 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
         setKeyword,
         handleSelectProvince,
         handleSelectDistrict,
-        handleSelectWard,
         handleSelectIndustry,
         handleApply,
         handleReset,

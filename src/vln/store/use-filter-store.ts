@@ -27,6 +27,7 @@ interface FilterState {
     salarySelectedRange: string | null;
     educationLevel: string[];
     experience: string[];
+    gender: string;
 
     // Bộ lọc đã áp dụng
     appliedFilters: any | null;
@@ -59,6 +60,8 @@ interface FilterState {
     // Hàm setter chấp nhận một mảng mới hoặc một hàm cập nhật giống state của React
     setEducationLevel: (levels: string[] | ((prev: string[]) => string[])) => void;
     setExperience: (exp: string[] | ((prev: string[]) => string[])) => void;
+
+    setGender: (value: string) => void;
 
     setAppliedFilters: (filters: any) => void;
     removeFilter: (type: string, value: string) => void;
@@ -95,6 +98,7 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     salarySelectedRange: null,
     educationLevel: [],
     experience: [],
+    gender: '',
     // Chứa bộ lọc ngành nghề, mức lương, loại hình công việc, trình độ học vấn, kinh nghiệm đã áp dụng
     appliedFilters: null,
     sortBy: '0',
@@ -149,6 +153,8 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
                 : exp,
         })),
 
+    setGender: (value) => set({ gender: value }),
+
     setAppliedFilters: (filters) => set({ appliedFilters: filters }),
 
     removeFilter: (type, value) => set((state) => {
@@ -191,7 +197,9 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         salarySelectedRange: null,
         educationLevel: [],
         experience: [],
+        gender: '',
         appliedFilters: null,
+        location: null,
     }),
 
     resetSalary: () => set({
@@ -211,6 +219,7 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     name: 'filter-store',
     storage: createJSONStorage(() => filterStorage),
     partialize: (state) => ({
+        // Các state UI sử dụng để điều khiển hiển thị (modal visibility, picker options) sẽ không được lưu persist.
         selectedLocation: state.selectedLocation,
         location: state.location,
         selectedIndustry: state.selectedIndustry,
@@ -220,10 +229,6 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         experience: state.experience,
         appliedFilters: state.appliedFilters,
         sortBy: state.sortBy,
-        // salaryMinInput, salaryMaxInput, salarySelectedRange là UI state tạm thời
-        // (chỉ dùng trong modal) — không cần persist. Chỉ selectedSalary (giá trị
-        // đã apply) cần lưu lại. Việc persist các field này gây SecureStore write
-        // trên mỗi keystroke → lag khi gõ.
         searchKeyword: state.searchKeyword,
     }),
     version: 1,

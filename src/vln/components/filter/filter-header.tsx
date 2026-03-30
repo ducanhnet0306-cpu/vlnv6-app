@@ -7,6 +7,8 @@ const VIEW_TITLES: Record<Exclude<ActiveView, 'main'>, string> = {
     industry: 'Ngành nghề',
     salary: 'Mức lương',
     jobType: 'Loại hình công việc',
+    city: 'Chọn tỉnh thành',
+    district: 'Chọn quận huyện',
 };
 
 interface Props {
@@ -56,6 +58,15 @@ export const FilterHeader: React.FC<Props> = React.memo(({ activeView, onBack })
                 <Text style={styles.mainTitle}>Bộ lọc nâng cao</Text>
             </View>
         );
+    }
+
+    if (activeView === 'city' || activeView === 'district') {
+        return (
+        <View style={styles.subHeader}>
+            <Text style={styles.subTitle}>{VIEW_TITLES[activeView]}</Text>
+            <View style={styles.spacer} />
+        </View>
+    );
     }
 
     return (

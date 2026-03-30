@@ -17,7 +17,7 @@ const ALL_PROVINCES_LABEL = 'Toàn quốc';
 const ALL_DISTRICTS_LABEL = 'Toàn bộ huyện';
 const ITEM_HEIGHT = 48;
 
-export type LocationLevel = 'province' | 'district' | 'ward';
+export type LocationLevel = 'province' | 'district';
 
 interface ListEntry extends LocationItem {
     isSelected: boolean;
@@ -85,8 +85,6 @@ const LocationPickerList: React.FC<LocationPickerListProps> = ({
             );
         } else if (level === 'district' && selectedProvince) {
             filtered = allLocations.filter((loc) => loc.parent === selectedProvince.id);
-        } else if (level === 'ward' && selectedDistrict) {
-            filtered = allLocations.filter((loc) => loc.parent === selectedDistrict.id);
         } else {
             filtered = [];
         }

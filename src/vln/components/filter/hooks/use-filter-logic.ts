@@ -20,7 +20,7 @@ function commitSalary(s: ReturnType<typeof useFilterStore.getState>): string | n
     return null;
 }
 
-export type ActiveView = 'main' | 'industry' | 'salary' | 'jobType';
+export type ActiveView = 'main' | 'industry' | 'salary' | 'jobType' | 'city' | 'district';
 
 export function useFilterLogic({ visible, onClose, onApply }: FilterModalProps) {
     // Chỉ subscribe action reset — giá trị store đọc tại thời điểm apply.
@@ -30,7 +30,6 @@ export function useFilterLogic({ visible, onClose, onApply }: FilterModalProps) 
     })));
 
     const [activeView, setActiveView] = useState<ActiveView>('main');
-    const [gender, setGender] = useState<string[]>([]);
 
     useEffect(() => {
         if (visible) setActiveView('main');
@@ -45,10 +44,8 @@ export function useFilterLogic({ visible, onClose, onApply }: FilterModalProps) 
     const openIndustry = useCallback(() => setActiveView('industry'), []);
     const openSalary = useCallback(() => setActiveView('salary'), []);
     const openJobType = useCallback(() => setActiveView('jobType'), []);
-
-    const toggleGender = useCallback((option: string) => {
-        setGender(prev => prev.includes(option) ? [] : [option]);
-    }, []);
+    const openCity = useCallback(() => setActiveView('city'), []);
+    const openDistrict = useCallback(() => setActiveView('district'), []);
 
     // Đọc toàn bộ store tại thời điểm gọi → không bị stale closure.
     const handleApply = useCallback(() => {
@@ -63,15 +60,15 @@ export function useFilterLogic({ visible, onClose, onApply }: FilterModalProps) 
             jobType: s.selectedJobType,
             educationLevel: s.educationLevel,
             experience: s.experience,
-            gender,
+            gender: s.gender,
+            location: s.location,
         });
         onClose();
-    }, [onApply, onClose, gender]);
+    }, [onApply, onClose]);
 
     const handleReset = useCallback(() => {
         resetFilters();
         resetSalary();
-        setGender([]);
         goMain();
     }, [resetFilters, resetSalary, goMain]);
 
@@ -85,12 +82,12 @@ export function useFilterLogic({ visible, onClose, onApply }: FilterModalProps) 
 
     return {
         activeView,
-        gender,
         goMain,
         openIndustry,
         openSalary,
         openJobType,
-        toggleGender,
+        openCity,
+        openDistrict,
         handleApply,
         handleReset,
         handleRequestClose,

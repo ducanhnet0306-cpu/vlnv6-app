@@ -9,28 +9,23 @@ import LocationPickerList from './location-picker-list';
 interface Props {
     province: LocationItem | null;
     district: LocationItem | null;
-    ward: LocationItem | null;
     activeLevel: LocationLevel;
     setActiveLevel: (level: LocationLevel) => void;
     onSelectProvince: (item: LocationItem | null) => void;
     onSelectDistrict: (item: LocationItem | null) => void;
-    onSelectWard: (item: LocationItem | null) => void;
 }
 
 const LocationSection: React.FC<Props> = ({
     province,
     district,
-    ward,
     activeLevel,
     setActiveLevel,
     onSelectProvince,
     onSelectDistrict,
-    onSelectWard,
 }) => {
     const closeLevel = useCallback(() => setActiveLevel(null), [setActiveLevel]);
     const openProvince = useCallback(() => setActiveLevel('province'), [setActiveLevel]);
     const openDistrict = useCallback(() => setActiveLevel('district'), [setActiveLevel]);
-    const openWard = useCallback(() => setActiveLevel('ward'), [setActiveLevel]);
 
     const [query, setQuery] = useState('');
     useEffect(() => {
@@ -58,14 +53,10 @@ const LocationSection: React.FC<Props> = ({
     });
 
     const currentValue =
-        displayLevel === 'province' ? province
-            : displayLevel === 'district' ? district
-                : ward;
+        displayLevel === 'province' ? province : district;
 
     const handleSelect =
-        displayLevel === 'province' ? onSelectProvince
-            : displayLevel === 'district' ? onSelectDistrict
-                : onSelectWard;
+        displayLevel === 'province' ? onSelectProvince : onSelectDistrict;
 
     return (
         <View style={styles.container}>
@@ -88,16 +79,6 @@ const LocationSection: React.FC<Props> = ({
                 />
             </View>
 
-            <View
-                style={!district ? styles.disabledWrapper : undefined}
-                pointerEvents={!district ? 'none' : 'auto'}
-            >
-                <SelectField
-                    label="Phường / Xã"
-                    value={ward?.name ?? null}
-                    onPress={openWard}
-                />
-            </View>
 
             <Animated.View
                 pointerEvents={activeLevel !== null ? 'auto' : 'none'}

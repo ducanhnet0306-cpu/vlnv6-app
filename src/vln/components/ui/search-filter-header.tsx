@@ -46,7 +46,7 @@ interface FilterIconProps {
 const FilterIcon: React.FC<FilterIconProps> = React.memo(({ count, onPress }) => (
     <Pressable style={styles.filterIconWrapper} onPress={onPress} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
         <View style={styles.filterIconContainer}>
-            <Icon name="AdjustmentsHorizontalIcon" size={ICON_FILTER_SIZE} color={colors.text.muted} />
+            <Icon name="Funnel" size={ICON_FILTER_SIZE} color={colors.text.muted} />
         </View>
         {count > 0 && (
             <View style={styles.badge}>
@@ -129,13 +129,15 @@ const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvanced
                                 Địa điểm, ngành nghề, mức lương,...
                             </Text>
                         </View>
-
-                        {/* Filter icon + badge */}
-                        <FilterIcon count={filterCount} onPress={handlePressAdvancedFilter} />
                     </Animated.View>
                 </Pressable>
+
+                <Pressable style={styles.filterIconWrapper} onPress={handlePressAdvancedFilter}>
+                    {/* Filter icon + badge */}
+                    <FilterIcon count={filterCount} onPress={handlePressAdvancedFilter} />
+                </Pressable>
             </View>
-        </View>
+        </View >
     );
 };
 

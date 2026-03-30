@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
     FlatList,
     Platform,
+    Pressable,
     StyleSheet,
     Text,
     TextInput,
@@ -74,6 +75,20 @@ const styles = StyleSheet.create({
     radioSel: { borderColor: '#084ab9' },
     radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#084ab9' },
     itemText: { flex: 1, fontSize: 14, color: '#111827' },
+    listFooter: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: 40,
+        marginHorizontal: 16,
+        backgroundColor: '#1992F5',
+        borderRadius: 20,
+    },
+    listFooterText: {
+        color: '#FFFFFF',
+        fontSize: 14,
+        fontWeight: '500' as const,
+    }
 });
 
 // ─── FloatingInput ────────────────────────────────────────────
@@ -177,8 +192,21 @@ const SalaryListHeader: React.FC = React.memo(() => {
 });
 SalaryListHeader.displayName = 'SalaryListHeader';
 
+
+const SalaryListFooter: React.FC<{ onApply: () => void }> = React.memo(({ onApply }) => {
+
+    return (
+        <View>
+            <Pressable style={styles.listFooter} onPress={onApply}>
+                <Text style={styles.listFooterText}> Áp dụng</Text>
+            </Pressable>
+        </View>
+    );
+},);
+SalaryListFooter.displayName = 'SalaryListFooter';
+
 // ─── SalaryView ───────────────────────────────────────────────
-export const SalaryView: React.FC = () => {
+export const SalaryView: React.FC<{ onApply: () => void }> = ({ onApply }) => {
     const { salaryRanges } = useFilterOptions();
 
     // Đọc store tại thời điểm gọi → zero deps → handler ổn định vĩnh viễn.
@@ -201,6 +229,7 @@ export const SalaryView: React.FC = () => {
                     : formatNumberWithSeparator((range.min * 1_000_000).toString()),
                 salaryMaxInput: formatNumberWithSeparator((range.max * 1_000_000).toString()),
             });
+
         }
     }, []);
 
@@ -216,18 +245,23 @@ export const SalaryView: React.FC = () => {
     ), [handleRangeSelect]);
 
     return (
-        <FlatList
-            data={salaryRanges}
-            keyExtractor={(r) => r.label}
-            keyboardShouldPersistTaps="handled"
-            initialNumToRender={20}
-            maxToRenderPerBatch={20}
-            windowSize={5}
-            getItemLayout={getItemLayout}
-            contentContainerStyle={styles.contentContainer}
-            ListHeaderComponent={SalaryListHeader}
-            renderItem={renderSalaryItem}
-        />
+        <View style={{ flex: 1 }}>
+            <FlatList
+                data={salaryRanges}
+                keyExtractor={(r) => r.label}
+                keyboardShouldPersistTaps="handled"
+                initialNumToRender={20}
+                maxToRenderPerBatch={20}
+                windowSize={5}
+                getItemLayout={getItemLayout}
+                contentContainerStyle={[styles.contentContainer, { paddingBottom: 96 }]}
+                ListHeaderComponent={SalaryListHeader}
+                renderItem={renderSalaryItem}
+                style={{ flex: 1 }}
+            />
+
+            <SalaryListFooter onApply={onApply} />
+        </View>
     );
 };
 

@@ -18,7 +18,6 @@ export const SearchFilterModal: React.FC<FilterModalProps> = ({ visible, onClose
         setKeyword,
         handleSelectProvince,
         handleSelectDistrict,
-        handleSelectWard,
         handleSelectIndustry,
         handleApply,
         handleReset,
@@ -55,7 +54,6 @@ export const SearchFilterModal: React.FC<FilterModalProps> = ({ visible, onClose
                     setActiveLevel={setActiveLevel}
                     onSelectProvince={handleSelectProvince}
                     onSelectDistrict={handleSelectDistrict}
-                    onSelectWard={handleSelectWard}
                     onSelectIndustry={handleSelectIndustry}
                 />
 

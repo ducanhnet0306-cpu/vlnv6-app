@@ -20,6 +20,8 @@ const styles = StyleSheet.create({
         gap: 16,
     },
     chipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
+    wrapper: { flex: 1 },
+    disabledWrapper: { opacity: 0.4 },
 });
 
 // ── OptionChip wrapper ───────────────────────────────────────
@@ -44,21 +46,23 @@ OptionChip.displayName = 'OptionChip';
 
 // ── MainFilterView ───────────────────────────────────────────
 interface Props {
-    gender: string[];
     onOpenIndustry: () => void;
     onOpenSalary: () => void;
     onOpenJobType: () => void;
-    onToggleGender: (option: string) => void;
+    onOpenCity: () => void;
+    onOpenDistrict: () => void;
 }
 
-// Memoized: chỉ re-render khi gender hoặc callback thay đổi.
-export const MainFilterView: React.FC<Props> = React.memo(({
-    gender, onOpenIndustry, onOpenSalary, onOpenJobType, onToggleGender,
-}) => {
+// Memoized: chỉ re-render khi callback thay đổi.
+export const MainFilterView: React.FC<Props> = React.memo((
+    { onOpenIndustry, onOpenSalary, onOpenJobType, onOpenCity, onOpenDistrict },
+) => {
     const {
         selectedIndustry, selectedSalary, selectedJobType,
         educationLevel, experience,
         setEducationLevel, setExperience,
+        location,
+        gender, setGender,
     } = useFilterStore(useShallow((state) => ({
         selectedIndustry: state.selectedIndustry,
         selectedSalary: state.selectedSalary,
@@ -67,9 +71,20 @@ export const MainFilterView: React.FC<Props> = React.memo(({
         experience: state.experience,
         setEducationLevel: state.setEducationLevel,
         setExperience: state.setExperience,
+        location: state.location,
+        gender: state.gender,
+        setGender: state.setGender,
     })));
 
     const { educationOptions, experienceOptions, isLoading } = useFilterOptions();
+
+    const provinceName = location?.province?.name ?? null;
+    const districtName = location?.district?.name ?? null;
+
+    const toggleGender = useCallback(
+        (option: string) => setGender(gender === option ? '' : option),
+        [setGender, gender],
+    );
 
     const toggleEducation = useCallback(
         (option: string) => setEducationLevel(prev => prev.includes(option) ? [] : [option]),
@@ -91,68 +106,88 @@ export const MainFilterView: React.FC<Props> = React.memo(({
     }
 
     return (
-        <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-        >
-            <FilterSection title="">
-                <SelectField
-                    label="Ngành nghề"
-                    value={selectedIndustry && selectedIndustry !== 'Tất cả' ? selectedIndustry : null}
-                    onPress={onOpenIndustry}
-                />
-                <SelectField
-                    label="Mức lương"
-                    value={getSalaryDisplay(selectedSalary)}
-                    onPress={onOpenSalary}
-                />
-                <SelectField
-                    label="Loại hình công việc"
-                    value={selectedJobType && selectedJobType !== 'Tất cả' ? selectedJobType : null}
-                    onPress={onOpenJobType}
-                />
-            </FilterSection>
-
-            <FilterSection title="Trình độ học vấn">
-                <View style={styles.chipsRow}>
-                    {educationOptions.map((option: string, idx: number) => (
-                        <OptionChip
-                            key={`edu-${option}-${idx}`}
-                            option={option}
-                            selected={educationLevel.includes(option)}
-                            onToggle={toggleEducation}
+        <View style={styles.wrapper}>
+            <ScrollView
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+            >
+                <FilterSection title="Khu vực">
+                    <SelectField
+                        label="Tỉnh / Thành"
+                        value={provinceName}
+                        onPress={onOpenCity}
+                    />
+                    <View
+                        style={!provinceName ? styles.disabledWrapper : undefined}
+                        pointerEvents={!provinceName ? 'none' : 'auto'}
+                    >
+                        <SelectField
+                            label="Quận / Huyện"
+                            value={districtName}
+                            onPress={onOpenDistrict}
                         />
-                    ))}
-                </View>
-            </FilterSection>
+                    </View>
+                </FilterSection>
 
-            <FilterSection title="Kinh nghiệm làm việc">
-                <View style={styles.chipsRow}>
-                    {experienceOptions.map((option: string, idx: number) => (
-                        <OptionChip
-                            key={`exp-${option}-${idx}`}
-                            option={option}
-                            selected={experience.includes(option)}
-                            onToggle={toggleExperience}
-                        />
-                    ))}
-                </View>
-            </FilterSection>
+                <FilterSection title="Thông tin cơ bản">
+                    <SelectField
+                        label="Ngành nghề"
+                        value={selectedIndustry && selectedIndustry !== 'Tất cả' ? selectedIndustry : null}
+                        onPress={onOpenIndustry}
+                    />
+                    <SelectField
+                        label="Mức lương"
+                        value={getSalaryDisplay(selectedSalary)}
+                        onPress={onOpenSalary}
+                    />
+                    <SelectField
+                        label="Loại hình công việc"
+                        value={selectedJobType && selectedJobType !== 'Tất cả' ? selectedJobType : null}
+                        onPress={onOpenJobType}
+                    />
+                </FilterSection>
 
-            <FilterSection title="Giới tính">
-                <View style={styles.chipsRow}>
-                    {GENDER_OPTIONS.map((option) => (
-                        <OptionChip
-                            key={`gender-${option}`}
-                            option={option}
-                            selected={gender.includes(option)}
-                            onToggle={onToggleGender}
-                        />
-                    ))}
-                </View>
-            </FilterSection>
-        </ScrollView>
+                <FilterSection title="Trình độ học vấn">
+                    <View style={styles.chipsRow}>
+                        {educationOptions.map((option: string, idx: number) => (
+                            <OptionChip
+                                key={`edu-${option}-${idx}`}
+                                option={option}
+                                selected={educationLevel.includes(option)}
+                                onToggle={toggleEducation}
+                            />
+                        ))}
+                    </View>
+                </FilterSection>
+
+                <FilterSection title="Kinh nghiệm làm việc">
+                    <View style={styles.chipsRow}>
+                        {experienceOptions.map((option: string, idx: number) => (
+                            <OptionChip
+                                key={`exp-${option}-${idx}`}
+                                option={option}
+                                selected={experience.includes(option)}
+                                onToggle={toggleExperience}
+                            />
+                        ))}
+                    </View>
+                </FilterSection>
+
+                <FilterSection title="Giới tính">
+                    <View style={styles.chipsRow}>
+                        {GENDER_OPTIONS.map((option) => (
+                            <OptionChip
+                                key={`gender-${option}`}
+                                option={option}
+                                selected={gender === option}
+                                onToggle={toggleGender}
+                            />
+                        ))}
+                    </View>
+                </FilterSection>
+            </ScrollView>
+        </View>
     );
 });
 

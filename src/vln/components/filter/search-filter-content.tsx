@@ -17,7 +17,6 @@ interface Props {
     setActiveLevel: (level: LocationLevel) => void;
     onSelectProvince: (item: LocationItem | null) => void;
     onSelectDistrict: (item: LocationItem | null) => void;
-    onSelectWard: (item: LocationItem | null) => void;
     onSelectIndustry: (item: string | null) => void;
 }
 
@@ -32,7 +31,6 @@ export const SearchFilterContent: React.FC<Props> = React.memo(({
     setActiveLevel,
     onSelectProvince,
     onSelectDistrict,
-    onSelectWard,
     onSelectIndustry,
 }) => (
     <SearchMainView
@@ -45,7 +43,6 @@ export const SearchFilterContent: React.FC<Props> = React.memo(({
         setActiveLevel={setActiveLevel}
         onSelectProvince={onSelectProvince}
         onSelectDistrict={onSelectDistrict}
-        onSelectWard={onSelectWard}
         onSelectIndustry={onSelectIndustry}
     />
 ));
