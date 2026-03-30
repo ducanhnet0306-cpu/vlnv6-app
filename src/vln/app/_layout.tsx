@@ -8,7 +8,7 @@ import { Stack, ErrorBoundary } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { StatusBar } from "expo-status-bar";
 import { AuthGuard } from '@/components/auth-guard';
@@ -35,12 +35,10 @@ SplashScreen.setOptions({ duration: 0, fade: false });
 // Giữ native splash cho đến khi ta chủ động ẩn trong useEffect.
 SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
-  const [splashDone, setSplashDone] = useState(false);
-
-  // Tham chiếu ổn định — không tạo mới mỗi render, tránh re-render SplashScreen.
-  const handleSplashReady = useCallback(() => setSplashDone(true), []);
-
+// ─────────────────────────────────────────────────────────────────────────────
+// FontLoader
+// ─────────────────────────────────────────────────────────────────────────────
+function FontLoader({ onLoaded }: { onLoaded: () => void }) {
   const [loaded, error] = useFonts({
     ...FontAwesome.font,
   });
@@ -49,25 +47,98 @@ export default function RootLayout() {
     if (error) throw error;
   }, [error]);
 
+  useEffect(() => {
+    if (loaded) onLoaded();
+  }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return null;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SplashGate
+// Bọc AppSplashScreen trong React.memo + nhận callback từ useRef (stable ref)
+// → prop không bao giờ thay đổi → React.memo chặn hoàn toàn mọi re-render.
+//
+// Đây là điểm duy nhất gọi SplashScreen.hideAsync() để native splash biến mất
+// đúng lúc custom splash tiếp quản, không bị flash trắng.
+// ─────────────────────────────────────────────────────────────────────────────
+const SplashGate = React.memo(function SplashGate({
+  onReady,
+}: {
+  onReady: () => void;
+}) {
   // Ẩn native splash ngay frame đầu tiên — custom splash tiếp quản.
   useEffect(() => {
     SplashScreen.hideAsync();
   }, []);
 
-  // Chờ cả animation xong lẫn font loaded mới vào app.
-  const isReady = !!loaded && splashDone;
+  return <AppSplashScreen onReady={onReady} />;
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RootLayout
+// Chỉ quản lý "cổng vào" app. Không có bất kỳ state thay đổi nào
+// được truyền xuống SplashGate trong suốt thời gian splash hiển thị.
+//
+// Flow:
+//   native splash → SplashGate (custom splash animation) → RootLayoutNav
+//                        └── FontLoader (load ngầm, render null)
+// ─────────────────────────────────────────────────────────────────────────────
+export default function RootLayout() {
+  const [isReady, setIsReady] = useState(false);
+
+  // Dùng ref để theo dõi trạng thái mà không trigger re-render.
+  const splashDoneRef = useRef(false);
+  const fontLoadedRef = useRef(false);
+
+  // checkReady ổn định tuyệt đối (không tạo lại qua mọi render).
+  const checkReady = useRef(() => {
+    if (splashDoneRef.current && fontLoadedRef.current) {
+      setIsReady(true);
+    }
+  }).current;
+
+  // Stable callbacks — được tạo 1 lần duy nhất từ useRef, không bao giờ thay đổi.
+  // Đây là lý do React.memo trên SplashGate hoạt động hiệu quả.
+  const handleSplashReady = useRef(() => {
+    splashDoneRef.current = true;
+    checkReady();
+  }).current;
+
+  const handleFontLoaded = useRef(() => {
+    fontLoadedRef.current = true;
+    checkReady();
+  }).current;
 
   if (!isReady) {
-    return <AppSplashScreen onReady={handleSplashReady} />;
+    return (
+      <>
+        {/*
+          FontLoader: render null, load font ngầm trong khi splash đang chạy.
+          Khi font ready → handleFontLoaded → checkReady.
+        */}
+        <FontLoader onLoaded={handleFontLoaded} />
+
+        {/*
+          SplashGate: nhận prop ổn định (ref-based callback).
+          React.memo đảm bảo AppSplashScreen KHÔNG bao giờ re-render
+          dù RootLayout re-render bất kỳ lý do gì.
+          Khi animation xong → handleSplashReady → checkReady.
+        */}
+        <SplashGate onReady={handleSplashReady} />
+      </>
+    );
   }
 
   return <RootLayoutNav />;
 }
 
-const renderHeader = ({ options }: { options: { title?: string } }) => (
-  <Header title={options.title as string} />
-);
-
+// ─────────────────────────────────────────────────────────────────────────────
+// RootLayoutNav
+// Chỉ được mount sau khi splash xong VÀ font đã load.
+// Toàn bộ business logic (auth, notification, device registration) nằm ở đây,
+// hoàn toàn tách biệt khỏi splash flow.
+// ─────────────────────────────────────────────────────────────────────────────
 function RootLayoutNav() {
   const [queryClient] = React.useState(createQueryClient);
   const initialize = useAuthStore((s) => s.initialize);
@@ -109,9 +180,7 @@ function RootLayoutNav() {
       } catch { }
     };
     register();
-  }, [isInitialized, user?.id ?? user?.user_id]);
-
-  useAppUpdate();
+  }, [isInitialized, user?.id ?? user?.user_id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <GestureHandlerRootView className="flex-1">
@@ -122,9 +191,9 @@ function RootLayoutNav() {
             <Stack
               screenOptions={{
                 headerShown: false,
-                animation: 'default',        // Animation mặc định của iOS.
-                gestureEnabled: true,         // Cho phép vuốt để quay lại.
-                fullScreenGestureEnabled: false, // Không cho phép vuốt toàn màn hình để quay lại.
+                animation: 'default',             // Animation mặc định của iOS.
+                gestureEnabled: true,             // Cho phép vuốt để quay lại.
+                fullScreenGestureEnabled: false,  // Không cho phép vuốt toàn màn hình.
                 headerStyle: stackHeaderStyle,
                 headerTintColor: '#fff',
                 header: renderHeader,
@@ -136,7 +205,7 @@ function RootLayoutNav() {
                   presentation: 'modal',
                   headerShown: false,
                   animation: 'slide_from_bottom',
-                  gestureEnabled: true
+                  gestureEnabled: true,
                 }}
               />
               <Stack.Screen
@@ -145,14 +214,12 @@ function RootLayoutNav() {
               />
               <Stack.Screen
                 name="jobs"
-                options={{
-                  headerShown: false
-                }}
+                options={{ headerShown: false }}
               />
             </Stack>
             <ToastProvider />
           </AuthGuard>
-        </QueryClientProvider >
+        </QueryClientProvider>
         <NotificationPermissionModal
           visible={isNotificationPromptVisible && canShowNotification}
           onAllow={handleInitialPermissionAllow}
@@ -165,6 +232,13 @@ function RootLayoutNav() {
   );
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Helpers
+// ─────────────────────────────────────────────────────────────────────────────
 const stackHeaderStyle = {
-  backgroundColor: '#084ab9'
+  backgroundColor: '#084ab9',
 };
+
+const renderHeader = ({ options }: { options: { title?: string } }) => (
+  <Header title={options.title as string} />
+);
