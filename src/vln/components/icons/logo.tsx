@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
-import LogoSvg from '@/assets/images/logo.svg';
+import LogoSvg from '@/assets/images/logox.svg';
 import { IconProps } from './icon-props';
 
 export const Logo = ({ width = 150, height = 150, style, fill }: IconProps) => {
