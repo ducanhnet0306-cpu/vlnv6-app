@@ -5,7 +5,7 @@ import {
     LocationItem,
     LocationLevel,
     SearchFormState,
-} from '../hooks/use-search-filter-logic';
+} from '../../hooks/use-search-filter-logic';
 import SearchIndustryView from './search-industry-view';
 import KeywordSection from './search-keyword-section';
 import LocationSection from './search-location-section';
@@ -91,4 +91,5 @@ const SearchMainView: React.FC<Props> = ({
     );
 };
 export default React.memo(SearchMainView);
+SearchMainView.displayName = 'SearchMainView';
 

@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Icon } from '@/components/ui/icon';
 
 const COLLAPSED_HEIGHT = 52;
 
@@ -71,7 +70,7 @@ const SearchSection: React.FC<SearchSectionProps> = React.memo(
 
         return (
             <View style={[styles.card, isActive ? styles.expanded : styles.collapsed]}>
-                {/* Header row — always visible, acts as the "collapse handle" */}
+                {/* Phần header chỉ hiển thị khi đang đóng; nội dung con hiển thị khi đang mở */}
                 {isActive ?
                     (
                         <View style={styles.content}>{children}</View>
@@ -81,9 +80,8 @@ const SearchSection: React.FC<SearchSectionProps> = React.memo(
                             style={styles.header}
                             onPress={onPress}
                             activeOpacity={0.7}
-                            disabled={isActive}
                         >
-                            <Text style={[styles.label, isActive && styles.labelActive]} numberOfLines={1}>
+                            <Text style={styles.label} numberOfLines={1}>
                                 {label}
                             </Text>
                             {summary ? (

@@ -60,7 +60,8 @@ FilterIcon.displayName = 'FilterIcon';
 
 // ─── Main component ───────────────────────────────────────────────────────────
 const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvancedFilter, onPressBasicFilter, onBack, filterCount, scrollY, isListingPage = false }) => {
-    const { appliedFilters } = useFilterStore.getState();
+    // Subscribe trực tiếp vào store — re-render mỗi khi appliedFilters thay đổi.
+    const appliedFilters = useFilterStore((s) => s.appliedFilters);
     // Press scale animation
     const scale = useSharedValue(SCALE_DEFAULT);
 
@@ -125,10 +126,9 @@ const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvanced
                         {/* Placeholder text — 2 lines */}
                         <View style={styles.textBlock}>
                             <Text style={styles.textPrimary} numberOfLines={1}>
-                                {appliedFilters?.searchKeyword
-                                    ? appliedFilters.searchKeyword
-                                    :
-                                    `Bạn đang cần tìm việc ?`
+                                {appliedFilters?.keyword
+                                    ? appliedFilters.keyword
+                                    : 'Bạn đang cần tìm việc ?'
                                 }
                             </Text>
                             <Text style={styles.textSecondary} numberOfLines={1}>

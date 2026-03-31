@@ -5,7 +5,7 @@ import {
     LocationLevel,
     SearchFormState,
 } from './hooks/use-search-filter-logic';
-import SearchMainView from './views/search-main-view';
+import SearchMainView from './views/search/search-main-view';
 
 interface Props {
     form: SearchFormState;

@@ -4,7 +4,7 @@ import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native
 import SelectField from '@/components/filter/select-field';
 import SearchInput from '@/components/ui/search-input';
 import { Icon } from '@/components/ui/icon';
-import { LocationItem, LocationLevel } from '../hooks/use-search-filter-logic';
+import { LocationItem, LocationLevel } from '../../hooks/use-search-filter-logic';
 import LocationPickerList from './location-picker-list';
 
 interface Props {
@@ -114,7 +114,6 @@ const LocationSection: React.FC<Props> = ({
                 <LocationPickerList
                     level={displayLevel}
                     selectedProvince={province}
-                    selectedDistrict={district}
                     currentValue={currentValue}
                     onSelect={handleSelect}
                     query={query}

@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useReducer, useState, useEffect, useRef } from 'react';
-import { LayoutAnimation, Platform, UIManager } from 'react-native';
+import { useCallback, useMemo, useState, useEffect, useRef } from 'react';
+import { Platform, UIManager } from 'react-native';
 import { useFilterStore } from '@/store/use-filter-store';
+import { useAnimatedState } from './use-animated-state';
 
 // Bật LayoutAnimation trên Android.
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -25,32 +26,17 @@ export interface SearchFormState {
     industry: string | null;
 }
 
-export interface SearchAppliedFilters {
-    keyword: string | null;
-    province: LocationItem | null;
-    district: LocationItem | null;
-    locationLabel: string | null;
-    industry: string | null;
-}
-
-// (Đã loại bỏ reducer nội bộ không còn sử dụng để tránh code chết.)
 
 // ─── Hook (logic cho Search Filter Modal) ──────────────────────────────────────
 
 interface UseSearchFilterLogicProps {
     onClose: () => void;
-    onApply?: (filters: SearchAppliedFilters) => void;
+    onApply?: (filters: Record<string, unknown>) => void;
 }
 
 export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicProps) {
-    const [activeLevel, dispatchLevel] = useReducer(
-        (_: LocationLevel, next: LocationLevel) => next,
-        null,
-    );
-    const [expandedSection, dispatchExpanded] = useReducer(
-        (_: ExpandedSection, next: ExpandedSection) => next,
-        'keyword',  // default: keyword section open
-    );
+    const [activeLevel, setActiveLevel] = useAnimatedState<LocationLevel>(null);
+    const [expandedSection, setSection] = useAnimatedState<ExpandedSection>('keyword');
     // Đồng bộ hai chiều trực tiếp: subscribe từng trường riêng lẻ để cập nhật ổn định.
     const location = useFilterStore((s) => s.location);
     const searchKeyword = useFilterStore((s) => s.searchKeyword);
@@ -58,7 +44,6 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
     const setLocationSelection = useFilterStore((s) => s.setLocationSelection);
     const setSelectedIndustry = useFilterStore((s) => s.setSelectedIndustry);
     const setSearchKeyword = useFilterStore((s) => s.setSearchKeyword);
-    const setAppliedFilters = useFilterStore((s) => s.setAppliedFilters);
 
     // State UI cục bộ cho ô từ khóa để tránh làm store đổi liên tục.
     // Đồng bộ vào store với debounce ngắn để các subscriber khác nhận giá trị ổn định.
@@ -66,7 +51,7 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
-        // Keep local input in sync when store changes from elsewhere
+        // Đồng bộ lại input khi store thay đổi từ nơi khác.
         setKeywordInput(searchKeyword ?? '');
     }, [searchKeyword]);
 
@@ -82,24 +67,14 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
 
     // ── Bộ chọn cấp độ vị trí (province / district) ──────────────────────────────
 
-    const setActiveLevel = useCallback((level: LocationLevel) => {
-        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-        dispatchLevel(level);
-    }, []);
-
     // ── Chuyển section (accordion) — quản lý trạng thái mở/đóng
-
-    const setSection = useCallback((section: ExpandedSection) => {
-        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-        dispatchExpanded(section);
-    }, []);
 
     // ── Các setter cho form (refs ổn định, tránh tạo object inline không cần thiết)
 
     // Setter có debounce: cập nhật input cục bộ ngay, sau debounce mới cập nhật store.
     const setKeyword = useCallback((v: string) => {
         setKeywordInput(v);
-        if (debounceRef.current) clearTimeout(debounceRef.current as any);
+        if (debounceRef.current) clearTimeout(debounceRef.current);
         debounceRef.current = setTimeout(() => {
             setSearchKeyword(v);
             debounceRef.current = null;
@@ -115,9 +90,8 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
             districtName: null,
             districtId: null,
         });
-        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-        dispatchLevel(item === null ? null : 'district');
-    }, [setLocationSelection]);
+        setActiveLevel(item === null ? null : 'district');
+    }, [setLocationSelection, setActiveLevel]);
 
     // Khi chọn quận → đóng picker sau khi chọn.
     const handleSelectDistrict = useCallback((item: LocationItem | null) => {
@@ -129,34 +103,26 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
             districtName: item ? item.name : null,
             districtId: item ? item.id : null,
         });
-        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-        dispatchLevel(null);
-    }, [setLocationSelection, location]);
-
-    const handleSelectIndustry = useCallback((item: string | null) => {
-        setSelectedIndustry(item);
-    }, [setSelectedIndustry]);
+        setActiveLevel(null);
+    }, [setLocationSelection, location, setActiveLevel]);
 
     // ── Áp dụng (Apply) / Đặt lại (Reset) ──────────────────────────────────────
 
     const handleApply = useCallback(() => {
-        // Các trường store đã được cập nhật bởi các setter (keyword/location/industry).
-        // Ở đây chỉ cập nhật `appliedFilters` cho các trường modal quản lý
+        // Cập nhật `appliedFilters` chỉ cho các trường modal quản lý
         // (keyword, location, industry), giữ nguyên các bộ lọc khác.
         const s = useFilterStore.getState();
-        const currentApplied = s.appliedFilters ?? {};
-        const nextApplied = {
-            ...currentApplied,
+        const mergedFilters = {
+            ...(s.appliedFilters ?? {}),
             keyword: (s.searchKeyword || '').trim() || null,
             location: s.location ?? null,
             locationLabel,
             industry: s.selectedIndustry ?? null,
         };
-        // Persist merged applied filters
-        useFilterStore.setState({ appliedFilters: nextApplied });
-        // Close modal
+        s.setAppliedFilters(mergedFilters);
+        onApply?.(mergedFilters);
         onClose();
-    }, [locationLabel, onClose]);
+    }, [locationLabel, onApply, onClose]);
 
     const handleReset = useCallback(() => {
         // Xóa chỉ các trường do modal này quản lý trong store.
@@ -165,33 +131,25 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
         setSelectedIndustry(null);
 
         // Chỉ xoá các trường này trong `appliedFilters`, giữ nguyên các trường khác.
-        const currentApplied = useFilterStore.getState().appliedFilters ?? {};
-        const nextApplied = {
-            ...currentApplied,
-            keyword: null,
-            industry: null,
-            location: null,
-            locationLabel: null,
-        };
-        useFilterStore.setState({ appliedFilters: nextApplied });
+        const { appliedFilters, setAppliedFilters } = useFilterStore.getState();
+        setAppliedFilters({ ...(appliedFilters ?? {}), keyword: null, industry: null, location: null, locationLabel: null });
 
-        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-        dispatchExpanded('keyword');
-        dispatchLevel(null);
-    }, [setSearchKeyword, setLocationSelection, setSelectedIndustry]);
+        // setSection / setActiveLevel đã tự kích hoạt LayoutAnimation qua useAnimatedState.
+        setSection('keyword');
+        setActiveLevel(null);
+    }, [setSearchKeyword, setLocationSelection, setSelectedIndustry, setSection, setActiveLevel]);
 
     // Phím back / vuốt: đóng picker trước, nếu không có picker mở thì đóng modal.
     const handleRequestClose = useCallback(() => {
         if (activeLevel !== null) {
-            LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-            dispatchLevel(null);
+            setActiveLevel(null);
         } else {
             onClose();
         }
-    }, [activeLevel, onClose]);
+    }, [activeLevel, onClose, setActiveLevel]);
 
     // Dọn debounce khi component unmount.
-    useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current as any); }, []);
+    useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
 
     return {
         activeLevel,
@@ -200,8 +158,8 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
         // từ các trường riêng lẻ (keyword/province/district/industry).
         form: {
             keyword: keywordInput,
-            province: location ? location.province : null,
-            district: location ? location.district : null,
+            province: location?.province ?? null,
+            district: location?.district ?? null,
             industry: selectedIndustry,
         } as SearchFormState,
         locationLabel,
@@ -210,7 +168,7 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
         setKeyword,
         handleSelectProvince,
         handleSelectDistrict,
-        handleSelectIndustry,
+        handleSelectIndustry: setSelectedIndustry,
         handleApply,
         handleReset,
         handleRequestClose,
