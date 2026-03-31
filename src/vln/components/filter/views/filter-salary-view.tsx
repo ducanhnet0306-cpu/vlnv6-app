@@ -75,6 +75,7 @@ const styles = StyleSheet.create({
     radioSel: { borderColor: '#084ab9' },
     radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#084ab9' },
     itemText: { flex: 1, fontSize: 14, color: '#111827' },
+    listFooterContainer: { paddingTop: 16, paddingBottom: 28 },
     listFooter: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -196,7 +197,7 @@ SalaryListHeader.displayName = 'SalaryListHeader';
 const SalaryListFooter: React.FC<{ onApply: () => void }> = React.memo(({ onApply }) => {
 
     return (
-        <View>
+        <View style={styles.listFooterContainer}>
             <Pressable style={styles.listFooter} onPress={onApply}>
                 <Text style={styles.listFooterText}> Áp dụng</Text>
             </Pressable>
@@ -257,7 +258,6 @@ export const SalaryView: React.FC<{ onApply: () => void }> = ({ onApply }) => {
                 contentContainerStyle={[styles.contentContainer, { paddingBottom: 96 }]}
                 ListHeaderComponent={SalaryListHeader}
                 renderItem={renderSalaryItem}
-                style={{ flex: 1 }}
             />
 
             <SalaryListFooter onApply={onApply} />

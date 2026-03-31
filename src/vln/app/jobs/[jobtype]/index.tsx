@@ -90,7 +90,7 @@ export default function JobListingScreen() {
               onPressAdvancedFilter={() => setAdvancedFilterModalVisible(true)}
               onPressBasicFilter={() => setBasicFilterModalVisible(true)}
               isListingPage={true}
-              filterCount={selectedFilterTags.length}
+              filterCount={selectedFilterTags.length === 8 ? 7 : selectedFilterTags.length}
             />
             <FilterTagBar
               tags={selectedFilterTags}

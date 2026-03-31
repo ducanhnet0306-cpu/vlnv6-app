@@ -1,5 +1,6 @@
 import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
+import { useFilterStore } from '@/store/use-filter-store';
 import { useActiveFiltersCount } from '@/store/use-search-store';
 import React, { useCallback } from 'react';
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -59,6 +60,7 @@ FilterIcon.displayName = 'FilterIcon';
 
 // ─── Main component ───────────────────────────────────────────────────────────
 const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvancedFilter, onPressBasicFilter, onBack, filterCount, scrollY, isListingPage = false }) => {
+    const { appliedFilters } = useFilterStore.getState();
     // Press scale animation
     const scale = useSharedValue(SCALE_DEFAULT);
 
@@ -123,10 +125,17 @@ const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvanced
                         {/* Placeholder text — 2 lines */}
                         <View style={styles.textBlock}>
                             <Text style={styles.textPrimary} numberOfLines={1}>
-                                Bạn đang cần tìm việc ?
+                                {appliedFilters?.searchKeyword
+                                    ? appliedFilters.searchKeyword
+                                    :
+                                    `Bạn đang cần tìm việc ?`
+                                }
                             </Text>
                             <Text style={styles.textSecondary} numberOfLines={1}>
-                                Địa điểm, ngành nghề, mức lương,...
+                                {(appliedFilters?.location?.province?.name || appliedFilters?.location?.district?.name) && appliedFilters?.industry ?
+                                    `${appliedFilters.location.district?.name || appliedFilters.location.province?.name}, ${appliedFilters?.industry}` :
+                                    'Địa điểm, ngành nghề, mức lương...'}
+
                             </Text>
                         </View>
                     </Animated.View>

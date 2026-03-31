@@ -20,8 +20,8 @@ interface Props {
     onSelectIndustry: (item: string | null) => void;
 }
 
-// Routes are now handled inline: LocationSection embeds its own pickers.
-export const SearchFilterContent: React.FC<Props> = React.memo(({
+// Nội dung modal tìm kiếm (chỉ render view chính).
+const SearchFilterContent: React.FC<Props> = React.memo(({
     form,
     expandedSection,
     locationLabel,
@@ -48,4 +48,6 @@ export const SearchFilterContent: React.FC<Props> = React.memo(({
 ));
 
 SearchFilterContent.displayName = 'SearchFilterContent';
+
+export { SearchFilterContent };
 

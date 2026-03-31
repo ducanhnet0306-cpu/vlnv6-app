@@ -1,6 +1,3 @@
-import { Icon } from '@/components/ui/icon';
-import { useGetLocations } from '@/hooks/services/use-location-service';
-import { Location } from '@/types/location-dto';
 import React, { useCallback, useDeferredValue, useMemo } from 'react';
 import {
     ActivityIndicator,
@@ -11,6 +8,10 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+
+import { useGetLocations } from '@/hooks/services/use-location-service';
+import { Location } from '@/types/location-dto';
+import { Icon } from '@/components/ui/icon';
 import { LocationItem } from '../hooks/use-search-filter-logic';
 
 const ALL_PROVINCES_LABEL = 'Toàn quốc';
@@ -27,6 +28,42 @@ interface RowProps {
     item: ListEntry;
     onPress: (item: ListEntry) => void;
 }
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+    },
+    loader: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    listContent: {
+        paddingBottom: 8,
+    },
+    row: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        height: ITEM_HEIGHT,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: '#E5E5EA',
+    },
+    rowText: {
+        fontSize: 15,
+        color: '#1C1C1E',
+    },
+    rowTextSelected: {
+        color: '#1992F5',
+        fontWeight: '500',
+    },
+    empty: {
+        textAlign: 'center',
+        marginTop: 32,
+        fontSize: 14,
+        color: '#8E8E93',
+    },
+});
 
 const PickerRow: React.FC<RowProps> = React.memo(({ item, onPress }) => {
     const handlePress = useCallback(() => onPress(item), [item, onPress]);
@@ -94,7 +131,7 @@ const LocationPickerList: React.FC<LocationPickerListProps> = ({
             name: loc.name,
             isSelected: currentValue?.id === loc.id,
         }));
-    }, [currentValue, level, locationData, selectedDistrict, selectedProvince]);
+    }, [currentValue, level, locationData, selectedProvince]);
 
     const items = useMemo(() => {
         const searchTerm = deferredQuery.trim().toLowerCase();
@@ -164,39 +201,3 @@ const LocationPickerList: React.FC<LocationPickerListProps> = ({
 };
 
 export default React.memo(LocationPickerList);
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    loader: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    listContent: {
-        paddingBottom: 8,
-    },
-    row: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        height: ITEM_HEIGHT,
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: '#E5E5EA',
-    },
-    rowText: {
-        fontSize: 15,
-        color: '#1C1C1E',
-    },
-    rowTextSelected: {
-        color: '#1992F5',
-        fontWeight: '500',
-    },
-    empty: {
-        textAlign: 'center',
-        marginTop: 32,
-        fontSize: 14,
-        color: '#8E8E93',
-    },
-});

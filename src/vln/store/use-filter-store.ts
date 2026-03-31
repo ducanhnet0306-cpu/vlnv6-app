@@ -184,6 +184,30 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
             updatedFilters.experience = nextExperience;
             nextState.experience = nextExperience;
         }
+        else if (type === 'province') {
+            updatedFilters.location = {
+                ...updatedFilters.location,
+                province: null,
+                district: null,
+                ward: null,
+            };
+            nextState.selectedLocation = 'Toàn quốc';
+            nextState.location = null;
+        }
+        else if (type === 'district') {
+            updatedFilters.location = {
+                ...updatedFilters.location,
+                district: null,
+                ward: null,
+            };
+            nextState.location = state.location
+                ? {
+                    ...state.location,
+                    district: null,
+                    ward: null,
+                }
+                : null;
+        }
 
         return { appliedFilters: updatedFilters, ...nextState };
     }),

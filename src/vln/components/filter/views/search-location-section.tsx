@@ -1,8 +1,9 @@
-import SelectField from '@/components/filter/select-field';
-import { Icon } from '@/components/ui/icon';
-import SearchInput from '@/components/ui/search-input';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
+import SelectField from '@/components/filter/select-field';
+import SearchInput from '@/components/ui/search-input';
+import { Icon } from '@/components/ui/icon';
 import { LocationItem, LocationLevel } from '../hooks/use-search-filter-logic';
 import LocationPickerList from './location-picker-list';
 
@@ -124,8 +125,6 @@ const LocationSection: React.FC<Props> = ({
     );
 };
 
-export default React.memo(LocationSection);
-
 const styles = StyleSheet.create({
     container: {
         flex: 1,
@@ -171,3 +170,5 @@ const styles = StyleSheet.create({
         flex: 1,
     },
 });
+
+export default React.memo(LocationSection);

@@ -24,6 +24,15 @@ interface Props {
     onSelectIndustry: (item: string | null) => void;
 }
 
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        gap: 12,
+        paddingHorizontal: 16,
+        paddingBottom: 4,
+    },
+});
+
 const SearchMainView: React.FC<Props> = ({
     form,
     expandedSection,
@@ -81,14 +90,5 @@ const SearchMainView: React.FC<Props> = ({
         </View>
     );
 };
-
 export default React.memo(SearchMainView);
 
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        gap: 12,
-        paddingHorizontal: 16,
-        paddingBottom: 4,
-    },
-});

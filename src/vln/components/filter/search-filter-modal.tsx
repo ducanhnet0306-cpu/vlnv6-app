@@ -1,68 +1,14 @@
-import FooterActions from '@/components/filter/footer-actions';
-import { Icon } from '@/components/ui/icon';
-import { FilterModalProps } from '@/types/filter-modal';
 import React from 'react';
 import { Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import FooterActions from '@/components/filter/footer-actions';
+import { Icon } from '@/components/ui/icon';
+import { FilterModalProps } from '@/types/filter-modal';
 import { SearchFilterContent } from './search-filter-content';
 import { useSearchFilterLogic } from './hooks/use-search-filter-logic';
 
-export const SearchFilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onApply }) => {
-    const {
-        activeLevel,
-        expandedSection,
-        form,
-        locationLabel,
-        setSection,
-        setActiveLevel,
-        setKeyword,
-        handleSelectProvince,
-        handleSelectDistrict,
-        handleSelectIndustry,
-        handleApply,
-        handleReset,
-        handleRequestClose,
-    } = useSearchFilterLogic({ onClose, onApply });
-
-    return (
-        <Modal
-            visible={visible}
-            animationType="slide"
-            transparent={true}
-            statusBarTranslucent
-            onRequestClose={handleRequestClose}
-        >
-            {/* Backdrop */}
-            <View style={styles.backdrop} />
-
-            <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-                {/* Close button — always visible */}
-                <View style={styles.topRow}>
-                    <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
-                        <Icon name="X" size={24} color="#262626" strokeWidth={2} />
-                    </TouchableOpacity>
-                </View>
-
-                {/* Content: 3 accordion cards or inline location picker */}
-                <SearchFilterContent
-                    form={form}
-                    expandedSection={expandedSection}
-                    locationLabel={locationLabel}
-                    activeLevel={activeLevel}
-                    setSection={setSection}
-                    setKeyword={setKeyword}
-                    setActiveLevel={setActiveLevel}
-                    onSelectProvince={handleSelectProvince}
-                    onSelectDistrict={handleSelectDistrict}
-                    onSelectIndustry={handleSelectIndustry}
-                />
-
-                <FooterActions onReset={handleReset} onApply={handleApply} />
-            </SafeAreaView>
-        </Modal>
-    );
-};
-
+// Styles. Đặt trước export để dễ đọc và consistent.
 const styles = StyleSheet.create({
     backdrop: {
         ...StyleSheet.absoluteFillObject,
@@ -92,4 +38,65 @@ const styles = StyleSheet.create({
         elevation: 2,
     },
 });
+
+/**
+ * Modal tìm kiếm nhanh (Search Filter).
+ * - Tách logic vào `useSearchFilterLogic`.
+ * - Giữ UI thuần, không embed logic phức tạp ở đây.
+ */
+export const SearchFilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onApply }) => {
+    const {
+        activeLevel,
+        expandedSection,
+        form,
+        locationLabel,
+        setSection,
+        setActiveLevel,
+        setKeyword,
+        handleSelectProvince,
+        handleSelectDistrict,
+        handleSelectIndustry,
+        handleApply,
+        handleReset,
+        handleRequestClose,
+    } = useSearchFilterLogic({ onClose, onApply });
+
+    return (
+        <Modal
+            visible={visible}
+            animationType="slide"
+            transparent
+            statusBarTranslucent
+            onRequestClose={handleRequestClose}
+        >
+            {/* Lớp nền backdrop */}
+            <View style={styles.backdrop} />
+
+            <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+                {/* Close button (luôn hiển thị) */}
+                <View style={styles.topRow}>
+                    <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+                        <Icon name="X" size={24} color="#262626" strokeWidth={2} />
+                    </TouchableOpacity>
+                </View>
+
+                {/* Nội dung chính: accordion hoặc picker nhúng */}
+                <SearchFilterContent
+                    form={form}
+                    expandedSection={expandedSection}
+                    locationLabel={locationLabel}
+                    activeLevel={activeLevel}
+                    setSection={setSection}
+                    setKeyword={setKeyword}
+                    setActiveLevel={setActiveLevel}
+                    onSelectProvince={handleSelectProvince}
+                    onSelectDistrict={handleSelectDistrict}
+                    onSelectIndustry={handleSelectIndustry}
+                />
+
+                <FooterActions onReset={handleReset} onApply={handleApply} />
+            </SafeAreaView>
+        </Modal>
+    );
+};
 
