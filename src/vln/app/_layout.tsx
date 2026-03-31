@@ -9,6 +9,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { InteractionManager } from 'react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { StatusBar } from "expo-status-bar";
 import { AuthGuard } from '@/components/auth-guard';
@@ -35,9 +36,8 @@ SplashScreen.setOptions({ duration: 0, fade: false });
 // Giữ native splash cho đến khi ta chủ động ẩn trong useEffect.
 SplashScreen.preventAutoHideAsync();
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // FontLoader
-// ─────────────────────────────────────────────────────────────────────────────
 function FontLoader({ onLoaded }: { onLoaded: () => void }) {
   const [loaded, error] = useFonts({
     ...FontAwesome.font,
@@ -54,14 +54,7 @@ function FontLoader({ onLoaded }: { onLoaded: () => void }) {
   return null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// SplashGate
-// Bọc AppSplashScreen trong React.memo + nhận callback từ useRef (stable ref)
-// → prop không bao giờ thay đổi → React.memo chặn hoàn toàn mọi re-render.
-//
-// Đây là điểm duy nhất gọi SplashScreen.hideAsync() để native splash biến mất
-// đúng lúc custom splash tiếp quản, không bị flash trắng.
-// ─────────────────────────────────────────────────────────────────────────────
+// SplashGate: Chỉ quản lý custom splash animation.
 const SplashGate = React.memo(function SplashGate({
   onReady,
 }: {
@@ -75,18 +68,9 @@ const SplashGate = React.memo(function SplashGate({
   return <AppSplashScreen onReady={onReady} />;
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
 // RootLayout
-// Chỉ quản lý "cổng vào" app. Không có bất kỳ state thay đổi nào
-// được truyền xuống SplashGate trong suốt thời gian splash hiển thị.
-//
-// Flow:
-//   native splash → SplashGate (custom splash animation) → RootLayoutNav
-//                        └── FontLoader (load ngầm, render null)
-// ─────────────────────────────────────────────────────────────────────────────
 export default function RootLayout() {
   const [isReady, setIsReady] = useState(false);
-
   // Dùng ref để theo dõi trạng thái mà không trigger re-render.
   const splashDoneRef = useRef(false);
   const fontLoadedRef = useRef(false);
@@ -98,8 +82,6 @@ export default function RootLayout() {
     }
   }).current;
 
-  // Stable callbacks — được tạo 1 lần duy nhất từ useRef, không bao giờ thay đổi.
-  // Đây là lý do React.memo trên SplashGate hoạt động hiệu quả.
   const handleSplashReady = useRef(() => {
     splashDoneRef.current = true;
     checkReady();
@@ -113,18 +95,7 @@ export default function RootLayout() {
   if (!isReady) {
     return (
       <>
-        {/*
-          FontLoader: render null, load font ngầm trong khi splash đang chạy.
-          Khi font ready → handleFontLoaded → checkReady.
-        */}
         <FontLoader onLoaded={handleFontLoaded} />
-
-        {/*
-          SplashGate: nhận prop ổn định (ref-based callback).
-          React.memo đảm bảo AppSplashScreen KHÔNG bao giờ re-render
-          dù RootLayout re-render bất kỳ lý do gì.
-          Khi animation xong → handleSplashReady → checkReady.
-        */}
         <SplashGate onReady={handleSplashReady} />
       </>
     );
@@ -133,12 +104,7 @@ export default function RootLayout() {
   return <RootLayoutNav />;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// RootLayoutNav
-// Chỉ được mount sau khi splash xong VÀ font đã load.
-// Toàn bộ business logic (auth, notification, device registration) nằm ở đây,
-// hoàn toàn tách biệt khỏi splash flow.
-// ─────────────────────────────────────────────────────────────────────────────
+// RootLayoutNav chỉ được mount sau khi splash xong VÀ font đã load.
 function RootLayoutNav() {
   const [queryClient] = React.useState(createQueryClient);
   const initialize = useAuthStore((s) => s.initialize);
@@ -162,10 +128,12 @@ function RootLayoutNav() {
     initialize();
   }, [initialize]);
 
-  // Chỉ cho phép hiển thị notification modal sau 600ms để tránh chồng lên splash.
+  // Chỉ cho phép hiển thị notification modal sau khi app ổn định splash và font đã xong
   useEffect(() => {
-    const timer = setTimeout(() => setCanShowNotification(true), 600);
-    return () => clearTimeout(timer);
+    const task = InteractionManager.runAfterInteractions(() => {
+      setCanShowNotification(true);
+    });
+    return () => task.cancel();
   }, []);
 
   useEffect(() => {
@@ -232,9 +200,7 @@ function RootLayoutNav() {
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Helpers
-// ─────────────────────────────────────────────────────────────────────────────
 const stackHeaderStyle = {
   backgroundColor: '#084ab9',
 };
