@@ -5,12 +5,6 @@ import SearchFilterHeader from '@/components/ui/search-filter-header';
 import { LocationFilterModal } from '@/components/listing/location-filter-modal';
 import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import { useFilterStore } from '@/store/use-filter-store';
-import { Stack, useLocalSearchParams } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import React, { useCallback } from 'react';
-import { View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useShallow } from 'zustand/react/shallow';
 import {
   AppliedFilters,
   useFilterTags,
@@ -19,6 +13,11 @@ import {
   useListingMode,
 } from '@/hooks/use-job-listing';
 import { SearchFilterModal } from '@/components/filter/search-filter-modal';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React, { useCallback } from 'react';
+import { View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export type { AppliedFilters };
 
@@ -28,14 +27,11 @@ const LISTING_PARAMS = {
 } as const;
 
 export default function JobListingScreen() {
-  const { selectedLocation, appliedFilters } = useFilterStore(
-    useShallow((state) => ({
-      selectedLocation: state.selectedLocation,
-      appliedFilters: state.appliedFilters as AppliedFilters | null,
-    })),
-  );
+  const appliedFilters = useFilterStore((s) => s.appliedFilters) as AppliedFilters | null;
 
-  const { sort, cityId, cityName, districtId, districtName, keyword, industryName, mode } =
+  const {
+    sort, cityId, cityName, districtId, districtName, keyword, industryName, mode,
+  } =
     useLocalSearchParams<{
       sort?: string;
       cityId?: string;

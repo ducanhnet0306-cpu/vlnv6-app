@@ -1,6 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import type { AppliedFilters } from '@/types/filter-dto';
 
 interface FilterState {
     // Tìm kiếm
@@ -8,17 +9,13 @@ interface FilterState {
     searchModalVisible: boolean;
 
     // Địa điểm
-    selectedLocation: string;
-    locationModalVisible: boolean;
     location: {
         province: { id: number | null; name: string } | null;
         district: { id: number | null; name: string } | null;
         ward: { id: number | null; name: string } | null;
     } | null;
-    availableDistricts: string[];
 
     // Bộ lọc
-    filterModalVisible: boolean;
     selectedIndustry: string | null;
     selectedSalary: string | null;
     selectedJobType: string | null;
@@ -30,7 +27,7 @@ interface FilterState {
     gender: string;
 
     // Bộ lọc đã áp dụng
-    appliedFilters: any | null;
+    appliedFilters: AppliedFilters | null;
 
     // Sắp xếp
     sortBy: string;
@@ -39,8 +36,6 @@ interface FilterState {
     setSearchKeyword: (keyword: string) => void;
     setSearchModalVisible: (visible: boolean) => void;
 
-    setLocationModalVisible: (visible: boolean) => void;
-    setAvailableDistricts: (districts: string[]) => void;
     setLocationSelection: (payload: {
         provinceName?: string | null;
         provinceId?: number | null;
@@ -50,7 +45,6 @@ interface FilterState {
         wardId?: number | null;
     }) => void;
 
-    setFilterModalVisible: (visible: boolean) => void;
     setSelectedIndustry: (industry: string | null) => void;
     setSelectedSalary: (salary: string | null) => void;
     setSelectedJobType: (jobType: string | null) => void;
@@ -63,7 +57,7 @@ interface FilterState {
 
     setGender: (value: string) => void;
 
-    setAppliedFilters: (filters: any) => void;
+    setAppliedFilters: (filters: AppliedFilters) => void;
     removeFilter: (type: string, value: string) => void;
     resetFilters: () => void;
     resetSalary: () => void;
@@ -84,12 +78,8 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     searchKeyword: '',
     searchModalVisible: false,
 
-    selectedLocation: 'Toàn quốc',
-    locationModalVisible: false,
     location: null,
-    availableDistricts: [],
 
-    filterModalVisible: false,
     selectedIndustry: null,
     selectedSalary: null,
     selectedJobType: null,
@@ -106,8 +96,6 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     // Hành động
     setSearchKeyword: (keyword) => set({ searchKeyword: keyword }),
     setSearchModalVisible: (visible) => set({ searchModalVisible: visible }),
-    setLocationModalVisible: (visible) => set({ locationModalVisible: visible }),
-    setAvailableDistricts: (districts) => set({ availableDistricts: districts }),
     setLocationSelection: (payload) => set(() => {
         const provinceName = payload.provinceName ?? 'Toàn quốc';
         const districtName = payload.districtName ?? null;
@@ -115,10 +103,6 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         const provinceId = payload.provinceId ?? null;
         const districtId = payload.districtId ?? null;
         const wardId = payload.wardId ?? null;
-        const selectedLocation =
-            wardName ||
-            districtName ||
-            (provinceName && provinceName !== 'Toàn quốc' ? provinceName : 'Toàn quốc');
         const location = provinceName && provinceName !== 'Toàn quốc'
             ? {
                 province: { id: provinceId, name: provinceName },
@@ -126,14 +110,9 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
                 ward: wardName ? { id: wardId, name: wardName } : null,
             }
             : null;
-
-        return {
-            selectedLocation,
-            location,
-        };
+        return { location };
     }),
 
-    setFilterModalVisible: (visible) => set({ filterModalVisible: visible }),
     setSelectedIndustry: (industry) => set({ selectedIndustry: industry }),
     setSelectedSalary: (salary) => set({ selectedSalary: salary }),
     setSelectedJobType: (jobType) => set({ selectedJobType: jobType }),
@@ -185,18 +164,12 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
             nextState.experience = nextExperience;
         }
         else if (type === 'province') {
-            updatedFilters.location = {
-                ...updatedFilters.location,
-                province: null,
-                district: null,
-                ward: null,
-            };
-            nextState.selectedLocation = 'Toàn quốc';
+            updatedFilters.location = { province: null, district: null, ward: null };
             nextState.location = null;
         }
         else if (type === 'district') {
             updatedFilters.location = {
-                ...updatedFilters.location,
+                province: updatedFilters.location?.province ?? null,
                 district: null,
                 ward: null,
             };
@@ -234,17 +207,12 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
 
     setSortBy: (sort) => set({ sortBy: sort }),
 
-    resetLocation: () => set({
-        selectedLocation: 'Toàn quốc',
-        location: null,
-        availableDistricts: [],
-    }),
+    resetLocation: () => set({ location: null }),
 }), {
     name: 'filter-store',
     storage: createJSONStorage(() => filterStorage),
     partialize: (state) => ({
         // Các state UI sử dụng để điều khiển hiển thị (modal visibility, picker options) sẽ không được lưu persist.
-        selectedLocation: state.selectedLocation,
         location: state.location,
         selectedIndustry: state.selectedIndustry,
         selectedSalary: state.selectedSalary,

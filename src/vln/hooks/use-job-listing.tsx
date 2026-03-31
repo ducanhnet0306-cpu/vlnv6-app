@@ -1,26 +1,13 @@
 import HighlightCards from '@/components/listing/highlight-cards';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
 import { useFilterStore } from '@/store/use-filter-store';
+import type { AppliedFilters } from '@/types/filter-dto';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
-// Kiểu dữ liệu dùng chung
-export interface AppliedFilters {
-    industry?: string;
-    salary?: string;
-    jobType?: string;
-    educationLevel?: string[];
-    experience?: string[];
-    keyword?: string | null;
-    location: {
-        province: { id: number | null; name: string } | null;
-        district: { id: number | null; name: string } | null;
-        ward: { id: number | null; name: string } | null;
-    } | null;
-    locationLabel?: string | null;
-    gender?: string;
-}
+// Re-export để các consumer hiện tại không cần thay đổi import path.
+export type { AppliedFilters };
 
 interface UrlSyncParams {
     sort?: string;
@@ -85,7 +72,11 @@ export function useJobListingUrlSync({
             processedIndustryRef.current = industryName;
             const currentAppliedFilters = useFilterStore.getState().appliedFilters;
             setSelectedIndustry(industryName);
-            setAppliedFilters({ ...(currentAppliedFilters ?? {}), industry: industryName });
+            setAppliedFilters({
+                ...(currentAppliedFilters ?? {}),
+                industry: industryName,
+                location: currentAppliedFilters?.location ?? null,
+            });
         }
     }, [industryName, setSelectedIndustry, setAppliedFilters]);
 

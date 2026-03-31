@@ -36,3 +36,21 @@ export interface FilterConfigResponse {
     values: FilterValueDto[];
   }[];
 }
+
+// ─── Applied Filters ──────────────────────────────────────────────────────────
+
+export interface AppliedFilters {
+  industry?: string | null;
+  salary?: string | null;
+  jobType?: string | null;
+  educationLevel?: string[];
+  experience?: string[];
+  keyword?: string | null;
+  location: {
+    province: { id: number | null; name: string } | null;
+    district: { id: number | null; name: string } | null;
+    ward: { id: number | null; name: string } | null;
+  } | null;
+  locationLabel?: string | null;
+  gender?: string;
+}
