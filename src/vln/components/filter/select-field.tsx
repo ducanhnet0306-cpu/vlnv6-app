@@ -6,6 +6,7 @@ type Props = {
     label: string;
     value?: string | null;
     onPress: () => void;
+    onClear?: () => void;
 };
 
 const styles = StyleSheet.create({
@@ -51,7 +52,7 @@ const styles = StyleSheet.create({
     },
 });
 
-export const SelectField: React.FC<Props> = ({ label, value, onPress }) => {
+export const SelectField: React.FC<Props> = ({ label, value, onPress, onClear }) => {
     const hasValue = !!value;
     return (
         <View style={styles.container}>
@@ -64,7 +65,17 @@ export const SelectField: React.FC<Props> = ({ label, value, onPress }) => {
                 <Text style={hasValue ? styles.value : styles.placeholder} numberOfLines={1}>
                     {hasValue ? value : label}
                 </Text>
-                <Icon name="ChevronRight" size={24} color="#262626" strokeWidth={2} />
+                {hasValue && onClear ? (
+                    <TouchableOpacity
+                        onPress={onClear}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                        activeOpacity={0.6}
+                    >
+                        <Icon name="X" size={24} color="#262626" strokeWidth={2} />
+                    </TouchableOpacity>
+                ) : (
+                    <Icon name="ChevronRight" size={24} color="#262626" strokeWidth={2} />
+                )}
             </TouchableOpacity>
         </View>
     );

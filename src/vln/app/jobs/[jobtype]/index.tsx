@@ -2,7 +2,6 @@ import { FilterModal } from '@/components/filter/filter-modal';
 import FilterTagBar from '@/components/listing/filter-tag-bar';
 import JobList from '@/components/listing/job-list';
 import SearchFilterHeader from '@/components/ui/search-filter-header';
-import { LocationFilterModal } from '@/components/listing/location-filter-modal';
 import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
 import { useFilterStore } from '@/store/use-filter-store';
 import {
@@ -48,25 +47,19 @@ export default function JobListingScreen() {
 
   // Trạng thái modal + tất cả các action handler
   const {
-    advancedFilterModalVisible,
-    basicFilterModalVisible,
-    locationModalVisible,
-    setAdvancedFilterModalVisible,
-    setBasicFilterModalVisible,
-    setLocationModalVisible,
-    handleFilterApply,
-    handleLocationApply,
+    openAdvancedFilter,
+    openBasicFilter,
     handleBackHome,
     removeFilter,
   } = useJobListingActions();
 
-  // Danh sách tag bộ lọc đang áp dụng, dùng để hiển thị trên UI
-  const selectedFilterTags = useFilterTags(appliedFilters);
+  // Danh sách tag bộ lọc đang áp dụng và tổng số để hiển thị trên nút filter.
+  const { tags: selectedFilterTags, count: filterCount } = useFilterTags(appliedFilters);
 
   // Mở FilterModal khi người dùng nhấn vào một tag filter đã chọn
   const handleFilterTagPress = useCallback(
-    (_type: string) => setAdvancedFilterModalVisible(true),
-    [setAdvancedFilterModalVisible],
+    (_type: string) => openAdvancedFilter(),
+    [openAdvancedFilter],
   );
 
   // Header card sẽ hiển thị ở cả 2 mode, 
@@ -83,10 +76,10 @@ export default function JobListingScreen() {
           <View className="bg-white overflow-hidden">
             <SearchFilterHeader
               onBack={handleBackHome}
-              onPressAdvancedFilter={() => setAdvancedFilterModalVisible(true)}
-              onPressBasicFilter={() => setBasicFilterModalVisible(true)}
+              onPressAdvancedFilter={openAdvancedFilter}
+              onPressBasicFilter={openBasicFilter}
               isListingPage={true}
-              filterCount={selectedFilterTags.length === 8 ? 7 : selectedFilterTags.length}
+              filterCount={filterCount}
             />
             <FilterTagBar
               tags={selectedFilterTags}
@@ -106,18 +99,11 @@ export default function JobListingScreen() {
           </View>
         </View>
 
-        {/* Các modal filter */}
-        <FilterModal
-          visible={advancedFilterModalVisible}
-          onClose={() => setAdvancedFilterModalVisible(false)}
-          onApply={handleFilterApply}
-        />
+        {/* filter nâng cao */}
+        <FilterModal />
 
-        <SearchFilterModal
-          visible={basicFilterModalVisible}
-          onClose={() => setBasicFilterModalVisible(false)}
-          onApply={handleFilterApply}
-        />
+        {/* filter cơ bản */}
+        <SearchFilterModal />
       </SafeAreaView>
     </>
   );

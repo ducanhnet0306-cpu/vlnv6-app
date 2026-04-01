@@ -15,12 +15,12 @@ const SearchHeader: React.FC<SearchHeaderProps> = ({
   onSearch,
   placeholder = "Nhập tên công việc, công ty..."
 }) => {
-  const { searchKeyword, searchModalVisible, setSearchKeyword, setSearchModalVisible } = useFilterStore(useShallow((state) => ({
+  const { searchKeyword, setSearchKeyword } = useFilterStore(useShallow((state) => ({
     searchKeyword: state.searchKeyword,
-    searchModalVisible: state.searchModalVisible,
     setSearchKeyword: state.setSearchKeyword,
-    setSearchModalVisible: state.setSearchModalVisible,
   })));
+
+  const [searchModalVisible, setSearchModalVisible] = useState(false);
 
   // State cục bộ cho TextInput - tránh ghi vào SecureStore mỗi ký tự.
   const [localKeyword, setLocalKeyword] = useState(searchKeyword);

@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import FooterActions from '@/components/filter/footer-actions';
 import { Icon } from '@/components/ui/icon';
-import { FilterModalProps } from '@/types/filter-modal';
+import { useFilterStore } from '@/store/use-filter-store';
 import { SearchFilterContent } from './search-filter-content';
 import { useSearchFilterLogic } from './hooks/use-search-filter-logic';
 
@@ -39,12 +39,12 @@ const styles = StyleSheet.create({
     },
 });
 
-/**
- * Modal tìm kiếm nhanh (Search Filter).
- * - Tách logic vào `useSearchFilterLogic`.
- * - Giữ UI thuần, không embed logic phức tạp ở đây.
- */
-export const SearchFilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onApply }) => {
+export const SearchFilterModal: React.FC = () => {
+    const visible = useFilterStore((s) => s.basicFilterVisible);
+
+    // Khi màn hình chứa modal unmount, reset flag trong store.
+    useEffect(() => () => { useFilterStore.getState().closeBasicFilter(); }, []);
+
     const {
         activeLevel,
         expandedSection,
@@ -58,8 +58,10 @@ export const SearchFilterModal: React.FC<FilterModalProps> = ({ visible, onClose
         handleSelectIndustry,
         handleApply,
         handleReset,
+        handleDismiss,
         handleRequestClose,
-    } = useSearchFilterLogic({ onClose, onApply });
+        draftCount,
+    } = useSearchFilterLogic();
 
     return (
         <Modal
@@ -75,7 +77,7 @@ export const SearchFilterModal: React.FC<FilterModalProps> = ({ visible, onClose
             <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
                 {/* Close button (luôn hiển thị) */}
                 <View style={styles.topRow}>
-                    <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+                    <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} activeOpacity={0.7}>
                         <Icon name="X" size={24} color="#262626" strokeWidth={2} />
                     </TouchableOpacity>
                 </View>
@@ -94,7 +96,11 @@ export const SearchFilterModal: React.FC<FilterModalProps> = ({ visible, onClose
                     onSelectIndustry={handleSelectIndustry}
                 />
 
-                <FooterActions onReset={handleReset} onApply={handleApply} />
+                <FooterActions
+                    onReset={handleReset}
+                    onApply={handleApply}
+                    applyLabel={`Tìm kiếm ngay${draftCount > 0 ? ` (${draftCount})` : ''}`}
+                />
             </SafeAreaView>
         </Modal>
     );

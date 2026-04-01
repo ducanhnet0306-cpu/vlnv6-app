@@ -94,6 +94,9 @@ export type ListingMode = 'search' | 'best' | 'suitable';
 
 export const SUITABLE_PAGE_SIZE = 10;
 
+// Set lookup — đồng bộ với useFilterTags trong use-job-listing.
+const INDUSTRY_ALL_VALUES = new Set(['Tất cả', 'Tất cả ngành nghề']);
+
 const ItemSeparator = () => <View style={styles.itemSeparator} />;
 
 // staleTime 5 phút — tránh re-fetch mỗi lần vào lại trang,
@@ -124,18 +127,12 @@ export default function JobList({
     setSelectedIndustry,
     setAppliedFilters,
     appliedFilters,
-    salaryMinInput,
-    salaryMaxInput,
-    location,
   } = useFilterStore(useShallow((state) => ({
     sortBy: state.sortBy,
     setSortBy: state.setSortBy,
     setSelectedIndustry: state.setSelectedIndustry,
     setAppliedFilters: state.setAppliedFilters,
     appliedFilters: state.appliedFilters,
-    salaryMinInput: state.salaryMinInput,
-    salaryMaxInput: state.salaryMaxInput,
-    location: state.location,
   })));
 
   const { data: filterConfigData } = useGetJobFilterConfig();
@@ -150,9 +147,15 @@ export default function JobList({
       baseParams,
       filterConfigData as FilterApiResponse,
       filtersData as JobFilterResponse,
-      { appliedFilters, salaryMinInput, salaryMaxInput, location }
+      {
+        appliedFilters,
+        salaryMinInput: appliedFilters?.salaryMinInput ?? '',
+        salaryMaxInput: appliedFilters?.salaryMaxInput ?? '',
+        location: appliedFilters?.location ?? null,
+        searchKeyword: appliedFilters?.keyword ?? '',
+      }
     ),
-    [baseParams, filterConfigData, filtersData, appliedFilters, salaryMinInput, salaryMaxInput, location]
+    [baseParams, filterConfigData, filtersData, appliedFilters]
   );
 
   // Key ổn định cho filterParams để tránh việc thay đổi reference của object gây refetch không cần thiết.
@@ -201,19 +204,32 @@ export default function JobList({
 
   // Xử lý khi người dùng nhấn vào ngành nghề trong lưới category.
   const handleCategoryPress = useCallback((item: any) => {
-    setSelectedIndustry(item.name);
+    const isAll = INDUSTRY_ALL_VALUES.has(item.name);
+    // "Tất cả ngành nghề" = không lọc ngành → xóa industry thay vì ghi vào.
+    setSelectedIndustry(isAll ? null : item.name);
     const current = useFilterStore.getState().appliedFilters;
-    setAppliedFilters({ ...(current ?? {}), industry: item.name });
+    if (isAll) {
+      if (current) setAppliedFilters({ ...current, industry: null });
+    } else {
+      setAppliedFilters({
+        ...(current ?? {}),
+        industry: item.name,
+        location: current?.location ?? null,
+      });
+    }
   }, [setSelectedIndustry, setAppliedFilters]);
 
-  // Chỉ hiển thị lưới ngành nghề khi chưa chọn ngành.
-  const categoryGrid = useMemo(() => !appliedFilters?.industry ? (
-    <JobCategoryGrid
-      items={filtersData?.links ?? []}
-      iconDisplaySize={60}
-      onPress={handleCategoryPress}
-    />
-  ) : null, [appliedFilters?.industry, filtersData?.links, handleCategoryPress]);
+  // Chỉ hiển thị lưới ngành nghề khi chưa chọn ngành (hoặc chọn "Tất cả").
+  const categoryGrid = useMemo(() => {
+    const hasIndustry = !!appliedFilters?.industry && !INDUSTRY_ALL_VALUES.has(appliedFilters.industry);
+    return !hasIndustry ? (
+      <JobCategoryGrid
+        items={filtersData?.links ?? []}
+        iconDisplaySize={60}
+        onPress={handleCategoryPress}
+      />
+    ) : null;
+  }, [appliedFilters?.industry, filtersData?.links, handleCategoryPress]);
 
   // QueryFn cho mode 'search' và 'best'.
   const queryFn = useCallback(

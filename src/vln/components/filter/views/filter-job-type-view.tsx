@@ -32,12 +32,12 @@ const styles = StyleSheet.create({
 // ─── JobTypeItem ──────────────────────────────────────────────
 // Tự subscribe store → chỉ item thay đổi re-render, renderItem của parent ổn định.
 interface ItemProps {
-    item: string;
-    onPress: (item: string) => void;
+    item: { id: number; name: string };
+    onPress: (item: { id: number; name: string }) => void;
 }
 
 const JobTypeItem = React.memo<ItemProps>(({ item, onPress }) => {
-    const selected = useFilterStore((s) => s.selectedJobType === item);
+    const selected = useFilterStore((s) => s.selectedJobType === item.name);
     const handlePress = useCallback(() => onPress(item), [onPress, item]);
     return (
         <TouchableOpacity
@@ -48,7 +48,7 @@ const JobTypeItem = React.memo<ItemProps>(({ item, onPress }) => {
             <View style={[styles.radio, selected && styles.radioSel]}>
                 {selected && <View style={styles.radioInner} />}
             </View>
-            <Text style={styles.itemText}>{item}</Text>
+            <Text style={styles.itemText}>{item.name}</Text>
         </TouchableOpacity>
     );
 });
@@ -60,9 +60,9 @@ export const JobTypeView: React.FC = () => {
     const { jobTypes } = useFilterOptions();
 
     // Đọc store tại thời điểm gọi → zero deps → handler ổn định vĩnh viễn.
-    const handleSelect = useCallback((item: string) => {
+    const handleSelect = useCallback((item: { id: number; name: string }) => {
         const current = useFilterStore.getState().selectedJobType;
-        setSelectedJobType(current === item ? null : item);
+        setSelectedJobType(current === item.name ? null : item.name);
     }, [setSelectedJobType]);
 
     const getItemLayout = useCallback((_: unknown, index: number) => ({
@@ -72,14 +72,14 @@ export const JobTypeView: React.FC = () => {
     }), []);
 
     // renderItem ổn định → FlatList không re-render toàn list khi chọn.
-    const renderItem = useCallback(({ item }: { item: string }) => (
+    const renderItem = useCallback(({ item }: { item: { id: number; name: string } }) => (
         <JobTypeItem item={item} onPress={handleSelect} />
     ), [handleSelect]);
 
     return (
         <FlatList
             data={jobTypes}
-            keyExtractor={(item) => item}
+            keyExtractor={(item) => String(item.id ?? item.name)}
             keyboardShouldPersistTaps="handled"
             initialNumToRender={20}
             maxToRenderPerBatch={20}

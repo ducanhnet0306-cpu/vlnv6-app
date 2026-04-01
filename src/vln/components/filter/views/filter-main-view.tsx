@@ -96,6 +96,33 @@ export const MainFilterView: React.FC<Props> = React.memo((
         [setExperience],
     );
 
+    const handleClearProvince = useCallback(() => {
+        useFilterStore.getState().resetLocation();
+    }, []);
+
+    const handleClearDistrict = useCallback(() => {
+        const s = useFilterStore.getState();
+        if (!s.location?.province) return;
+        s.setLocationSelection({
+            provinceName: s.location.province.name,
+            provinceId: s.location.province.id,
+        });
+    }, []);
+
+    const handleClearIndustry = useCallback(() => {
+        useFilterStore.getState().setSelectedIndustry(null);
+    }, []);
+
+    const handleClearSalary = useCallback(() => {
+        const s = useFilterStore.getState();
+        s.setSelectedSalary(null);
+        s.resetSalary();
+    }, []);
+
+    const handleClearJobType = useCallback(() => {
+        useFilterStore.getState().setSelectedJobType(null);
+    }, []);
+
     if (isLoading) {
         return (
             <View style={styles.loading}>
@@ -117,6 +144,7 @@ export const MainFilterView: React.FC<Props> = React.memo((
                         label="Tỉnh / Thành"
                         value={provinceName}
                         onPress={onOpenCity}
+                        onClear={handleClearProvince}
                     />
                     <View
                         style={!provinceName ? styles.disabledWrapper : undefined}
@@ -126,6 +154,7 @@ export const MainFilterView: React.FC<Props> = React.memo((
                             label="Quận / Huyện"
                             value={districtName}
                             onPress={onOpenDistrict}
+                            onClear={handleClearDistrict}
                         />
                     </View>
                 </FilterSection>
@@ -135,16 +164,19 @@ export const MainFilterView: React.FC<Props> = React.memo((
                         label="Ngành nghề"
                         value={selectedIndustry && selectedIndustry !== 'Tất cả' ? selectedIndustry : null}
                         onPress={onOpenIndustry}
+                        onClear={handleClearIndustry}
                     />
                     <SelectField
                         label="Mức lương"
                         value={getSalaryDisplay(selectedSalary)}
                         onPress={onOpenSalary}
+                        onClear={handleClearSalary}
                     />
                     <SelectField
                         label="Loại hình công việc"
                         value={selectedJobType && selectedJobType !== 'Tất cả' ? selectedJobType : null}
                         onPress={onOpenJobType}
+                        onClear={handleClearJobType}
                     />
                 </FilterSection>
 

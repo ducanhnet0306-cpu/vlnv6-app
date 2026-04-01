@@ -29,12 +29,10 @@ export interface SearchFormState {
 
 // ─── Hook (logic cho Search Filter Modal) ──────────────────────────────────────
 
-interface UseSearchFilterLogicProps {
-    onClose: () => void;
-    onApply?: (filters: Record<string, unknown>) => void;
-}
-
-export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicProps) {
+export function useSearchFilterLogic() {
+    const closeBasicFilter = useFilterStore((s) => s.closeBasicFilter);
+    const basicFilterVisible = useFilterStore((s) => s.basicFilterVisible);
+    const syncDraftFromApplied = useFilterStore((s) => s.syncDraftFromApplied);
     const [activeLevel, setActiveLevel] = useAnimatedState<LocationLevel>(null);
     const [expandedSection, setSection] = useAnimatedState<ExpandedSection>('keyword');
     // Đồng bộ hai chiều trực tiếp: subscribe từng trường riêng lẻ để cập nhật ổn định.
@@ -49,11 +47,24 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
     // Đồng bộ vào store với debounce ngắn để các subscriber khác nhận giá trị ổn định.
     const [keywordInput, setKeywordInput] = useState<string>(searchKeyword ?? '');
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    // Ref luôn giữ giá trị hiện tại của keywordInput — dùng trong handleDismiss (không cần dep).
+    const keywordInputRef = useRef(keywordInput);
+    useEffect(() => { keywordInputRef.current = keywordInput; }, [keywordInput]);
 
     useEffect(() => {
-        // Đồng bộ lại input khi store thay đổi từ nơi khác.
+        // Đồng bộ lại input khi store thay đổi từ nơi khác (ví dụ: syncDraftFromApplied).
         setKeywordInput(searchKeyword ?? '');
     }, [searchKeyword]);
+
+    // Khi modal mở:
+    // - appliedFilters có giá trị → restore về applied
+    // - appliedFilters null → giữ draft cũ ("sticky draft")
+    useEffect(() => {
+        if (basicFilterVisible) {
+            if (useFilterStore.getState().appliedFilters !== null) syncDraftFromApplied();
+            // keywordInput tự cập nhật qua useEffect theo dõi searchKeyword nếu sync xảy ra.
+        }
+    }, [basicFilterVisible, syncDraftFromApplied]);
 
     // Giá trị hiển thị cho vị trí (chuỗi đọc được) — được memo hóa.
     // Chỉ tính lại khi các trường location thay đổi.
@@ -68,8 +79,6 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
     // ── Bộ chọn cấp độ vị trí (province / district) ──────────────────────────────
 
     // ── Chuyển section (accordion) — quản lý trạng thái mở/đóng
-
-    // ── Các setter cho form (refs ổn định, tránh tạo object inline không cần thiết)
 
     // Setter có debounce: cập nhật input cục bộ ngay, sau debounce mới cập nhật store.
     const setKeyword = useCallback((v: string) => {
@@ -120,9 +129,8 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
             industry: s.selectedIndustry ?? null,
         };
         s.setAppliedFilters(mergedFilters);
-        onApply?.(mergedFilters);
-        onClose();
-    }, [locationLabel, onApply, onClose]);
+        closeBasicFilter();
+    }, [locationLabel, closeBasicFilter]);
 
     const handleReset = useCallback(() => {
         // Xóa chỉ các trường do modal này quản lý trong store.
@@ -139,14 +147,37 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
         setActiveLevel(null);
     }, [setSearchKeyword, setLocationSelection, setSelectedIndustry, setSection, setActiveLevel]);
 
-    // Phím back / vuốt: đóng picker trước, nếu không có picker mở thì đóng modal.
+    // Đóng mà KHÔNG apply:
+    // - appliedFilters có giá trị → hủy debounce + restore về applied
+    // - appliedFilters null → flush keyword vào store ngay (giữ draft), đóng modal
+    const handleDismiss = useCallback(() => {
+        if (debounceRef.current) { clearTimeout(debounceRef.current); debounceRef.current = null; }
+        if (useFilterStore.getState().appliedFilters !== null) {
+            syncDraftFromApplied();
+        } else {
+            // Flush keyword hiện tại vào store để lần mở tiếp theo hiển thị đúng.
+            setSearchKeyword(keywordInputRef.current);
+        }
+        closeBasicFilter();
+    }, [syncDraftFromApplied, closeBasicFilter, setSearchKeyword]);
+
+    // Phím back / vuốt: đóng picker trước, nếu không có picker mở thì dismiss.
     const handleRequestClose = useCallback(() => {
         if (activeLevel !== null) {
             setActiveLevel(null);
         } else {
-            onClose();
+            handleDismiss();
         }
-    }, [activeLevel, onClose, setActiveLevel]);
+    }, [activeLevel, handleDismiss, setActiveLevel]);
+
+    // Số trường đang có giá trị trong draft — binding lên nút "Tìm kiếm ngay".
+    const draftCount = useMemo(() => {
+        let n = 0;
+        if (keywordInput.trim()) n++;
+        if (location?.province && location.province.name !== 'Toàn quốc') n++;
+        if (selectedIndustry) n++;
+        return n;
+    }, [keywordInput, location, selectedIndustry]);
 
     // Dọn debounce khi component unmount.
     useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
@@ -171,6 +202,8 @@ export function useSearchFilterLogic({ onClose, onApply }: UseSearchFilterLogicP
         handleSelectIndustry: setSelectedIndustry,
         handleApply,
         handleReset,
+        handleDismiss,
         handleRequestClose,
+        draftCount,
     };
 }

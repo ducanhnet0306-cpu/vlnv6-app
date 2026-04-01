@@ -13,5 +13,4 @@ export interface FilterSection {
 export interface FilterModalProps {
   visible: boolean;
   onClose: () => void;
-  onApply?: (filters: any) => void;
 }

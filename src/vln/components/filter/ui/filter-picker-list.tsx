@@ -112,7 +112,7 @@ export interface FilterPickerListProps<T> {
      */
     renderRow?: (info: FilterRowRenderInfo<T>) => React.ReactElement;
     /** Hàm tạo key duy nhất cho FlatList. Mặc định dùng index. */
-    keyExtractor?: (item: T, index: number) => string;
+    keyExtractor?: (item: T, index: number) => number | string;
     /** Chiều cao mỗi hàng (px) — dùng cho getItemLayout. Mặc định: 48. */
     itemHeight?: number;
     /** Component hiển thị ở đầu danh sách (thường là "Tất cả" / "Toàn quốc"). */
@@ -203,7 +203,7 @@ function FilterPickerListComponent<T>({
             <FlatList
                 data={data}
                 renderItem={renderItem}
-                keyExtractor={keyExtractor ?? defaultKeyExtractor}
+                keyExtractor={(item, index) => String((keyExtractor ?? defaultKeyExtractor)(item as T, index))}
                 getItemLayout={getItemLayout}
                 contentContainerStyle={contentContainerStyle ?? styles.listContent}
                 keyboardShouldPersistTaps="handled"

@@ -82,8 +82,6 @@ const styles = StyleSheet.create({
     },
 });
 
-// Các style.
-
 // JobCategoryGrid.
 export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
     items,

@@ -6,7 +6,6 @@ import type { AppliedFilters } from '@/types/filter-dto';
 interface FilterState {
     // Tìm kiếm
     searchKeyword: string;
-    searchModalVisible: boolean;
 
     // Địa điểm
     location: {
@@ -32,9 +31,12 @@ interface FilterState {
     // Sắp xếp
     sortBy: string;
 
+    // Modal visibility (transient UI — NOT persisted)
+    advancedFilterVisible: boolean;
+    basicFilterVisible: boolean;
+
     // Hành động
     setSearchKeyword: (keyword: string) => void;
-    setSearchModalVisible: (visible: boolean) => void;
 
     setLocationSelection: (payload: {
         provinceName?: string | null;
@@ -61,8 +63,15 @@ interface FilterState {
     removeFilter: (type: string, value: string) => void;
     resetFilters: () => void;
     resetSalary: () => void;
+    // Khởi tạo lại draft fields từ appliedFilters — gọi khi modal mở hoặc đóng mà không apply.
+    syncDraftFromApplied: () => void;
 
     setSortBy: (sort: string) => void;
+
+    openAdvancedFilter: () => void;
+    closeAdvancedFilter: () => void;
+    openBasicFilter: () => void;
+    closeBasicFilter: () => void;
 
     resetLocation: () => void;
 }
@@ -76,10 +85,8 @@ const filterStorage = {
 export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     // Trạng thái ban đầu
     searchKeyword: '',
-    searchModalVisible: false,
 
     location: null,
-
     selectedIndustry: null,
     selectedSalary: null,
     selectedJobType: null,
@@ -92,10 +99,11 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     // Chứa bộ lọc ngành nghề, mức lương, loại hình công việc, trình độ học vấn, kinh nghiệm đã áp dụng
     appliedFilters: null,
     sortBy: '0',
+    advancedFilterVisible: false,
+    basicFilterVisible: false,
 
     // Hành động
     setSearchKeyword: (keyword) => set({ searchKeyword: keyword }),
-    setSearchModalVisible: (visible) => set({ searchModalVisible: visible }),
     setLocationSelection: (payload) => set(() => {
         const provinceName = payload.provinceName ?? 'Toàn quốc';
         const districtName = payload.districtName ?? null;
@@ -154,6 +162,10 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         } else if (type === 'jobType') {
             updatedFilters.jobType = null;
             nextState.selectedJobType = null;
+        } else if (type === 'location') {
+            // Xóa toàn bộ location (cả tỉnh lẫn quận) chỉ bằng một action.
+            updatedFilters.location = { province: null, district: null, ward: null };
+            nextState.location = null;
         } else if (type === 'education') {
             const nextEducation = state.educationLevel.filter((item: string) => item !== value);
             updatedFilters.educationLevel = nextEducation;
@@ -205,7 +217,29 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         salarySelectedRange: null,
     }),
 
+    syncDraftFromApplied: () => set((state) => {
+        const af = state.appliedFilters;
+        return {
+            selectedIndustry: af?.industry ?? null,
+            selectedSalary: af?.salary ?? null,
+            selectedJobType: af?.jobType ?? null,
+            salaryMinInput: af?.salaryMinInput ?? '',
+            salaryMaxInput: af?.salaryMaxInput ?? '',
+            salarySelectedRange: af?.salary ?? null,
+            educationLevel: af?.educationLevel ?? [],
+            experience: af?.experience ?? [],
+            gender: af?.gender ?? '',
+            location: af?.location ?? null,
+            searchKeyword: af?.keyword ?? '',
+        };
+    }),
+
     setSortBy: (sort) => set({ sortBy: sort }),
+
+    openAdvancedFilter: () => set({ advancedFilterVisible: true }),
+    closeAdvancedFilter: () => set({ advancedFilterVisible: false }),
+    openBasicFilter: () => set({ basicFilterVisible: true }),
+    closeBasicFilter: () => set({ basicFilterVisible: false }),
 
     resetLocation: () => set({ location: null }),
 }), {

@@ -1,6 +1,6 @@
 import { toMillionLabel } from '@/lib/utils/salary';
 import { useFilterStore } from '@/store/use-filter-store';
-import { FilterModalProps } from '@/types/filter-modal';
+import type { AppliedFilters } from '@/types/filter-dto';
 import { useCallback, useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -22,18 +22,38 @@ function commitSalary(s: ReturnType<typeof useFilterStore.getState>): string | n
 
 export type ActiveView = 'main' | 'industry' | 'salary' | 'jobType' | 'city' | 'district';
 
-export function useFilterLogic({ visible, onClose, onApply }: FilterModalProps) {
-    // Chỉ subscribe action reset — giá trị store đọc tại thời điểm apply.
-    const { resetFilters, resetSalary } = useFilterStore(useShallow((state) => ({
+export function useFilterLogic() {
+    const { resetFilters, closeAdvancedFilter, syncDraftFromApplied } = useFilterStore(useShallow((state) => ({
         resetFilters: state.resetFilters,
-        resetSalary: state.resetSalary,
+        closeAdvancedFilter: state.closeAdvancedFilter,
+        syncDraftFromApplied: state.syncDraftFromApplied,
     })));
+    const visible = useFilterStore((s) => s.advancedFilterVisible);
+
+    // Số trường đang có giá trị trong draft → binding lên nút "Tìm kiếm ngay".
+    const draftCount = useFilterStore(useShallow((s) => {
+        let n = 0;
+        if (s.selectedIndustry) n++;
+        if (s.selectedSalary || s.salaryMinInput || s.salaryMaxInput) n++;
+        if (s.selectedJobType) n++;
+        if (s.educationLevel.length > 0) n++;
+        if (s.experience.length > 0) n++;
+        if (s.gender) n++;
+        if (s.location?.province && s.location.province.name !== 'Toàn quốc') n++;
+        return n;
+    }));
 
     const [activeView, setActiveView] = useState<ActiveView>('main');
 
+    // Khi modal mở:
+    // - appliedFilters có giá trị → restore về giá trị đã apply
+    // - appliedFilters null → giữ draft cũ ("sticky draft" — user thấy lại những gì đã chọn dở)
     useEffect(() => {
-        if (visible) setActiveView('main');
-    }, [visible]);
+        if (visible) {
+            if (useFilterStore.getState().appliedFilters !== null) syncDraftFromApplied();
+            setActiveView('main');
+        }
+    }, [visible, syncDraftFromApplied]);
 
     // Commit selectedSalary khi rời SalaryView, store luôn có giá trị mới nhất.
     const goMain = useCallback(() => {
@@ -54,31 +74,43 @@ export function useFilterLogic({ visible, onClose, onApply }: FilterModalProps) 
         if (salary !== s.selectedSalary) {
             useFilterStore.setState({ selectedSalary: salary });
         }
-        onApply?.({
+        const committed: AppliedFilters = {
+            ...(s.appliedFilters ?? {}),
             industry: s.selectedIndustry,
             salary,
+            salaryMinInput: s.salaryMinInput,
+            salaryMaxInput: s.salaryMaxInput,
             jobType: s.selectedJobType,
             educationLevel: s.educationLevel,
             experience: s.experience,
             gender: s.gender,
             location: s.location,
-        });
-        onClose();
-    }, [onApply, onClose]);
+        };
+        s.setAppliedFilters(committed);
+        closeAdvancedFilter();
+    }, [closeAdvancedFilter]);
 
     const handleReset = useCallback(() => {
         resetFilters();
-        resetSalary();
         goMain();
-    }, [resetFilters, resetSalary, goMain]);
+    }, [resetFilters, goMain]);
 
+    // Đóng modal mà KHÔNG apply:
+    // - appliedFilters có giá trị → restore về applied (hủy thay đổi draft chưa commit)
+    // - appliedFilters null → giữ draft (để user thấy lại lần mở sau)
+    const handleDismiss = useCallback(() => {
+        if (useFilterStore.getState().appliedFilters !== null) syncDraftFromApplied();
+        closeAdvancedFilter();
+    }, [syncDraftFromApplied, closeAdvancedFilter]);
+
+    // Nút back vật lý / vuốt: nếu đang ở sub-view thì về main, nếu đang ở main thì dismiss.
     const handleRequestClose = useCallback(() => {
         if (activeView !== 'main') {
             goMain();
         } else {
-            onClose();
+            handleDismiss();
         }
-    }, [activeView, goMain, onClose]);
+    }, [activeView, handleDismiss, goMain]);
 
     return {
         activeView,
@@ -90,6 +122,8 @@ export function useFilterLogic({ visible, onClose, onApply }: FilterModalProps) 
         openDistrict,
         handleApply,
         handleReset,
+        handleDismiss,
         handleRequestClose,
+        draftCount,
     };
 }

@@ -8,8 +8,8 @@ export function useFilterOptions() {
     const { data: filterConfigData, isLoading: isConfigLoading } = useGetJobFilterConfig();
     return useMemo(() => {
         const defaultData = {
-            industries: ['Tất cả'],
-            jobTypes: ['Tất cả'],
+            industries: [{ id: 0, name: 'Tất cả', total: 0 }],
+            jobTypes: [{ id: 0, name: 'Tất cả' }],
             educationOptions: [],
             experienceOptions: [],
             salaryRanges: [] as { label: string; min: number; max: number }[],
@@ -26,6 +26,9 @@ export function useFilterOptions() {
             : Array.isArray((filtersData as any)?.data?.links)
                 ? (filtersData as any).data.links
                 : [];
+
+        // Tính tổng số lượng công việc của tất cả ngành nghề để hiển thị ở mục "Tất cả ngành nghề".
+        const countIndustries = linkItems.reduce((sum: number, item: { total?: number }) => sum + (item.total ?? 0), 0);
 
         // Danh sách loại hình công việc, trình độ học vấn, kinh nghiệm lấy từ filterConfigData
         const configRoot = (filterConfigData as FilterApiResponse)?.filters
@@ -62,8 +65,12 @@ export function useFilterOptions() {
             : [];
 
         return {
-            industries: ['Tất cả', ...linkItems.map((item: { name?: string }) => item?.name).filter(Boolean)],
-            jobTypes: ['Tất cả', ...(jobTypeConfig?.items?.map((item: { name?: string }) => item?.name).filter(Boolean) || [])],
+            industries: [{ id: 0, name: 'Tất cả ngành nghề', total: countIndustries }, ...linkItems
+                .map((item: { id?: number; name?: string; total?: number }) => ({ id: item?.id ?? 0, name: item?.name ?? '', total: item?.total ?? 0 }))
+                .filter((it: { id: number; name: string; total: number }) => Boolean(it.name))],
+            jobTypes: [{ id: 0, name: 'Tất cả' }, ...(jobTypeConfig?.items
+                ?.map((item: { id?: number; name?: string }) => ({ id: item?.id ?? 0, name: item?.name ?? '' }))
+                .filter((it: { id: number; name: string }) => Boolean(it.name)) || [])],
             educationOptions: educationConfig?.items?.map((item: { name?: string }) => item?.name).filter(Boolean) || [],
             experienceOptions: experienceConfig?.items?.map((item: { name?: string }) => item?.name).filter(Boolean) || [],
             salaryRanges: mappedSalaryRanges as { label: string; min: number; max: number }[],

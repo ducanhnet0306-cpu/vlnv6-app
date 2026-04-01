@@ -1,3 +1,4 @@
+import SearchInput from '@/components/ui/search-input';
 import { useFilterOptions } from '@/hooks/use-filter-options';
 import { useFilterStore } from '@/store/use-filter-store';
 import React, { useCallback, useDeferredValue, useMemo, useState } from 'react';
@@ -6,25 +7,17 @@ import {
     Platform,
     StyleSheet,
     Text,
-    TextInput,
-    TouchableOpacity,
     View,
 } from 'react-native';
-import { Icon } from '@/components/ui/icon';
+import IndustryItem from './IndustryItem';
 
 const ITEM_HEIGHT = 46;
 
 const styles = StyleSheet.create({
-    container: { flex: 1 },
-    searchWrap: { paddingHorizontal: 16, paddingVertical: 10 },
+    container: { flex: 1, paddingHorizontal: 16, paddingBottom: 24, backgroundColor: '#FFFFFF', gap: 16 },
+    searchWrap: {},
     searchBar: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#F3F4F6',
-        borderRadius: 20,
-        paddingHorizontal: 12,
-        gap: 8,
-        height: 38,
+        height: 48,
     },
     searchInput: {
         flex: 1,
@@ -37,38 +30,25 @@ const styles = StyleSheet.create({
             includeFontPadding: false,
         } : {}),
     },
+    listContent: {
+        paddingHorizontal: 8,
+    },
     listItem: {
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'flex-start',
         paddingHorizontal: 16,
+        paddingVertical: 8,
         height: ITEM_HEIGHT
     },
-    itemText: { flex: 1, fontSize: 14, color: '#111827' },
+    itemText: { flex: 1, fontSize: 14, color: '#111827', marginLeft: 4 },
     itemTextSel: { color: '#084ab9', fontWeight: '600' as const },
+    leftCol: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+    rightCol: { width: 48, alignItems: 'flex-end', justifyContent: 'flex-start' },
+    countText: { fontSize: 14, color: '#FFFFFF' },
 });
 
-// ─── IndustryItem ─────────────────────────────────────────────
-// Tự subscribe store → chỉ item thay đổi re-render, renderItem của parent ổn định.
-interface ItemProps {
-    item: string;
-    onPress: (item: string) => void;
-}
-
-const IndustryItem = React.memo<ItemProps>(({ item, onPress }) => {
-    const selected = useFilterStore((s) => s.selectedIndustry === item);
-    const handlePress = useCallback(() => onPress(item), [onPress, item]);
-    return (
-        <TouchableOpacity
-            style={styles.listItem}
-            onPress={handlePress}
-            activeOpacity={0.7}
-        >
-            <Text style={[styles.itemText, selected && styles.itemTextSel]}>{item}</Text>
-            {selected && <Icon name="Check" size={18} color="#084ab9" />}
-        </TouchableOpacity>
-    );
-});
-IndustryItem.displayName = 'IndustryItem';
+// IndustryItem is implemented in a separate file `IndustryItem.tsx`.
 
 export const IndustryView: React.FC = () => {
     const setSelectedIndustry = useFilterStore((s) => s.setSelectedIndustry);
@@ -77,12 +57,19 @@ export const IndustryView: React.FC = () => {
     const [search, setSearch] = useState('');
     const deferredSearch = useDeferredValue(search);
 
-    const filtered = useMemo(() => {
+    type Industry = { id: number; name: string; total?: number };
+
+    const filtered = useMemo<Industry[]>(() => {
+        const list: Industry[] = (industries as Industry[]) || [];
         const q = deferredSearch.trim().toLowerCase();
-        return q ? industries.filter((i) => i.toLowerCase().includes(q)) : industries;
+        return q ? list.filter((i) => i.name.toLowerCase().includes(q)) : list;
     }, [industries, deferredSearch]);
 
-    const handleSelect = useCallback((item: string) => setSelectedIndustry(item), [setSelectedIndustry]);
+    const selectedIndustry = useFilterStore((s) => s.selectedIndustry);
+
+    const handleSelect = useCallback((item: Industry) => {
+        setSelectedIndustry(item.name);
+    }, [setSelectedIndustry]);
 
     const getItemLayout = useCallback((_: unknown, index: number) => ({
         length: ITEM_HEIGHT,
@@ -91,34 +78,36 @@ export const IndustryView: React.FC = () => {
     }), []);
 
     // renderItem ổn định → FlatList không re-render toàn list khi chọn.
-    const renderItem = useCallback(({ item }: { item: string }) => (
-        <IndustryItem item={item} onPress={handleSelect} />
-    ), [handleSelect]);
-
+    const renderItem = useCallback(({ item }: { item: Industry }) => (
+        <IndustryItem
+            id={item.id}
+            label={item.name}
+            iconId={item.id}
+            count={item.total}
+            isSelected={selectedIndustry === item.name}
+            onPress={() => handleSelect(item)}
+        />
+    ), [handleSelect, selectedIndustry]);
     return (
         <View style={styles.container}>
-            <View style={styles.searchWrap}>
-                <View style={styles.searchBar}>
-                    <Icon name="Search" size={16} color="#9CA3AF" />
-                    <TextInput
-                        style={styles.searchInput}
-                        placeholder="Tìm ngành nghề"
-                        placeholderTextColor="#9CA3AF"
-                        value={search}
-                        onChangeText={setSearch}
-                        autoCorrect={false}
-                    />
-                </View>
-            </View>
+            <SearchInput
+                variant="pill"
+                value={search}
+                onChange={setSearch}
+                placeholder="Tìm kiếm ngành nghề nhanh..."
+                style={styles.searchBar}
+            />
+            
             <FlatList
                 data={filtered}
-                keyExtractor={(item) => `ind-${item}`}
+                keyExtractor={(item) => `ind-${item.id}`}
                 keyboardShouldPersistTaps="handled"
                 initialNumToRender={20}
                 maxToRenderPerBatch={20}
                 windowSize={5}
                 getItemLayout={getItemLayout}
                 renderItem={renderItem}
+                contentContainerStyle={styles.listContent}
             />
         </View>
     );

@@ -42,6 +42,8 @@ export interface FilterConfigResponse {
 export interface AppliedFilters {
   industry?: string | null;
   salary?: string | null;
+  salaryMinInput?: string;
+  salaryMaxInput?: string;
   jobType?: string | null;
   educationLevel?: string[];
   experience?: string[];

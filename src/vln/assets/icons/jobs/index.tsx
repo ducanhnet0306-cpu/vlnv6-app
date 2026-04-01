@@ -110,6 +110,7 @@ const JobsIcons: Record<string, React.FC<any>> = {
     '7': _7,
     '8': _8,
     '9': _9,
+    '0': _179,
 };
 
 export default JobsIcons;

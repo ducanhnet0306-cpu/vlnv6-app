@@ -1,7 +1,7 @@
 import FooterActions from '@/components/filter/footer-actions';
 import { Icon } from '@/components/ui/icon';
-import { FilterModalProps } from '@/types/filter-modal';
-import React from 'react';
+import { useFilterStore } from '@/store/use-filter-store';
+import React, { useEffect } from 'react';
 import { Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FilterContent } from './filter-content';
@@ -61,7 +61,12 @@ const styles = StyleSheet.create({
     },
 });
 
-export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onApply }) => {
+export const FilterModal: React.FC = () => {
+    const visible = useFilterStore((s) => s.advancedFilterVisible);
+
+    // Khi màn hình chứa modal unmount, reset flag trong store.
+    // Đảm bảo modal không tự hiện lại khi quay vào màn hình.
+    useEffect(() => () => { useFilterStore.getState().closeAdvancedFilter(); }, []);
     const {
         activeView,
         goMain,
@@ -72,8 +77,10 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
         openDistrict,
         handleApply,
         handleReset,
+        handleDismiss,
         handleRequestClose,
-    } = useFilterLogic({ visible, onClose, onApply });
+        draftCount,
+    } = useFilterLogic();
 
     return (
         <Modal
@@ -89,7 +96,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
             {/* Lớp 2 – nội dung: được hiển thị sau lớp nền nên nó nằm ở trên cùng */}
             <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
                 <View style={styles.topRow}>
-                    <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+                    <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} activeOpacity={0.7}>
                         <Icon name="X" size={24} color="#262626" strokeWidth={2} />
                     </TouchableOpacity>
                 </View>
@@ -121,7 +128,11 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onAp
                 </View>
 
                 {activeView === 'main' && (
-                    <FooterActions onReset={handleReset} onApply={handleApply} />
+                    <FooterActions
+                        onReset={handleReset}
+                        onApply={handleApply}
+                        applyLabel={`Tìm kiếm ngay${draftCount > 0 ? ` (${draftCount})` : ''}`}
+                    />
                 )}
             </SafeAreaView>
         </Modal>
