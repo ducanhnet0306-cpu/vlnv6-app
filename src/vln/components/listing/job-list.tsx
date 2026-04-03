@@ -9,8 +9,10 @@ import { GetJobsParams, jobService } from '@/services/job-service';
 import { useFilterStore } from '@/store/use-filter-store';
 import { useJobStore } from '@/store/use-job-store';
 import { JobItem, JobListApiResponse } from '@/types/job-dto';
+import { ListResponse } from '@/types/response-type';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import { InfiniteData, useQueryClient } from '@tanstack/react-query';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { toast } from '../ui/toast';
@@ -232,6 +234,9 @@ export default function JobList({
   }, [appliedFilters?.industry, filtersData?.links, handleCategoryPress]);
 
   // QueryFn cho mode 'search' và 'best'.
+  const [totalJobs, setTotalJobs] = useState(0);
+  const queryClient = useQueryClient();
+
   const queryFn = useCallback(
     async ({ pageParam = 0 }: { pageParam: number }) => {
       const apiParams: GetJobsParams = {
@@ -244,6 +249,12 @@ export default function JobList({
         ? await jobService.getBestJobs<JobListApiResponse>(apiParams)
         : await jobService.getJobs<JobListApiResponse>(apiParams);
       if (!resp) return { items: [], hasMore: false, nextPage: undefined, total: 0 };
+
+      // Chỉ cập nhật total từ trang đầu — các trang sau có cùng giá trị, không cần setState lại.
+      if (pageParam === 0) {
+        setTotalJobs(hasFilterParams && typeof resp.total === 'number' ? resp.total : 0);
+      }
+
       // nextPage = offset tuyệt đối cho trang kế (ví dụ: 0 → 30 → 60 → 90...).
       const nextOffset = pageParam + (resp.items?.length ?? listingPagingDefaults.limit);
       return {
@@ -260,6 +271,21 @@ export default function JobList({
   const queryKey = useMemo(
     () => ['jobs', sortBy, mode, filterParamsKey, hasFilterParams],
     [sortBy, mode, filterParamsKey, hasFilterParams]);
+
+  // Khi queryKey thay đổi (filter hoặc sort), đọc ngay từ cache của React Query.
+  // Nếu cache hit (ví dụ user đổi sort về giá trị cũ) → lấy total từ cache, không cần chờ fetch.
+  // Nếu cache miss → reset về 0, queryFn sẽ cập nhật khi fetch xong.
+  const queryKeyStr = useMemo(() => JSON.stringify(queryKey), [queryKey]);
+  useEffect(() => {
+    const cached = queryClient.getQueryData<InfiniteData<ListResponse<JobItem>>>(queryKey);
+    const cachedTotal = cached?.pages?.[0]?.total;
+    if (hasFilterParams && typeof cachedTotal === 'number') {
+      setTotalJobs(cachedTotal);
+    } else {
+      setTotalJobs(0);
+    }
+    // queryKeyStr là dạng string ổn định của queryKey, tránh tạo lại trong mọi render.
+  }, [queryKeyStr]);
 
   // Điều hướng sang màn chi tiết với danh sách hiện tại.
   const navigateToJobDetail = useCallback((job: JobItem, index: number) => {
@@ -306,7 +332,7 @@ export default function JobList({
         categoryGrid={categoryGrid}
         sortBy={sortBy}
         setSortBy={setSortBy}
-        suitableTotal={suitableTotal ?? 0}
+        totalJobs={suitableTotal ?? 0}
         currentPage={currentPage}
         totalPages={totalPages}
         onPageChange={setCurrentPage}
@@ -335,7 +361,8 @@ export default function JobList({
             showCategoryGrid={showCategoryGrid}
             categoryGrid={categoryGrid}
             mode={mode}
-            suitableTotal={suitableTotal}
+            totalJobs={totalJobs}
+            hasFilterParams={hasFilterParams}
             sortBy={sortBy}
             setSortBy={setSortBy}
           />

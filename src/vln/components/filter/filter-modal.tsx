@@ -120,9 +120,9 @@ export const FilterModal: React.FC = () => {
                     ) : (
                         <>
                             <FilterHeader activeView={activeView} onBack={goMain} />
-                            {activeView === 'industry' && <IndustryView />}
+                            {activeView === 'industry' && <IndustryView onSelect={goMain} />}
                             {activeView === 'salary' && <SalaryView onApply={goMain} />}
-                            {activeView === 'jobType' && <JobTypeView />}
+                            {activeView === 'jobType' && <JobTypeView onSelect={goMain} />}
                         </>
                     )}
                 </View>

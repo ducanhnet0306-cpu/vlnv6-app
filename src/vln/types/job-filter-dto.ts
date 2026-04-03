@@ -36,7 +36,7 @@ interface SEO {
   key: string;
 }
 
-interface LinkItem {
+export interface LinkItem {
   id: number;
   name: string;
   url: string;

@@ -1,6 +1,7 @@
 import SearchInput from '@/components/ui/search-input';
 import { useFilterOptions } from '@/hooks/use-filter-options';
 import { useFilterStore } from '@/store/use-filter-store';
+import { LinkItem } from '@/types/job-filter-dto';
 import React, { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import {
     FlatList,
@@ -50,17 +51,21 @@ const styles = StyleSheet.create({
 
 // IndustryItem is implemented in a separate file `IndustryItem.tsx`.
 
-export const IndustryView: React.FC = () => {
+interface IndustryViewProps {
+    onSelect?: () => void;
+}
+
+export const IndustryView: React.FC<IndustryViewProps> = ({ onSelect }) => {
     const setSelectedIndustry = useFilterStore((s) => s.setSelectedIndustry);
     const { industries } = useFilterOptions();
 
     const [search, setSearch] = useState('');
     const deferredSearch = useDeferredValue(search);
 
-    type Industry = { id: number; name: string; total?: number };
+    type Industry = Pick<LinkItem, 'id' | 'name' | 'total'>;
 
     const filtered = useMemo<Industry[]>(() => {
-        const list: Industry[] = (industries as Industry[]) || [];
+        const list: Industry[] = industries || [];
         const q = deferredSearch.trim().toLowerCase();
         return q ? list.filter((i) => i.name.toLowerCase().includes(q)) : list;
     }, [industries, deferredSearch]);
@@ -69,7 +74,8 @@ export const IndustryView: React.FC = () => {
 
     const handleSelect = useCallback((item: Industry) => {
         setSelectedIndustry(item.name);
-    }, [setSelectedIndustry]);
+        onSelect?.();
+    }, [setSelectedIndustry, onSelect]);
 
     const getItemLayout = useCallback((_: unknown, index: number) => ({
         length: ITEM_HEIGHT,
@@ -97,7 +103,7 @@ export const IndustryView: React.FC = () => {
                 placeholder="Tìm kiếm ngành nghề nhanh..."
                 style={styles.searchBar}
             />
-            
+
             <FlatList
                 data={filtered}
                 keyExtractor={(item) => `ind-${item.id}`}

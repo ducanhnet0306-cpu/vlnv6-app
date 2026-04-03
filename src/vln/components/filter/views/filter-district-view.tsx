@@ -169,6 +169,17 @@ export const DistrictView: React.FC<Props> = ({ onSelectDistrict, onBack }) => {
         onSelectDistrict();
     }, [onSelectDistrict]);
 
+    const listHeader = useMemo(
+        () => (
+            <DistrictRow
+                name="Tất cả quận huyện"
+                isSelected={selectedDistrictName === null}
+                onPress={(_name) => handleClear()}
+            />
+        ),
+        [selectedDistrictName, handleClear],
+    );
+
     const renderItem = useCallback(
         ({ item }: ListRenderItemInfo<string>) => (
             <DistrictRow
@@ -218,6 +229,7 @@ export const DistrictView: React.FC<Props> = ({ onSelectDistrict, onBack }) => {
                 maxToRenderPerBatch={20}
                 windowSize={5}
                 removeClippedSubviews
+                ListHeaderComponent={listHeader}
                 ListEmptyComponent={<Text style={styles.empty}>Không tìm thấy kết quả.</Text>}
             />
         </View>

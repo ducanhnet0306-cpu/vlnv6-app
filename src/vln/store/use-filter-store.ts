@@ -28,6 +28,9 @@ interface FilterState {
     // Bộ lọc đã áp dụng
     appliedFilters: AppliedFilters | null;
 
+    // Lịch sử tìm kiếm gần đây (tối đa 5 từ khóa, lưu trên thiết bị)
+    recentKeywords: string[];
+
     // Sắp xếp
     sortBy: string;
 
@@ -60,6 +63,7 @@ interface FilterState {
     setGender: (value: string) => void;
 
     setAppliedFilters: (filters: AppliedFilters) => void;
+    addRecentKeyword: (keyword: string) => void;
     removeFilter: (type: string, value: string) => void;
     resetFilters: () => void;
     resetSalary: () => void;
@@ -98,6 +102,7 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     gender: '',
     // Chứa bộ lọc ngành nghề, mức lương, loại hình công việc, trình độ học vấn, kinh nghiệm đã áp dụng
     appliedFilters: null,
+    recentKeywords: [],
     sortBy: '0',
     advancedFilterVisible: false,
     basicFilterVisible: false,
@@ -143,6 +148,14 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     setGender: (value) => set({ gender: value }),
 
     setAppliedFilters: (filters) => set({ appliedFilters: filters }),
+
+    addRecentKeyword: (keyword) => set((state) => {
+        const trimmed = keyword.trim();
+        if (!trimmed) return state;
+        // Loại bỏ trùng lặp, prepend từ khóa mới, giữ tối đa 5.
+        const next = [trimmed, ...state.recentKeywords.filter((k) => k !== trimmed)].slice(0, 5);
+        return { recentKeywords: next };
+    }),
 
     removeFilter: (type, value) => set((state) => {
         if (!state.appliedFilters) return state;
@@ -254,6 +267,7 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         educationLevel: state.educationLevel,
         experience: state.experience,
         appliedFilters: state.appliedFilters,
+        recentKeywords: state.recentKeywords,
         sortBy: state.sortBy,
         searchKeyword: state.searchKeyword,
     }),

@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import SearchInput from '@/components/ui/search-input';
 import { useFilterOptions } from '@/hooks/use-filter-options';
 import { FilterPickerList } from '@/components/filter/ui/filter-picker-list';
+import { LinkItem } from '@/types/job-filter-dto';
 import IndustryItem from '../IndustryItem';
 
 const ITEM_HEIGHT = 52;
@@ -41,10 +42,10 @@ const SearchIndustryView: React.FC<Props> = ({ selectedValue, onSelect }) => {
     const { industries, isLoading } = useFilterOptions();
 
     // Lọc ngành nghề theo từ khóa tìm kiếm (theo `name`).
-    type Industry = { id: number; name: string; total?: number };
+    type Industry = Pick<LinkItem, 'id' | 'name' | 'total'>;
 
     const filteredIndustries = useMemo<Industry[]>(() => {
-        const list: Industry[] = (industries as Industry[]) || [];
+        const list: Industry[] = industries || [];
         const term = deferredQuery.trim().toLowerCase();
         if (!term) return list;
         return list.filter((i) => i.name.toLowerCase().includes(term));

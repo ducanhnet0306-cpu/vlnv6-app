@@ -1,5 +1,4 @@
 import { FilterModal } from '@/components/filter/filter-modal';
-import FilterTagBar from '@/components/listing/filter-tag-bar';
 import JobList from '@/components/listing/job-list';
 import SearchFilterHeader from '@/components/ui/search-filter-header';
 import { DEFAULT_CATEGORY_ID, DEFAULT_SUBCATEGORY_ID } from '@/constants/api';
@@ -14,7 +13,7 @@ import {
 import { SearchFilterModal } from '@/components/filter/search-filter-modal';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback } from 'react';
+import React from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -23,6 +22,7 @@ export type { AppliedFilters };
 const LISTING_PARAMS = {
   category_id: DEFAULT_CATEGORY_ID,
   subcategory_id: DEFAULT_SUBCATEGORY_ID,
+  q: '',
 } as const;
 
 export default function JobListingScreen() {
@@ -39,7 +39,7 @@ export default function JobListingScreen() {
       districtName?: string;
       keyword?: string;
       industryName?: string;
-      mode?: 'best' | 'suitable';
+      mode?: 'best' | 'suitable' | 'search';
     }>();
 
   // Đồng bộ URL params → filter store
@@ -50,20 +50,13 @@ export default function JobListingScreen() {
     openAdvancedFilter,
     openBasicFilter,
     handleBackHome,
-    removeFilter,
   } = useJobListingActions();
 
   // Danh sách tag bộ lọc đang áp dụng và tổng số để hiển thị trên nút filter.
   const { tags: selectedFilterTags, count: filterCount } = useFilterTags(appliedFilters);
 
-  // Mở FilterModal khi người dùng nhấn vào một tag filter đã chọn
-  const handleFilterTagPress = useCallback(
-    (_type: string) => openAdvancedFilter(),
-    [openAdvancedFilter],
-  );
-
   // Header card sẽ hiển thị ở cả 2 mode, 
-  const { listHeader, showCategoryGrid } = useListingMode(mode);
+  const { listHeader, showCategoryGrid } = useListingMode(mode === 'search' ? undefined : mode);
 
   return (
     <>
@@ -80,11 +73,6 @@ export default function JobListingScreen() {
               onPressBasicFilter={openBasicFilter}
               isListingPage={true}
               filterCount={filterCount}
-            />
-            <FilterTagBar
-              tags={selectedFilterTags}
-              onTagPress={handleFilterTagPress}
-              onTagRemove={removeFilter}
             />
           </View>
 

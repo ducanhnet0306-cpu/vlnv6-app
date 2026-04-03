@@ -175,13 +175,6 @@ export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
                             maxToRenderPerBatch={2}
                             windowSize={3}
                         />
-                        {/* animation bàn tay swipable */}
-                        {/* <SwipeHandHint
-                            isEnabled={totalPages > 1}
-                            triggerKey={items.length}
-                            baseTranslateY={-16}
-                            style={{ position: 'absolute', right: 12, top: '50%' }}
-                        /> */}
                     </View>
 
                     {/* Các chấm phân trang — luôn render để giữ chiều cao cố định. */}

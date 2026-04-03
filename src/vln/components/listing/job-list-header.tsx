@@ -8,7 +8,8 @@ type Props = {
     showCategoryGrid?: boolean;
     categoryGrid?: React.ReactNode;
     mode: 'search' | 'best' | 'suitable';
-    suitableTotal: number;
+    totalJobs: number;
+    hasFilterParams?: boolean;
     sortBy: string;
     setSortBy: (v: string) => void;
 };
@@ -18,10 +19,13 @@ function JobListHeader({
     showCategoryGrid,
     categoryGrid,
     mode,
-    suitableTotal,
+    totalJobs,
+    hasFilterParams,
     sortBy,
     setSortBy,
 }: Props) {
+    const hasSectionAbove = !!(listHeader || (showCategoryGrid && categoryGrid));
+
     return (
         <>
             {/* ListHeader từ index truyền vào (mode 'best'/'suitable'). Negative margin để full-bleed. */}
@@ -35,15 +39,23 @@ function JobListHeader({
             ) : null}
 
             {mode === 'suitable' ? (
-                suitableTotal > 0 ? (
+                totalJobs > 0 ? (
                     <View className="pt-4 pb-2 px-1">
                         <Text className="text-sm text-black">
-                            Đang có {suitableTotal} việc làm phù hợp dành cho bạn
+                            Đang có {totalJobs} việc làm phù hợp dành cho bạn
                         </Text>
                     </View>
                 ) : null
             ) : (
-                <View className="flex-row items-center justify-end bg-white">
+                <View
+                    className={`flex-row items-center py-1 ${hasFilterParams ? 'justify-between' : 'justify-end'} bg-white`}
+                    style={hasSectionAbove ? { marginTop: 8 } : { marginTop: -8 }}
+                >
+                    {hasFilterParams && (
+                        <Text className="text-sm text-black">
+                            Có kết quả <Text className='font-bold'>{totalJobs} việc làm.</Text>
+                        </Text>
+                    )}
                     <SortDropdown value={sortBy} onChange={setSortBy} />
                 </View>
             )}

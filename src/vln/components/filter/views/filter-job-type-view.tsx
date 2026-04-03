@@ -55,7 +55,11 @@ const JobTypeItem = React.memo<ItemProps>(({ item, onPress }) => {
 JobTypeItem.displayName = 'JobTypeItem';
 
 // ─── JobTypeView ──────────────────────────────────────────────
-export const JobTypeView: React.FC = () => {
+interface JobTypeViewProps {
+    onSelect?: () => void;
+}
+
+export const JobTypeView: React.FC<JobTypeViewProps> = ({ onSelect }) => {
     const setSelectedJobType = useFilterStore((s) => s.setSelectedJobType);
     const { jobTypes } = useFilterOptions();
 
@@ -63,7 +67,8 @@ export const JobTypeView: React.FC = () => {
     const handleSelect = useCallback((item: { id: number; name: string }) => {
         const current = useFilterStore.getState().selectedJobType;
         setSelectedJobType(current === item.name ? null : item.name);
-    }, [setSelectedJobType]);
+        onSelect?.();
+    }, [setSelectedJobType, onSelect]);
 
     const getItemLayout = useCallback((_: unknown, index: number) => ({
         length: ITEM_HEIGHT,

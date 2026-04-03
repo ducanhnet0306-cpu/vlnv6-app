@@ -24,6 +24,7 @@ export interface GetJobsParams {
   is_best_homepage?: boolean;
   is_best?: boolean;
   is_listing?: boolean;
+  q?: string;
 }
 
 export interface GetJobFeedParams {
@@ -65,7 +66,7 @@ const privateJobGet = async <T>(url: string, token?: string): Promise<T | null> 
   const resp = await privateJob(token).get(url);
   return resp.success ? (resp.data as T) : null;
 };
-  
+
 export const jobService = {
   getJobs: async <T>(params: GetJobsParams): Promise<T | null> => {
     return await publicJobGet(`${API_ENDPOINTS.CLASSIFIED.LISTING}${createQueryString(params)}`);
@@ -87,5 +88,8 @@ export const jobService = {
   },
   getSuitableJobs: async <T>(params: GetJobsParams, token?: string): Promise<T | null> => {
     return await privateJobGet(`${API_ENDPOINTS.CLASSIFIED.SUITABLE}${createQueryString(params)}`, token);
+  },
+  getSuggestsJobs: async <T>(params: GetJobsParams): Promise<T | null> => {
+    return await publicJobGet(`${API_ENDPOINTS.CLASSIFIED.SUGGEST}${createQueryString(params)}`);
   }
 };

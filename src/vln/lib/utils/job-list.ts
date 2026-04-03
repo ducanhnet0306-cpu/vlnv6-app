@@ -12,10 +12,10 @@ export const buildJobTypeNameMap = (filtersData: FilterLinksSource) => {
     const linkItems = Array.isArray(filtersData)
         ? filtersData
         : Array.isArray(filtersData?.links)
-        ? filtersData.links
-        : Array.isArray(filtersData?.data?.links)
-            ? filtersData.data.links
-            : [];
+            ? filtersData.links
+            : Array.isArray(filtersData?.data?.links)
+                ? filtersData.data.links
+                : [];
     const map = new Map<number, string>();
     linkItems.forEach((item) => {
         if (typeof item.id === 'number' && item.name) {
@@ -65,3 +65,19 @@ export const mapJobItemToCardProduct = (
         isPartner: 'is_partner' in item ? !!item.is_partner : false,
     };
 };
+
+export const transformJobUrl = (url: string): string => {
+    // Kiểm tra nếu URL không chứa "tai"
+    if (!url.includes("tai")) {
+        return '';
+    }
+
+    // Tách URL thành 2 phần dựa trên "tai"
+    const [firstPart, secondPart] = url.split("tai");
+
+    // Thay thế "tim-viec-lam" thành "tuyen-dung" ở phần đầu
+    const transformedFirstPart = firstPart.replace("tim-viec-lam", "tuyen-dung");
+
+    // Ghép lại với "tai" ở giữa
+    return transformedFirstPart;
+}

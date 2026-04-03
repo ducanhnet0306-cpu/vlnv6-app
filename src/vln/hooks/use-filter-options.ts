@@ -1,14 +1,14 @@
 import { FILTER_ID_CONTRACT_TYPE, FILTER_ID_EDUCATION, FILTER_ID_EXPERIENCE, FILTER_ID_SALARY } from "@/constants/filter";
 import { useMemo } from "react";
 import { useGetJobFilterConfig, useGetJobFilters } from "./services/use-filter-service";
-import { FilterApiResponse, JobFilterResponse } from "@/types/job-filter-dto";
+import { FilterApiResponse, JobFilterResponse, LinkItem } from "@/types/job-filter-dto";
 
 export function useFilterOptions() {
     const { data: filtersData, isLoading } = useGetJobFilters();
     const { data: filterConfigData, isLoading: isConfigLoading } = useGetJobFilterConfig();
     return useMemo(() => {
         const defaultData = {
-            industries: [{ id: 0, name: 'Tất cả', total: 0 }],
+            industries: [{ id: 0, name: 'Tất cả ngành nghề', total: 0, url: '' }],
             jobTypes: [{ id: 0, name: 'Tất cả' }],
             educationOptions: [],
             experienceOptions: [],
@@ -65,9 +65,11 @@ export function useFilterOptions() {
             : [];
 
         return {
-            industries: [{ id: 0, name: 'Tất cả ngành nghề', total: countIndustries }, ...linkItems
-                .map((item: { id?: number; name?: string; total?: number }) => ({ id: item?.id ?? 0, name: item?.name ?? '', total: item?.total ?? 0 }))
-                .filter((it: { id: number; name: string; total: number }) => Boolean(it.name))],
+            industries: [
+                { id: 0, name: 'Tất cả ngành nghề', total: countIndustries, url: '' },
+                ...linkItems.map((item: LinkItem) => ({ id: item.id, name: item.name, total: item.total ?? 0, url: item.url }))
+                    .filter((it: Pick<LinkItem, 'id' | 'name' | 'total' | 'url'>) => Boolean(it.name))
+            ] as Pick<LinkItem, 'id' | 'name' | 'total' | 'url'>[],
             jobTypes: [{ id: 0, name: 'Tất cả' }, ...(jobTypeConfig?.items
                 ?.map((item: { id?: number; name?: string }) => ({ id: item?.id ?? 0, name: item?.name ?? '' }))
                 .filter((it: { id: number; name: string }) => Boolean(it.name)) || [])],
@@ -78,3 +80,4 @@ export function useFilterOptions() {
         };
     }, [filtersData, filterConfigData, isLoading, isConfigLoading]);
 }
+

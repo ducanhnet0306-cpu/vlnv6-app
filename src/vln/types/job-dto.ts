@@ -277,3 +277,21 @@ export interface JobPostDetailDto {
     org_level: number
   }
 }
+
+// Type việc làm hot - gợi ý ở trang tìm kiếm
+export type JobSuggests = {
+  id: number;
+  name: string;
+  url: string;
+  hash_url: string;
+  filter: {
+    id: number;
+    category_id: number;
+    city_id: number;
+    district_id: number;
+    refer_type_id: number;
+    refer_id: number;
+    url: string;
+    hash_url: string;
+  };
+};
