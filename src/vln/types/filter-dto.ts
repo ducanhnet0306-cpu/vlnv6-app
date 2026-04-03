@@ -39,6 +39,12 @@ export interface FilterConfigResponse {
 
 // ─── Applied Filters ──────────────────────────────────────────────────────────
 
+export interface RecentKeyword {
+  keyword: string;
+  industry?: string | null;
+  location?: AppliedFilters['location'];
+}
+
 export interface AppliedFilters {
   industry?: string | null;
   salary?: string | null;

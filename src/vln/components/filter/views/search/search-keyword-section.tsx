@@ -6,11 +6,11 @@ import {
     TextInput,
     View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
 
 import { useGetSuggestsJobs } from '@/hooks/services/use-job-service';
 import { useGetLocations } from '@/hooks/services/use-location-service';
 import { useFilterOptions } from '@/hooks/use-filter-options';
+import { hotKeywordSuggestions } from '@/lib/data/mock-data';
 import { useFilterStore } from '@/store/use-filter-store';
 import { JobSuggests } from '@/types/job-dto';
 import { Location } from '@/types/location-dto';
@@ -20,13 +20,7 @@ import SearchInput from '@/components/ui/search-input';
 
 const HOT_TITLE = 'Các vị trí đang hot';
 
-const HOT_KEYWORDS: string[] = [
-    'Java developer',
-    'Tài xế',
-    'Thu ngân',
-    'Nhân viên giao hàng',
-    'Điều dưỡng',
-];
+const HOT_KEYWORDS: SuggestItem[] = hotKeywordSuggestions;
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -78,7 +72,7 @@ const styles = StyleSheet.create({
     keywordItemPressed: { opacity: 0.5 },
     keywordText: {
         flexDirection: 'row',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         fontSize: 14,
         color: '#27272A',
         gap: 4,
@@ -132,7 +126,6 @@ SuggestionGroup.displayName = 'SuggestionGroup';
 
 const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
     const inputRef = useRef<TextInput>(null);
-    const router = useRouter();
     const { industries } = useFilterOptions();
     const { data: locationData } = useGetLocations();
     const recentKeywords = useFilterStore((s) => s.recentKeywords);
@@ -143,10 +136,10 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
         return () => clearTimeout(timer);
     }, []);
 
-    // Debounce 250ms trước khi gọi API để tránh gọi liên tục khi người dùng gõ.
+    // Debounce 200ms trước khi gọi API để tránh gọi liên tục khi người dùng gõ.
     const [debouncedValue, setDebouncedValue] = useState(value);
     useEffect(() => {
-        const timer = setTimeout(() => setDebouncedValue(value), 250);
+        const timer = setTimeout(() => setDebouncedValue(value), 200);
         return () => clearTimeout(timer);
     }, [value]);
 
@@ -176,16 +169,24 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
         [locationData],
     );
 
-    // Ghi từ khóa vào store, đóng modal, và đổ tên vào ô tìm kiếm.
+    // Bấm vào từ khóa gần đây hoặc HOT_KEYWORDS fallback → áp dụng filter đã lưu (nếu có) và điều hướng đến listing.
     const handleSelectItem = useCallback(
         (item: SuggestItem) => {
             const name = typeof item === 'string' ? item : item.name;
+            const recent = recentKeywords.find((r) => r.keyword === name);
+            console.log('Selected keyword:', name, 'Recent match:', recent);
             const store = useFilterStore.getState();
-            store.setSearchKeyword(name);
+            store.resetFilters();
+            store.addRecentKeyword({ keyword: name, industry: recent?.industry, location: recent?.location });
+            store.setAppliedFilters({
+                keyword: name,
+                industry: recent?.industry ?? null,
+                location: recent?.location ?? null,
+            });
             store.closeBasicFilter();
-            onChange(name);
+            store.closeAdvancedFilter();
         },
-        [onChange],
+        [recentKeywords],
     );
 
     // Điều hướng đến listing với filter ngành nghề + địa điểm khi chọn gợi ý từ API.
@@ -212,13 +213,13 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
                 : null;
 
             // Lưu từ khóa đã tìm kiếm vào store để hiển thị trong phần recent keywords.
-            store.addRecentKeyword(item.name);
+            store.addRecentKeyword({ keyword: item.name, industry: industryName, location: appliedLocation ?? null });
 
             store.setAppliedFilters({ industry: industryName, location: appliedLocation, keyword: item.name });
             store.closeBasicFilter();
             store.closeAdvancedFilter();
         },
-        [industries, handleSelectItem, resolveLocation, router],
+        [industries, handleSelectItem, resolveLocation],
     );
 
     // Đã nhập ít nhất 1 ký tự: chỉ hiển thị gợi ý hot từ API.
@@ -235,7 +236,7 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
             {showRecent && (
                 <SuggestionGroup
                     title="Tìm kiếm gần đây"
-                    items={recentKeywords.slice(0, 3)}
+                    items={recentKeywords.map((r) => r.keyword)}
                     onSelectItem={handleSelectItem}
                 />
             )}

@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { AppliedFilters } from '@/types/filter-dto';
+import type { AppliedFilters, RecentKeyword } from '@/types/filter-dto';
 
 interface FilterState {
     // Tìm kiếm
@@ -28,8 +28,8 @@ interface FilterState {
     // Bộ lọc đã áp dụng
     appliedFilters: AppliedFilters | null;
 
-    // Lịch sử tìm kiếm gần đây (tối đa 5 từ khóa, lưu trên thiết bị)
-    recentKeywords: string[];
+    // Lịch sử tìm kiếm gần đây (tối đa 5 mục, lưu trên thiết bị)
+    recentKeywords: RecentKeyword[];
 
     // Sắp xếp
     sortBy: string;
@@ -63,7 +63,7 @@ interface FilterState {
     setGender: (value: string) => void;
 
     setAppliedFilters: (filters: AppliedFilters) => void;
-    addRecentKeyword: (keyword: string) => void;
+    addRecentKeyword: (entry: RecentKeyword) => void;
     removeFilter: (type: string, value: string) => void;
     resetFilters: () => void;
     resetSalary: () => void;
@@ -80,11 +80,56 @@ interface FilterState {
     resetLocation: () => void;
 }
 
+type PersistedStore = {
+    state?: Record<string, any>;
+    version?: number;
+};
+
 const filterStorage = {
     getItem: async (name: string) => SecureStore.getItemAsync(name),
     setItem: async (name: string, value: string) => SecureStore.setItemAsync(name, value),
     removeItem: async (name: string) => SecureStore.deleteItemAsync(name),
 };
+
+export const FILTER_STORE_KEY = 'filter-store';
+
+export async function clearPersistedFields(fields: string[]) {
+    const raw = await SecureStore.getItemAsync(FILTER_STORE_KEY);
+    if (!raw) return;
+
+    try {
+        const parsed: PersistedStore = JSON.parse(raw);
+        const state = parsed.state;
+        if (!state) return;
+        let hasChanged = false;
+
+        fields.forEach((field) => {
+            if (field in state) {
+                delete state[field];
+                hasChanged = true;
+            }
+        });
+
+        // chỉ save lại nếu có thay đổi
+        if (hasChanged) {
+            await SecureStore.setItemAsync(
+                FILTER_STORE_KEY,
+                JSON.stringify(parsed)
+            );
+        }
+    } catch {
+        // ignore invalid JSON
+    }
+}
+
+// Hàm này gọi để xóa data của 1 hoặc nhiều trường trên secure storage một lần duy nhất
+export async function cleanupFieldsOnce(fields: string[]) {
+    const flagKey = `filter-store-cleaned-${[...fields].sort().join('-')}`;
+    const alreadyCleaned = await SecureStore.getItemAsync(flagKey);
+    if (alreadyCleaned === 'true') return;
+    await clearPersistedFields(fields);
+    await SecureStore.setItemAsync(flagKey, 'true');
+}
 
 export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     // Trạng thái ban đầu
@@ -149,11 +194,14 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
 
     setAppliedFilters: (filters) => set({ appliedFilters: filters }),
 
-    addRecentKeyword: (keyword) => set((state) => {
-        const trimmed = keyword.trim();
+    addRecentKeyword: (entry) => set((state) => {
+        const trimmed = entry.keyword.trim();
         if (!trimmed) return state;
-        // Loại bỏ trùng lặp, prepend từ khóa mới, giữ tối đa 5.
-        const next = [trimmed, ...state.recentKeywords.filter((k) => k !== trimmed)].slice(0, 5);
+        // Loại bỏ trùng lặp theo keyword, prepend mục mới, giữ tối đa 5.
+        const next = [
+            { ...entry, keyword: trimmed },
+            ...state.recentKeywords.filter((r) => r.keyword !== trimmed),
+        ].slice(0, 5);
         return { recentKeywords: next };
     }),
 
@@ -271,5 +319,13 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         sortBy: state.sortBy,
         searchKeyword: state.searchKeyword,
     }),
-    version: 1,
+    version: 3,
+    migrate: (persistedState: unknown, version: number) => {
+        const s = persistedState as Record<string, unknown>;
+        if (version < 3) {
+            // Xóa data 1 hoặc nhiều trường cũ một lần khi nâng version, nhưng vẫn persist từ lần ghi tiếp theo.
+            s.recentKeywords = [];
+        }
+        return s;
+    },
 }));
