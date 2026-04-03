@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import FooterActions from '@/components/filter/footer-actions';
@@ -82,25 +83,33 @@ export const SearchFilterModal: React.FC = () => {
                     </TouchableOpacity>
                 </View>
 
-                {/* Nội dung chính: accordion hoặc picker nhúng */}
-                <SearchFilterContent
-                    form={form}
-                    expandedSection={expandedSection}
-                    locationLabel={locationLabel}
-                    activeLevel={activeLevel}
-                    setSection={setSection}
-                    setKeyword={setKeyword}
-                    setActiveLevel={setActiveLevel}
-                    onSelectProvince={handleSelectProvince}
-                    onSelectDistrict={handleSelectDistrict}
-                    onSelectIndustry={handleSelectIndustry}
-                />
+                {/* Nội dung chính: accordion hoặc picker nhúng, cuộn tránh bàn phím */}
+                <KeyboardAwareScrollView
+                    style={{ flex: 1 }}
+                    contentContainerStyle={{ flexGrow: 1, gap: 12 }}
+                    keyboardShouldPersistTaps="handled"
+                    enableOnAndroid={false}
+                    extraScrollHeight={16}
+                >
+                    <SearchFilterContent
+                        form={form}
+                        expandedSection={expandedSection}
+                        locationLabel={locationLabel}
+                        activeLevel={activeLevel}
+                        setSection={setSection}
+                        setKeyword={setKeyword}
+                        setActiveLevel={setActiveLevel}
+                        onSelectProvince={handleSelectProvince}
+                        onSelectDistrict={handleSelectDistrict}
+                        onSelectIndustry={handleSelectIndustry}
+                    />
 
-                <FooterActions
-                    onReset={handleReset}
-                    onApply={handleApply}
-                    applyLabel={`Tìm kiếm ngay${draftCount > 0 ? ` (${draftCount})` : ''}`}
-                />
+                    <FooterActions
+                        onReset={handleReset}
+                        onApply={handleApply}
+                        applyLabel={`Tìm kiếm ngay${draftCount > 0 ? ` (${draftCount})` : ''}`}
+                    />
+                </KeyboardAwareScrollView>
             </SafeAreaView>
         </Modal>
     );

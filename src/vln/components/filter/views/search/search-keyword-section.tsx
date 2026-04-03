@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     Pressable,
-    ScrollView,
     StyleSheet,
     Text,
     TextInput,
@@ -54,7 +53,6 @@ interface Props {
 // ── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-    scroll: { flex: 1 },
     scrollContent: {
         paddingHorizontal: 16,
         paddingBottom: 16,
@@ -229,12 +227,7 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
     const showRecent = !hasTyped && recentKeywords.length > 0;
 
     return (
-        <ScrollView
-            style={styles.scroll}
-            contentContainerStyle={styles.scrollContent}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-        >
+        <View style={styles.scrollContent}>
             <Text style={styles.sectionTitle}>Tìm kiếm theo từ khóa</Text>
 
             <SearchInput value={value} onChange={onChange} inputRef={inputRef} />
@@ -253,7 +246,7 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
                 prefix="#"
                 onSelectItem={handleSelectHotItem}
             />
-        </ScrollView>
+        </View>
     );
 };
 

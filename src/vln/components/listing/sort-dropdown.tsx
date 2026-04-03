@@ -74,7 +74,7 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) =
                                 <Icon name="X" size={22} color="#212325" />
                             </TouchableOpacity>
                         </View>
-                        <View className="px-4 pb-36">
+                        <View className="px-4 pb-4">
                             {options.map((option) => {
                                 const isSelected = option.value === localValue;
                                 return (

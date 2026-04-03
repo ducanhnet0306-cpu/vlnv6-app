@@ -3,7 +3,6 @@ import { formatNumber, formatNumberWithSeparator, SalaryRangeOption } from '@/li
 import { useFilterStore } from '@/store/use-filter-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-    FlatList,
     Platform,
     Pressable,
     StyleSheet,
@@ -12,6 +11,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { KeyboardAwareFlatList } from 'react-native-keyboard-aware-scroll-view';
 
 // ─── Constants ───────────────────────────────────────────────
 const ITEM_HEIGHT = 50;
@@ -246,22 +246,22 @@ export const SalaryView: React.FC<{ onApply: () => void }> = ({ onApply }) => {
     ), [handleRangeSelect]);
 
     return (
-        <View style={{ flex: 1 }}>
-            <FlatList
-                data={salaryRanges}
-                keyExtractor={(r) => r.label}
-                keyboardShouldPersistTaps="handled"
-                initialNumToRender={20}
-                maxToRenderPerBatch={20}
-                windowSize={5}
-                getItemLayout={getItemLayout}
-                contentContainerStyle={[styles.contentContainer, { paddingBottom: 96 }]}
-                ListHeaderComponent={SalaryListHeader}
-                renderItem={renderSalaryItem}
-            />
-
-            <SalaryListFooter onApply={onApply} />
-        </View>
+        <KeyboardAwareFlatList
+            style={{ flex: 1 }}
+            data={salaryRanges}
+            keyExtractor={(r) => r.label}
+            keyboardShouldPersistTaps="handled"
+            initialNumToRender={20}
+            maxToRenderPerBatch={20}
+            windowSize={5}
+            getItemLayout={getItemLayout}
+            contentContainerStyle={styles.contentContainer}
+            ListHeaderComponent={SalaryListHeader}
+            ListFooterComponent={<SalaryListFooter onApply={onApply} />}
+            renderItem={renderSalaryItem}
+            enableOnAndroid={false}
+            extraScrollHeight={16}
+        />
     );
 };
 
