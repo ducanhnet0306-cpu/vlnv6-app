@@ -1,5 +1,6 @@
 import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
+import { useGetCommonConfig } from '@/hooks/services/use-common-config-service';
 import { useFilterStore } from '@/store/use-filter-store';
 import React, { useCallback } from 'react';
 import { useMemo } from 'react';
@@ -62,6 +63,7 @@ FilterIcon.displayName = 'FilterIcon';
 const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvancedFilter, onPressBasicFilter, onBack, filterCount, scrollY, isListingPage = false }) => {
     // Subscribe trực tiếp vào store — re-render mỗi khi appliedFilters thay đổi.
     const appliedFilters = useFilterStore((s) => s.appliedFilters);
+    const { data: commonConfigData } = useGetCommonConfig();
     // Press scale animation
     const scale = useSharedValue(SCALE_DEFAULT);
 
@@ -76,10 +78,13 @@ const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvanced
         if (appliedFilters?.jobType) parts.push(appliedFilters.jobType);
         if (appliedFilters?.educationLevel?.length) parts.push(appliedFilters.educationLevel.join(', '));
         if (appliedFilters?.experience?.length) parts.push(appliedFilters.experience.join(', '));
-        if (appliedFilters?.gender) parts.push(appliedFilters.gender);
+        if (typeof appliedFilters?.gender === 'number') {
+            const genderLabel = commonConfigData?.gender?.find((item: { id: number; name: string }) => item.id === appliedFilters.gender)?.name;
+            if (genderLabel) parts.push(genderLabel);
+        }
 
         return parts.length > 0 ? parts.slice(0, 2).join(', ') : 'Địa điểm, ngành nghề, mức lương...';
-    }, [appliedFilters]);
+    }, [appliedFilters, commonConfigData]);
 
     const handlePressIn = useCallback(() => {
         scale.value = withSpring(SCALE_PRESSED, SPRING_CONFIG);

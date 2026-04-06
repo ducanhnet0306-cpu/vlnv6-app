@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { filterService } from '@/services/filter-service';
-import { filterService as jobFilterService } from '@/services/filter-service';
 import { QuickLinkDto, FilterValuesResponse } from '@/types/filter-dto';
 import { FilterApiResponse, JobFilterResponse } from '@/types/job-filter-dto';
 import { CityDto } from '@/types/location-dto';
@@ -145,7 +144,7 @@ export const useGetCitiesConfig = () => {
 export const useGetJobFilters = () => {
   return useQuery({
     queryKey: ['job-filters'],
-    queryFn: () => jobFilterService.getJobFilter<JobFilterResponse>(),
+    queryFn: () => filterService.getJobFilter<JobFilterResponse>(),
     staleTime: 24 * 60 * 60 * 1000,
     gcTime: 7 * 24 * 60 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -158,7 +157,7 @@ export const useGetJobFilters = () => {
 export const useGetJobFilterConfig = () => {
   return useQuery({
     queryKey: ['job-filters-config'],
-    queryFn: () => jobFilterService.getJobFilterConfig<FilterApiResponse>(),
+    queryFn: () => filterService.getJobFilterConfig<FilterApiResponse>(),
     staleTime: 24 * 60 * 60 * 1000,
     gcTime: 7 * 24 * 60 * 60 * 1000,
     refetchOnWindowFocus: false,

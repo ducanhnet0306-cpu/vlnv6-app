@@ -12,12 +12,14 @@ export interface GetJobsParams {
   contract_type?: number;
   education?: string;
   experience?: string;
+  salary?: string;
   salary_from?: number;
   salary_to?: number;
   offset?: number;
   limit?: number;
   t?: Date;
   keyword?: string;
+  gender?: number;
   is_hot?: boolean;
   is_urgent?: boolean;
   is_company?: boolean;
@@ -39,6 +41,7 @@ export interface GetJobFeedParams {
   contract_type?: number;
   education?: string;
   experience?: string;
+  salary?: string;
   salary_from?: number;
   salary_to?: number;
   is_company?: boolean;

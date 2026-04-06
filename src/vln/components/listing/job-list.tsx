@@ -153,6 +153,7 @@ export default function JobList({
         appliedFilters,
         salaryMinInput: appliedFilters?.salaryMinInput ?? '',
         salaryMaxInput: appliedFilters?.salaryMaxInput ?? '',
+        gender: appliedFilters?.gender ?? null,
         location: appliedFilters?.location ?? null,
         searchKeyword: appliedFilters?.keyword ?? '',
       }
@@ -245,6 +246,7 @@ export default function JobList({
         offset: pageParam,
         ...(sortBy !== undefined ? { job_sort: sortBy } : {}),
       };
+      console.log('Fetching jobs with params:', apiParams, 'mode:', mode);
       const resp = mode === 'best'
         ? await jobService.getBestJobs<JobListApiResponse>(apiParams)
         : await jobService.getJobs<JobListApiResponse>(apiParams);

@@ -207,7 +207,7 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
                 salarySelectedRange: null,
                 educationLevel: [],
                 experience: [],
-                gender: '',
+                gender: null,
                 location: recent?.location ?? null,
                 appliedFilters: {
                     ...(store.appliedFilters ?? {}),
@@ -258,7 +258,7 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
                 salarySelectedRange: null,
                 educationLevel: [],
                 experience: [],
-                gender: '',
+                gender: null,
                 location: appliedLocation,
                 appliedFilters: {
                     ...(store.appliedFilters ?? {}),

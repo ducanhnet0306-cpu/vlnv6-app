@@ -8,8 +8,6 @@ import FilterChip from '@/components/filter/filter-chip';
 import FilterSection from '@/components/filter/filter-section';
 import SelectField from '@/components/filter/select-field';
 
-const GENDER_OPTIONS = ['Nam', 'Nữ', 'Không yêu cầu'] as const;
-
 const styles = StyleSheet.create({
     loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
     loadingText: { marginTop: 12, fontSize: 13, color: '#6B7280' },
@@ -44,6 +42,18 @@ const OptionChip = React.memo<OptionChipProps>(({ option, selected, onToggle }) 
 });
 OptionChip.displayName = 'OptionChip';
 
+interface GenderChipProps {
+    option: { id: number; name: string };
+    selected: boolean;
+    onToggle: (option: { id: number; name: string }) => void;
+}
+
+const GenderChip = React.memo<GenderChipProps>(({ option, selected, onToggle }) => {
+    const handlePress = useCallback(() => onToggle(option), [onToggle, option]);
+    return <FilterChip label={option.name} selected={selected} onPress={handlePress} />;
+});
+GenderChip.displayName = 'GenderChip';
+
 // ── MainFilterView ───────────────────────────────────────────
 interface Props {
     onOpenIndustry: () => void;
@@ -76,13 +86,13 @@ export const MainFilterView: React.FC<Props> = React.memo((
         setGender: state.setGender,
     })));
 
-    const { educationOptions, experienceOptions, isLoading } = useFilterOptions();
+    const { educationOptions, experienceOptions, genderOptions, isLoading } = useFilterOptions();
 
     const provinceName = location?.province?.name ?? null;
     const districtName = location?.district?.name ?? null;
 
     const toggleGender = useCallback(
-        (option: string) => setGender(gender === option ? '' : option),
+        (option: { id: number; name: string }) => setGender(gender === option.id ? null : option.id),
         [setGender, gender],
     );
 
@@ -182,7 +192,7 @@ export const MainFilterView: React.FC<Props> = React.memo((
 
                 <FilterSection title="Trình độ học vấn">
                     <View style={styles.chipsRow}>
-                        {educationOptions.map((option: string, idx: number) => (
+                        {educationOptions.filter((option): option is string => typeof option === 'string').map((option: string, idx: number) => (
                             <OptionChip
                                 key={`edu-${option}-${idx}`}
                                 option={option}
@@ -195,7 +205,7 @@ export const MainFilterView: React.FC<Props> = React.memo((
 
                 <FilterSection title="Kinh nghiệm làm việc">
                     <View style={styles.chipsRow}>
-                        {experienceOptions.map((option: string, idx: number) => (
+                        {experienceOptions.filter((option): option is string => typeof option === 'string').map((option: string, idx: number) => (
                             <OptionChip
                                 key={`exp-${option}-${idx}`}
                                 option={option}
@@ -208,11 +218,11 @@ export const MainFilterView: React.FC<Props> = React.memo((
 
                 <FilterSection title="Giới tính">
                     <View style={styles.chipsRow}>
-                        {GENDER_OPTIONS.map((option) => (
-                            <OptionChip
-                                key={`gender-${option}`}
+                        {genderOptions.map((option) => (
+                            <GenderChip
+                                key={`gender-${option.id}`}
                                 option={option}
-                                selected={gender === option}
+                                selected={gender === option.id}
                                 onToggle={toggleGender}
                             />
                         ))}

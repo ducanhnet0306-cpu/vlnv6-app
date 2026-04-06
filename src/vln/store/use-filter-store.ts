@@ -23,7 +23,7 @@ interface FilterState {
     salarySelectedRange: string | null;
     educationLevel: string[];
     experience: string[];
-    gender: string;
+    gender: number | null;
 
     // Bộ lọc đã áp dụng
     appliedFilters: AppliedFilters | null;
@@ -60,7 +60,7 @@ interface FilterState {
     setEducationLevel: (levels: string[] | ((prev: string[]) => string[])) => void;
     setExperience: (exp: string[] | ((prev: string[]) => string[])) => void;
 
-    setGender: (value: string) => void;
+    setGender: (value: number | null) => void;
 
     setAppliedFilters: (filters: AppliedFilters) => void;
     addRecentKeyword: (entry: RecentKeyword) => void;
@@ -144,7 +144,7 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     salarySelectedRange: null,
     educationLevel: [],
     experience: [],
-    gender: '',
+    gender: null,
     // Chứa bộ lọc ngành nghề, mức lương, loại hình công việc, trình độ học vấn, kinh nghiệm đã áp dụng
     appliedFilters: null,
     recentKeywords: [],
@@ -223,6 +223,9 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         } else if (type === 'jobType') {
             updatedFilters.jobType = null;
             nextState.selectedJobType = null;
+        } else if (type === 'gender') {
+            updatedFilters.gender = null;
+            nextState.gender = null;
         } else if (type === 'location' || type === 'province') {
             // Xóa toàn bộ location (cả tỉnh lẫn quận) chỉ bằng một action.
             updatedFilters.location = { province: null, district: null, ward: null };
@@ -263,7 +266,7 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         salarySelectedRange: null,
         educationLevel: [],
         experience: [],
-        gender: '',
+        gender: null,
         appliedFilters: null,
         location: null,
     }),
@@ -285,7 +288,7 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
             salarySelectedRange: af?.salarySelectedRange ?? null,
             educationLevel: af?.educationLevel ?? [],
             experience: af?.experience ?? [],
-            gender: af?.gender ?? '',
+            gender: af?.gender ?? null,
             location: af?.location ?? null,
             searchKeyword: af?.keyword ?? '',
         };
@@ -315,12 +318,18 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         sortBy: state.sortBy,
         searchKeyword: state.searchKeyword,
     }),
-    version: 3,
+    version: 4,
     migrate: (persistedState: unknown, version: number) => {
         const s = persistedState as Record<string, unknown>;
         if (version < 3) {
             // Xóa data 1 hoặc nhiều trường cũ một lần khi nâng version, nhưng vẫn persist từ lần ghi tiếp theo.
             s.recentKeywords = [];
+        }
+        if (version < 4) {
+            const appliedFilters = s.appliedFilters as Record<string, unknown> | undefined;
+            if (appliedFilters && typeof appliedFilters.gender === 'string') {
+                appliedFilters.gender = null;
+            }
         }
         return s;
     },

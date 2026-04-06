@@ -1,5 +1,6 @@
 import HighlightCards from '@/components/listing/highlight-cards';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
+import { useGetCommonConfig } from '@/hooks/services/use-common-config-service';
 import { useFilterStore } from '@/store/use-filter-store';
 import type { AppliedFilters } from '@/types/filter-dto';
 import { useRouter } from 'expo-router';
@@ -16,7 +17,6 @@ interface UrlSyncParams {
     districtName?: string;
     keyword?: string;
     industryName?: string;
-    gender?: string;
 }
 
 // Đọc các tham số tìm kiếm từ URL và đồng bộ vào filter store.
@@ -86,10 +86,15 @@ const INDUSTRY_ALL_VALUES = new Set(['Tất cả', 'Tất cả ngành nghề']);
 
 // Tính toán danh sách tag hiển thị các bộ lọc đang được áp dụng.Trả về { tags, count }
 export function useFilterTags(appliedFilters: AppliedFilters | null) {
+    const { data: commonConfigData } = useGetCommonConfig();
+
     return useMemo(() => {
         const af = appliedFilters;
         if (!af) return { tags: [], count: 0 };
         const tags: { label: string; type: string }[] = [];
+        const genderLabel = typeof af.gender === 'number'
+            ? commonConfigData?.gender?.find((item: { id: number; name: string }) => item.id === af.gender)?.name
+            : undefined;
 
         if (af.industry && !INDUSTRY_ALL_VALUES.has(af.industry))
             tags.push({ label: af.industry, type: 'industry' });
@@ -107,11 +112,11 @@ export function useFilterTags(appliedFilters: AppliedFilters | null) {
             tags.push({ label: parts.join(', '), type: 'location' });
         }
 
-        if (af.gender)
-            tags.push({ label: af.gender, type: 'gender' });
+        if (genderLabel)
+            tags.push({ label: genderLabel, type: 'gender' });
 
         return { tags, count: tags.length };
-    }, [appliedFilters]);
+    }, [appliedFilters, commonConfigData]);
 }
 
 // Quản lý trạng thái hiển thị modal lọc / địa điểm và toàn bộ action handler liên quan.

@@ -55,11 +55,11 @@ export interface AppliedFilters {
   educationLevel?: string[];
   experience?: string[];
   keyword?: string | null;
+  gender?: number | null;
   location: {
     province: { id: number | null; name: string } | null;
     district: { id: number | null; name: string } | null;
     ward: { id: number | null; name: string } | null;
   } | null;
   locationLabel?: string | null;
-  gender?: string;
 }
