@@ -168,36 +168,57 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
         [suggests],
     );
 
+    const locationById = useMemo(() => {
+        const all = Object.values(locationData ?? {}) as Location[];
+        return new Map<number, Location>(all.map((item) => [item.id, item]));
+    }, [locationData]);
+
     // Tra cứu tên tỉnh/huyện từ cache location theo id để giữ đúng metadata location cho hot suggestions.
     const resolveLocation = useCallback(
         (cityId: number, districtId: number) => {
-            const all = Object.values(locationData ?? {}) as Location[];
-            const province = cityId ? (all.find((l) => l.id === cityId) ?? null) : null;
-            const district = districtId ? (all.find((l) => l.id === districtId) ?? null) : null;
+            const province = cityId ? (locationById.get(cityId) ?? null) : null;
+            const district = districtId ? (locationById.get(districtId) ?? null) : null;
             return {
                 province: province ? { id: province.id, name: province.name } : null,
                 district: district ? { id: district.id, name: district.name } : null,
                 ward: null,
             };
         },
-        [locationData],
+        [locationById],
     );
 
     // Bấm vào từ khóa gần đây hoặc HOT_KEYWORDS fallback → áp dụng filter đã lưu (nếu có) và điều hướng đến listing.
     const handleSelectItem = useCallback(
         (item: SuggestItem) => {
             const name = typeof item === 'string' ? item : item.name;
-            const recent = recentKeywords.find((r) => r.keyword === name);
             const store = useFilterStore.getState();
-            store.resetFilters();
-            store.addRecentKeyword({ keyword: name, industry: recent?.industry, location: recent?.location });
-            store.setAppliedFilters({
-                keyword: name,
-                industry: recent?.industry ?? null,
+            const recent = recentKeywords.find((r) => r.keyword === name);
+            const nextRecentKeywords = [
+                { keyword: name, industry: recent?.industry, location: recent?.location },
+                ...store.recentKeywords.filter((r) => r.keyword !== name),
+            ].slice(0, 5);
+
+            useFilterStore.setState({
+                selectedIndustry: null,
+                selectedSalary: null,
+                selectedJobType: null,
+                salaryMinInput: '',
+                salaryMaxInput: '',
+                salarySelectedRange: null,
+                educationLevel: [],
+                experience: [],
+                gender: '',
                 location: recent?.location ?? null,
+                appliedFilters: {
+                    ...(store.appliedFilters ?? {}),
+                    keyword: name,
+                    industry: recent?.industry ?? null,
+                    location: recent?.location ?? null,
+                },
+                recentKeywords: nextRecentKeywords,
+                basicFilterVisible: false,
+                advancedFilterVisible: false,
             });
-            store.closeBasicFilter();
-            store.closeAdvancedFilter();
         },
         [recentKeywords],
     );
@@ -218,18 +239,37 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
             const industryName = matchedIndustry?.name ?? item.name;
 
             const store = useFilterStore.getState();
-            store.resetFilters();
-
             // Resolve location từ id trả về trong filter để recent keywords và appliedFilters có đủ context.
             const appliedLocation = (item.filter.city_id || item.filter.district_id)
                 ? resolveLocation(item.filter.city_id, item.filter.district_id)
                 : null;
 
-            store.addRecentKeyword({ keyword: item.name, industry: industryName, location: appliedLocation });
+            const nextRecentKeywords = [
+                { keyword: item.name, industry: industryName, location: appliedLocation },
+                ...store.recentKeywords.filter((r) => r.keyword !== item.name),
+            ].slice(0, 5);
 
-            store.setAppliedFilters({ industry: industryName, location: appliedLocation, keyword: item.name });
-            store.closeBasicFilter();
-            store.closeAdvancedFilter();
+            useFilterStore.setState({
+                selectedIndustry: null,
+                selectedSalary: null,
+                selectedJobType: null,
+                salaryMinInput: '',
+                salaryMaxInput: '',
+                salarySelectedRange: null,
+                educationLevel: [],
+                experience: [],
+                gender: '',
+                location: appliedLocation,
+                appliedFilters: {
+                    ...(store.appliedFilters ?? {}),
+                    industry: industryName,
+                    location: appliedLocation,
+                    keyword: item.name,
+                },
+                recentKeywords: nextRecentKeywords,
+                basicFilterVisible: false,
+                advancedFilterVisible: false,
+            });
         },
         [industries, handleSelectItem, resolveLocation],
     );

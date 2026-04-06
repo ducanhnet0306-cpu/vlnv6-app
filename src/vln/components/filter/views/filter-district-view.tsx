@@ -133,6 +133,13 @@ export const DistrictView: React.FC<Props> = ({ onSelectDistrict, onBack }) => {
             .map((loc) => loc.name);
     }, [locationData, provinceId]);
 
+    const districtByName = useMemo(() => {
+        if (!locationData || provinceId === null) return new Map<string, Location>();
+        const districtsByName = (Object.values(locationData) as Location[])
+            .filter((loc) => loc.parent === provinceId);
+        return new Map(districtsByName.map((loc) => [loc.name, loc]));
+    }, [locationData, provinceId]);
+
     const filtered = useMemo(() => {
         const term = deferredQuery.trim().toLowerCase();
         return term
@@ -141,8 +148,7 @@ export const DistrictView: React.FC<Props> = ({ onSelectDistrict, onBack }) => {
     }, [deferredQuery, districts]);
 
     const handlePress = useCallback((name: string) => {
-        const allLocations = Object.values(locationData ?? {}) as Location[];
-        const district = allLocations.find((loc) => loc.name === name && loc.parent === provinceId);
+        const district = districtByName.get(name) ?? null;
         const s = useFilterStore.getState();
         setLocationSelection({
             provinceName: s.location?.province?.name,
@@ -151,7 +157,7 @@ export const DistrictView: React.FC<Props> = ({ onSelectDistrict, onBack }) => {
             districtId: district?.id ?? null,
         });
         onSelectDistrict();
-    }, [locationData, provinceId, setLocationSelection, onSelectDistrict]);
+    }, [districtByName, setLocationSelection, onSelectDistrict]);
 
     const handleClear = useCallback(() => {
         const s = useFilterStore.getState();

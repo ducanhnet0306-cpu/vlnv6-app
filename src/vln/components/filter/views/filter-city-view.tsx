@@ -132,6 +132,13 @@ export const CityView: React.FC<Props> = ({ onSelectCity, onBack }) => {
             .map((loc) => loc.name);
     }, [locationData]);
 
+    const provinceByName = useMemo(() => {
+        if (!locationData) return new Map<string, Location>();
+        const provincesByName = (Object.values(locationData) as Location[])
+            .filter((loc) => !loc.parent || loc.parent === 0);
+        return new Map(provincesByName.map((loc) => [loc.name, loc]));
+    }, [locationData]);
+
     const filtered = useMemo(() => {
         const term = deferredQuery.trim().toLowerCase();
         return term
@@ -140,8 +147,7 @@ export const CityView: React.FC<Props> = ({ onSelectCity, onBack }) => {
     }, [deferredQuery, provinces]);
 
     const handlePress = useCallback((name: string) => {
-        const allLocations = Object.values(locationData ?? {}) as Location[];
-        const province = allLocations.find((loc) => loc.name === name);
+        const province = provinceByName.get(name);
         setLocationSelection({
             provinceName: name,
             provinceId: province?.id ?? null,
@@ -149,7 +155,7 @@ export const CityView: React.FC<Props> = ({ onSelectCity, onBack }) => {
             districtId: null,
         });
         onSelectCity();
-    }, [locationData, setLocationSelection, onSelectCity]);
+    }, [provinceByName, setLocationSelection, onSelectCity]);
 
     const handleClear = useCallback(() => {
         setLocationSelection({
