@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FooterActions from '@/components/filter/footer-actions';
 import { Icon } from '@/components/ui/icon';

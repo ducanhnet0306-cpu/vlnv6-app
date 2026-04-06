@@ -223,7 +223,7 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         } else if (type === 'jobType') {
             updatedFilters.jobType = null;
             nextState.selectedJobType = null;
-        } else if (type === 'location') {
+        } else if (type === 'location' || type === 'province') {
             // Xóa toàn bộ location (cả tỉnh lẫn quận) chỉ bằng một action.
             updatedFilters.location = { province: null, district: null, ward: null };
             nextState.location = null;
@@ -235,10 +235,6 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
             const nextExperience = state.experience.filter((item: string) => item !== value);
             updatedFilters.experience = nextExperience;
             nextState.experience = nextExperience;
-        }
-        else if (type === 'province') {
-            updatedFilters.location = { province: null, district: null, ward: null };
-            nextState.location = null;
         }
         else if (type === 'district') {
             updatedFilters.location = {
@@ -286,7 +282,7 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
             selectedJobType: af?.jobType ?? null,
             salaryMinInput: af?.salaryMinInput ?? '',
             salaryMaxInput: af?.salaryMaxInput ?? '',
-            salarySelectedRange: af?.salary ?? null,
+            salarySelectedRange: af?.salarySelectedRange ?? null,
             educationLevel: af?.educationLevel ?? [],
             experience: af?.experience ?? [],
             gender: af?.gender ?? '',

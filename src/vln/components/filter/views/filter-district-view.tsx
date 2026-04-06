@@ -1,4 +1,3 @@
-import FooterActions from '@/components/filter/footer-actions';
 import SearchInput from '@/components/ui/search-input';
 import { Icon } from '@/components/ui/icon';
 import { useGetLocations } from '@/hooks/services/use-location-service';
@@ -164,10 +163,6 @@ export const DistrictView: React.FC<Props> = ({ onSelectDistrict, onBack }) => {
         });
         onBack();
     }, [setLocationSelection, onBack]);
-
-    const handleApply = useCallback(() => {
-        onSelectDistrict();
-    }, [onSelectDistrict]);
 
     const listHeader = useMemo(
         () => (

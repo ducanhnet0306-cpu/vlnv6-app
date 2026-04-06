@@ -97,10 +97,9 @@ interface FloatingInputProps {
     label: string;
     value: string;
     onChangeText: (v: string) => void;
-    onBlur?: () => void;
 }
 
-const FloatingInput = React.memo<FloatingInputProps>(({ label, value, onChangeText, onBlur }) => (
+const FloatingInput = React.memo<FloatingInputProps>(({ label, value, onChangeText }) => (
     <View style={styles.floatOuter}>
         {value ? (
             <View style={styles.floatLabelContainer} pointerEvents="none">
@@ -115,7 +114,6 @@ const FloatingInput = React.memo<FloatingInputProps>(({ label, value, onChangeTe
                 placeholderTextColor="#262626"
                 keyboardType="numeric"
                 onChangeText={onChangeText}
-                onBlur={onBlur}
             />
         </View>
     </View>
@@ -195,15 +193,14 @@ SalaryListHeader.displayName = 'SalaryListHeader';
 
 
 const SalaryListFooter: React.FC<{ onApply: () => void }> = React.memo(({ onApply }) => {
-
     return (
         <View style={styles.listFooterContainer}>
             <Pressable style={styles.listFooter} onPress={onApply}>
-                <Text style={styles.listFooterText}> Áp dụng</Text>
+                <Text style={styles.listFooterText}>Áp dụng</Text>
             </Pressable>
         </View>
     );
-},);
+});
 SalaryListFooter.displayName = 'SalaryListFooter';
 
 // ─── SalaryView ───────────────────────────────────────────────
@@ -230,7 +227,6 @@ export const SalaryView: React.FC<{ onApply: () => void }> = ({ onApply }) => {
                     : formatNumberWithSeparator((range.min * 1_000_000).toString()),
                 salaryMaxInput: formatNumberWithSeparator((range.max * 1_000_000).toString()),
             });
-
         }
     }, []);
 

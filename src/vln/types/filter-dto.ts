@@ -48,6 +48,7 @@ export interface RecentKeyword {
 export interface AppliedFilters {
   industry?: string | null;
   salary?: string | null;
+  salarySelectedRange?: string | null;
   salaryMinInput?: string;
   salaryMaxInput?: string;
   jobType?: string | null;

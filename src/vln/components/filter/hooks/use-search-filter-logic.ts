@@ -30,7 +30,6 @@ export interface SearchFormState {
 // ─── Hook (logic cho Search Filter Modal) ──────────────────────────────────────
 
 export function useSearchFilterLogic() {
-    const resetFilters = useFilterStore((s) => s.resetFilters);
     const closeBasicFilter = useFilterStore((s) => s.closeBasicFilter);
     const basicFilterVisible = useFilterStore((s) => s.basicFilterVisible);
     const syncDraftFromApplied = useFilterStore((s) => s.syncDraftFromApplied);
@@ -134,16 +133,18 @@ export function useSearchFilterLogic() {
     }, [locationLabel, closeBasicFilter]);
 
     const handleReset = useCallback(() => {
-        // Reset toàn bộ filter để tránh để lại state ẩn làm badge count lệch.
-        resetFilters();
         setSearchKeyword('');
         setLocationSelection({ provinceName: 'Toàn quốc', provinceId: null, districtName: null, districtId: null });
         setSelectedIndustry(null);
 
+        // Chỉ xoá các trường này trong `appliedFilters`, giữ nguyên các trường khác.
+        const { appliedFilters, setAppliedFilters } = useFilterStore.getState();
+        setAppliedFilters({ ...(appliedFilters ?? {}), keyword: null, industry: null, location: null, locationLabel: null });
+
         // setSection / setActiveLevel đã tự kích hoạt LayoutAnimation qua useAnimatedState.
         setSection('keyword');
         setActiveLevel(null);
-    }, [resetFilters, setSearchKeyword, setLocationSelection, setSelectedIndustry, setSection, setActiveLevel]);
+    }, [setSearchKeyword, setLocationSelection, setSelectedIndustry, setSection, setActiveLevel]);
 
     // Đóng mà KHÔNG apply:
     // - appliedFilters có giá trị → hủy debounce + restore về applied

@@ -1,4 +1,3 @@
-import FooterActions from '@/components/filter/footer-actions';
 import SearchInput from '@/components/ui/search-input';
 import { Icon } from '@/components/ui/icon';
 import { useGetLocations } from '@/hooks/services/use-location-service';
@@ -161,12 +160,6 @@ export const CityView: React.FC<Props> = ({ onSelectCity, onBack }) => {
         });
         onBack();
     }, [setLocationSelection, onBack]);
-
-    const handleApply = useCallback(() => {
-        if (selectedProvinceName) {
-            onSelectCity();
-        }
-    }, [selectedProvinceName, onSelectCity]);
 
     const renderItem = useCallback(
         ({ item }: ListRenderItemInfo<string>) => (

@@ -67,6 +67,10 @@ const styles = StyleSheet.create({
         color: '#212325',
     },
     group: { gap: 8 },
+    groupItems: {
+        paddingHorizontal: 8,
+        gap: 8,
+    },
     groupTitle: {
         fontSize: 16,
         fontWeight: '400',
@@ -116,7 +120,7 @@ const SuggestionGroup: React.FC<SuggestionGroupProps> = React.memo(
     ({ title, items, prefix, onSelectItem }) => (
         <View style={styles.group}>
             <Text style={styles.groupTitle}>{title}</Text>
-            <View className='px-2 gap-2'>
+            <View style={styles.groupItems}>
                 {items.map((item) => (
                     <KeywordItem
                         key={typeof item === 'string' ? item : item.id.toString()}
@@ -164,7 +168,7 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
         [suggests],
     );
 
-    // Tra cứu tên tỉnh/huyện từ cache location theo id.
+    // Tra cứu tên tỉnh/huyện từ cache location theo id để giữ đúng metadata location cho hot suggestions.
     const resolveLocation = useCallback(
         (cityId: number, districtId: number) => {
             const all = Object.values(locationData ?? {}) as Location[];
@@ -184,7 +188,6 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
         (item: SuggestItem) => {
             const name = typeof item === 'string' ? item : item.name;
             const recent = recentKeywords.find((r) => r.keyword === name);
-            console.log('Selected keyword:', name, 'Recent match:', recent);
             const store = useFilterStore.getState();
             store.resetFilters();
             store.addRecentKeyword({ keyword: name, industry: recent?.industry, location: recent?.location });
@@ -217,13 +220,12 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
             const store = useFilterStore.getState();
             store.resetFilters();
 
-            // Resolve tên tỉnh/huyện từ id trả về trong filter của gợi ý.
+            // Resolve location từ id trả về trong filter để recent keywords và appliedFilters có đủ context.
             const appliedLocation = (item.filter.city_id || item.filter.district_id)
                 ? resolveLocation(item.filter.city_id, item.filter.district_id)
                 : null;
 
-            // Lưu từ khóa đã tìm kiếm vào store để hiển thị trong phần recent keywords.
-            store.addRecentKeyword({ keyword: item.name, industry: industryName, location: appliedLocation ?? null });
+            store.addRecentKeyword({ keyword: item.name, industry: industryName, location: appliedLocation });
 
             store.setAppliedFilters({ industry: industryName, location: appliedLocation, keyword: item.name });
             store.closeBasicFilter();
@@ -250,13 +252,11 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
                 showsVerticalScrollIndicator={false}
                 nestedScrollEnabled
             >
-
                 {showRecent && (
                     <SuggestionGroup
                         title="Tìm kiếm gần đây"
                         items={recentKeywords.map((r) => r.keyword)}
                         onSelectItem={handleSelectItem}
-
                     />
                 )}
 
