@@ -1,6 +1,6 @@
 import HighlightCards from '@/components/listing/highlight-cards';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
-import { useGetCommonConfig } from '@/hooks/services/use-common-config-service';
+import { useGenderLabel } from '@/hooks/use-gender-label';
 import { useFilterStore } from '@/store/use-filter-store';
 import type { AppliedFilters } from '@/types/filter-dto';
 import { useRouter } from 'expo-router';
@@ -86,15 +86,12 @@ const INDUSTRY_ALL_VALUES = new Set(['Tất cả', 'Tất cả ngành nghề']);
 
 // Tính toán danh sách tag hiển thị các bộ lọc đang được áp dụng.Trả về { tags, count }
 export function useFilterTags(appliedFilters: AppliedFilters | null) {
-    const { data: commonConfigData } = useGetCommonConfig();
+    const genderLabel = useGenderLabel(appliedFilters?.gender);
 
     return useMemo(() => {
         const af = appliedFilters;
         if (!af) return { tags: [], count: 0 };
         const tags: { label: string; type: string }[] = [];
-        const genderLabel = typeof af.gender === 'number'
-            ? commonConfigData?.gender?.find((item: { id: number; name: string }) => item.id === af.gender)?.name
-            : undefined;
 
         if (af.industry && !INDUSTRY_ALL_VALUES.has(af.industry))
             tags.push({ label: af.industry, type: 'industry' });
@@ -103,8 +100,8 @@ export function useFilterTags(appliedFilters: AppliedFilters | null) {
         if (af.jobType && af.jobType !== 'Tất cả')
             tags.push({ label: af.jobType, type: 'jobType' });
 
-        af.educationLevel?.forEach((it) => tags.push({ label: it, type: 'education' }));
-        af.experience?.forEach((it) => tags.push({ label: it, type: 'experience' }));
+        if (af.educationLevel) tags.push({ label: af.educationLevel, type: 'education' });
+        if (af.experience) tags.push({ label: af.experience, type: 'experience' });
 
         // Location: 1 tag duy nhất dù có cả tỉnh + quận hay chỉ tỉnh.
         if (af.location?.province && af.location.province.name !== 'Toàn quốc') {
@@ -116,7 +113,7 @@ export function useFilterTags(appliedFilters: AppliedFilters | null) {
             tags.push({ label: genderLabel, type: 'gender' });
 
         return { tags, count: tags.length };
-    }, [appliedFilters, commonConfigData]);
+    }, [appliedFilters, genderLabel]);
 }
 
 // Quản lý trạng thái hiển thị modal lọc / địa điểm và toàn bộ action handler liên quan.

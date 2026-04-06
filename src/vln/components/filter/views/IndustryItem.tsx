@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
 import { Icon } from '@/components/ui/icon';
 import { SvgIcon } from '@/components/ui/svg-icon';
@@ -34,12 +34,10 @@ const styles = StyleSheet.create({
 });
 
 const IndustryItem: React.FC<Props> = ({ id, label, iconId, count, isSelected, onPress, showBorder = true }) => {
-    const handlePress = useCallback(() => onPress(), [onPress]);
-
     return (
         <TouchableOpacity
             activeOpacity={0.75}
-            onPress={handlePress}
+            onPress={onPress}
             style={[styles.container, !showBorder && { borderBottomWidth: 0 }]}
         >
             <View style={styles.left}>

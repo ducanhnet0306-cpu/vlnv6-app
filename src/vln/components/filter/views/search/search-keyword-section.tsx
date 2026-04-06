@@ -10,10 +10,11 @@ import {
 
 import { useGetSuggestsJobs } from '@/hooks/services/use-job-service';
 import { useGetLocations } from '@/hooks/services/use-location-service';
-import { useFilterOptions } from '@/hooks/use-filter-options';
+import { useGetJobFilters } from '@/hooks/services/use-filter-service';
 import { hotKeywordSuggestions } from '@/lib/data/mock-data';
 import { useFilterStore } from '@/store/use-filter-store';
 import { JobSuggests } from '@/types/job-dto';
+import type { JobFilterResponse, LinkItem } from '@/types/job-filter-dto';
 import { Location } from '@/types/location-dto';
 import SearchInput from '@/components/ui/search-input';
 
@@ -140,8 +141,16 @@ SuggestionGroup.displayName = 'SuggestionGroup';
 
 const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
     const inputRef = useRef<TextInput>(null);
-    const { industries } = useFilterOptions();
+    const { data: filtersData } = useGetJobFilters();
     const { data: locationData } = useGetLocations();
+
+    const industries = useMemo(() => {
+        const links = Array.isArray((filtersData as JobFilterResponse)?.links)
+            ? (filtersData as JobFilterResponse).links
+            : (filtersData as { data?: JobFilterResponse })?.data?.links ?? [];
+        return (Array.isArray(links) ? links : []).filter((item: LinkItem) => Boolean(item.name));
+    }, [filtersData]);
+
     const recentKeywords = useFilterStore((s) => s.recentKeywords);
 
     // Tự động focus ô tìm kiếm khi component mount.
@@ -205,8 +214,8 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
                 salaryMinInput: '',
                 salaryMaxInput: '',
                 salarySelectedRange: null,
-                educationLevel: [],
-                experience: [],
+                educationLevel: null,
+                experience: null,
                 gender: null,
                 location: recent?.location ?? null,
                 appliedFilters: {
@@ -256,8 +265,8 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
                 salaryMinInput: '',
                 salaryMaxInput: '',
                 salarySelectedRange: null,
-                educationLevel: [],
-                experience: [],
+                educationLevel: null,
+                experience: null,
                 gender: null,
                 location: appliedLocation,
                 appliedFilters: {

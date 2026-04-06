@@ -21,9 +21,9 @@ function getConfigRoot(configData?: FilterApiResponse | null) {
 }
 
 export function useFilterOptions() {
-    const { data: filtersData, isLoading } = useGetJobFilters();
-    const { data: filterConfigData, isLoading: isConfigLoading } = useGetJobFilterConfig();
-    const { data: commonConfigData, isLoading: isCommonConfigLoading } = useGetCommonConfig();
+    const { data: filtersData, isLoading, isError: isFiltersError } = useGetJobFilters();
+    const { data: filterConfigData, isLoading: isConfigLoading, isError: isConfigError } = useGetJobFilterConfig();
+    const { data: commonConfigData } = useGetCommonConfig();
 
     const filterMap = useMemo(() => {
         const configRoot = getConfigRoot(filterConfigData);
@@ -65,13 +65,13 @@ export function useFilterOptions() {
     const educationOptions = useMemo(() => {
         const educationConfig = filterMap[FILTER_ID_EDUCATION.toString()] || filterMap[FILTER_ID_EDUCATION] || null;
 
-        return educationConfig?.items?.map((item: { name?: string }) => item?.name).filter(Boolean) || [];
+        return educationConfig?.items?.map((item: { name?: string }) => item?.name).filter((name): name is string => Boolean(name)) || [];
     }, [filterMap]);
 
     const experienceOptions = useMemo(() => {
         const experienceConfig = filterMap[FILTER_ID_EXPERIENCE.toString()] || filterMap[FILTER_ID_EXPERIENCE] || null;
 
-        return experienceConfig?.items?.map((item: { name?: string }) => item?.name).filter(Boolean) || [];
+        return experienceConfig?.items?.map((item: { name?: string }) => item?.name).filter((name): name is string => Boolean(name)) || [];
     }, [filterMap]);
 
     const salaryRanges = useMemo<SalaryRangeOption[]>(() => {
@@ -105,7 +105,8 @@ export function useFilterOptions() {
         experienceOptions,
         salaryRanges,
         genderOptions,
-        isLoading: isLoading || isConfigLoading || isCommonConfigLoading,
-    }), [industries, jobTypes, educationOptions, experienceOptions, salaryRanges, genderOptions, isLoading, isConfigLoading, isCommonConfigLoading]);
+        isLoading: isLoading || isConfigLoading,
+        isError: isFiltersError || isConfigError,
+    }), [industries, jobTypes, educationOptions, experienceOptions, salaryRanges, genderOptions, isLoading, isConfigLoading, isFiltersError, isConfigError]);
 }
 

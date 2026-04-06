@@ -36,8 +36,8 @@ export function useFilterLogic() {
         if (s.selectedIndustry) n++;
         if (s.selectedSalary || s.salaryMinInput || s.salaryMaxInput) n++;
         if (s.selectedJobType) n++;
-        if (s.educationLevel.length > 0) n++;
-        if (s.experience.length > 0) n++;
+        if (s.educationLevel) n++;
+        if (s.experience) n++;
         if (s.gender) n++;
         if (s.location?.province && s.location.province.name !== 'Toàn quốc') n++;
         return n;

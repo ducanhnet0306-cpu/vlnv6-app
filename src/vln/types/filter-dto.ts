@@ -52,8 +52,8 @@ export interface AppliedFilters {
   salaryMinInput?: string;
   salaryMaxInput?: string;
   jobType?: string | null;
-  educationLevel?: string[];
-  experience?: string[];
+  educationLevel?: string | null;
+  experience?: string | null;
   keyword?: string | null;
   gender?: number | null;
   location: {

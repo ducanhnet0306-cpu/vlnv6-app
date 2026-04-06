@@ -1,6 +1,6 @@
 import { Icon } from '@/components/ui/icon';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { GestureResponderEvent, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 type Props = {
     label: string;
@@ -66,13 +66,12 @@ export const SelectField: React.FC<Props> = ({ label, value, onPress, onClear })
                     {hasValue ? value : label}
                 </Text>
                 {hasValue && onClear ? (
-                    <TouchableOpacity
-                        onPress={onClear}
+                    <Pressable
+                        onPress={(e: GestureResponderEvent) => { e.stopPropagation(); onClear(); }}
                         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                        activeOpacity={0.6}
                     >
                         <Icon name="X" size={24} color="#262626" strokeWidth={2} />
-                    </TouchableOpacity>
+                    </Pressable>
                 ) : (
                     <Icon name="ChevronRight" size={24} color="#262626" strokeWidth={2} />
                 )}

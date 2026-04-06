@@ -16,40 +16,6 @@ import {
 
 const ITEM_HEIGHT = 52;
 
-interface RowProps {
-    name: string;
-    isSelected: boolean;
-    onPress: (name: string) => void;
-}
-
-const getItemLayout = (_: ArrayLike<string> | null | undefined, index: number) => ({
-    length: ITEM_HEIGHT,
-    offset: ITEM_HEIGHT * index,
-    index,
-});
-
-const DistrictRow: React.FC<RowProps> = React.memo(({ name, isSelected, onPress }) => {
-    const handlePress = useCallback(() => onPress(name), [name, onPress]);
-
-    return (
-        <TouchableOpacity style={styles.row} onPress={handlePress} activeOpacity={0.7}>
-            <Text style={[styles.rowText, isSelected && styles.rowTextSelected]}>
-                {name}
-            </Text>
-            {isSelected && (
-                <Icon name="Check" size={18} color="#1992F5" strokeWidth={2.5} />
-            )}
-        </TouchableOpacity>
-    );
-});
-
-DistrictRow.displayName = 'DistrictRow';
-
-interface Props {
-    onSelectDistrict: () => void;
-    onBack: () => void;
-}
-
 const styles = StyleSheet.create({
     container: {
         flex: 1,
@@ -114,6 +80,40 @@ const styles = StyleSheet.create({
         color: '#8E8E93',
     },
 });
+
+interface RowProps {
+    name: string;
+    isSelected: boolean;
+    onPress: (name: string) => void;
+}
+
+const getItemLayout = (_: ArrayLike<string> | null | undefined, index: number) => ({
+    length: ITEM_HEIGHT,
+    offset: ITEM_HEIGHT * index,
+    index,
+});
+
+const DistrictRow: React.FC<RowProps> = React.memo(({ name, isSelected, onPress }) => {
+    const handlePress = useCallback(() => onPress(name), [name, onPress]);
+
+    return (
+        <TouchableOpacity style={styles.row} onPress={handlePress} activeOpacity={0.7}>
+            <Text style={[styles.rowText, isSelected && styles.rowTextSelected]}>
+                {name}
+            </Text>
+            {isSelected && (
+                <Icon name="Check" size={18} color="#1992F5" strokeWidth={2.5} />
+            )}
+        </TouchableOpacity>
+    );
+});
+
+DistrictRow.displayName = 'DistrictRow';
+
+interface Props {
+    onSelectDistrict: () => void;
+    onBack: () => void;
+}
 
 export const DistrictView: React.FC<Props> = ({ onSelectDistrict, onBack }) => {
     const [query, setQuery] = useState('');
@@ -236,5 +236,3 @@ export const DistrictView: React.FC<Props> = ({ onSelectDistrict, onBack }) => {
         </View>
     );
 };
-
-export default React.memo(DistrictView);

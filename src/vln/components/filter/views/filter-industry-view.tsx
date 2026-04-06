@@ -5,9 +5,7 @@ import { LinkItem } from '@/types/job-filter-dto';
 import React, { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import {
     FlatList,
-    Platform,
     StyleSheet,
-    Text,
     View,
 } from 'react-native';
 import IndustryItem from './IndustryItem';
@@ -16,40 +14,13 @@ const ITEM_HEIGHT = 46;
 
 const styles = StyleSheet.create({
     container: { flex: 1, paddingHorizontal: 16, paddingBottom: 24, backgroundColor: '#FFFFFF', gap: 16 },
-    searchWrap: {},
     searchBar: {
         height: 48,
-    },
-    searchInput: {
-        flex: 1,
-        fontSize: 14,
-        color: '#111827',
-        height: 38,
-        paddingVertical: 0,
-        ...(Platform.OS === 'android' ? {
-            textAlignVertical: 'center' as const,
-            includeFontPadding: false,
-        } : {}),
     },
     listContent: {
         paddingHorizontal: 8,
     },
-    listItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'flex-start',
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        height: ITEM_HEIGHT
-    },
-    itemText: { flex: 1, fontSize: 14, color: '#111827', marginLeft: 4 },
-    itemTextSel: { color: '#084ab9', fontWeight: '600' as const },
-    leftCol: { flex: 1, flexDirection: 'row', alignItems: 'center' },
-    rightCol: { width: 48, alignItems: 'flex-end', justifyContent: 'flex-start' },
-    countText: { fontSize: 14, color: '#FFFFFF' },
 });
-
-// IndustryItem is implemented in a separate file `IndustryItem.tsx`.
 
 interface IndustryViewProps {
     onSelect?: () => void;

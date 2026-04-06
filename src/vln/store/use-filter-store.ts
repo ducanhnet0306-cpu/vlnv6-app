@@ -21,8 +21,8 @@ interface FilterState {
     salaryMinInput: string;
     salaryMaxInput: string;
     salarySelectedRange: string | null;
-    educationLevel: string[];
-    experience: string[];
+    educationLevel: string | null;
+    experience: string | null;
     gender: number | null;
 
     // Bộ lọc đã áp dụng
@@ -56,9 +56,8 @@ interface FilterState {
     setSalaryMinInput: (value: string) => void;
     setSalaryMaxInput: (value: string) => void;
     setSalarySelectedRange: (value: string | null) => void;
-    // Hàm setter chấp nhận một mảng mới hoặc một hàm cập nhật giống state của React
-    setEducationLevel: (levels: string[] | ((prev: string[]) => string[])) => void;
-    setExperience: (exp: string[] | ((prev: string[]) => string[])) => void;
+    setEducationLevel: (level: string | null) => void;
+    setExperience: (exp: string | null) => void;
 
     setGender: (value: number | null) => void;
 
@@ -68,7 +67,8 @@ interface FilterState {
     resetFilters: () => void;
     resetSalary: () => void;
     // Khởi tạo lại draft fields từ appliedFilters — gọi khi modal mở hoặc đóng mà không apply.
-    syncDraftFromApplied: () => void;
+    // options.syncKeyword: true → cũng sync searchKeyword (chỉ dùng cho basic filter modal).
+    syncDraftFromApplied: (options?: { syncKeyword?: boolean }) => void;
 
     setSortBy: (sort: string) => void;
 
@@ -142,8 +142,8 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     salaryMinInput: '',
     salaryMaxInput: '',
     salarySelectedRange: null,
-    educationLevel: [],
-    experience: [],
+    educationLevel: null,
+    experience: null,
     gender: null,
     // Chứa bộ lọc ngành nghề, mức lương, loại hình công việc, trình độ học vấn, kinh nghiệm đã áp dụng
     appliedFilters: null,
@@ -177,18 +177,8 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     setSalaryMinInput: (value) => set({ salaryMinInput: value }),
     setSalaryMaxInput: (value) => set({ salaryMaxInput: value }),
     setSalarySelectedRange: (value) => set({ salarySelectedRange: value }),
-    setEducationLevel: (levels) =>
-        set((state) => ({
-            educationLevel: typeof levels === 'function'
-                ? (levels as (prev: string[]) => string[])(state.educationLevel)
-                : levels,
-        })),
-    setExperience: (exp) =>
-        set((state) => ({
-            experience: typeof exp === 'function'
-                ? (exp as (prev: string[]) => string[])(state.experience)
-                : exp,
-        })),
+    setEducationLevel: (level) => set({ educationLevel: level }),
+    setExperience: (exp) => set({ experience: exp }),
 
     setGender: (value) => set({ gender: value }),
 
@@ -228,16 +218,14 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
             nextState.gender = null;
         } else if (type === 'location' || type === 'province') {
             // Xóa toàn bộ location (cả tỉnh lẫn quận) chỉ bằng một action.
-            updatedFilters.location = { province: null, district: null, ward: null };
+            updatedFilters.location = null;
             nextState.location = null;
         } else if (type === 'education') {
-            const nextEducation = state.educationLevel.filter((item: string) => item !== value);
-            updatedFilters.educationLevel = nextEducation;
-            nextState.educationLevel = nextEducation;
+            updatedFilters.educationLevel = null;
+            nextState.educationLevel = null;
         } else if (type === 'experience') {
-            const nextExperience = state.experience.filter((item: string) => item !== value);
-            updatedFilters.experience = nextExperience;
-            nextState.experience = nextExperience;
+            updatedFilters.experience = null;
+            nextState.experience = null;
         }
         else if (type === 'district') {
             updatedFilters.location = {
@@ -264,8 +252,8 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         salaryMinInput: '',
         salaryMaxInput: '',
         salarySelectedRange: null,
-        educationLevel: [],
-        experience: [],
+        educationLevel: null,
+        experience: null,
         gender: null,
         appliedFilters: null,
         location: null,
@@ -277,21 +265,21 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         salarySelectedRange: null,
     }),
 
-    syncDraftFromApplied: () => set((state) => {
+    syncDraftFromApplied: (options) => set((state) => {
         const af = state.appliedFilters;
-        return {
+        const base = {
             selectedIndustry: af?.industry ?? null,
             selectedSalary: af?.salary ?? null,
             selectedJobType: af?.jobType ?? null,
             salaryMinInput: af?.salaryMinInput ?? '',
             salaryMaxInput: af?.salaryMaxInput ?? '',
             salarySelectedRange: af?.salarySelectedRange ?? null,
-            educationLevel: af?.educationLevel ?? [],
-            experience: af?.experience ?? [],
+            educationLevel: af?.educationLevel ?? null,
+            experience: af?.experience ?? null,
             gender: af?.gender ?? null,
             location: af?.location ?? null,
-            searchKeyword: af?.keyword ?? '',
         };
+        return options?.syncKeyword ? { ...base, searchKeyword: af?.keyword ?? '' } : base;
     }),
 
     setSortBy: (sort) => set({ sortBy: sort }),
@@ -313,22 +301,38 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         selectedJobType: state.selectedJobType,
         educationLevel: state.educationLevel,
         experience: state.experience,
+        gender: state.gender,
         appliedFilters: state.appliedFilters,
         recentKeywords: state.recentKeywords,
         sortBy: state.sortBy,
         searchKeyword: state.searchKeyword,
     }),
-    version: 4,
+    version: 5,
     migrate: (persistedState: unknown, version: number) => {
         const s = persistedState as Record<string, unknown>;
         if (version < 3) {
-            // Xóa data 1 hoặc nhiều trường cũ một lần khi nâng version, nhưng vẫn persist từ lần ghi tiếp theo.
             s.recentKeywords = [];
         }
         if (version < 4) {
-            const appliedFilters = s.appliedFilters as Record<string, unknown> | undefined;
-            if (appliedFilters && typeof appliedFilters.gender === 'string') {
-                appliedFilters.gender = null;
+            const af4 = s.appliedFilters as Record<string, unknown> | undefined;
+            if (af4 && typeof af4.gender === 'string') af4.gender = null;
+        }
+        if (version < 5) {
+            // educationLevel, experience: migrate array → single value (first element or null)
+            if (Array.isArray(s.educationLevel)) {
+                s.educationLevel = (s.educationLevel as string[])[0] ?? null;
+            }
+            if (Array.isArray(s.experience)) {
+                s.experience = (s.experience as string[])[0] ?? null;
+            }
+            const af5 = s.appliedFilters as Record<string, unknown> | undefined;
+            if (af5) {
+                if (Array.isArray(af5.educationLevel)) {
+                    af5.educationLevel = (af5.educationLevel as string[])[0] ?? null;
+                }
+                if (Array.isArray(af5.experience)) {
+                    af5.experience = (af5.experience as string[])[0] ?? null;
+                }
             }
         }
         return s;

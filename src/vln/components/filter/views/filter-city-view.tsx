@@ -16,40 +16,6 @@ import {
 
 const ITEM_HEIGHT = 52;
 
-interface RowProps {
-    name: string;
-    isSelected: boolean;
-    onPress: (name: string) => void;
-}
-
-const getItemLayout = (_: ArrayLike<string> | null | undefined, index: number) => ({
-    length: ITEM_HEIGHT,
-    offset: ITEM_HEIGHT * index,
-    index,
-});
-
-const CityRow: React.FC<RowProps> = React.memo(({ name, isSelected, onPress }) => {
-    const handlePress = useCallback(() => onPress(name), [name, onPress]);
-
-    return (
-        <TouchableOpacity style={styles.row} onPress={handlePress} activeOpacity={0.7}>
-            <Text style={[styles.rowText, isSelected && styles.rowTextSelected]}>
-                {name}
-            </Text>
-            {isSelected && (
-                <Icon name="Check" size={18} color="#1992F5" strokeWidth={2.5} />
-            )}
-        </TouchableOpacity>
-    );
-});
-
-CityRow.displayName = 'CityRow';
-
-interface Props {
-    onSelectCity: () => void;
-    onBack: () => void;
-}
-
 const styles = StyleSheet.create({
     container: {
         flex: 1,
@@ -115,6 +81,40 @@ const styles = StyleSheet.create({
     },
 });
 
+interface RowProps {
+    name: string;
+    isSelected: boolean;
+    onPress: (name: string) => void;
+}
+
+const getItemLayout = (_: ArrayLike<string> | null | undefined, index: number) => ({
+    length: ITEM_HEIGHT,
+    offset: ITEM_HEIGHT * index,
+    index,
+});
+
+const CityRow: React.FC<RowProps> = React.memo(({ name, isSelected, onPress }) => {
+    const handlePress = useCallback(() => onPress(name), [name, onPress]);
+
+    return (
+        <TouchableOpacity style={styles.row} onPress={handlePress} activeOpacity={0.7}>
+            <Text style={[styles.rowText, isSelected && styles.rowTextSelected]}>
+                {name}
+            </Text>
+            {isSelected && (
+                <Icon name="Check" size={18} color="#1992F5" strokeWidth={2.5} />
+            )}
+        </TouchableOpacity>
+    );
+});
+
+CityRow.displayName = 'CityRow';
+
+interface Props {
+    onSelectCity: () => void;
+    onBack: () => void;
+}
+
 export const CityView: React.FC<Props> = ({ onSelectCity, onBack }) => {
     const [query, setQuery] = useState('');
     const deferredQuery = useDeferredValue(query);
@@ -156,16 +156,6 @@ export const CityView: React.FC<Props> = ({ onSelectCity, onBack }) => {
         });
         onSelectCity();
     }, [provinceByName, setLocationSelection, onSelectCity]);
-
-    const handleClear = useCallback(() => {
-        setLocationSelection({
-            provinceName: null,
-            provinceId: null,
-            districtName: null,
-            districtId: null,
-        });
-        onBack();
-    }, [setLocationSelection, onBack]);
 
     const renderItem = useCallback(
         ({ item }: ListRenderItemInfo<string>) => (
@@ -221,7 +211,5 @@ export const CityView: React.FC<Props> = ({ onSelectCity, onBack }) => {
         </View>
     );
 };
-
-export default React.memo(CityView);
 
 

@@ -66,12 +66,9 @@ export function buildJobListParams(
 
     const { educationMap, experienceMap, contractMap, salaryRanges } = buildConfigMaps(filterConfigData);
 
-    const getIdsFromNames = (map: Map<string, number>, names: string[] | undefined) => {
-        if (!names || names.length === 0) return undefined;
-        const ids = names
-            .map((n) => map.get(n))
-            .filter((id): id is number => typeof id === 'number');
-        return ids.length > 0 ? ids : undefined;
+    const getIdFromName = (map: Map<string, number>, name: string | null | undefined): number | undefined => {
+        if (!name) return undefined;
+        return map.get(name);
     };
 
     const selectedIndustryId = appliedFilters?.industry
@@ -80,8 +77,8 @@ export function buildJobListParams(
 
     const selectedContractTypeId = appliedFilters?.jobType ? contractMap.get(appliedFilters.jobType) : undefined;
 
-    const educationIds = getIdsFromNames(educationMap, appliedFilters?.educationLevel);
-    const experienceIds = getIdsFromNames(experienceMap, appliedFilters?.experience);
+    const educationId = getIdFromName(educationMap, appliedFilters?.educationLevel);
+    const experienceId = getIdFromName(experienceMap, appliedFilters?.experience);
 
     const matchedRange = (salaryRanges as FilterRangeItem[]).find((range) => range.name === appliedFilters?.salary);
     const salaryFrom = normalizeNumber(salaryMinInput) ?? matchedRange?.from;
@@ -89,11 +86,7 @@ export function buildJobListParams(
     const salary = salaryFrom !== undefined || salaryTo !== undefined
         ? `${salaryFrom ?? ''}-${salaryTo ?? ''}`
         : undefined;
-    const genderId = typeof gender === 'number'
-        ? gender
-        : typeof appliedFilters?.gender === 'number'
-            ? appliedFilters.gender
-            : undefined;
+    const genderId = typeof gender === 'number' ? gender : undefined;
 
     const cityId = location?.province?.id ?? undefined;
     const districtId = location?.district?.id ?? undefined;
@@ -122,8 +115,8 @@ export function buildJobListParams(
         ward_id: wardId,
         job_type: selectedIndustryId,
         contract_type: selectedContractTypeId,
-        education: educationIds ? educationIds.join(',') : undefined,
-        experience: experienceIds ? experienceIds.join(',') : undefined,
+        education: educationId !== undefined ? String(educationId) : undefined,
+        experience: experienceId !== undefined ? String(experienceId) : undefined,
         salary,
         gender: genderId,
         keyword: searchKeyword?.trim() || undefined,

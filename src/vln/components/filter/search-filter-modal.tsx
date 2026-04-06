@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import FooterActions from '@/components/filter/footer-actions';
 import { Icon } from '@/components/ui/icon';
@@ -48,7 +48,6 @@ const styles = StyleSheet.create({
 
 export const SearchFilterModal: React.FC = () => {
     const visible = useFilterStore((s) => s.basicFilterVisible);
-    const insets = useSafeAreaInsets();
 
     // Khi màn hình chứa modal unmount, reset flag trong store.
     useEffect(() => () => { useFilterStore.getState().closeBasicFilter(); }, []);
@@ -80,11 +79,11 @@ export const SearchFilterModal: React.FC = () => {
             onRequestClose={handleRequestClose}
         >
             {/* Lớp nền backdrop */}
-            <View style={styles.backdrop} />
+            <Pressable style={styles.backdrop} onPress={handleDismiss} />
 
             <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
                 {/* Close button (luôn hiển thị) */}
-                <View style={[styles.topRow, { paddingTop: insets.top + 8 }]}>
+                <View style={[styles.topRow, { paddingTop: 8 }]}>
                     <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} activeOpacity={0.7}>
                         <Icon name="X" size={24} color="#262626" strokeWidth={2} />
                     </TouchableOpacity>

@@ -86,7 +86,7 @@ export const MainFilterView: React.FC<Props> = React.memo((
         setGender: state.setGender,
     })));
 
-    const { educationOptions, experienceOptions, genderOptions, isLoading } = useFilterOptions();
+    const { educationOptions, experienceOptions, genderOptions, isLoading, isError } = useFilterOptions();
 
     const provinceName = location?.province?.name ?? null;
     const districtName = location?.district?.name ?? null;
@@ -97,13 +97,13 @@ export const MainFilterView: React.FC<Props> = React.memo((
     );
 
     const toggleEducation = useCallback(
-        (option: string) => setEducationLevel(prev => prev.includes(option) ? [] : [option]),
-        [setEducationLevel],
+        (option: string) => setEducationLevel(educationLevel === option ? null : option),
+        [setEducationLevel, educationLevel],
     );
 
     const toggleExperience = useCallback(
-        (option: string) => setExperience(prev => prev.includes(option) ? [] : [option]),
-        [setExperience],
+        (option: string) => setExperience(experience === option ? null : option),
+        [setExperience, experience],
     );
 
     const handleClearProvince = useCallback(() => {
@@ -138,6 +138,14 @@ export const MainFilterView: React.FC<Props> = React.memo((
             <View style={styles.loading}>
                 <ActivityIndicator size="large" color="#084ab9" />
                 <Text style={styles.loadingText}>Đang tải dữ liệu...</Text>
+            </View>
+        );
+    }
+
+    if (isError) {
+        return (
+            <View style={styles.loading}>
+                <Text style={styles.loadingText}>Không thể tải dữ liệu bộ lọc. Vui lòng thử lại.</Text>
             </View>
         );
     }
@@ -192,11 +200,11 @@ export const MainFilterView: React.FC<Props> = React.memo((
 
                 <FilterSection title="Trình độ học vấn">
                     <View style={styles.chipsRow}>
-                        {educationOptions.filter((option): option is string => typeof option === 'string').map((option: string, idx: number) => (
+                        {educationOptions.map((option: string, idx: number) => (
                             <OptionChip
                                 key={`edu-${option}-${idx}`}
                                 option={option}
-                                selected={educationLevel.includes(option)}
+                                selected={educationLevel === option}
                                 onToggle={toggleEducation}
                             />
                         ))}
@@ -205,11 +213,11 @@ export const MainFilterView: React.FC<Props> = React.memo((
 
                 <FilterSection title="Kinh nghiệm làm việc">
                     <View style={styles.chipsRow}>
-                        {experienceOptions.filter((option): option is string => typeof option === 'string').map((option: string, idx: number) => (
+                        {experienceOptions.map((option: string, idx: number) => (
                             <OptionChip
                                 key={`exp-${option}-${idx}`}
                                 option={option}
-                                selected={experience.includes(option)}
+                                selected={experience === option}
                                 onToggle={toggleExperience}
                             />
                         ))}

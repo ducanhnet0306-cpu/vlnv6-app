@@ -16,6 +16,52 @@ interface Props {
     onSelectDistrict: (item: LocationItem | null) => void;
 }
 
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        paddingHorizontal: 16,
+        paddingTop: 4,
+        paddingBottom: 16,
+        gap: 16,
+    },
+    sectionTitle: {
+        paddingTop: 13,
+        fontSize: 20,
+        fontWeight: '700',
+        color: '#212325',
+    },
+    disabledWrapper: {
+        opacity: 0.4,
+    },
+    pickerOverlay: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        backgroundColor: '#ffffff',
+        zIndex: 10,
+        paddingHorizontal: 16,
+        paddingTop: 4,
+        paddingBottom: 16,
+        gap: 16,
+    },
+    searchRow: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 4,
+    },
+    backBtn: {
+        width: 36,
+        height: 48,
+        alignItems: 'flex-start',
+        justifyContent: 'center',
+    },
+    searchInputFlex: {
+        flex: 1,
+    },
+});
+
 const LocationSection: React.FC<Props> = ({
     province,
     district,
@@ -123,51 +169,5 @@ const LocationSection: React.FC<Props> = ({
         </View>
     );
 };
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        paddingHorizontal: 16,
-        paddingTop: 4,
-        paddingBottom: 16,
-        gap: 16,
-    },
-    sectionTitle: {
-        paddingTop: 13,
-        fontSize: 20,
-        fontWeight: '700',
-        color: '#212325',
-    },
-    disabledWrapper: {
-        opacity: 0.4,
-    },
-    pickerOverlay: {
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: '#ffffff',
-        zIndex: 10,
-        paddingHorizontal: 16,
-        paddingTop: 4,
-        paddingBottom: 16,
-        gap: 16,
-    },
-    searchRow: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: 4,
-    },
-    backBtn: {
-        width: 36,
-        height: 48,
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-    },
-    searchInputFlex: {
-        flex: 1,
-    },
-});
 
 export default React.memo(LocationSection);

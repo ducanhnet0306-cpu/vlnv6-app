@@ -246,7 +246,6 @@ export default function JobList({
         offset: pageParam,
         ...(sortBy !== undefined ? { job_sort: sortBy } : {}),
       };
-      console.log('Fetching jobs with params:', apiParams, 'mode:', mode);
       const resp = mode === 'best'
         ? await jobService.getBestJobs<JobListApiResponse>(apiParams)
         : await jobService.getJobs<JobListApiResponse>(apiParams);
