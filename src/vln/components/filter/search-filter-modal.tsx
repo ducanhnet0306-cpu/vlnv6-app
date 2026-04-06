@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
-import { Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { KeyboardAvoidingView, Modal, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FooterActions from '@/components/filter/footer-actions';
 import { Icon } from '@/components/ui/icon';
@@ -18,6 +18,13 @@ const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
         gap: 12,
+    },
+    body: {
+        flex: 1,
+        gap: 12,
+    },
+    content: {
+        flex: 1,
     },
     topRow: {
         flexDirection: 'row',
@@ -42,6 +49,7 @@ const styles = StyleSheet.create({
 
 export const SearchFilterModal: React.FC = () => {
     const visible = useFilterStore((s) => s.basicFilterVisible);
+    const insets = useSafeAreaInsets();
 
     // Khi màn hình chứa modal unmount, reset flag trong store.
     useEffect(() => () => { useFilterStore.getState().closeBasicFilter(); }, []);
@@ -77,39 +85,38 @@ export const SearchFilterModal: React.FC = () => {
 
             <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
                 {/* Close button (luôn hiển thị) */}
-                <View style={styles.topRow}>
+                <View style={[styles.topRow, { paddingTop: insets.top + 8 }]}>
                     <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} activeOpacity={0.7}>
                         <Icon name="X" size={24} color="#262626" strokeWidth={2} />
                     </TouchableOpacity>
                 </View>
 
-                {/* Nội dung chính: accordion hoặc picker nhúng, cuộn tránh bàn phím */}
-                <KeyboardAwareScrollView
-                    style={{ flex: 1 }}
-                    contentContainerStyle={{ flexGrow: 1, gap: 12 }}
-                    keyboardShouldPersistTaps="handled"
-                    enableOnAndroid={false}
-                    extraScrollHeight={16}
+                {/* Nội dung chính: không bọc ScrollView để tránh nesting FlatList/ScrollView */}
+                <KeyboardAvoidingView
+                    style={styles.body}
+                    behavior={Platform.OS === 'ios' ? 'padding' : undefined}
                 >
-                    <SearchFilterContent
-                        form={form}
-                        expandedSection={expandedSection}
-                        locationLabel={locationLabel}
-                        activeLevel={activeLevel}
-                        setSection={setSection}
-                        setKeyword={setKeyword}
-                        setActiveLevel={setActiveLevel}
-                        onSelectProvince={handleSelectProvince}
-                        onSelectDistrict={handleSelectDistrict}
-                        onSelectIndustry={handleSelectIndustry}
-                    />
+                    <View style={styles.content}>
+                        <SearchFilterContent
+                            form={form}
+                            expandedSection={expandedSection}
+                            locationLabel={locationLabel}
+                            activeLevel={activeLevel}
+                            setSection={setSection}
+                            setKeyword={setKeyword}
+                            setActiveLevel={setActiveLevel}
+                            onSelectProvince={handleSelectProvince}
+                            onSelectDistrict={handleSelectDistrict}
+                            onSelectIndustry={handleSelectIndustry}
+                        />
+                    </View>
 
                     <FooterActions
                         onReset={handleReset}
                         onApply={handleApply}
                         applyLabel={`Tìm kiếm ngay${draftCount > 0 ? ` (${draftCount})` : ''}`}
                     />
-                </KeyboardAwareScrollView>
+                </KeyboardAvoidingView>
             </SafeAreaView>
         </Modal>
     );

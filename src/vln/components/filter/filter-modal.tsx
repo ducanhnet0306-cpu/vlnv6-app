@@ -4,6 +4,7 @@ import { useFilterStore } from '@/store/use-filter-store';
 import React, { useEffect } from 'react';
 import { Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FilterContent } from './filter-content';
 import { FilterHeader } from './filter-header';
 import { useFilterLogic } from './hooks/use-filter-logic';
@@ -63,6 +64,7 @@ const styles = StyleSheet.create({
 
 export const FilterModal: React.FC = () => {
     const visible = useFilterStore((s) => s.advancedFilterVisible);
+    const insets = useSafeAreaInsets();
 
     // Khi màn hình chứa modal unmount, reset flag trong store.
     // Đảm bảo modal không tự hiện lại khi quay vào màn hình.
@@ -95,7 +97,7 @@ export const FilterModal: React.FC = () => {
 
             {/* Lớp 2 – nội dung: được hiển thị sau lớp nền nên nó nằm ở trên cùng */}
             <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-                <View style={styles.topRow}>
+                <View style={[styles.topRow, { paddingTop: insets.top + 8 }]}>
                     <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} activeOpacity={0.7}>
                         <Icon name="X" size={24} color="#262626" strokeWidth={2} />
                     </TouchableOpacity>

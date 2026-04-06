@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     Pressable,
+    ScrollView,
     StyleSheet,
     Text,
     TextInput,
@@ -47,10 +48,17 @@ interface Props {
 // ── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-    scrollContent: {
+    container: {
+        flex: 1,
+        gap: 16,
         paddingHorizontal: 16,
         paddingBottom: 16,
+    },
+    scrollContent: {
         gap: 16,
+    },
+    listScroll: {
+        flex: 1,
     },
     sectionTitle: {
         paddingTop: 13,
@@ -108,14 +116,16 @@ const SuggestionGroup: React.FC<SuggestionGroupProps> = React.memo(
     ({ title, items, prefix, onSelectItem }) => (
         <View style={styles.group}>
             <Text style={styles.groupTitle}>{title}</Text>
-            {items.map((item) => (
-                <KeywordItem
-                    key={typeof item === 'string' ? item : item.id.toString()}
-                    item={item}
-                    prefix={prefix}
-                    onPress={onSelectItem}
-                />
-            ))}
+            <View className='px-2 gap-2'>
+                {items.map((item) => (
+                    <KeywordItem
+                        key={typeof item === 'string' ? item : item.id.toString()}
+                        item={item}
+                        prefix={prefix}
+                        onPress={onSelectItem}
+                    />
+                ))}
+            </View>
         </View>
     ),
 );
@@ -228,25 +238,35 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
     const showRecent = !hasTyped && recentKeywords.length > 0;
 
     return (
-        <View style={styles.scrollContent}>
+        <View style={styles.container}>
             <Text style={styles.sectionTitle}>Tìm kiếm theo từ khóa</Text>
 
             <SearchInput value={value} onChange={onChange} inputRef={inputRef} />
 
-            {showRecent && (
-                <SuggestionGroup
-                    title="Tìm kiếm gần đây"
-                    items={recentKeywords.map((r) => r.keyword)}
-                    onSelectItem={handleSelectItem}
-                />
-            )}
+            <ScrollView
+                style={styles.listScroll}
+                contentContainerStyle={styles.scrollContent}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                nestedScrollEnabled
+            >
 
-            <SuggestionGroup
-                title={HOT_TITLE}
-                items={hasTyped ? hotItems : HOT_KEYWORDS}
-                prefix="#"
-                onSelectItem={handleSelectHotItem}
-            />
+                {showRecent && (
+                    <SuggestionGroup
+                        title="Tìm kiếm gần đây"
+                        items={recentKeywords.map((r) => r.keyword)}
+                        onSelectItem={handleSelectItem}
+
+                    />
+                )}
+
+                <SuggestionGroup
+                    title={HOT_TITLE}
+                    items={hasTyped ? hotItems : HOT_KEYWORDS}
+                    prefix="#"
+                    onSelectItem={handleSelectHotItem}
+                />
+            </ScrollView>
         </View>
     );
 };

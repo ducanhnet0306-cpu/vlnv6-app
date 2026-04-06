@@ -1,8 +1,8 @@
 import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
 import { useFilterStore } from '@/store/use-filter-store';
-import { useActiveFiltersCount } from '@/store/use-search-store';
 import React, { useCallback } from 'react';
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Animated, {
     SharedValue,
@@ -64,6 +64,22 @@ const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvanced
     const appliedFilters = useFilterStore((s) => s.appliedFilters);
     // Press scale animation
     const scale = useSharedValue(SCALE_DEFAULT);
+
+    const summaryText = useMemo(() => {
+        const parts: string[] = [];
+
+        if (appliedFilters?.location?.province?.name) {
+            parts.push(appliedFilters.location.district?.name || appliedFilters.location.province.name);
+        }
+        if (appliedFilters?.industry) parts.push(appliedFilters.industry);
+        if (appliedFilters?.salary) parts.push(appliedFilters.salary);
+        if (appliedFilters?.jobType) parts.push(appliedFilters.jobType);
+        if (appliedFilters?.educationLevel?.length) parts.push(appliedFilters.educationLevel.join(', '));
+        if (appliedFilters?.experience?.length) parts.push(appliedFilters.experience.join(', '));
+        if (appliedFilters?.gender) parts.push(appliedFilters.gender);
+
+        return parts.length > 0 ? parts.slice(0, 2).join(', ') : 'Địa điểm, ngành nghề, mức lương...';
+    }, [appliedFilters]);
 
     const handlePressIn = useCallback(() => {
         scale.value = withSpring(SCALE_PRESSED, SPRING_CONFIG);
@@ -132,9 +148,7 @@ const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvanced
                                 }
                             </Text>
                             <Text style={styles.textSecondary} numberOfLines={1}>
-                                {(appliedFilters?.location?.province?.name || appliedFilters?.location?.district?.name) && appliedFilters?.industry ?
-                                    `${appliedFilters.location.district?.name || appliedFilters.location.province?.name}, ${appliedFilters?.industry}` :
-                                    'Địa điểm, ngành nghề, mức lương...'}
+                                {summaryText}
 
                             </Text>
                         </View>
