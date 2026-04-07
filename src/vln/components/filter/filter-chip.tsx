@@ -10,12 +10,12 @@ type Props = {
 
 const styles = StyleSheet.create({
     chip: {
-        borderRadius: 22,
+        borderRadius: 16,
         paddingHorizontal: 16,
-        paddingVertical: 10,
+        paddingVertical: 5,
         marginRight: 8,
-        marginBottom: 10,
-        height: 44,
+        marginBottom: 8,
+        height: 32,
     },
     chipDefault: {
         backgroundColor: '#F4F3F6',

@@ -1,8 +1,10 @@
 import { useCallback, useMemo, useState, useEffect, useRef } from 'react';
+import { useRouter, useSegments } from 'expo-router';
 import { Platform, UIManager } from 'react-native';
 import { useFilterStore } from '@/store/use-filter-store';
 import { useAnimatedState } from './use-animated-state';
 import { useShallow } from 'zustand/react/shallow';
+import { HOME_DEFAULT_JOBTYPE_SLUG } from '@/constants/home';
 
 // Bật LayoutAnimation trên Android.
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -31,8 +33,9 @@ export interface SearchFormState {
 // ─── Hook (logic cho Search Filter Modal) ──────────────────────────────────────
 
 export function useSearchFilterLogic() {
-    // basicFilterVisible cần riêng — khởiđộng effect theo dõi một giá trị boolean duy nhất.
-    const basicFilterVisible = useFilterStore((s) => s.basicFilterVisible);
+    const router = useRouter();
+    const segments = useSegments();
+    const isListingScreen = segments[0] === 'jobs';
     // Nhóm các state field cần re-render vào một subscription duy nhất bằng useShallow.
     const { location, searchKeyword, selectedIndustry } = useFilterStore(useShallow((s) => ({
         location: s.location,
@@ -55,18 +58,6 @@ export function useSearchFilterLogic() {
         // Đồng bộ lại input khi store thay đổi từ nơi khác (ví dụ: syncDraftFromApplied).
         setKeywordInput(searchKeyword ?? '');
     }, [searchKeyword]);
-
-    // Khi modal mở:
-    // - appliedFilters có giá trị → restore về applied (bao gồm keyword)
-    // - appliedFilters null → giữ draft cũ ("sticky draft")
-    useEffect(() => {
-        if (basicFilterVisible) {
-            if (useFilterStore.getState().appliedFilters !== null) {
-                useFilterStore.getState().syncDraftFromApplied({ syncKeyword: true });
-            }
-            // keywordInput tự cập nhật qua useEffect theo dõi searchKeyword nếu sync xảy ra.
-        }
-    }, [basicFilterVisible]);
 
     // Giá trị hiển thị cho vị trí (chuỗi đọc được) — được memo hóa.
     // Chỉ tính lại khi các trường location thay đổi.
@@ -127,7 +118,13 @@ export function useSearchFilterLogic() {
         };
         s.setAppliedFilters(mergedFilters);
         s.closeBasicFilter();
-    }, [locationLabel]);
+        if (!isListingScreen) {
+            router.push({
+                pathname: '/jobs/[jobtype]',
+                params: { jobtype: HOME_DEFAULT_JOBTYPE_SLUG },
+            });
+        }
+    }, [isListingScreen, locationLabel, router]);
 
     const handleReset = useCallback(() => {
         useFilterStore.getState().setSearchKeyword('');
@@ -143,17 +140,9 @@ export function useSearchFilterLogic() {
         setActiveLevel(null);
     }, [setSection, setActiveLevel]);
 
-    // Đóng mà KHÔNG apply:
-    // - appliedFilters có giá trị → hủy debounce + restore về applied
-    // - appliedFilters null → flush keyword vào store ngay (giữ draft), đóng modal
+    // Đóng mà KHÔNG apply — giữ nguyên draft, chỉ hủy debounce đang chờ.
     const handleDismiss = useCallback(() => {
         if (debounceRef.current) { clearTimeout(debounceRef.current); debounceRef.current = null; }
-        if (useFilterStore.getState().appliedFilters !== null) {
-            useFilterStore.getState().syncDraftFromApplied({ syncKeyword: true });
-        } else {
-            // Flush keyword hiện tại vào store để lần mở tiếp theo hiển thị đúng.
-            useFilterStore.getState().setSearchKeyword(keywordInputRef.current);
-        }
         useFilterStore.getState().closeBasicFilter();
     }, []);
 

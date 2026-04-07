@@ -42,14 +42,14 @@ const IndustryItem: React.FC<Props> = ({ id, label, iconId, count, isSelected, o
         >
             <View style={styles.left}>
                 <View style={styles.iconWrap}>
-                    <SvgIcon id={iconId ?? id} size={28} />
+                    <SvgIcon id={iconId ?? id} size={32} />
                 </View>
                 <Text numberOfLines={1} ellipsizeMode="tail" style={[styles.label, isSelected && styles.labelSelected]}>
                     {label}
                 </Text>
             </View>
             <View style={styles.right}>
-                {isSelected ? <Icon name="Check" size={18} color="#084ab9" /> : <Text style={styles.count}>{count ?? 0}</Text>}
+                {isSelected ? <Icon name="Check" size={24} color="#0030B2" /> : <Text style={styles.count}>{count ?? 0}</Text>}
             </View>
         </TouchableOpacity>
     );

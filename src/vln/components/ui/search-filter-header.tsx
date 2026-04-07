@@ -3,7 +3,7 @@ import colors from '@/constants/colors';
 import { useGenderLabel } from '@/hooks/use-gender-label';
 import { useFilterStore } from '@/store/use-filter-store';
 import React, { useCallback, useMemo } from 'react';
-import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
     SharedValue,
     interpolate,
@@ -18,7 +18,7 @@ const PILL_HEIGHT = 54;
 const ICON_FILTER_SIZE = 24;
 const ICON_BACK_SIZE = 24;
 const BACK_BTN_SIZE = 24;
-const BADGE_SIZE = 16;
+const BADGE_SIZE = 21;
 const SCALE_PRESSED = 0.97;
 const SCALE_DEFAULT = 1.0;
 const SPRING_CONFIG = { damping: 15, stiffness: 300 } as const;
@@ -32,6 +32,7 @@ interface SearchFilterHeaderProps {
     onBack?: () => void;
     isListingPage?: boolean;
     filterCount: number;
+    containerStyle?: StyleProp<ViewStyle>;
     /** Optional — pass Reanimated SharedValue<number> from parent scroll handler */
     scrollY?: SharedValue<number> | null;
 }
@@ -40,12 +41,15 @@ interface SearchFilterHeaderProps {
 
 const styles = StyleSheet.create({
     container: {
+        width: '100%',
+        alignSelf: 'stretch',
         paddingHorizontal: 16,
         paddingTop: 12,
         paddingBottom: 8,
         backgroundColor: '#ffffff',
     },
     row: {
+        width: '100%',
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
@@ -58,6 +62,7 @@ const styles = StyleSheet.create({
     },
     pillWrapper: {
         flex: 1,
+        minWidth: 0,
     },
     pill: {
         flexDirection: 'row',
@@ -66,7 +71,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#ffffff',
         borderRadius: 999,
         paddingHorizontal: 16,
-        gap: 12,
+        paddingVertical: 12,
         // iOS shadow
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
@@ -88,16 +93,16 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
     },
     textPrimary: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: colors.text.main,
-        lineHeight: 18,
-    },
-    textSecondary: {
         fontSize: 12,
         fontWeight: '400',
-        color: colors.text.muted,
+        color: "#697077",
         lineHeight: 16,
+    },
+    textSecondary: {
+        fontSize: 11,
+        fontWeight: '400',
+        color: "#BFBFBF",
+        lineHeight: 14,
     },
 
     filterIconWrapper: {
@@ -110,20 +115,22 @@ const styles = StyleSheet.create({
     badge: {
         position: 'absolute',
         top: -4,
-        right: -4,
+        right: -7,
         minWidth: BADGE_SIZE,
-        height: BADGE_SIZE,
-        borderRadius: BADGE_SIZE / 2,
-        backgroundColor: '#EF4444',
-        paddingHorizontal: 3,
+        height: BADGE_SIZE - 5,
+        borderRadius: BADGE_SIZE / 2.5,
+        backgroundColor: '#CF1322',
+        paddingHorizontal: 4,
         alignItems: 'center',
         justifyContent: 'center',
+        borderWidth: 1.5,
+        borderColor: '#ffffff',
     },
     badgeText: {
         color: '#ffffff',
-        fontSize: 9,
+        fontSize: 10,
         fontWeight: '700',
-        lineHeight: 11,
+        lineHeight: 12,
     },
 });
 
@@ -137,7 +144,7 @@ interface FilterIconProps {
 const FilterIcon: React.FC<FilterIconProps> = React.memo(({ count, onPress }) => (
     <Pressable style={styles.filterIconWrapper} onPress={onPress} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
         <View style={styles.filterIconContainer}>
-            <Icon name="Funnel" size={ICON_FILTER_SIZE} color={colors.text.muted} />
+            <Icon name="Funnel" size={ICON_FILTER_SIZE} color="#262626" />
         </View>
         {count > 0 && (
             <View style={styles.badge}>
@@ -149,7 +156,7 @@ const FilterIcon: React.FC<FilterIconProps> = React.memo(({ count, onPress }) =>
 FilterIcon.displayName = 'FilterIcon';
 
 // ─── Main component ───────────────────────────────────────────────────────────
-const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvancedFilter, onPressBasicFilter, onBack, filterCount, scrollY, isListingPage = false }) => {
+const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvancedFilter, onPressBasicFilter, onBack, filterCount, containerStyle, scrollY, isListingPage = false }) => {
     // Subscribe trực tiếp vào store — re-render mỗi khi appliedFilters thay đổi.
     const appliedFilters = useFilterStore((s) => s.appliedFilters);
     const genderLabel = useGenderLabel(appliedFilters?.gender);
@@ -196,7 +203,7 @@ const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvanced
     });
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, containerStyle]}>
             <View style={styles.row}>
                 {isListingPage ? (onBack && (
                     <TouchableOpacity
@@ -215,7 +222,7 @@ const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvanced
                 )) :
                     <>
                         <View className="sz-icon-md items-center justify-center">
-                            <Icon name="Menu" size={24} color={colors.darkest} strokeWidth={2} />
+                            <Icon name="Menu" size={24} color="#262626" strokeWidth={2} />
                         </View>
                     </>
                 }

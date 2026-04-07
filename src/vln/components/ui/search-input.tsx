@@ -63,6 +63,7 @@ const SearchInput: React.FC<SearchInputProps> = React.memo(
                     placeholderTextColor={isBar ? '#C7C7CC' : '#9CA3AF'}
                     returnKeyType="search"
                     autoFocus={autoFocus}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 />
                 {isBar
                     ? value.length > 0 ? clearBtn : null

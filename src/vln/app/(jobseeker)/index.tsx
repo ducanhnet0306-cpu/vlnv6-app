@@ -2,17 +2,22 @@ import React, { useRef, useState, useMemo, useCallback, useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
 import { Stack, useRouter } from 'expo-router';
-import { FlatList, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { FlatList, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FilterModal } from '@/components/filter/filter-modal';
 import { CreateProfileSectionRef } from '@/components/home/create-profile-section';
 import { HomeScrollContent } from '@/components/home/home-scroll-content';
-import { StickyHeader } from '@/components/home/sticky-header';
+import SearchFilterHeader from '@/components/ui/search-filter-header';
 import { HOME_DEFAULT_JOBTYPE_SLUG, HOME_REFRESH_QUERY_KEYS } from '@/constants/home';
+import { createSafeTopPadding } from '@/constants/styles';
 import { useGetFilterValues } from '@/hooks/services/use-filter-service';
+import { useFilterTags } from '@/hooks/use-job-listing';
 import { useFilterStore } from '@/store/use-filter-store';
 import { buildJobDetailParams } from '@/lib/utils/home-navigation';
 import { buildJobTypeNameMap } from '@/lib/utils/job-list';
 import { QuickLinkDto } from '@/types/filter-dto';
 import { JobListItemDto } from '@/types/job-dto';
+import { SearchFilterModal } from '@/components/filter/search-filter-modal';
 
 const EMPTY_QUICK_LINKS: QuickLinkDto[] = [];
 const HOME_SCROLL_NOTIFY_STEP = 24;
@@ -22,6 +27,7 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 
 export default function JobSeekerHomeScreen() {
   const queryClient = useQueryClient();
+  const insets = useSafeAreaInsets();
   const scrollViewRef = useRef<FlatList<{ id: string }>>(null);
   const scrollToTopRef = useRef<(() => void) | null>(null);
   const lastNotifiedScrollYRef = useRef(0);
@@ -39,8 +45,13 @@ export default function JobSeekerHomeScreen() {
   const [homeRefreshKey, setHomeRefreshKey] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { data: quickLinks, refetch: refetchQuickLinks } = useGetFilterValues();
+  const appliedFilters = useFilterStore((s) => s.appliedFilters);
+  const openAdvancedFilter = useFilterStore((s) => s.openAdvancedFilter);
+  const openBasicFilter = useFilterStore((s) => s.openBasicFilter);
   const quickLinksData = quickLinks ?? EMPTY_QUICK_LINKS;
   const jobTypeNameById = useMemo(() => buildJobTypeNameMap(quickLinksData), [quickLinksData]);
+  const { count: filterCount } = useFilterTags(appliedFilters);
+  const safeTopStyle = useMemo(() => createSafeTopPadding(insets.top), [insets.top]);
 
   const handleScroll = useCallback((scrollY: number) => {
     const stickyTrigger = searchButtonThresholdRef.current ?? industryThresholdRef.current ?? headerThresholdRef.current;
@@ -172,11 +183,18 @@ export default function JobSeekerHomeScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" hidden={false} translucent backgroundColor="transparent" />
 
-      <StickyHeader
-        visible={showStickyHeader}
-        keyword={searchKeyword}
-        onSearch={handleSearch}
-      />
+      {showStickyHeader && (
+        <View
+          className="absolute top-0 left-0 right-0 bg-white z-header border-b border-background-divider"
+          style={safeTopStyle}
+        >
+          <SearchFilterHeader
+            onPressAdvancedFilter={openAdvancedFilter}
+            onPressBasicFilter={openBasicFilter}
+            filterCount={filterCount}
+          />
+        </View>
+      )}
 
       <HomeScrollContent
         scrollViewRef={scrollViewRef}
@@ -194,6 +212,9 @@ export default function JobSeekerHomeScreen() {
         onJobPress={handleJobPress}
         jobTypeNameById={jobTypeNameById}
       />
+
+      <FilterModal />
+      <SearchFilterModal />
     </>
   );
 }

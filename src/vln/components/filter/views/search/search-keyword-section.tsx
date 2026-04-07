@@ -11,12 +11,14 @@ import {
 import { useGetSuggestsJobs } from '@/hooks/services/use-job-service';
 import { useGetLocations } from '@/hooks/services/use-location-service';
 import { useGetJobFilters } from '@/hooks/services/use-filter-service';
+import { HOME_DEFAULT_JOBTYPE_SLUG } from '@/constants/home';
 import { hotKeywordSuggestions } from '@/lib/data/mock-data';
 import { useFilterStore } from '@/store/use-filter-store';
 import { JobSuggests } from '@/types/job-dto';
 import type { JobFilterResponse, LinkItem } from '@/types/job-filter-dto';
 import { Location } from '@/types/location-dto';
 import SearchInput from '@/components/ui/search-input';
+import { usePathname, useRouter } from 'expo-router';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -120,7 +122,7 @@ KeywordItem.displayName = 'KeywordItem';
 const SuggestionGroup: React.FC<SuggestionGroupProps> = React.memo(
     ({ title, items, prefix, onSelectItem }) => (
         <View style={styles.group}>
-            <Text style={styles.groupTitle}>{title}</Text>
+            {title !== "" ? <Text style={styles.groupTitle}>{title}</Text> : null}
             <View style={styles.groupItems}>
                 {items.map((item) => (
                     <KeywordItem
@@ -141,6 +143,8 @@ SuggestionGroup.displayName = 'SuggestionGroup';
 
 const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
     const inputRef = useRef<TextInput>(null);
+    const router = useRouter();
+    const pathname = usePathname();
     const { data: filtersData } = useGetJobFilters();
     const { data: locationData } = useGetLocations();
 
@@ -152,6 +156,15 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
     }, [filtersData]);
 
     const recentKeywords = useFilterStore((s) => s.recentKeywords);
+    const isListingScreen = pathname.startsWith('/jobs/');
+
+    const redirectToListing = useCallback(() => {
+        if (isListingScreen) return;
+        router.push({
+            pathname: '/jobs/[jobtype]',
+            params: { jobtype: HOME_DEFAULT_JOBTYPE_SLUG },
+        });
+    }, [isListingScreen, router]);
 
     // Tự động focus ô tìm kiếm khi component mount.
     useEffect(() => {
@@ -196,7 +209,9 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
         [locationById],
     );
 
-    // Bấm vào từ khóa gần đây hoặc HOT_KEYWORDS fallback → áp dụng filter đã lưu (nếu có) và điều hướng đến listing.
+    // Bấm vào từ khóa gần đây hoặc HOT_KEYWORDS fallback:
+    // - Ở home: apply ngay và chuyển sang listing.
+    // - Ở listing: chỉ apply vào store và đóng modal.
     const handleSelectItem = useCallback(
         (item: SuggestItem) => {
             const name = typeof item === 'string' ? item : item.name;
@@ -228,12 +243,13 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
                 basicFilterVisible: false,
                 advancedFilterVisible: false,
             });
+
+            redirectToListing();
         },
-        [recentKeywords],
+        [recentKeywords, redirectToListing],
     );
 
-    // Điều hướng đến listing với filter ngành nghề + địa điểm khi chọn gợi ý từ API.
-    // Nếu là string fallback, xử lý như recent keyword.
+    // Chọn gợi ý hot từ API cũng đi theo cùng flow với recent keyword.
     const handleSelectHotItem = useCallback(
         (item: SuggestItem) => {
             if (typeof item === 'string') {
@@ -279,8 +295,10 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
                 basicFilterVisible: false,
                 advancedFilterVisible: false,
             });
+
+            redirectToListing();
         },
-        [industries, handleSelectItem, resolveLocation],
+        [industries, handleSelectItem, redirectToListing, resolveLocation],
     );
 
     // Đã nhập ít nhất 1 ký tự: chỉ hiển thị gợi ý hot từ API.
@@ -304,15 +322,15 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
                 {showRecent && (
                     <SuggestionGroup
                         title="Tìm kiếm gần đây"
-                        items={recentKeywords.map((r) => r.keyword)}
+                        items={recentKeywords.map((r) => r.keyword).slice(0, 3)}
                         onSelectItem={handleSelectItem}
                     />
                 )}
 
                 <SuggestionGroup
-                    title={HOT_TITLE}
+                    title={hasTyped ? '' : HOT_TITLE}
                     items={hasTyped ? hotItems : HOT_KEYWORDS}
-                    prefix="#"
+                    prefix={hasTyped ? '' : "#"}
                     onSelectItem={handleSelectHotItem}
                 />
             </ScrollView>

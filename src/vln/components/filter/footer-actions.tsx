@@ -47,12 +47,22 @@ const styles = StyleSheet.create({
 export const FooterActions: React.FC<Props> = ({ onReset, onApply, applyLabel = 'Tìm kiếm ngay', resetLabel = 'Xóa tất cả' }) => {
     return (
         <View style={styles.container}>
-            <TouchableOpacity style={styles.reset} onPress={onReset} activeOpacity={0.8}>
+            <TouchableOpacity
+                style={styles.reset}
+                onPress={onReset}
+                activeOpacity={0.8}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
                 <Icon name="Trash2" size={16} color="#27272A" strokeWidth={2} />
                 <Text style={styles.resetText}>{resetLabel}</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.apply} onPress={onApply} activeOpacity={0.9}>
+            <TouchableOpacity
+                style={styles.apply}
+                onPress={onApply}
+                activeOpacity={0.9}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
                 <Text style={styles.applyText}>{applyLabel}</Text>
             </TouchableOpacity>
         </View>

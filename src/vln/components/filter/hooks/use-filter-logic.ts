@@ -1,7 +1,9 @@
 import { toMillionLabel } from '@/lib/utils/salary';
+import { HOME_DEFAULT_JOBTYPE_SLUG } from '@/constants/home';
 import { useFilterStore } from '@/store/use-filter-store';
 import type { AppliedFilters } from '@/types/filter-dto';
-import { useCallback, useEffect, useState } from 'react';
+import { useRouter, useSegments } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
 // Chuyển min/max input (dạng "11.000.000") sang hiển thị ngắn gọn "11 - 23 triệu".
@@ -23,12 +25,21 @@ function commitSalary(s: ReturnType<typeof useFilterStore.getState>): string | n
 export type ActiveView = 'main' | 'industry' | 'salary' | 'jobType' | 'city' | 'district';
 
 export function useFilterLogic() {
-    const { resetFilters, closeAdvancedFilter, syncDraftFromApplied } = useFilterStore(useShallow((state) => ({
+    const router = useRouter();
+    const segments = useSegments();
+    const { resetFilters, closeAdvancedFilter } = useFilterStore(useShallow((state) => ({
         resetFilters: state.resetFilters,
         closeAdvancedFilter: state.closeAdvancedFilter,
-        syncDraftFromApplied: state.syncDraftFromApplied,
     })));
-    const visible = useFilterStore((s) => s.advancedFilterVisible);
+    const isListingScreen = segments[0] === 'jobs';
+
+    const redirectToListing = useCallback(() => {
+        if (isListingScreen) return;
+        router.push({
+            pathname: '/jobs/[jobtype]',
+            params: { jobtype: HOME_DEFAULT_JOBTYPE_SLUG },
+        });
+    }, [isListingScreen, router]);
 
     // Số trường đang có giá trị trong draft → binding lên nút "Tìm kiếm ngay".
     const draftCount = useFilterStore(useShallow((s) => {
@@ -44,16 +55,6 @@ export function useFilterLogic() {
     }));
 
     const [activeView, setActiveView] = useState<ActiveView>('main');
-
-    // Khi modal mở:
-    // - appliedFilters có giá trị → restore về giá trị đã apply
-    // - appliedFilters null → giữ draft cũ ("sticky draft" — user thấy lại những gì đã chọn dở)
-    useEffect(() => {
-        if (visible) {
-            if (useFilterStore.getState().appliedFilters !== null) syncDraftFromApplied();
-            setActiveView('main');
-        }
-    }, [visible, syncDraftFromApplied]);
 
     // Commit selectedSalary khi rời SalaryView, store luôn có giá trị mới nhất.
     const goMain = useCallback(() => {
@@ -88,20 +89,20 @@ export function useFilterLogic() {
         };
         s.setAppliedFilters(committed);
         closeAdvancedFilter();
-    }, [closeAdvancedFilter]);
+        redirectToListing();
+    }, [closeAdvancedFilter, redirectToListing]);
 
     const handleReset = useCallback(() => {
         resetFilters();
         goMain();
     }, [resetFilters, goMain]);
 
-    // Đóng modal mà KHÔNG apply:
-    // - appliedFilters có giá trị → restore về applied (hủy thay đổi draft chưa commit)
-    // - appliedFilters null → giữ draft (để user thấy lại lần mở sau)
+    // Đóng modal mà KHÔNG apply — giữ nguyên draft.
+    // setActiveView('main') trước đóng: lần mở tiếp theo không flash sub-view.
     const handleDismiss = useCallback(() => {
-        if (useFilterStore.getState().appliedFilters !== null) syncDraftFromApplied();
+        setActiveView('main');
         closeAdvancedFilter();
-    }, [syncDraftFromApplied, closeAdvancedFilter]);
+    }, [closeAdvancedFilter]);
 
     // Nút back vật lý / vuốt: nếu đang ở sub-view thì về main, nếu đang ở main thì dismiss.
     const handleRequestClose = useCallback(() => {
