@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     spacer: { width: 36 },
 });
 
-// Memoized: chỉ re-render khi activeView thay đổi.
+// Chỉ re-render khi activeView thay đổi.
 export const FilterHeader: React.FC<Props> = React.memo(({ activeView, onBack }) => {
     if (activeView === 'main') {
         return (

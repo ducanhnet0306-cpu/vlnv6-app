@@ -67,7 +67,6 @@ const SearchFilterModalVisible = React.memo(function SearchFilterModalVisible() 
     } = useSearchFilterLogic();
 
     // Sync draft fields từ appliedFilters khi modal mở.
-    // Cần thiết vì hot/recent keyword đặt appliedFilters.industry nhưng xóa selectedIndustry khỏi draft.
     useEffect(() => {
         useFilterStore.getState().syncDraftFromApplied();
     }, []);
@@ -83,13 +82,13 @@ const SearchFilterModalVisible = React.memo(function SearchFilterModalVisible() 
             <Pressable style={styles.backdrop} onPress={handleDismiss} />
 
             <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-                <View style={[styles.topRow, { paddingTop: Math.max(insets.top, 10) }]}>
-                    <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} activeOpacity={0.7}>
+                <View style={[styles.topRow, { paddingTop: Math.max(insets.top, 20) }]}>
+                    <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} activeOpacity={0.7} hitSlop={{ top: 12, left: 12, right: 12, bottom: 12 }}>
                         <Icon name="X" size={24} color="#262626" strokeWidth={2} />
                     </TouchableOpacity>
                 </View>
 
-                {/* Không bọc ScrollView — tránh nesting với FlatList bên trong */}
+                {/* Co giao diện để tránh bị che bởi bàn phím trên IOS */}
                 <KeyboardAvoidingView
                     style={styles.body}
                     behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -124,7 +123,7 @@ SearchFilterModalVisible.displayName = 'SearchFilterModalVisible';
 
 export const SearchFilterModal: React.FC = React.memo(function SearchFilterModal() {
     const visible = useFilterStore((s) => s.basicFilterVisible);
-    // Cùng lý do với FilterModal: thiếu isFocused sẽ mount 2 instance khi cả 2 screen sống trong stack.
+    // Thiếu isFocused sẽ mount 2 instance khi cả 2 screen sống trong stack.
     const isFocused = useIsFocused();
 
     // Reset khi màn hình unmount — tránh modal tự mở lại khi quay vào.

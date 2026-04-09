@@ -3,7 +3,6 @@ import { getSalaryDisplay } from '@/lib/utils/salary-format';
 import { useFilterStore } from '@/store/use-filter-store';
 import React, { useCallback } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useShallow } from 'zustand/react/shallow';
 import FilterChip from '@/components/filter/filter-chip';
 import FilterSection from '@/components/filter/filter-section';
 import SelectField from '@/components/filter/select-field';
@@ -62,24 +61,17 @@ interface Props {
 export const MainFilterView: React.FC<Props> = React.memo((
     { onOpenIndustry, onOpenSalary, onOpenJobType, onOpenCity, onOpenDistrict },
 ) => {
-    const {
-        selectedIndustry, selectedSalary, selectedJobType,
-        educationLevel, experience,
-        setEducationLevel, setExperience,
-        location,
-        gender, setGender,
-    } = useFilterStore(useShallow((state) => ({
-        selectedIndustry: state.selectedIndustry,
-        selectedSalary: state.selectedSalary,
-        selectedJobType: state.selectedJobType,
-        educationLevel: state.educationLevel,
-        experience: state.experience,
-        setEducationLevel: state.setEducationLevel,
-        setExperience: state.setExperience,
-        location: state.location,
-        gender: state.gender,
-        setGender: state.setGender,
-    })));
+    const selectedIndustry = useFilterStore((s) => s.selectedIndustry);
+    const selectedSalary = useFilterStore((s) => s.selectedSalary);
+    const selectedJobType = useFilterStore((s) => s.selectedJobType);
+    const educationLevel = useFilterStore((s) => s.educationLevel);
+    const experience = useFilterStore((s) => s.experience);
+    const location = useFilterStore((s) => s.location);
+    const gender = useFilterStore((s) => s.gender);
+    // Các actions luôn ổn định — không bao giờ kích hoạt việc render lại.
+    const setEducationLevel = useFilterStore((s) => s.setEducationLevel);
+    const setExperience = useFilterStore((s) => s.setExperience);
+    const setGender = useFilterStore((s) => s.setGender);
 
     const { educationOptions, experienceOptions, genderOptions, isLoading, isError } = useFilterOptions();
 

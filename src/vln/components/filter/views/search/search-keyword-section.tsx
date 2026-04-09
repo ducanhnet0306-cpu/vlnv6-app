@@ -7,7 +7,6 @@ import {
     TextInput,
     View,
 } from 'react-native';
-
 import { useGetSuggestsJobs } from '@/hooks/services/use-job-service';
 import { useGetLocations } from '@/hooks/services/use-location-service';
 import { useGetJobFilters } from '@/hooks/services/use-filter-service';
@@ -20,13 +19,9 @@ import { Location } from '@/types/location-dto';
 import SearchInput from '@/components/ui/search-input';
 import { usePathname, useRouter } from 'expo-router';
 
-// ── Constants ────────────────────────────────────────────────────────────────
-
 const HOT_TITLE = 'Các vị trí đang hot';
 
 const HOT_KEYWORDS: SuggestItem[] = hotKeywordSuggestions;
-
-// ── Types ────────────────────────────────────────────────────────────────────
 
 type SuggestItem = JobSuggests | string;
 
@@ -47,8 +42,6 @@ interface Props {
     value: string;
     onChange: (value: string) => void;
 }
-
-// ── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
     container: {
@@ -95,8 +88,6 @@ const styles = StyleSheet.create({
     prefix: { color: '#27272A' },
 });
 
-// ── KeywordItem ───────────────────────────────────────────────────────────────
-
 const KeywordItem: React.FC<KeywordItemProps> = React.memo(({ item, prefix, onPress }) => {
     const label = typeof item === 'string' ? item : item.name;
     const handlePress = useCallback(() => onPress(item), [item, onPress]);
@@ -117,8 +108,6 @@ const KeywordItem: React.FC<KeywordItemProps> = React.memo(({ item, prefix, onPr
 
 KeywordItem.displayName = 'KeywordItem';
 
-// ── SuggestionGroup ───────────────────────────────────────────────────────────
-
 const SuggestionGroup: React.FC<SuggestionGroupProps> = React.memo(
     ({ title, items, prefix, onSelectItem }) => (
         <View style={styles.group}>
@@ -138,8 +127,6 @@ const SuggestionGroup: React.FC<SuggestionGroupProps> = React.memo(
 );
 
 SuggestionGroup.displayName = 'SuggestionGroup';
-
-// ── KeywordSection ────────────────────────────────────────────────────────────
 
 const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
     const inputRef = useRef<TextInput>(null);

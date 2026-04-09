@@ -4,7 +4,6 @@ import { useFilterStore } from '@/store/use-filter-store';
 import type { AppliedFilters } from '@/types/filter-dto';
 import { useRouter, useSegments } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { InteractionManager } from 'react-native';
 
 // Chuyển min/max input (dạng "11.000.000") sang hiển thị ngắn gọn "11 - 23 triệu".
 function buildCustomSalaryDisplay(minInput: string, maxInput: string): string {
@@ -74,36 +73,33 @@ export function useFilterLogic() {
     const openJobType = useCallback(() => setActiveView('jobType'), []);
     const openDistrict = useCallback(() => setActiveView('district'), []);
 
-    // Đóng modal trước rồi mới cập nhật state (delay bằng InteractionManager) để tránh re-render không cần thiết và đảm bảo animation mượt.
+    // Gộp tất cả vào 1 setState duy nhất → 1 Zustand notification → modal unmount ngay.
+    // Modal dùng animationType="slide" → animation chạy native-side, không bị block bởi JS setState.
     const handleApply = useCallback(() => {
-        // Bước 1: đóng modal ngay lập tức.
-        useFilterStore.getState().closeAdvancedFilter();
+        const s = useFilterStore.getState();
+        const salary = commitSalary(s);
+        const af = s.appliedFilters;
+        const committed: AppliedFilters = {
+            keyword: af?.keyword ?? null,
+            locationLabel: af?.locationLabel ?? null,
+            industry: s.selectedIndustry,
+            salary,
+            salaryMinInput: s.salaryMinInput,
+            salaryMaxInput: s.salaryMaxInput,
+            salarySelectedRange: s.salarySelectedRange ?? null,
+            jobType: s.selectedJobType,
+            educationLevel: s.educationLevel,
+            experience: s.experience,
+            gender: s.gender,
+            location: s.location,
+        };
 
-        // Bước 2: sau khi animation xong, commit data vào store qua action.
-        InteractionManager.runAfterInteractions(() => {
-            const s = useFilterStore.getState();
-            const salary = commitSalary(s);
-            const af = s.appliedFilters;
-            const committed: AppliedFilters = {
-                // Giữ lại trường do search filter modal quản lý
-                keyword: af?.keyword ?? null,
-                locationLabel: af?.locationLabel ?? null,
-                // Trường do modal này quản lý
-                industry: s.selectedIndustry,
-                salary,
-                salaryMinInput: s.salaryMinInput,
-                salaryMaxInput: s.salaryMaxInput,
-                salarySelectedRange: s.salarySelectedRange ?? null,
-                jobType: s.selectedJobType,
-                educationLevel: s.educationLevel,
-                experience: s.experience,
-                gender: s.gender,
-                location: s.location,
-            };
-
-            useFilterStore.setState({ selectedSalary: salary, appliedFilters: committed });
-            redirectToListing();
+        useFilterStore.setState({
+            advancedFilterVisible: false,
+            selectedSalary: salary,
+            appliedFilters: committed,
         });
+        redirectToListing();
     }, [redirectToListing]);
 
     const handleReset = useCallback(() => {

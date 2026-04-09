@@ -9,21 +9,60 @@ import {
     type ViewStyle,
 } from 'react-native';
 
-// ─── SearchInput ──────────────────────────────────────────────────────────────
-
 export interface SearchInputProps {
     value: string;
     onChange: (v: string) => void;
     inputRef?: React.RefObject<TextInput | null>;
-    /**
-     * 'pill' (default) — white bg, blue border, icon right
-        * 'bar'            — same as pill, only border color differs
-     */
     variant?: 'pill' | 'bar';
     placeholder?: string;
     autoFocus?: boolean;
     style?: StyleProp<ViewStyle>;
 }
+
+const styles = StyleSheet.create({
+    inputWrapper: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+    },
+    inputWrapperPill: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 32,
+        borderWidth: 1,
+        borderColor: '#4D7BFF',
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        height: 48,
+        shadowColor: '#00537D',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.12,
+        shadowRadius: 4,
+        elevation: 2,
+    },
+    // Type bar có màu border khác, còn lại giống pill.
+    inputWrapperBar: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 32,
+        borderWidth: 1,
+        borderColor: '#F0F0F0',
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        height: 48,
+        shadowColor: '#00537D',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.12,
+        shadowRadius: 4,
+        elevation: 2,
+    },
+    textInput: {
+        flex: 1,
+        fontSize: 12,
+        color: '#27272A',
+        padding: 0,
+        lineHeight: 16,
+        fontWeight: '400',
+    },
+});
 
 const SearchInput: React.FC<SearchInputProps> = React.memo(
     ({ value, onChange, inputRef, variant = 'pill', placeholder, autoFocus, style }) => {
@@ -73,50 +112,3 @@ SearchInput.displayName = 'SearchInput';
 
 export default SearchInput;
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
-
-const styles = StyleSheet.create({
-    inputWrapper: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-    },
-    /** Default: pill shape — white bg, blue border, icon right */
-    inputWrapperPill: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 32,
-        borderWidth: 1,
-        borderColor: '#4D7BFF',
-        paddingHorizontal: 16,
-        paddingVertical: 12,
-        height: 48,
-        shadowColor: '#00537D',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.12,
-        shadowRadius: 4,
-        elevation: 2,
-    },
-    /** Bar shape — same as pill, only border color differs */
-    inputWrapperBar: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 32,
-        borderWidth: 1,
-        borderColor: '#F0F0F0',
-        paddingHorizontal: 16,
-        paddingVertical: 12,
-        height: 48,
-        shadowColor: '#00537D',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.12,
-        shadowRadius: 4,
-        elevation: 2,
-    },
-    textInput: {
-        flex: 1,
-        fontSize: 12,
-        color: '#27272A',
-        padding: 0,
-        lineHeight: 16,
-        fontWeight: '400',
-    },
-});

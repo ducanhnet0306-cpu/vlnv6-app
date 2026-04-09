@@ -90,6 +90,7 @@ const SearchMainView: React.FC<Props> = ({
         </View>
     );
 };
+
 SearchMainView.displayName = 'SearchMainView';
 export default React.memo(SearchMainView);
 

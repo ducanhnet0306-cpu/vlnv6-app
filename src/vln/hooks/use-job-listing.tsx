@@ -69,12 +69,21 @@ export function useJobListingUrlSync({
     useEffect(() => {
         if (industryName && industryName !== processedIndustryRef.current) {
             processedIndustryRef.current = industryName;
-            const currentAppliedFilters = useFilterStore.getState().appliedFilters;
+            const af = useFilterStore.getState().appliedFilters;
             setSelectedIndustry(industryName);
             setAppliedFilters({
-                ...(currentAppliedFilters ?? {}),
+                keyword: af?.keyword ?? null,
+                locationLabel: af?.locationLabel ?? null,
                 industry: industryName,
-                location: currentAppliedFilters?.location ?? null,
+                salary: af?.salary ?? null,
+                salaryMinInput: af?.salaryMinInput ?? '',
+                salaryMaxInput: af?.salaryMaxInput ?? '',
+                salarySelectedRange: af?.salarySelectedRange ?? null,
+                jobType: af?.jobType ?? null,
+                educationLevel: af?.educationLevel ?? null,
+                experience: af?.experience ?? null,
+                gender: af?.gender ?? null,
+                location: af?.location ?? null,
             });
         }
     }, [industryName, setSelectedIndustry, setAppliedFilters]);

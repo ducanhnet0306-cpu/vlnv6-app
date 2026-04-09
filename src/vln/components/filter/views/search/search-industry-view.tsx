@@ -1,6 +1,5 @@
 import React, { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-
 import SearchInput from '@/components/ui/search-input';
 import { useFilterOptions } from '@/hooks/use-filter-options';
 import { FilterPickerList } from '@/components/filter/ui/filter-picker-list';

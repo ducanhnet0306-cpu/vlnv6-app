@@ -51,11 +51,6 @@ const styles = StyleSheet.create({
     },
 });
 
-/**
- * Thẻ accordion tái sử dụng cho giao diện tìm kiếm nhanh.
- * - Collapsed: chiều cao cố định 52 px (label + summary).
- * - Expanded: chiếm không gian còn lại (flex:1) và render nội dung con.
- */
 const SearchSection: React.FC<SearchSectionProps> = React.memo(
     ({ isActive, onPress, label, summary, children }) => {
 

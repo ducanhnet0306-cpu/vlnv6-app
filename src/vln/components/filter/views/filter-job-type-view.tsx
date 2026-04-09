@@ -27,7 +27,6 @@ const styles = StyleSheet.create({
     itemText: { flex: 1, fontSize: 14, color: '#000000' },
 });
 
-// Tự subscribe store → chỉ item được chọn re-render, renderItem của parent ổn định.
 interface ItemProps {
     item: { id: number; name: string };
     onPress: (item: { id: number; name: string }) => void;

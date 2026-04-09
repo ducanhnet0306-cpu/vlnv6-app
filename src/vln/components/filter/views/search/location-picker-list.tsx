@@ -1,5 +1,4 @@
 import React, { useCallback, useDeferredValue, useMemo } from 'react';
-
 import { useGetLocations } from '@/hooks/services/use-location-service';
 import { Location } from '@/types/location-dto';
 import { FilterPickerList, FilterRow } from '@/components/filter/ui/filter-picker-list';
@@ -11,7 +10,6 @@ const ITEM_HEIGHT = 48;
 
 export type LocationLevel = 'province' | 'district';
 
-/** Item nội bộ: LocationItem + trạng thái chọn được tính sẵn. */
 interface ListEntry extends LocationItem {
     isSelected: boolean;
 }

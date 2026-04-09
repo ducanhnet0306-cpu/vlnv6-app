@@ -80,7 +80,6 @@ const FilterModalVisible = React.memo(function FilterModalVisible() {
     } = useFilterLogic();
 
     // Sync draft fields từ appliedFilters khi modal mở.
-    // Cần thiết vì hot/recent keyword đặt appliedFilters.industry nhưng xóa selectedIndustry khỏi draft.
     useEffect(() => {
         useFilterStore.getState().syncDraftFromApplied();
     }, []);
@@ -96,8 +95,8 @@ const FilterModalVisible = React.memo(function FilterModalVisible() {
             <Pressable style={styles.backdrop} onPress={handleDismiss} />
 
             <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-                <View style={[styles.topRow, { paddingTop: Math.max(insets.top, 10) }]}>
-                    <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} activeOpacity={0.7}>
+                <View style={[styles.topRow, { paddingTop: Math.max(insets.top, 20) }]}>
+                    <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} activeOpacity={0.7} hitSlop={{ top: 12, left: 12, right: 12, bottom: 12 }}>
                         <Icon name="X" size={24} color="#262626" strokeWidth={2} />
                     </TouchableOpacity>
                 </View>
@@ -144,7 +143,7 @@ FilterModalVisible.displayName = 'FilterModalVisible';
 
 export const FilterModal: React.FC = React.memo(function FilterModal() {
     const visible = useFilterStore((s) => s.advancedFilterVisible);
-    // Stack navigator giữ Home sống khi Listing đang mở — thiếu isFocused sẽ mount 2 instance → animation nát.
+    // Stack navigator giữ Home sống khi Listing đang mở — thiếu isFocused sẽ mount 2 instance → animation giật.
     const isFocused = useIsFocused();
 
     // Reset khi màn hình unmount — tránh modal tự mở lại khi quay vào.

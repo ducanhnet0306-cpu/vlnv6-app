@@ -1,7 +1,7 @@
 import { useFilterOptions } from '@/hooks/use-filter-options';
 import { formatNumber, formatNumberWithSeparator, SalaryRangeOption } from '@/lib/utils/salary';
 import { useFilterStore } from '@/store/use-filter-store';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback } from 'react';
 import {
     Platform,
     Pressable,
@@ -13,9 +13,7 @@ import {
 } from 'react-native';
 import { KeyboardAwareFlatList } from 'react-native-keyboard-aware-scroll-view';
 
-
 const ITEM_HEIGHT = 50;
-
 
 const styles = StyleSheet.create({
     contentContainer: { paddingBottom: 16 },
@@ -92,7 +90,6 @@ const styles = StyleSheet.create({
     }
 });
 
-
 interface FloatingInputProps {
     label: string;
     value: string;
@@ -120,7 +117,6 @@ const FloatingInput = React.memo<FloatingInputProps>(({ label, value, onChangeTe
 ));
 FloatingInput.displayName = 'FloatingInput';
 
-// Tự subscribe store → chỉ item được tap re-render, renderSalaryItem của parent ổn định.
 interface RangeItemProps {
     range: SalaryRangeOption;
     onPress: (range: SalaryRangeOption) => void;
@@ -145,28 +141,18 @@ const SalaryRangeItem = React.memo<RangeItemProps>(({ range, onPress }) => {
 });
 SalaryRangeItem.displayName = 'SalaryRangeItem';
 
-// ─── SalaryListHeader ─────────────────────────────────────────
 const SalaryListHeader: React.FC = React.memo(() => {
-    // State cục bộ: tránh vòng feedback bridge mỗi keystroke.
-    const [localMin, setLocalMin] = useState(() => useFilterStore.getState().salaryMinInput);
-    const [localMax, setLocalMax] = useState(() => useFilterStore.getState().salaryMaxInput);
+    // Đọc trực tiếp từ store — tránh local state bridge gây double-render.
+    const localMin = useFilterStore((s) => s.salaryMinInput);
+    const localMax = useFilterStore((s) => s.salaryMaxInput);
 
-    // Đồng bộ store → local khi range được chọn/bỏ hoặc reset.
-    const storeMin = useFilterStore((s) => s.salaryMinInput);
-    const storeMax = useFilterStore((s) => s.salaryMaxInput);
-    useEffect(() => { setLocalMin(storeMin); }, [storeMin]);
-    useEffect(() => { setLocalMax(storeMax); }, [storeMax]);
-
-    // Ghi vào store ngay mỗi keystroke (không debounce — đã xóa khỏi partialize).
     const handleMinChange = useCallback((text: string) => {
         const formatted = text ? formatNumberWithSeparator(formatNumber(text)) : '';
-        setLocalMin(formatted);
         useFilterStore.setState({ salarySelectedRange: null, salaryMinInput: formatted });
     }, []);
 
     const handleMaxChange = useCallback((text: string) => {
         const formatted = text ? formatNumberWithSeparator(formatNumber(text)) : '';
-        setLocalMax(formatted);
         useFilterStore.setState({ salarySelectedRange: null, salaryMaxInput: formatted });
     }, []);
 

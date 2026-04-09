@@ -22,9 +22,7 @@ const BADGE_SIZE = 21;
 const SCALE_PRESSED = 0.97;
 const SCALE_DEFAULT = 1.0;
 const SPRING_CONFIG = { damping: 15, stiffness: 300 } as const;
-const HIT_SLOP_BACK = { top: 8, bottom: 8, left: 8, right: 8 } as const;
-
-// ─── Props ────────────────────────────────────────────────────────────────────
+const HIT_SLOP_BACK = { top: 12, bottom: 12, left: 12, right: 12 } as const;
 
 interface SearchFilterHeaderProps {
     onPressAdvancedFilter: () => void;
@@ -33,11 +31,9 @@ interface SearchFilterHeaderProps {
     isListingPage?: boolean;
     filterCount: number;
     containerStyle?: StyleProp<ViewStyle>;
-    /** Optional — pass Reanimated SharedValue<number> from parent scroll handler */
+    // truyền SharedValue<number> từ trình xử lý cuộn của component cha
     scrollY?: SharedValue<number> | null;
 }
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
     container: {
@@ -134,15 +130,13 @@ const styles = StyleSheet.create({
     },
 });
 
-// ─── Filter badge ─────────────────────────────────────────────────────────────
-
 interface FilterIconProps {
     count: number;
     onPress: () => void;
 }
 
 const FilterIcon: React.FC<FilterIconProps> = React.memo(({ count, onPress }) => (
-    <Pressable style={styles.filterIconWrapper} onPress={onPress} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+    <Pressable style={styles.filterIconWrapper} onPress={onPress} hitSlop={HIT_SLOP_BACK}>
         <View style={styles.filterIconContainer}>
             <Icon name="Funnel" size={ICON_FILTER_SIZE} color="#262626" />
         </View>
@@ -155,12 +149,9 @@ const FilterIcon: React.FC<FilterIconProps> = React.memo(({ count, onPress }) =>
 ));
 FilterIcon.displayName = 'FilterIcon';
 
-// ─── Main component ───────────────────────────────────────────────────────────
 const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvancedFilter, onPressBasicFilter, onBack, filterCount, containerStyle, scrollY, isListingPage = false }) => {
-    // Subscribe trực tiếp vào store — re-render mỗi khi appliedFilters thay đổi.
     const appliedFilters = useFilterStore((s) => s.appliedFilters);
     const genderLabel = useGenderLabel(appliedFilters?.gender);
-    // Press scale animation
     const scale = useSharedValue(SCALE_DEFAULT);
 
     const summaryText = useMemo(() => {
@@ -187,7 +178,7 @@ const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvanced
         scale.value = withSpring(SCALE_DEFAULT, SPRING_CONFIG);
     }, [scale]);
 
-    // Animated pill style: scale on press + shadow interpolation from scroll
+    // Animated: phóng to khi nhấn + nội suy bóng từ cuộn
     const animatedPillStyle = useAnimatedStyle(() => {
         const shadowOpacity = scrollY
             ? interpolate(scrollY.value, [0, 60], [0.08, 0.18], 'clamp')
@@ -229,7 +220,6 @@ const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvanced
 
                 <Pressable style={styles.pillWrapper} onPressIn={handlePressIn} onPressOut={handlePressOut} onPress={onPressBasicFilter}>
                     <Animated.View style={[styles.pill, animatedPillStyle]}>
-                        {/* Placeholder text — 2 lines */}
                         <View style={styles.textBlock}>
                             <Text style={styles.textPrimary} numberOfLines={1}>
                                 {appliedFilters?.keyword

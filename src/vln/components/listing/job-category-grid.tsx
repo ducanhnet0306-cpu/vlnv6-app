@@ -14,20 +14,17 @@ import {
 import Animated, {
     FadeIn,
 } from 'react-native-reanimated';
+
 const ITEMS_PER_PAGE = 6; // 3 cột × 2 hàng.
 const COLUMNS = 3;
 const GRID_HEIGHT = 276;
 
 export interface JobCategoryGridProps {
-    /** Danh sách ngành nghề từ API. */
     items: QuickLinkDto[];
-    /** Kích thước hiển thị của mỗi icon (px, hình vuông). */
     iconDisplaySize?: number;
-    /** Callback khi người dùng nhấn vào một item. */
     onPress?: (item: QuickLinkDto) => void;
 }
 
-// Các style.
 const styles = StyleSheet.create({
     container: {
         width: '100%',
@@ -82,7 +79,6 @@ const styles = StyleSheet.create({
     },
 });
 
-// JobCategoryGrid.
 export const JobCategoryGrid: React.FC<JobCategoryGridProps> = memo(({
     items,
     iconDisplaySize = 64,
