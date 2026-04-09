@@ -6,13 +6,13 @@ import { Location } from '@/types/location-dto';
 import React, { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import {
     ActivityIndicator,
-    FlatList,
     ListRenderItemInfo,
     StyleSheet,
     Text,
     TouchableOpacity,
     View,
 } from 'react-native';
+import { KeyboardAwareFlatList } from 'react-native-keyboard-aware-scroll-view';
 
 const ITEM_HEIGHT = 48;
 
@@ -241,7 +241,7 @@ const LocationPickerView: React.FC<LocationPickerProps> = ({ mode, onSelect, onB
                 />
             </View>
 
-            <FlatList
+            <KeyboardAwareFlatList
                 data={filtered}
                 renderItem={renderItem}
                 keyExtractor={keyExtractor}
@@ -254,6 +254,8 @@ const LocationPickerView: React.FC<LocationPickerProps> = ({ mode, onSelect, onB
                 removeClippedSubviews
                 ListHeaderComponent={listHeader}
                 ListEmptyComponent={<Text style={styles.empty}>Không tìm thấy kết quả.</Text>}
+                enableOnAndroid={false}
+                extraScrollHeight={16}
             />
         </View>
     );

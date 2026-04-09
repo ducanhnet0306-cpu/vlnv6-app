@@ -1,7 +1,7 @@
 import { useIsFocused } from '@react-navigation/native';
 import React, { useEffect } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FooterActions from '@/components/filter/footer-actions';
 import { Icon } from '@/components/ui/icon';
@@ -47,6 +47,7 @@ const styles = StyleSheet.create({
 });
 
 const SearchFilterModalVisible = React.memo(function SearchFilterModalVisible() {
+    const insets = useSafeAreaInsets();
     const {
         activeLevel,
         expandedSection,
@@ -81,8 +82,8 @@ const SearchFilterModalVisible = React.memo(function SearchFilterModalVisible() 
         >
             <Pressable style={styles.backdrop} onPress={handleDismiss} />
 
-            <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-                <View style={[styles.topRow, { paddingTop: 8 }]}>
+            <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+                <View style={[styles.topRow, { paddingTop: Math.max(insets.top, 10) }]}>
                     <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} activeOpacity={0.7}>
                         <Icon name="X" size={24} color="#262626" strokeWidth={2} />
                     </TouchableOpacity>

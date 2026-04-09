@@ -4,10 +4,10 @@ import { useFilterStore } from '@/store/use-filter-store';
 import { LinkItem } from '@/types/job-filter-dto';
 import React, { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import {
-    FlatList,
     StyleSheet,
     View,
 } from 'react-native';
+import { KeyboardAwareFlatList } from 'react-native-keyboard-aware-scroll-view';
 import IndustryItem from './IndustryItem';
 
 const ITEM_HEIGHT = 46;
@@ -75,7 +75,7 @@ export const IndustryView: React.FC<IndustryViewProps> = ({ onSelect }) => {
                 style={styles.searchBar}
             />
 
-            <FlatList
+            <KeyboardAwareFlatList
                 data={filtered}
                 keyExtractor={(item) => `ind-${item.id}`}
                 keyboardShouldPersistTaps="handled"
@@ -85,6 +85,8 @@ export const IndustryView: React.FC<IndustryViewProps> = ({ onSelect }) => {
                 getItemLayout={getItemLayout}
                 renderItem={renderItem}
                 contentContainerStyle={styles.listContent}
+                enableOnAndroid={false}
+                extraScrollHeight={16}
             />
         </View>
     );
