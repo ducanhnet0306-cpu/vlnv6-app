@@ -63,25 +63,23 @@ export function useFilterLogic() {
             const s = useFilterStore.getState();
             const salary = commitSalary(s);
             if (s.selectedSalary !== salary) {
-                useFilterStore.setState({ selectedSalary: salary });
+                s.setSelectedSalary(salary);
             }
         }
         setActiveView('main');
     }, [activeView]);
-    const goCityView = useCallback(() => setActiveView('city'), []);
+    const goToCity = useCallback(() => setActiveView('city'), []);
     const openIndustry = useCallback(() => setActiveView('industry'), []);
     const openSalary = useCallback(() => setActiveView('salary'), []);
     const openJobType = useCallback(() => setActiveView('jobType'), []);
-    const openCity = useCallback(() => setActiveView('city'), []);
     const openDistrict = useCallback(() => setActiveView('district'), []);
 
     // Đóng modal trước rồi mới cập nhật state (delay bằng InteractionManager) để tránh re-render không cần thiết và đảm bảo animation mượt.
     const handleApply = useCallback(() => {
-        // Bước 1: đóng modal ngay lập tức (1 Zustand notification nhỏ, modal unmount).
-        useFilterStore.setState({ advancedFilterVisible: false });
+        // Bước 1: đóng modal ngay lập tức.
+        useFilterStore.getState().closeAdvancedFilter();
 
-        // Bước 2: sau khi animation xong, commit data vào store.
-        // Lúc này FilterModalVisible đã unmount → setState chỉ notify Listing screen.
+        // Bước 2: sau khi animation xong, commit data vào store qua action.
         InteractionManager.runAfterInteractions(() => {
             const s = useFilterStore.getState();
             const salary = commitSalary(s);
@@ -131,11 +129,11 @@ export function useFilterLogic() {
     return {
         activeView,
         goMain,
-        goCityView,
+        goToCity,
         openIndustry,
         openSalary,
         openJobType,
-        openCity,
+        openCity: goToCity,
         openDistrict,
         handleApply,
         handleReset,

@@ -64,7 +64,7 @@ const FilterModalVisible = React.memo(function FilterModalVisible() {
     const {
         activeView,
         goMain,
-        goCityView,
+        goToCity,
         openIndustry,
         openSalary,
         openJobType,
@@ -114,7 +114,7 @@ const FilterModalVisible = React.memo(function FilterModalVisible() {
                         <CityView onSelectCity={openDistrict} onBack={goMain} />
                     ) : activeView === 'district' ? (
 
-                        <DistrictView onSelectDistrict={goMain} onBack={goCityView} />
+                        <DistrictView onSelectDistrict={goMain} onBack={goToCity} />
 
                     ) : (
                         <>

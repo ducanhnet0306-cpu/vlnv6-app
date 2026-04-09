@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     },
 });
 
-export const FooterActions: React.FC<Props> = ({ onReset, onApply, applyLabel = 'Tìm kiếm ngay', resetLabel = 'Xóa tất cả' }) => {
+export const FooterActions: React.FC<Props> = React.memo(({ onReset, onApply, applyLabel = 'Tìm kiếm ngay', resetLabel = 'Xóa tất cả' }) => {
     return (
         <View style={styles.container}>
             <TouchableOpacity
@@ -71,6 +71,7 @@ export const FooterActions: React.FC<Props> = ({ onReset, onApply, applyLabel = 
             </TouchableOpacity>
         </View>
     );
-};
+});
 
+FooterActions.displayName = 'FooterActions';
 export default FooterActions;

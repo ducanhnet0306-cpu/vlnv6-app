@@ -144,7 +144,7 @@ export const useGetCitiesConfig = () => {
 export const useGetJobFilters = () => {
   return useQuery({
     queryKey: ['job-filters'],
-    queryFn: () => filterService.getJobFilter<JobFilterResponse>(),
+    queryFn: () => filterService.getFilterValues<JobFilterResponse>(),
     staleTime: 24 * 60 * 60 * 1000,
     gcTime: 7 * 24 * 60 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -157,7 +157,7 @@ export const useGetJobFilters = () => {
 export const useGetJobFilterConfig = () => {
   return useQuery({
     queryKey: ['job-filters-config'],
-    queryFn: () => filterService.getJobFilterConfig<FilterApiResponse>(),
+    queryFn: () => filterService.getFilterConfig<FilterApiResponse>(),
     staleTime: 24 * 60 * 60 * 1000,
     gcTime: 7 * 24 * 60 * 60 * 1000,
     refetchOnWindowFocus: false,

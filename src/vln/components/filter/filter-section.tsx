@@ -16,14 +16,13 @@ const styles = StyleSheet.create({
         color: '#212325',
         lineHeight: 20,
     },
-    content: {},
 });
 
 export const FilterSection: React.FC<Props> = ({ title, children, style, ...rest }) => {
     return (
         <View style={[styles.container, style]} {...rest}>
             {title ? <Text style={styles.title}>{title}</Text> : null}
-            <View style={styles.content}>{children}</View>
+            {children}
         </View>
     );
 };

@@ -126,39 +126,32 @@ const LocationPickerView: React.FC<LocationPickerProps> = ({ mode, onSelect, onB
 
     const selectedName = mode === 'city' ? selectedProvinceName : selectedDistrictName;
 
-    const provinces = useMemo<string[]>(() => {
-        if (!locationData) return [];
-        return (Object.values(locationData) as Location[])
-            .filter((loc) => !loc.parent || loc.parent === 0)
-            .map((loc) => loc.name);
+    // Tính toán provinces + index một lần duy nhất khi locationData thay đổi.
+    const { provinceNames, provinceByName, districtsByParent } = useMemo(() => {
+        if (!locationData) return { provinceNames: [] as string[], provinceByName: new Map<string, Location>(), districtsByParent: new Map<number, Location[]>() };
+        const pByName = new Map<string, Location>();
+        const dByParent = new Map<number, Location[]>();
+        for (const loc of Object.values(locationData) as Location[]) {
+            if (!loc.parent || loc.parent === 0) {
+                pByName.set(loc.name, loc);
+            } else {
+                const arr = dByParent.get(loc.parent);
+                if (arr) arr.push(loc);
+                else dByParent.set(loc.parent, [loc]);
+            }
+        }
+        return { provinceNames: Array.from(pByName.keys()), provinceByName: pByName, districtsByParent: dByParent };
     }, [locationData]);
 
-    const districts = useMemo<string[]>(() => {
-        if (!locationData || provinceId === null) return [];
-        return (Object.values(locationData) as Location[])
-            .filter((loc) => loc.parent === provinceId)
-            .map((loc) => loc.name);
-    }, [locationData, provinceId]);
+    // Districts phụ thuộc vào provinceId đang chọn — chỉ re-compute khi province thay đổi.
+    const { districtNames, districtByName } = useMemo(() => {
+        if (provinceId === null) return { districtNames: [] as string[], districtByName: new Map<string, Location>() };
+        const list = districtsByParent.get(provinceId) ?? [];
+        const dByName = new Map<string, Location>(list.map(loc => [loc.name, loc]));
+        return { districtNames: list.map(loc => loc.name), districtByName: dByName };
+    }, [districtsByParent, provinceId]);
 
-    const provinceByName = useMemo(() => {
-        if (!locationData) return new Map<string, Location>();
-        return new Map(
-            (Object.values(locationData) as Location[])
-                .filter((loc) => !loc.parent || loc.parent === 0)
-                .map((loc) => [loc.name, loc]),
-        );
-    }, [locationData]);
-
-    const districtByName = useMemo(() => {
-        if (!locationData || provinceId === null) return new Map<string, Location>();
-        return new Map(
-            (Object.values(locationData) as Location[])
-                .filter((loc) => loc.parent === provinceId)
-                .map((loc) => [loc.name, loc]),
-        );
-    }, [locationData, provinceId]);
-
-    const items = mode === 'city' ? provinces : districts;
+    const items = mode === 'city' ? provinceNames : districtNames;
 
     const filtered = useMemo(() => {
         const term = deferredQuery.trim().toLowerCase();

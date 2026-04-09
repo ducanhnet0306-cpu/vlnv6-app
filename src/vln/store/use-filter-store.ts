@@ -78,6 +78,16 @@ interface FilterState {
     closeBasicFilter: () => void;
 
     resetLocation: () => void;
+
+    // Commit bộ lọc nâng cao — đóng modal + ghi appliedFilters trong một batch.
+    commitAdvancedFilters: (committed: AppliedFilters) => void;
+
+    // Áp dụng keyword search — reset toàn bộ draft + ghi appliedFilters + đóng cả hai modal.
+    applyKeywordSearch: (payload: {
+        keyword: string;
+        industry: string | null;
+        location: AppliedFilters['location'];
+    }) => void;
 }
 
 type PersistedStore = {
@@ -344,6 +354,52 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     )),
 
     resetLocation: () => set((s) => s.location === null ? s : { location: null }),
+
+    commitAdvancedFilters: (committed) => set({
+        advancedFilterVisible: false,
+        selectedSalary: committed.salary ?? null,
+        appliedFilters: committed,
+    }),
+
+    applyKeywordSearch: (payload) => set((s) => {
+        const trimmed = payload.keyword.trim();
+        if (!trimmed) return s;
+        const nextRecentKeywords = [
+            { keyword: trimmed, industry: payload.industry, location: payload.location },
+            ...s.recentKeywords.filter((r) => r.keyword !== trimmed),
+        ].slice(0, 5);
+        return {
+            // Reset draft fields
+            selectedIndustry: null,
+            selectedSalary: null,
+            selectedJobType: null,
+            salaryMinInput: '',
+            salaryMaxInput: '',
+            salarySelectedRange: null,
+            educationLevel: null,
+            experience: null,
+            gender: null,
+            location: payload.location,
+            // Apply filters — chỉ giữ 3 field thuộc basic scope
+            appliedFilters: {
+                keyword: trimmed,
+                industry: payload.industry,
+                location: payload.location,
+                locationLabel: null,
+                salary: null,
+                salaryMinInput: '',
+                salaryMaxInput: '',
+                salarySelectedRange: null,
+                jobType: null,
+                educationLevel: null,
+                experience: null,
+                gender: null,
+            },
+            recentKeywords: nextRecentKeywords,
+            basicFilterVisible: false,
+            advancedFilterVisible: false,
+        };
+    }),
 }), {
     name: 'filter-store',
     storage: createJSONStorage(() => filterStorage),

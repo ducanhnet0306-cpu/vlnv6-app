@@ -98,7 +98,7 @@ export function useFilterOptions() {
         return genderConfig.filter((item: GenderOption) => typeof item.id === 'number' && typeof item.name === 'string');
     }, [genderConfig]);
 
-    return useMemo(() => ({
+    return {
         industries,
         jobTypes,
         educationOptions,
@@ -107,6 +107,6 @@ export function useFilterOptions() {
         genderOptions,
         isLoading: isLoading || isConfigLoading,
         isError: isFiltersError || isConfigError,
-    }), [industries, jobTypes, educationOptions, experienceOptions, salaryRanges, genderOptions, isLoading, isConfigLoading, isFiltersError, isConfigError]);
+    };
 }
 

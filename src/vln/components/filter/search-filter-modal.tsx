@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import FooterActions from '@/components/filter/footer-actions';
 import { Icon } from '@/components/ui/icon';
 import { useFilterStore } from '@/store/use-filter-store';
-import { SearchFilterContent } from './search-filter-content';
+import SearchMainView from './views/search/search-main-view';
 import { useSearchFilterLogic } from './hooks/use-search-filter-logic';
 
 const styles = StyleSheet.create({
@@ -94,7 +94,7 @@ const SearchFilterModalVisible = React.memo(function SearchFilterModalVisible() 
                     behavior={Platform.OS === 'ios' ? 'padding' : undefined}
                 >
                     <View style={styles.content}>
-                        <SearchFilterContent
+                        <SearchMainView
                             form={form}
                             expandedSection={expandedSection}
                             locationLabel={locationLabel}
