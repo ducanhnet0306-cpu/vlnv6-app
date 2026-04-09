@@ -8,12 +8,13 @@ type Props = ViewProps & {
 
 const styles = StyleSheet.create({
     container: {
-        gap: 12,
+        gap: 10,
     },
     title: {
         fontSize: 14,
-        fontWeight: '600',
-        color: '#111827',
+        fontWeight: '700',
+        color: '#212325',
+        lineHeight: 20,
     },
     content: {},
 });

@@ -14,17 +14,16 @@ import {
     View,
 } from 'react-native';
 
-const ITEM_HEIGHT = 52;
+const ITEM_HEIGHT = 48;
+
+const MODE_LABELS = {
+    city: { placeholder: 'Tìm kiếm nhanh...' },
+    district: { placeholder: 'Tìm kiếm nhanh...' },
+} as const;
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    loader: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
+    container: { flex: 1, gap: 8 },
+    loader: { flex: 1, alignItems: 'center', justifyContent: 'center' },
     sectionTitle: {
         fontSize: 20,
         fontWeight: '700',
@@ -33,27 +32,22 @@ const styles = StyleSheet.create({
         paddingTop: 13,
         paddingBottom: 12,
         paddingHorizontal: 16,
+        lineHeight: 28,
     },
     searchRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: 12,
-        paddingBottom: 8,
-        gap: 4,
+        paddingHorizontal: 16,
+        gap: 8,
     },
     backBtn: {
-        width: 36,
-        height: 36,
-        alignItems: 'center',
+        // width: 36,
+        // height: 36,
+        alignItems: 'flex-start',
         justifyContent: 'center',
     },
-    searchInput: {
-        flex: 1,
-    },
-    listContent: {
-        paddingHorizontal: 16,
-        paddingBottom: 8,
-    },
+    searchInput: { flex: 1 },
+    listContent: { paddingHorizontal: 16, paddingBottom: 8 },
     row: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -61,17 +55,18 @@ const styles = StyleSheet.create({
         minHeight: ITEM_HEIGHT,
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: '#E5E5EA',
+        paddingHorizontal: 8,
     },
     rowText: {
         flex: 1,
-        fontSize: 15,
+        fontSize: 14,
         color: '#1C1C1E',
         paddingVertical: 14,
         paddingRight: 12,
     },
     rowTextSelected: {
-        color: '#1992F5',
-        fontWeight: '500',
+        color: '#084AB9',
+        fontWeight: '400',
     },
     empty: {
         textAlign: 'center',
@@ -87,13 +82,7 @@ interface RowProps {
     onPress: (name: string) => void;
 }
 
-const getItemLayout = (_: ArrayLike<string> | null | undefined, index: number) => ({
-    length: ITEM_HEIGHT,
-    offset: ITEM_HEIGHT * index,
-    index,
-});
-
-const CityRow: React.FC<RowProps> = React.memo(({ name, isSelected, onPress }) => {
+const LocationRow: React.FC<RowProps> = React.memo(({ name, isSelected, onPress }) => {
     const handlePress = useCallback(() => onPress(name), [name, onPress]);
 
     return (
@@ -102,20 +91,28 @@ const CityRow: React.FC<RowProps> = React.memo(({ name, isSelected, onPress }) =
                 {name}
             </Text>
             {isSelected && (
-                <Icon name="Check" size={18} color="#1992F5" strokeWidth={2.5} />
+                <Icon name="Check" size={24} color="#084AB9" strokeWidth={1.5} />
             )}
         </TouchableOpacity>
     );
 });
 
-CityRow.displayName = 'CityRow';
+LocationRow.displayName = 'LocationRow';
 
-interface Props {
-    onSelectCity: () => void;
+interface LocationPickerProps {
+    mode: 'city' | 'district';
+    onSelect: () => void;
     onBack: () => void;
 }
 
-export const CityView: React.FC<Props> = ({ onSelectCity, onBack }) => {
+const getItemLayout = (_: ArrayLike<string> | null | undefined, index: number) => ({
+    length: ITEM_HEIGHT,
+    offset: ITEM_HEIGHT * index,
+    index,
+});
+
+const LocationPickerView: React.FC<LocationPickerProps> = ({ mode, onSelect, onBack }) => {
+    const { placeholder } = MODE_LABELS[mode];
     const [query, setQuery] = useState('');
     const deferredQuery = useDeferredValue(query);
     const { data: locationData, isLoading } = useGetLocations();
@@ -124,6 +121,10 @@ export const CityView: React.FC<Props> = ({ onSelectCity, onBack }) => {
     const setLocationSelection = useFilterStore((s) => s.setLocationSelection);
 
     const selectedProvinceName = location?.province?.name ?? null;
+    const selectedDistrictName = location?.district?.name ?? null;
+    const provinceId = location?.province?.id ?? null;
+
+    const selectedName = mode === 'city' ? selectedProvinceName : selectedDistrictName;
 
     const provinces = useMemo<string[]>(() => {
         if (!locationData) return [];
@@ -132,21 +133,39 @@ export const CityView: React.FC<Props> = ({ onSelectCity, onBack }) => {
             .map((loc) => loc.name);
     }, [locationData]);
 
+    const districts = useMemo<string[]>(() => {
+        if (!locationData || provinceId === null) return [];
+        return (Object.values(locationData) as Location[])
+            .filter((loc) => loc.parent === provinceId)
+            .map((loc) => loc.name);
+    }, [locationData, provinceId]);
+
     const provinceByName = useMemo(() => {
         if (!locationData) return new Map<string, Location>();
-        const provincesByName = (Object.values(locationData) as Location[])
-            .filter((loc) => !loc.parent || loc.parent === 0);
-        return new Map(provincesByName.map((loc) => [loc.name, loc]));
+        return new Map(
+            (Object.values(locationData) as Location[])
+                .filter((loc) => !loc.parent || loc.parent === 0)
+                .map((loc) => [loc.name, loc]),
+        );
     }, [locationData]);
+
+    const districtByName = useMemo(() => {
+        if (!locationData || provinceId === null) return new Map<string, Location>();
+        return new Map(
+            (Object.values(locationData) as Location[])
+                .filter((loc) => loc.parent === provinceId)
+                .map((loc) => [loc.name, loc]),
+        );
+    }, [locationData, provinceId]);
+
+    const items = mode === 'city' ? provinces : districts;
 
     const filtered = useMemo(() => {
         const term = deferredQuery.trim().toLowerCase();
-        return term
-            ? provinces.filter((name) => name.toLowerCase().includes(term))
-            : provinces;
-    }, [deferredQuery, provinces]);
+        return term ? items.filter((name) => name.toLowerCase().includes(term)) : items;
+    }, [deferredQuery, items]);
 
-    const handlePress = useCallback((name: string) => {
+    const handleCityPress = useCallback((name: string) => {
         const province = provinceByName.get(name);
         setLocationSelection({
             provinceName: name,
@@ -154,18 +173,54 @@ export const CityView: React.FC<Props> = ({ onSelectCity, onBack }) => {
             districtName: null,
             districtId: null,
         });
-        onSelectCity();
-    }, [provinceByName, setLocationSelection, onSelectCity]);
+        onSelect();
+    }, [provinceByName, setLocationSelection, onSelect]);
+
+    const handleDistrictPress = useCallback((name: string) => {
+        const district = districtByName.get(name);
+        const s = useFilterStore.getState();
+        setLocationSelection({
+            provinceName: s.location?.province?.name,
+            provinceId: s.location?.province?.id,
+            districtName: name,
+            districtId: district?.id ?? null,
+        });
+        onSelect();
+    }, [districtByName, setLocationSelection, onSelect]);
+
+    const handleClearDistrict = useCallback((_name: string) => {
+        const s = useFilterStore.getState();
+        setLocationSelection({
+            provinceName: s.location?.province?.name ?? null,
+            provinceId: s.location?.province?.id ?? null,
+            districtName: null,
+            districtId: null,
+        });
+        onBack();
+    }, [setLocationSelection, onBack]);
+
+    const handlePress = mode === 'city' ? handleCityPress : handleDistrictPress;
+
+    const listHeader = useMemo(() => {
+        if (mode !== 'district') return undefined;
+        return (
+            <LocationRow
+                name="Tất cả quận huyện"
+                isSelected={selectedDistrictName === null}
+                onPress={handleClearDistrict}
+            />
+        );
+    }, [mode, selectedDistrictName, handleClearDistrict]);
 
     const renderItem = useCallback(
         ({ item }: ListRenderItemInfo<string>) => (
-            <CityRow
+            <LocationRow
                 name={item}
-                isSelected={item === selectedProvinceName}
+                isSelected={item === selectedName}
                 onPress={handlePress}
             />
         ),
-        [handlePress, selectedProvinceName],
+        [handlePress, selectedName],
     );
 
     const keyExtractor = useCallback((item: string) => item, []);
@@ -180,17 +235,15 @@ export const CityView: React.FC<Props> = ({ onSelectCity, onBack }) => {
 
     return (
         <View style={styles.container}>
-            <Text style={styles.sectionTitle}>Chọn tỉnh thành</Text>
-
             <View style={styles.searchRow}>
                 <TouchableOpacity style={styles.backBtn} onPress={onBack} activeOpacity={0.7}>
-                    <Icon name="ArrowLeft" size={22} color="#1C1C1E" strokeWidth={2} />
+                    <Icon name="ChevronLeft" size={24} color="#1C1C1E" strokeWidth={2} />
                 </TouchableOpacity>
                 <SearchInput
                     variant="pill"
                     value={query}
                     onChange={setQuery}
-                    placeholder="Tìm tỉnh / thành phố..."
+                    placeholder={placeholder}
                     style={styles.searchInput}
                 />
             </View>
@@ -206,10 +259,23 @@ export const CityView: React.FC<Props> = ({ onSelectCity, onBack }) => {
                 maxToRenderPerBatch={20}
                 windowSize={5}
                 removeClippedSubviews
+                ListHeaderComponent={listHeader}
                 ListEmptyComponent={<Text style={styles.empty}>Không tìm thấy kết quả.</Text>}
             />
         </View>
     );
 };
+
+export const CityView: React.FC<{ onSelectCity: () => void; onBack: () => void }> = (
+    ({ onSelectCity, onBack }) => (
+        <LocationPickerView mode="city" onSelect={onSelectCity} onBack={onBack} />
+    )
+);
+
+export const DistrictView: React.FC<{ onSelectDistrict: () => void; onBack: () => void }> = (
+    ({ onSelectDistrict, onBack }) => (
+        <LocationPickerView mode="district" onSelect={onSelectDistrict} onBack={onBack} />
+    )
+);
 
 

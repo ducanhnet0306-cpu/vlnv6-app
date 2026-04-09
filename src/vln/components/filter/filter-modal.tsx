@@ -8,8 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MainFilterView } from './views/filter-main-view';
 import { FilterHeader } from './filter-header';
 import { useFilterLogic } from './hooks/use-filter-logic';
-import { CityView } from './views/filter-city-view';
-import { DistrictView } from './views/filter-district-view';
+import { CityView, DistrictView } from './views/filter-city-view';
 import { IndustryView } from './views/filter-industry-view';
 import { JobTypeView } from './views/filter-job-type-view';
 import { SalaryView } from './views/filter-salary-view';
@@ -57,6 +56,7 @@ const styles = StyleSheet.create({
         shadowRadius: 8,
         // Android shadow
         elevation: 3,
+        gap: 16,
     },
 });
 
@@ -64,6 +64,7 @@ const FilterModalVisible = React.memo(function FilterModalVisible() {
     const {
         activeView,
         goMain,
+        goCityView,
         openIndustry,
         openSalary,
         openJobType,
@@ -100,24 +101,24 @@ const FilterModalVisible = React.memo(function FilterModalVisible() {
                 </View>
 
                 <View style={styles.card}>
+                    <FilterHeader activeView={activeView} onBack={goMain} />
                     {activeView === 'main' ? (
-                        <>
-                            <FilterHeader activeView={activeView} onBack={goMain} />
-                            <MainFilterView
-                                onOpenIndustry={openIndustry}
-                                onOpenSalary={openSalary}
-                                onOpenJobType={openJobType}
-                                onOpenCity={openCity}
-                                onOpenDistrict={openDistrict}
-                            />
-                        </>
+                        <MainFilterView
+                            onOpenIndustry={openIndustry}
+                            onOpenSalary={openSalary}
+                            onOpenJobType={openJobType}
+                            onOpenCity={openCity}
+                            onOpenDistrict={openDistrict}
+                        />
                     ) : activeView === 'city' ? (
                         <CityView onSelectCity={openDistrict} onBack={goMain} />
                     ) : activeView === 'district' ? (
-                        <DistrictView onSelectDistrict={goMain} onBack={goMain} />
+
+                        <DistrictView onSelectDistrict={goMain} onBack={goCityView} />
+
                     ) : (
                         <>
-                            <FilterHeader activeView={activeView} onBack={goMain} />
+
                             {activeView === 'industry' && <IndustryView onSelect={goMain} />}
                             {activeView === 'salary' && <SalaryView onApply={goMain} />}
                             {activeView === 'jobType' && <JobTypeView onSelect={goMain} />}

@@ -17,7 +17,7 @@ export interface SearchInputProps {
     inputRef?: React.RefObject<TextInput | null>;
     /**
      * 'pill' (default) — white bg, blue border, icon right
-     * 'bar'            — gray bg, no border, icon left
+        * 'bar'            — same as pill, only border color differs
      */
     variant?: 'pill' | 'bar';
     placeholder?: string;
@@ -35,12 +35,12 @@ const SearchInput: React.FC<SearchInputProps> = React.memo(
                 onPress={handleClear}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-                <Icon name="X" size={isBar ? 14 : 16} color={isBar ? '#8E8E93' : '#9CA3AF'} />
+                <Icon name="X" size={16} color="#9CA3AF" />
             </TouchableOpacity>
         );
 
         const searchIcon = (
-            <Icon name="Search" size={16} color={isBar ? '#8E8E93' : '#BFBFBF'} />
+            <Icon name="Search" size={16} color="#BFBFBF" />
         );
 
         return (
@@ -51,23 +51,20 @@ const SearchInput: React.FC<SearchInputProps> = React.memo(
                     style,
                 ]}
             >
-                {isBar && searchIcon}
                 <TextInput
                     ref={inputRef}
-                    style={[styles.textInput, isBar && styles.textInputBar]}
+                    style={styles.textInput}
                     value={value}
                     onChangeText={onChange}
                     placeholder={
                         placeholder ?? (isBar ? 'Tìm kiếm...' : 'Tìm kiếm theo từ khoá...')
                     }
-                    placeholderTextColor={isBar ? '#C7C7CC' : '#9CA3AF'}
+                    placeholderTextColor="#9CA3AF"
                     returnKeyType="search"
                     autoFocus={autoFocus}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 />
-                {isBar
-                    ? value.length > 0 ? clearBtn : null
-                    : value.length > 0 ? clearBtn : searchIcon}
+                {value.length > 0 ? clearBtn : searchIcon}
             </View>
         );
     },
@@ -93,22 +90,33 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 12,
         height: 48,
+        shadowColor: '#00537D',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.12,
+        shadowRadius: 4,
+        elevation: 2,
     },
-    /** Bar shape — light gray bg, no border, icon left */
+    /** Bar shape — same as pill, only border color differs */
     inputWrapperBar: {
-        backgroundColor: '#F4F3F6',
-        borderRadius: 10,
-        paddingHorizontal: 12,
-        paddingVertical: 8,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 32,
+        borderWidth: 1,
+        borderColor: '#F0F0F0',
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        height: 48,
+        shadowColor: '#00537D',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.12,
+        shadowRadius: 4,
+        elevation: 2,
     },
     textInput: {
         flex: 1,
-        fontSize: 13,
+        fontSize: 12,
         color: '#27272A',
         padding: 0,
-    },
-    textInputBar: {
-        fontSize: 14,
-        color: '#1C1C1E',
+        lineHeight: 16,
+        fontWeight: '400',
     },
 });

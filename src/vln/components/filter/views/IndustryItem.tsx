@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingVertical: 10,
+        paddingBottom: 8,
         borderBottomWidth: 1,
         borderColor: '#F5F5F5',
         backgroundColor: 'transparent',

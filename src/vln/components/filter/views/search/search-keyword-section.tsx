@@ -205,7 +205,7 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
                 district: district ? { id: district.id, name: district.name } : null,
                 ward: null,
             };
-        },
+        }, 
         [locationById],
     );
 

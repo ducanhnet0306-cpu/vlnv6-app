@@ -13,7 +13,8 @@ const styles = StyleSheet.create({
     container: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 10,
+        justifyContent: 'space-between',
+        gap: 24,
         paddingHorizontal: 16,
         paddingBottom: 10,
     },
@@ -21,26 +22,29 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        paddingHorizontal: 12,
-        paddingVertical: 10,
+        padding: 8,
     },
     resetText: {
         color: '#27272A',
         fontSize: 15,
         fontWeight: '700',
+        lineHeight: 22,
     },
     apply: {
         flex: 1,
-        height: 44,
-        borderRadius: 24,
+        borderRadius: 32,
+        height: 40,
         backgroundColor: '#1992F5',
         alignItems: 'center',
         justifyContent: 'center',
+        paddingHorizontal: 16,
+        paddingVertical: 8,
     },
     applyText: {
         color: '#fff',
         fontWeight: '700',
         fontSize: 15,
+        lineHeight: 24,
     },
 });
 

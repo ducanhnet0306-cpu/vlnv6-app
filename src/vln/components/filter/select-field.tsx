@@ -33,7 +33,8 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         paddingHorizontal: 14,
         paddingVertical: 12,
-        minHeight: 44,
+        height: 48,
+        minHeight: 42,
         backgroundColor: '#fff',
     },
     placeholder: {
@@ -42,13 +43,15 @@ const styles = StyleSheet.create({
         color: '#111827',
         fontWeight: '400',
         paddingRight: 8,
+        lineHeight: 24,
     },
     value: {
         flex: 1,
         fontSize: 16,
-        color: '#111827',
+        color: '#262626',
         fontWeight: '400',
         paddingRight: 8,
+        lineHeight: 24,
     },
 });
 

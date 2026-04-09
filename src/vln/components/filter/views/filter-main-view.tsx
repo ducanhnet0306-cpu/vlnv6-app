@@ -13,8 +13,6 @@ const styles = StyleSheet.create({
     loadingText: { marginTop: 12, fontSize: 13, color: '#6B7280' },
     scrollContent: {
         paddingHorizontal: 16,
-        paddingTop: 8,
-        paddingBottom: 16,
         gap: 16,
     },
     chipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
@@ -182,16 +180,16 @@ export const MainFilterView: React.FC<Props> = React.memo((
                         onClear={handleClearIndustry}
                     />
                     <SelectField
-                        label="Mức lương"
-                        value={getSalaryDisplay(selectedSalary)}
-                        onPress={onOpenSalary}
-                        onClear={handleClearSalary}
-                    />
-                    <SelectField
                         label="Loại hình công việc"
                         value={selectedJobType && selectedJobType !== 'Tất cả' ? selectedJobType : null}
                         onPress={onOpenJobType}
                         onClear={handleClearJobType}
+                    />
+                    <SelectField
+                        label="Mức lương"
+                        value={getSalaryDisplay(selectedSalary)}
+                        onPress={onOpenSalary}
+                        onClear={handleClearSalary}
                     />
                 </FilterSection>
 

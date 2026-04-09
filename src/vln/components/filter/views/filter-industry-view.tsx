@@ -13,12 +13,13 @@ import IndustryItem from './IndustryItem';
 const ITEM_HEIGHT = 46;
 
 const styles = StyleSheet.create({
-    container: { flex: 1, paddingHorizontal: 16, paddingBottom: 24, backgroundColor: '#FFFFFF', gap: 16 },
+    container: { flex: 1, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: '#FFFFFF', gap: 16 },
     searchBar: {
         height: 48,
     },
     listContent: {
         paddingHorizontal: 8,
+        gap: 8,
     },
 });
 
@@ -67,7 +68,7 @@ export const IndustryView: React.FC<IndustryViewProps> = ({ onSelect }) => {
     return (
         <View style={styles.container}>
             <SearchInput
-                variant="pill"
+                variant="bar"
                 value={search}
                 onChange={setSearch}
                 placeholder="Tìm kiếm ngành nghề nhanh..."

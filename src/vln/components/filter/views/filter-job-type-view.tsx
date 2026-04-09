@@ -3,29 +3,27 @@ import { useFilterStore } from '@/store/use-filter-store';
 import React, { useCallback } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-const ITEM_HEIGHT = 45;
+const ITEM_HEIGHT = 24;
 
 const styles = StyleSheet.create({
-    contentContainer: { paddingBottom: 16 },
+    contentContainer: { paddingVertical: 8, paddingHorizontal: 16, gap: 16 },
     listItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: 16,
-        height: ITEM_HEIGHT,
+        gap: 8,
     },
     listItemSel: { backgroundColor: '#F5F7FA' },
     radio: {
-        width: 20,
-        height: 20,
-        borderRadius: 10,
-        borderWidth: 2,
+        width: ITEM_HEIGHT,
+        height: ITEM_HEIGHT,
+        borderRadius: ITEM_HEIGHT / 2,
+        borderWidth: 1,
         borderColor: '#D1D5DB',
         alignItems: 'center',
-        justifyContent: 'center',
-        marginRight: 12,
+        justifyContent: 'center'
     },
     radioSel: { borderColor: '#084ab9' },
-    radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#084ab9' },
+    radioInner: { width: ITEM_HEIGHT / 1.5, height: ITEM_HEIGHT / 1.5, borderRadius: ITEM_HEIGHT / 3, backgroundColor: '#084ab9' },
     itemText: { flex: 1, fontSize: 14, color: '#000000' },
 });
 

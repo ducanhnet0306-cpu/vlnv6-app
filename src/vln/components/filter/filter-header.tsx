@@ -19,7 +19,6 @@ interface Props {
 const styles = StyleSheet.create({
     mainHeader: {
         paddingTop: 13,
-        paddingBottom: 12,
         paddingHorizontal: 16,
         alignItems: 'center'
     },
@@ -31,13 +30,12 @@ const styles = StyleSheet.create({
     subHeader: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: 8,
-        paddingVertical: 12
+        justifyContent: 'space-between',
+        paddingHorizontal: 16,
+        paddingTop: 13
     },
     backBtn: {
-        width: 36,
-        height: 36,
-        alignItems: 'center',
+        alignItems: 'flex-start',
         justifyContent: 'center',
     },
     subTitle: {
@@ -46,6 +44,7 @@ const styles = StyleSheet.create({
         fontSize: 20,
         fontWeight: '700',
         color: '#212325',
+        lineHeight: 28,
     },
     spacer: { width: 36 },
 });
@@ -62,11 +61,12 @@ export const FilterHeader: React.FC<Props> = React.memo(({ activeView, onBack })
 
     if (activeView === 'city' || activeView === 'district') {
         return (
-        <View style={styles.subHeader}>
-            <Text style={styles.subTitle}>{VIEW_TITLES[activeView]}</Text>
-            <View style={styles.spacer} />
-        </View>
-    );
+            <View style={styles.subHeader}>
+                <View style={styles.spacer} />
+                <Text style={styles.subTitle}>{VIEW_TITLES[activeView]}</Text>
+                <View style={styles.spacer} />
+            </View>
+        );
     }
 
     return (

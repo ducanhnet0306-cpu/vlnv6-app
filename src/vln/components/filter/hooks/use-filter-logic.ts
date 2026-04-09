@@ -57,27 +57,25 @@ export function useFilterLogic() {
 
     const [activeView, setActiveView] = useState<ActiveView>('main');
 
-    // Commit selectedSalary khi rời SalaryView.
     // Guard: chỉ ghi nếu giá trị thay đổi → tránh Zustand notification thừa.
     const goMain = useCallback(() => {
-        const s = useFilterStore.getState();
-        const salary = commitSalary(s);
-        if (s.selectedSalary !== salary) {
-            useFilterStore.setState({ selectedSalary: salary });
+        if (activeView === 'salary') {
+            const s = useFilterStore.getState();
+            const salary = commitSalary(s);
+            if (s.selectedSalary !== salary) {
+                useFilterStore.setState({ selectedSalary: salary });
+            }
         }
         setActiveView('main');
-    }, []);
+    }, [activeView]);
+    const goCityView = useCallback(() => setActiveView('city'), []);
     const openIndustry = useCallback(() => setActiveView('industry'), []);
     const openSalary = useCallback(() => setActiveView('salary'), []);
     const openJobType = useCallback(() => setActiveView('jobType'), []);
     const openCity = useCallback(() => setActiveView('city'), []);
     const openDistrict = useCallback(() => setActiveView('district'), []);
 
-    // Đóng modal TRƯỚC để animation chạy ngay, KHÔNG bị block bởi state update nặng.
-    // InteractionManager delay việc ghi selectedSalary + appliedFilters sang sau khi
-    // animation hoàn tất → modal đã unmount → không còn subscriber nào bị kéo vào re-render.
-    // Double render trước đây xảy ra vì setState gộp cả close + data update → Zustand
-    // notify 1 lần nhưng modal vẫn còn mounted → render 1; unmount → mount lần mở kế → render 2.
+    // Đóng modal trước rồi mới cập nhật state (delay bằng InteractionManager) để tránh re-render không cần thiết và đảm bảo animation mượt.
     const handleApply = useCallback(() => {
         // Bước 1: đóng modal ngay lập tức (1 Zustand notification nhỏ, modal unmount).
         useFilterStore.setState({ advancedFilterVisible: false });
@@ -104,7 +102,7 @@ export function useFilterLogic() {
                 gender: s.gender,
                 location: s.location,
             };
-            // Gộp 1 setState → 1 Zustand notification → 1 React reconciliation pass.
+
             useFilterStore.setState({ selectedSalary: salary, appliedFilters: committed });
             redirectToListing();
         });
@@ -121,7 +119,7 @@ export function useFilterLogic() {
         closeAdvancedFilter();
     }, [closeAdvancedFilter]);
 
-    // Back / vuốt: về main nếu đang ở sub-view, dismiss nếu đang ở main.
+    // Back về main nếu đang ở sub-view, dismiss nếu đang ở main.
     const handleRequestClose = useCallback(() => {
         if (activeView !== 'main') {
             setActiveView('main');
@@ -133,6 +131,7 @@ export function useFilterLogic() {
     return {
         activeView,
         goMain,
+        goCityView,
         openIndustry,
         openSalary,
         openJobType,
