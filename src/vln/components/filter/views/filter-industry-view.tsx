@@ -54,7 +54,6 @@ export const IndustryView: React.FC<IndustryViewProps> = ({ onSelect }) => {
         index,
     }), []);
 
-    // renderItem ổn định → FlatList không re-render toàn list khi chọn.
     const renderItem = useCallback(({ item }: { item: Industry }) => (
         <IndustryItem
             id={item.id}

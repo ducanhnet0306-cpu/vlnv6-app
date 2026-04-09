@@ -209,20 +209,24 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
         [locationById],
     );
 
-    // Bấm vào từ khóa gần đây hoặc HOT_KEYWORDS fallback:
-    // - Ở home: apply ngay và chuyển sang listing.
-    // - Ở listing: chỉ apply vào store và đóng modal.
+    // Chọn keyword sẽ apply ngay (hoặc đóng modal tùy màn), 
+    // chỉ giữ keyword + industry + location, reset toàn bộ filter nâng cao, 
+    // và draft luôn sync lại từ appliedFilters khi mở modal.
     const handleSelectItem = useCallback(
         (item: SuggestItem) => {
             const name = typeof item === 'string' ? item : item.name;
             const store = useFilterStore.getState();
             const recent = recentKeywords.find((r) => r.keyword === name);
+            const recentLocation = recent?.location ?? null;
+            const recentIndustry = recent?.industry ?? null;
+
             const nextRecentKeywords = [
-                { keyword: name, industry: recent?.industry, location: recent?.location },
+                { keyword: name, industry: recentIndustry, location: recentLocation },
                 ...store.recentKeywords.filter((r) => r.keyword !== name),
             ].slice(0, 5);
 
             useFilterStore.setState({
+                // Draft fields — reset toàn bộ để đồng bộ với appliedFilters mới.
                 selectedIndustry: null,
                 selectedSalary: null,
                 selectedJobType: null,
@@ -232,12 +236,22 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
                 educationLevel: null,
                 experience: null,
                 gender: null,
-                location: recent?.location ?? null,
+                location: recentLocation,
+                // appliedFilters — chỉ giữ 3 field thuộc basic scope.
+                // Không spread appliedFilters cũ vì keyword mới là fresh search.
                 appliedFilters: {
-                    ...(store.appliedFilters ?? {}),
                     keyword: name,
-                    industry: recent?.industry ?? null,
-                    location: recent?.location ?? null,
+                    industry: recentIndustry,
+                    location: recentLocation,
+                    locationLabel: null,
+                    salary: null,
+                    salaryMinInput: '',
+                    salaryMaxInput: '',
+                    salarySelectedRange: null,
+                    jobType: null,
+                    educationLevel: null,
+                    experience: null,
+                    gender: null,
                 },
                 recentKeywords: nextRecentKeywords,
                 basicFilterVisible: false,
@@ -249,7 +263,7 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
         [recentKeywords, redirectToListing],
     );
 
-    // Chọn gợi ý hot từ API cũng đi theo cùng flow với recent keyword.
+    // Chọn gợi ý hot từ API — cùng quy tắc scope với handleSelectItem.
     const handleSelectHotItem = useCallback(
         (item: SuggestItem) => {
             if (typeof item === 'string') {
@@ -275,6 +289,7 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
             ].slice(0, 5);
 
             useFilterStore.setState({
+                // Draft fields — reset toàn bộ để đồng bộ với appliedFilters mới.
                 selectedIndustry: null,
                 selectedSalary: null,
                 selectedJobType: null,
@@ -285,11 +300,21 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
                 experience: null,
                 gender: null,
                 location: appliedLocation,
+                // appliedFilters — chỉ giữ 3 field thuộc basic scope.
+                // Không spread appliedFilters cũ vì hot keyword là fresh search.
                 appliedFilters: {
-                    ...(store.appliedFilters ?? {}),
+                    keyword: item.name,
                     industry: industryName,
                     location: appliedLocation,
-                    keyword: item.name,
+                    locationLabel: null,
+                    salary: null,
+                    salaryMinInput: '',
+                    salaryMaxInput: '',
+                    salarySelectedRange: null,
+                    jobType: null,
+                    educationLevel: null,
+                    experience: null,
+                    gender: null,
                 },
                 recentKeywords: nextRecentKeywords,
                 basicFilterVisible: false,

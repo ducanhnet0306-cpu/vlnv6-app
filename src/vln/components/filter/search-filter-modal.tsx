@@ -1,3 +1,4 @@
+import { useIsFocused } from '@react-navigation/native';
 import React, { useEffect } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,7 +9,6 @@ import { useFilterStore } from '@/store/use-filter-store';
 import { SearchFilterContent } from './search-filter-content';
 import { useSearchFilterLogic } from './hooks/use-search-filter-logic';
 
-// Styles. Đặt trước export để dễ đọc và consistent.
 const styles = StyleSheet.create({
     backdrop: {
         ...StyleSheet.absoluteFillObject,
@@ -46,12 +46,7 @@ const styles = StyleSheet.create({
     },
 });
 
-export const SearchFilterModal: React.FC = () => {
-    const visible = useFilterStore((s) => s.basicFilterVisible);
-
-    // Khi màn hình chứa modal unmount, reset flag trong store.
-    useEffect(() => () => { useFilterStore.getState().closeBasicFilter(); }, []);
-
+const SearchFilterModalVisible = React.memo(function SearchFilterModalVisible() {
     const {
         activeLevel,
         expandedSection,
@@ -70,26 +65,30 @@ export const SearchFilterModal: React.FC = () => {
         draftCount,
     } = useSearchFilterLogic();
 
+    // Sync draft fields từ appliedFilters khi modal mở.
+    // Cần thiết vì hot/recent keyword đặt appliedFilters.industry nhưng xóa selectedIndustry khỏi draft.
+    useEffect(() => {
+        useFilterStore.getState().syncDraftFromApplied();
+    }, []);
+
     return (
         <Modal
-            visible={visible}
+            visible
             animationType="slide"
             transparent
             statusBarTranslucent
             onRequestClose={handleRequestClose}
         >
-            {/* Lớp nền backdrop */}
             <Pressable style={styles.backdrop} onPress={handleDismiss} />
 
             <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-                {/* Close button (luôn hiển thị) */}
                 <View style={[styles.topRow, { paddingTop: 8 }]}>
                     <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} activeOpacity={0.7}>
                         <Icon name="X" size={24} color="#262626" strokeWidth={2} />
                     </TouchableOpacity>
                 </View>
 
-                {/* Nội dung chính: không bọc ScrollView để tránh nesting FlatList/ScrollView */}
+                {/* Không bọc ScrollView — tránh nesting với FlatList bên trong */}
                 <KeyboardAvoidingView
                     style={styles.body}
                     behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -118,5 +117,24 @@ export const SearchFilterModal: React.FC = () => {
             </SafeAreaView>
         </Modal>
     );
-};
+});
+
+SearchFilterModalVisible.displayName = 'SearchFilterModalVisible';
+
+export const SearchFilterModal: React.FC = React.memo(function SearchFilterModal() {
+    const visible = useFilterStore((s) => s.basicFilterVisible);
+    // Cùng lý do với FilterModal: thiếu isFocused sẽ mount 2 instance khi cả 2 screen sống trong stack.
+    const isFocused = useIsFocused();
+
+    // Reset khi màn hình unmount — tránh modal tự mở lại khi quay vào.
+    useEffect(() => () => { useFilterStore.getState().closeBasicFilter(); }, []);
+
+    if (!visible || !isFocused) {
+        return null;
+    }
+
+    return <SearchFilterModalVisible />;
+});
+
+SearchFilterModal.displayName = 'SearchFilterModal';
 

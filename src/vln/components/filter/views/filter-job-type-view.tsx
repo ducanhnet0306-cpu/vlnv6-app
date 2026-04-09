@@ -29,8 +29,7 @@ const styles = StyleSheet.create({
     itemText: { flex: 1, fontSize: 14, color: '#000000' },
 });
 
-// ─── JobTypeItem ──────────────────────────────────────────────
-// Tự subscribe store → chỉ item thay đổi re-render, renderItem của parent ổn định.
+// Tự subscribe store → chỉ item được chọn re-render, renderItem của parent ổn định.
 interface ItemProps {
     item: { id: number; name: string };
     onPress: (item: { id: number; name: string }) => void;
@@ -54,7 +53,6 @@ const JobTypeItem = React.memo<ItemProps>(({ item, onPress }) => {
 });
 JobTypeItem.displayName = 'JobTypeItem';
 
-// ─── JobTypeView ──────────────────────────────────────────────
 interface JobTypeViewProps {
     onSelect?: () => void;
 }
@@ -63,7 +61,6 @@ export const JobTypeView: React.FC<JobTypeViewProps> = ({ onSelect }) => {
     const setSelectedJobType = useFilterStore((s) => s.setSelectedJobType);
     const { jobTypes } = useFilterOptions();
 
-    // Đọc store tại thời điểm gọi → zero deps → handler ổn định vĩnh viễn.
     const handleSelect = useCallback((item: { id: number; name: string }) => {
         const current = useFilterStore.getState().selectedJobType;
         setSelectedJobType(current === item.name ? null : item.name);
@@ -76,7 +73,6 @@ export const JobTypeView: React.FC<JobTypeViewProps> = ({ onSelect }) => {
         index,
     }), []);
 
-    // renderItem ổn định → FlatList không re-render toàn list khi chọn.
     const renderItem = useCallback(({ item }: { item: { id: number; name: string } }) => (
         <JobTypeItem item={item} onPress={handleSelect} />
     ), [handleSelect]);

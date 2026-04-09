@@ -13,10 +13,10 @@ import {
 } from 'react-native';
 import { KeyboardAwareFlatList } from 'react-native-keyboard-aware-scroll-view';
 
-// ─── Constants ───────────────────────────────────────────────
+
 const ITEM_HEIGHT = 50;
 
-// ─── Styles ──────────────────────────────────────────────────
+
 const styles = StyleSheet.create({
     contentContainer: { paddingBottom: 16 },
     header: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     }
 });
 
-// ─── FloatingInput ────────────────────────────────────────────
+
 interface FloatingInputProps {
     label: string;
     value: string;
@@ -120,9 +120,7 @@ const FloatingInput = React.memo<FloatingInputProps>(({ label, value, onChangeTe
 ));
 FloatingInput.displayName = 'FloatingInput';
 
-// ─── SalaryRangeItem ──────────────────────────────────────────
-// Tự subscribe store → chỉ item được tap (và item cũ) re-render.
-// renderSalaryItem của parent ổn định → FlatList không re-render toàn list.
+// Tự subscribe store → chỉ item được tap re-render, renderSalaryItem của parent ổn định.
 interface RangeItemProps {
     range: SalaryRangeOption;
     onPress: (range: SalaryRangeOption) => void;
@@ -203,11 +201,9 @@ const SalaryListFooter: React.FC<{ onApply: () => void }> = React.memo(({ onAppl
 });
 SalaryListFooter.displayName = 'SalaryListFooter';
 
-// ─── SalaryView ───────────────────────────────────────────────
 export const SalaryView: React.FC<{ onApply: () => void }> = ({ onApply }) => {
     const { salaryRanges } = useFilterOptions();
 
-    // Đọc store tại thời điểm gọi → zero deps → handler ổn định vĩnh viễn.
     const handleRangeSelect = useCallback((range: SalaryRangeOption) => {
         const state = useFilterStore.getState();
         if (state.salarySelectedRange === range.label) {
@@ -236,7 +232,6 @@ export const SalaryView: React.FC<{ onApply: () => void }> = ({ onApply }) => {
         index,
     }), []);
 
-    // renderSalaryItem ổn định → FlatList không re-render toàn list khi chọn.
     const renderSalaryItem = useCallback(({ item }: { item: SalaryRangeOption }) => (
         <SalaryRangeItem range={item} onPress={handleRangeSelect} />
     ), [handleRangeSelect]);

@@ -22,7 +22,6 @@ const styles = StyleSheet.create({
     disabledWrapper: { opacity: 0.4 },
 });
 
-// ── OptionChip wrapper ───────────────────────────────────────
 // Cô lập onPress để tránh toàn bộ chip re-render khi parent render.
 interface OptionChipProps {
     option: string;
@@ -54,7 +53,6 @@ const GenderChip = React.memo<GenderChipProps>(({ option, selected, onToggle }) 
 });
 GenderChip.displayName = 'GenderChip';
 
-// ── MainFilterView ───────────────────────────────────────────
 interface Props {
     onOpenIndustry: () => void;
     onOpenSalary: () => void;
@@ -63,7 +61,6 @@ interface Props {
     onOpenDistrict: () => void;
 }
 
-// Memoized: chỉ re-render khi callback thay đổi.
 export const MainFilterView: React.FC<Props> = React.memo((
     { onOpenIndustry, onOpenSalary, onOpenJobType, onOpenCity, onOpenDistrict },
 ) => {

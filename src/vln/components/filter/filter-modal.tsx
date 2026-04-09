@@ -1,6 +1,7 @@
 import FooterActions from '@/components/filter/footer-actions';
 import { Icon } from '@/components/ui/icon';
 import { useFilterStore } from '@/store/use-filter-store';
+import { useIsFocused } from '@react-navigation/native';
 import React, { useEffect } from 'react';
 import { Modal, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,8 +15,6 @@ import { JobTypeView } from './views/filter-job-type-view';
 import { SalaryView } from './views/filter-salary-view';
 
 const styles = StyleSheet.create({
-    // Lớp nền nằm phía sau tất cả nội dung thông qua absoluteFillObject + thứ tự hiển thị.
-    // Sử dụng backgroundColor trực tiếp (không phải opacity) để các phần tử con không bao giờ bị mờ.
     backdrop: {
         ...StyleSheet.absoluteFillObject,
         backgroundColor: 'rgba(217, 217, 217, 0.96)',
@@ -61,12 +60,7 @@ const styles = StyleSheet.create({
     },
 });
 
-export const FilterModal: React.FC = () => {
-    const visible = useFilterStore((s) => s.advancedFilterVisible);
-
-    // Khi màn hình chứa modal unmount, reset flag trong store.
-    // Đảm bảo modal không tự hiện lại khi quay vào màn hình.
-    useEffect(() => () => { useFilterStore.getState().closeAdvancedFilter(); }, []);
+const FilterModalVisible = React.memo(function FilterModalVisible() {
     const {
         activeView,
         goMain,
@@ -82,18 +76,22 @@ export const FilterModal: React.FC = () => {
         draftCount,
     } = useFilterLogic();
 
+    // Sync draft fields từ appliedFilters khi modal mở.
+    // Cần thiết vì hot/recent keyword đặt appliedFilters.industry nhưng xóa selectedIndustry khỏi draft.
+    useEffect(() => {
+        useFilterStore.getState().syncDraftFromApplied();
+    }, []);
+
     return (
         <Modal
-            visible={visible}
+            visible
             animationType="slide"
             transparent={true}
             statusBarTranslucent
             onRequestClose={handleRequestClose}
         >
-            {/* Lớp 1 – nền: fill đầy, chỉ rgba, không bao giờ ảnh hưởng đến các phần tử con */}
             <Pressable style={styles.backdrop} onPress={handleDismiss} />
 
-            {/* Lớp 2 – nội dung: được hiển thị sau lớp nền nên nó nằm ở trên cùng */}
             <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
                 <View style={styles.topRow}>
                     <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} activeOpacity={0.7}>
@@ -137,5 +135,24 @@ export const FilterModal: React.FC = () => {
             </SafeAreaView>
         </Modal>
     );
-};
+});
+
+FilterModalVisible.displayName = 'FilterModalVisible';
+
+export const FilterModal: React.FC = React.memo(function FilterModal() {
+    const visible = useFilterStore((s) => s.advancedFilterVisible);
+    // Stack navigator giữ Home sống khi Listing đang mở — thiếu isFocused sẽ mount 2 instance → animation nát.
+    const isFocused = useIsFocused();
+
+    // Reset khi màn hình unmount — tránh modal tự mở lại khi quay vào.
+    useEffect(() => () => { useFilterStore.getState().closeAdvancedFilter(); }, []);
+
+    if (!visible || !isFocused) {
+        return null;
+    }
+
+    return <FilterModalVisible />;
+});
+
+FilterModal.displayName = 'FilterModal';
 

@@ -46,6 +46,8 @@ export default function JobSeekerHomeScreen() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { data: quickLinks, refetch: refetchQuickLinks } = useGetFilterValues();
   const appliedFilters = useFilterStore((s) => s.appliedFilters);
+  const advancedFilterVisible = useFilterStore((s) => s.advancedFilterVisible);
+  const basicFilterVisible = useFilterStore((s) => s.basicFilterVisible);
   const openAdvancedFilter = useFilterStore((s) => s.openAdvancedFilter);
   const openBasicFilter = useFilterStore((s) => s.openBasicFilter);
   const quickLinksData = quickLinks ?? EMPTY_QUICK_LINKS;
@@ -213,8 +215,8 @@ export default function JobSeekerHomeScreen() {
         jobTypeNameById={jobTypeNameById}
       />
 
-      <FilterModal />
-      <SearchFilterModal />
+      {advancedFilterVisible && <FilterModal />}
+      {basicFilterVisible && <SearchFilterModal />}
     </>
   );
 }

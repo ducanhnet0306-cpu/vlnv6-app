@@ -153,34 +153,46 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
     basicFilterVisible: false,
 
     // Hành động
-    setSearchKeyword: (keyword) => set({ searchKeyword: keyword }),
-    setLocationSelection: (payload) => set(() => {
+    setSearchKeyword: (keyword) => set((s) => s.searchKeyword === keyword ? s : { searchKeyword: keyword }),
+    setLocationSelection: (payload) => set((s) => {
         const provinceName = payload.provinceName ?? 'Toàn quốc';
         const districtName = payload.districtName ?? null;
         const wardName = payload.wardName ?? null;
         const provinceId = payload.provinceId ?? null;
         const districtId = payload.districtId ?? null;
         const wardId = payload.wardId ?? null;
-        const location = provinceName && provinceName !== 'Toàn quốc'
+        const next = provinceName && provinceName !== 'Toàn quốc'
             ? {
                 province: { id: provinceId, name: provinceName },
                 district: districtName ? { id: districtId, name: districtName } : null,
                 ward: wardName ? { id: wardId, name: wardName } : null,
             }
             : null;
-        return { location };
+        // Guard: so sánh từng field → không tạo object mới nếu location không đổi.
+        const cur = s.location;
+        if (next === null && cur === null) return s;
+        if (
+            next !== null && cur !== null &&
+            cur.province?.id === next.province?.id &&
+            cur.province?.name === next.province?.name &&
+            cur.district?.id === next.district?.id &&
+            cur.district?.name === next.district?.name &&
+            cur.ward?.id === next.ward?.id &&
+            cur.ward?.name === next.ward?.name
+        ) return s;
+        return { location: next };
     }),
 
-    setSelectedIndustry: (industry) => set({ selectedIndustry: industry }),
-    setSelectedSalary: (salary) => set({ selectedSalary: salary }),
-    setSelectedJobType: (jobType) => set({ selectedJobType: jobType }),
-    setSalaryMinInput: (value) => set({ salaryMinInput: value }),
-    setSalaryMaxInput: (value) => set({ salaryMaxInput: value }),
-    setSalarySelectedRange: (value) => set({ salarySelectedRange: value }),
-    setEducationLevel: (level) => set({ educationLevel: level }),
-    setExperience: (exp) => set({ experience: exp }),
+    setSelectedIndustry: (industry) => set((s) => s.selectedIndustry === industry ? s : { selectedIndustry: industry }),
+    setSelectedSalary: (salary) => set((s) => s.selectedSalary === salary ? s : { selectedSalary: salary }),
+    setSelectedJobType: (jobType) => set((s) => s.selectedJobType === jobType ? s : { selectedJobType: jobType }),
+    setSalaryMinInput: (value) => set((s) => s.salaryMinInput === value ? s : { salaryMinInput: value }),
+    setSalaryMaxInput: (value) => set((s) => s.salaryMaxInput === value ? s : { salaryMaxInput: value }),
+    setSalarySelectedRange: (value) => set((s) => s.salarySelectedRange === value ? s : { salarySelectedRange: value }),
+    setEducationLevel: (level) => set((s) => s.educationLevel === level ? s : { educationLevel: level }),
+    setExperience: (exp) => set((s) => s.experience === exp ? s : { experience: exp }),
 
-    setGender: (value) => set({ gender: value }),
+    setGender: (value) => set((s) => s.gender === value ? s : { gender: value }),
 
     setAppliedFilters: (filters) => set({ appliedFilters: filters }),
 
@@ -245,51 +257,93 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         return { appliedFilters: updatedFilters, ...nextState };
     }),
 
-    resetFilters: () => set({
-        selectedIndustry: null,
-        selectedSalary: null,
-        selectedJobType: null,
-        salaryMinInput: '',
-        salaryMaxInput: '',
-        salarySelectedRange: null,
-        educationLevel: null,
-        experience: null,
-        gender: null,
-        appliedFilters: null,
-        location: null,
-    }),
-
-    resetSalary: () => set({
-        salaryMinInput: '',
-        salaryMaxInput: '',
-        salarySelectedRange: null,
-    }),
-
-    syncDraftFromApplied: (options) => set((state) => {
-        const af = state.appliedFilters;
-        const base = {
-            selectedIndustry: af?.industry ?? null,
-            selectedSalary: af?.salary ?? null,
-            selectedJobType: af?.jobType ?? null,
-            salaryMinInput: af?.salaryMinInput ?? '',
-            salaryMaxInput: af?.salaryMaxInput ?? '',
-            salarySelectedRange: af?.salarySelectedRange ?? null,
-            educationLevel: af?.educationLevel ?? null,
-            experience: af?.experience ?? null,
-            gender: af?.gender ?? null,
-            location: af?.location ?? null,
+    resetFilters: () => set((s) => {
+        if (
+            s.selectedIndustry === null && s.selectedSalary === null &&
+            s.selectedJobType === null && s.salaryMinInput === '' &&
+            s.salaryMaxInput === '' && s.salarySelectedRange === null &&
+            s.educationLevel === null && s.experience === null &&
+            s.gender === null && s.appliedFilters === null && s.location === null
+        ) return s;
+        return {
+            selectedIndustry: null,
+            selectedSalary: null,
+            selectedJobType: null,
+            salaryMinInput: '',
+            salaryMaxInput: '',
+            salarySelectedRange: null,
+            educationLevel: null,
+            experience: null,
+            gender: null,
+            appliedFilters: null,
+            location: null,
         };
-        return options?.syncKeyword ? { ...base, searchKeyword: af?.keyword ?? '' } : base;
     }),
 
-    setSortBy: (sort) => set({ sortBy: sort }),
+    resetSalary: () => set((s) => {
+        if (s.salaryMinInput === '' && s.salaryMaxInput === '' && s.salarySelectedRange === null) return s;
+        return { salaryMinInput: '', salaryMaxInput: '', salarySelectedRange: null };
+    }),
 
-    openAdvancedFilter: () => set({ advancedFilterVisible: true }),
-    closeAdvancedFilter: () => set({ advancedFilterVisible: false }),
-    openBasicFilter: () => set({ basicFilterVisible: true }),
-    closeBasicFilter: () => set({ basicFilterVisible: false }),
+    syncDraftFromApplied: (options) => set((s) => {
+        const af = s.appliedFilters;
+        const nextIndustry = af?.industry ?? null;
+        const nextSalary = af?.salary ?? null;
+        const nextJobType = af?.jobType ?? null;
+        const nextSalaryMin = af?.salaryMinInput ?? '';
+        const nextSalaryMax = af?.salaryMaxInput ?? '';
+        const nextSalaryRange = af?.salarySelectedRange ?? null;
+        const nextEdu = af?.educationLevel ?? null;
+        const nextExp = af?.experience ?? null;
+        const nextGender = af?.gender ?? null;
+        const nextLocation = af?.location ?? null;
+        const syncKeyword = !!options?.syncKeyword;
+        const nextKeyword = syncKeyword ? (af?.keyword ?? '') : null;
+        // Guard: location so sánh bằng reference — nếu appliedFilters không đổi thì reference cũng không đổi.
+        if (
+            s.selectedIndustry === nextIndustry &&
+            s.selectedSalary === nextSalary &&
+            s.selectedJobType === nextJobType &&
+            s.salaryMinInput === nextSalaryMin &&
+            s.salaryMaxInput === nextSalaryMax &&
+            s.salarySelectedRange === nextSalaryRange &&
+            s.educationLevel === nextEdu &&
+            s.experience === nextExp &&
+            s.gender === nextGender &&
+            s.location === nextLocation &&
+            (!syncKeyword || s.searchKeyword === nextKeyword)
+        ) return s;
+        const base = {
+            selectedIndustry: nextIndustry,
+            selectedSalary: nextSalary,
+            selectedJobType: nextJobType,
+            salaryMinInput: nextSalaryMin,
+            salaryMaxInput: nextSalaryMax,
+            salarySelectedRange: nextSalaryRange,
+            educationLevel: nextEdu,
+            experience: nextExp,
+            gender: nextGender,
+            location: nextLocation,
+        };
+        return syncKeyword ? { ...base, searchKeyword: nextKeyword! } : base;
+    }),
 
-    resetLocation: () => set({ location: null }),
+    setSortBy: (sort) => set((s) => s.sortBy === sort ? s : { sortBy: sort }),
+
+    openAdvancedFilter: () => set((state) => (
+        state.advancedFilterVisible ? state : { advancedFilterVisible: true }
+    )),
+    closeAdvancedFilter: () => set((state) => (
+        state.advancedFilterVisible ? { advancedFilterVisible: false } : state
+    )),
+    openBasicFilter: () => set((state) => (
+        state.basicFilterVisible ? state : { basicFilterVisible: true }
+    )),
+    closeBasicFilter: () => set((state) => (
+        state.basicFilterVisible ? { basicFilterVisible: false } : state
+    )),
+
+    resetLocation: () => set((s) => s.location === null ? s : { location: null }),
 }), {
     name: 'filter-store',
     storage: createJSONStorage(() => filterStorage),

@@ -27,6 +27,8 @@ const LISTING_PARAMS = {
 
 export default function JobListingScreen() {
   const appliedFilters = useFilterStore((s) => s.appliedFilters) as AppliedFilters | null;
+  const advancedFilterVisible = useFilterStore((s) => s.advancedFilterVisible);
+  const basicFilterVisible = useFilterStore((s) => s.basicFilterVisible);
 
   const {
     sort, cityId, cityName, districtId, districtName, keyword, industryName, mode,
@@ -87,11 +89,8 @@ export default function JobListingScreen() {
           </View>
         </View>
 
-        {/* filter nâng cao */}
-        <FilterModal />
-
-        {/* filter cơ bản */}
-        <SearchFilterModal />
+        {advancedFilterVisible && <FilterModal />}
+        {basicFilterVisible && <SearchFilterModal />}
       </SafeAreaView>
     </>
   );
