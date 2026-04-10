@@ -189,8 +189,8 @@ const LocationPickerView: React.FC<LocationPickerProps> = ({ mode, onSelect, onB
             districtName: null,
             districtId: null,
         });
-        onBack();
-    }, [setLocationSelection, onBack]);
+        onSelect();
+    }, [setLocationSelection, onSelect]);
 
     const handlePress = mode === 'city' ? handleCityPress : handleDistrictPress;
 

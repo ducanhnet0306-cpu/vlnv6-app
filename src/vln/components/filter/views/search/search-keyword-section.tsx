@@ -18,6 +18,7 @@ import type { JobFilterResponse, LinkItem } from '@/types/job-filter-dto';
 import { Location } from '@/types/location-dto';
 import SearchInput from '@/components/ui/search-input';
 import { usePathname, useRouter } from 'expo-router';
+import { UnionIcon } from '@/components/icons/union';
 
 const HOT_TITLE = 'Các vị trí đang hot';
 
@@ -111,7 +112,13 @@ KeywordItem.displayName = 'KeywordItem';
 const SuggestionGroup: React.FC<SuggestionGroupProps> = React.memo(
     ({ title, items, prefix, onSelectItem }) => (
         <View style={styles.group}>
-            {title !== "" ? <Text style={styles.groupTitle}>{title}</Text> : null}
+            {title !== "" ?
+                <View className="flex-row items-center justify-start gap-1">
+                    <Text style={styles.groupTitle}>{title}</Text>
+                    {title === HOT_TITLE && <UnionIcon width={16} height={16} />}
+                </View>
+                : null
+            }
             <View style={styles.groupItems}>
                 {items.map((item) => (
                     <KeywordItem
@@ -192,7 +199,7 @@ const KeywordSection: React.FC<Props> = ({ value, onChange }) => {
                 district: district ? { id: district.id, name: district.name } : null,
                 ward: null,
             };
-        }, 
+        },
         [locationById],
     );
 
