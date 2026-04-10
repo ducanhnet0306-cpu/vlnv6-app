@@ -56,28 +56,6 @@ export interface JobListItemDto {
   };
 }
 
-export interface CardProductType {
-  id: string;
-  jobTitle: string;
-  companyName: string;
-  companyLogo: string | number;
-  priceDisplay?: string;
-  salaryMin: number;
-  salaryMax: number;
-  jobCategory: string;
-  location: string;
-  benefits: string[];
-  isCompany?: boolean;
-  isPartner?: boolean;
-  serviceTypes?: number[];
-  url: string;
-  uniqueKey?: string;
-  uniqueIndex?: number;
-  phoneNumber: string;
-  phoneDial?: string;
-  postedTime: string;
-}
-
 // Type chính cho API response (chung cho cả 3 loại)
 export interface JobListApiResponse {
   has_next: boolean;
