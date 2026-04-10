@@ -14,8 +14,10 @@ import { SearchFilterModal } from '@/components/filter/search-filter-modal';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
-import { View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import colors from '@/constants/colors';
+import { Icon } from '@/components/ui/icon';
 
 export type { AppliedFilters };
 
@@ -69,13 +71,32 @@ export default function JobListingScreen() {
         <View className="flex-1 gap-2">
           {/* Khu vực 1: Tìm kiếm, lọc, thẻ lọc */}
           <View className="bg-white overflow-hidden">
-            <SearchFilterHeader
-              onBack={handleBackHome}
-              onPressAdvancedFilter={openAdvancedFilter}
-              onPressBasicFilter={openBasicFilter}
-              isListingPage={true}
-              filterCount={filterCount}
-            />
+            {
+              mode === 'suitable' ? (
+                <View className="px-4 py-2">
+                  <TouchableOpacity
+                    style={{}}
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    onPress={handleBackHome}
+                    activeOpacity={0.7}
+                  >
+                    <Icon
+                      name="ChevronLeft"
+                      size={24}
+                      color={colors.darkest}
+                      strokeWidth={2}
+                    />
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <SearchFilterHeader
+                  onBack={handleBackHome}
+                  onPressAdvancedFilter={openAdvancedFilter}
+                  onPressBasicFilter={openBasicFilter}
+                  isListingPage={true}
+                  filterCount={filterCount}
+                />)
+            }
           </View>
 
           {/* Khu vực 2: Danh sách ngành nghề và danh sách việc scroll cùng nhau */}
@@ -91,7 +112,7 @@ export default function JobListingScreen() {
 
         {advancedFilterVisible && <FilterModal />}
         {basicFilterVisible && <SearchFilterModal />}
-      </SafeAreaView>
+      </SafeAreaView >
     </>
   );
 }
