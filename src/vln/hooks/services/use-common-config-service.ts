@@ -15,5 +15,6 @@ export const useGetCommonConfig = () => {
         refetchOnWindowFocus: false, // Không refetch khi focus lại window
         refetchOnMount: false, // Không refetch khi component mount lại nếu đã có cache
         refetchOnReconnect: false, // Không refetch khi reconnect internet
+        notifyOnChangeProps: ['data'],
     });
 };

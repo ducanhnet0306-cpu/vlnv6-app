@@ -131,7 +131,13 @@ export function useJobDetail(jobId: string): JobDetailData {
                     ? `${job.job_min_age}-${job.job_max_age} tuổi`
                     : 'Không yêu cầu',
         }),
-        [job],
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [
+            org?.address, org?.name,
+            job?.merge_address, job?.price_display, job?.publish_display,
+            job?.location, job?.job_company_name, job?.contact_name,
+            job?.job_gender, job?.job_min_age, job?.job_max_age,
+        ],
     );
 
     const source = useMemo(() => ({ html: job?.body || '' }), [job?.body]);

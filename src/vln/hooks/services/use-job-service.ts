@@ -28,6 +28,7 @@ export const useGetJob = (id: string) => {
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     refetchOnReconnect: false,
+    notifyOnChangeProps: ['data', 'isLoading', 'isError'],
   });
 };
 
