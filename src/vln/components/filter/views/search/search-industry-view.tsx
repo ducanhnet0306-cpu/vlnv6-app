@@ -24,8 +24,8 @@ const styles = StyleSheet.create({
         marginBottom: 4,
     },
     listContent: {
-        paddingBottom: 8,
         paddingHorizontal: 8,
+        gap: 8,
     },
     sectionTitle: {
         paddingTop: 13,

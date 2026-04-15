@@ -8,7 +8,7 @@ type Props = ViewProps & {
 
 const styles = StyleSheet.create({
     container: {
-        gap: 10,
+        gap: 8,
     },
     title: {
         fontSize: 14,

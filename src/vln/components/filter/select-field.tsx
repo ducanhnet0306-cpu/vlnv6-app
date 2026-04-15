@@ -12,7 +12,6 @@ type Props = {
 const styles = StyleSheet.create({
     container: {
         position: 'relative',
-        marginBottom: 10,
     },
     floatingLabel: {
         position: 'absolute',
@@ -21,7 +20,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
         paddingHorizontal: 4,
         fontSize: 12,
-        color: '#9CA3AF',
+        color: '#BFBFBF',
         zIndex: 1,
     },
     input: {
@@ -58,7 +57,7 @@ const styles = StyleSheet.create({
 export const SelectField: React.FC<Props> = ({ label, value, onPress, onClear }) => {
     const hasValue = !!value;
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, hasValue && { marginTop: 8 }]}>
             {hasValue && (
                 <Text style={styles.floatingLabel} numberOfLines={1}>
                     {label}
