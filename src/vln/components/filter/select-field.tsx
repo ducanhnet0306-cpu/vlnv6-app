@@ -1,0 +1,73 @@
+import { Icon } from '@/components/ui/icon';
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
+type Props = {
+    label: string;
+    value?: string | null;
+    onPress: () => void;
+};
+
+const styles = StyleSheet.create({
+    container: {
+        position: 'relative',
+        marginBottom: 10,
+    },
+    floatingLabel: {
+        position: 'absolute',
+        top: -8,
+        left: 12,
+        backgroundColor: '#fff',
+        paddingHorizontal: 4,
+        fontSize: 12,
+        color: '#9CA3AF',
+        zIndex: 1,
+    },
+    input: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        borderWidth: 1,
+        borderColor: '#BFBFBF',
+        borderRadius: 12,
+        paddingHorizontal: 14,
+        paddingVertical: 12,
+        minHeight: 44,
+        backgroundColor: '#fff',
+    },
+    placeholder: {
+        flex: 1,
+        fontSize: 16,
+        color: '#111827',
+        fontWeight: '400',
+        paddingRight: 8,
+    },
+    value: {
+        flex: 1,
+        fontSize: 16,
+        color: '#111827',
+        fontWeight: '400',
+        paddingRight: 8,
+    },
+});
+
+export const SelectField: React.FC<Props> = ({ label, value, onPress }) => {
+    const hasValue = !!value;
+    return (
+        <View style={styles.container}>
+            {hasValue && (
+                <Text style={styles.floatingLabel} numberOfLines={1}>
+                    {label}
+                </Text>
+            )}
+            <TouchableOpacity activeOpacity={0.8} onPress={onPress} style={styles.input}>
+                <Text style={hasValue ? styles.value : styles.placeholder} numberOfLines={1}>
+                    {hasValue ? value : label}
+                </Text>
+                <Icon name="ChevronRight" size={24} color="#262626" strokeWidth={2} />
+            </TouchableOpacity>
+        </View>
+    );
+};
+
+export default SelectField;

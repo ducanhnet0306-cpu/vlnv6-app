@@ -211,9 +211,10 @@ export const useFilterStore = create<FilterState>()(persist((set, get) => ({
         experience: state.experience,
         appliedFilters: state.appliedFilters,
         sortBy: state.sortBy,
-        salaryMinInput: state.salaryMinInput,
-        salaryMaxInput: state.salaryMaxInput,
-        salarySelectedRange: state.salarySelectedRange,
+        // salaryMinInput, salaryMaxInput, salarySelectedRange là UI state tạm thời
+        // (chỉ dùng trong modal) — không cần persist. Chỉ selectedSalary (giá trị
+        // đã apply) cần lưu lại. Việc persist các field này gây SecureStore write
+        // trên mỗi keystroke → lag khi gõ.
         searchKeyword: state.searchKeyword,
     }),
     version: 1,
