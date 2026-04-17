@@ -3,41 +3,37 @@ import { useFilterStore } from '@/store/use-filter-store';
 import React, { useCallback } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-const ITEM_HEIGHT = 45;
+const ITEM_HEIGHT = 24;
 
 const styles = StyleSheet.create({
-    contentContainer: { paddingBottom: 16 },
+    contentContainer: { paddingVertical: 8, paddingHorizontal: 16, gap: 16 },
     listItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: 16,
-        height: ITEM_HEIGHT,
+        gap: 8,
     },
     listItemSel: { backgroundColor: '#F5F7FA' },
     radio: {
-        width: 20,
-        height: 20,
-        borderRadius: 10,
-        borderWidth: 2,
+        width: ITEM_HEIGHT,
+        height: ITEM_HEIGHT,
+        borderRadius: ITEM_HEIGHT / 2,
+        borderWidth: 1,
         borderColor: '#D1D5DB',
         alignItems: 'center',
-        justifyContent: 'center',
-        marginRight: 12,
+        justifyContent: 'center'
     },
     radioSel: { borderColor: '#084ab9' },
-    radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#084ab9' },
+    radioInner: { width: ITEM_HEIGHT / 1.5, height: ITEM_HEIGHT / 1.5, borderRadius: ITEM_HEIGHT / 3, backgroundColor: '#084ab9' },
     itemText: { flex: 1, fontSize: 14, color: '#000000' },
 });
 
-// ─── JobTypeItem ──────────────────────────────────────────────
-// Tự subscribe store → chỉ item thay đổi re-render, renderItem của parent ổn định.
 interface ItemProps {
-    item: string;
-    onPress: (item: string) => void;
+    item: { id: number; name: string };
+    onPress: (item: { id: number; name: string }) => void;
 }
 
 const JobTypeItem = React.memo<ItemProps>(({ item, onPress }) => {
-    const selected = useFilterStore((s) => s.selectedJobType === item);
+    const selected = useFilterStore((s) => s.selectedJobType === item.name);
     const handlePress = useCallback(() => onPress(item), [onPress, item]);
     return (
         <TouchableOpacity
@@ -48,22 +44,25 @@ const JobTypeItem = React.memo<ItemProps>(({ item, onPress }) => {
             <View style={[styles.radio, selected && styles.radioSel]}>
                 {selected && <View style={styles.radioInner} />}
             </View>
-            <Text style={styles.itemText}>{item}</Text>
+            <Text style={styles.itemText}>{item.name}</Text>
         </TouchableOpacity>
     );
 });
 JobTypeItem.displayName = 'JobTypeItem';
 
-// ─── JobTypeView ──────────────────────────────────────────────
-export const JobTypeView: React.FC = () => {
+interface JobTypeViewProps {
+    onSelect?: () => void;
+}
+
+export const JobTypeView: React.FC<JobTypeViewProps> = ({ onSelect }) => {
     const setSelectedJobType = useFilterStore((s) => s.setSelectedJobType);
     const { jobTypes } = useFilterOptions();
 
-    // Đọc store tại thời điểm gọi → zero deps → handler ổn định vĩnh viễn.
-    const handleSelect = useCallback((item: string) => {
+    const handleSelect = useCallback((item: { id: number; name: string }) => {
         const current = useFilterStore.getState().selectedJobType;
-        setSelectedJobType(current === item ? null : item);
-    }, [setSelectedJobType]);
+        setSelectedJobType(current === item.name ? null : item.name);
+        onSelect?.();
+    }, [setSelectedJobType, onSelect]);
 
     const getItemLayout = useCallback((_: unknown, index: number) => ({
         length: ITEM_HEIGHT,
@@ -71,15 +70,14 @@ export const JobTypeView: React.FC = () => {
         index,
     }), []);
 
-    // renderItem ổn định → FlatList không re-render toàn list khi chọn.
-    const renderItem = useCallback(({ item }: { item: string }) => (
+    const renderItem = useCallback(({ item }: { item: { id: number; name: string } }) => (
         <JobTypeItem item={item} onPress={handleSelect} />
     ), [handleSelect]);
 
     return (
         <FlatList
             data={jobTypes}
-            keyExtractor={(item) => item}
+            keyExtractor={(item) => String(item.id ?? item.name)}
             keyboardShouldPersistTaps="handled"
             initialNumToRender={20}
             maxToRenderPerBatch={20}

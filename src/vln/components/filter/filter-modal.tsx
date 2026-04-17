@@ -1,16 +1,20 @@
 import FooterActions from '@/components/filter/footer-actions';
 import { Icon } from '@/components/ui/icon';
-import { FilterModalProps } from '@/types/filter-modal';
-import React from 'react';
-import { Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { FilterContent } from './filter-content';
+import { useFilterStore } from '@/store/use-filter-store';
+import { useIsFocused } from '@react-navigation/native';
+import React, { useEffect } from 'react';
+import { Modal, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
+
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MainFilterView } from './views/filter-main-view';
 import { FilterHeader } from './filter-header';
 import { useFilterLogic } from './hooks/use-filter-logic';
+import { CityView, DistrictView } from './views/filter-city-view';
+import { IndustryView } from './views/filter-industry-view';
+import { JobTypeView } from './views/filter-job-type-view';
+import { SalaryView } from './views/filter-salary-view';
 
 const styles = StyleSheet.create({
-    // Lớp nền nằm phía sau tất cả nội dung thông qua absoluteFillObject + thứ tự hiển thị.
-    // Sử dụng backgroundColor trực tiếp (không phải opacity) để các phần tử con không bao giờ bị mờ.
     backdrop: {
         ...StyleSheet.absoluteFillObject,
         backgroundColor: 'rgba(217, 217, 217, 0.96)',
@@ -53,57 +57,104 @@ const styles = StyleSheet.create({
         shadowRadius: 8,
         // Android shadow
         elevation: 3,
+        gap: 16,
     },
 });
 
-export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onApply }) => {
+const FilterModalVisible = React.memo(function FilterModalVisible() {
+    const insets = useSafeAreaInsets();
     const {
         activeView,
-        gender,
         goMain,
+        goToCity,
         openIndustry,
         openSalary,
         openJobType,
-        toggleGender,
+        openCity,
+        openDistrict,
         handleApply,
         handleReset,
+        handleDismiss,
         handleRequestClose,
-    } = useFilterLogic({ visible, onClose, onApply });
+        draftCount,
+    } = useFilterLogic();
+
+    // Sync draft fields từ appliedFilters khi modal mở.
+    useEffect(() => {
+        useFilterStore.getState().syncDraftFromApplied();
+    }, []);
 
     return (
         <Modal
-            visible={visible}
+            visible
             animationType="slide"
             transparent={true}
             statusBarTranslucent
             onRequestClose={handleRequestClose}
         >
-            {/* Lớp 1 – nền: fill đầy, chỉ rgba, không bao giờ ảnh hưởng đến các phần tử con */}
-            <View style={styles.backdrop} />
+            <Pressable style={styles.backdrop} onPress={handleDismiss} />
 
-            {/* Lớp 2 – nội dung: được hiển thị sau lớp nền nên nó nằm ở trên cùng */}
-            <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-                <View style={styles.topRow}>
-                    <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+            <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+                <View style={[styles.topRow, { paddingTop: Math.max(insets.top, 20) }]}>
+                    <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} activeOpacity={0.7} hitSlop={{ top: 12, left: 12, right: 12, bottom: 12 }}>
                         <Icon name="X" size={24} color="#262626" strokeWidth={2} />
                     </TouchableOpacity>
                 </View>
 
                 <View style={styles.card}>
                     <FilterHeader activeView={activeView} onBack={goMain} />
-                    <FilterContent
-                        activeView={activeView}
-                        gender={gender}
-                        onOpenIndustry={openIndustry}
-                        onOpenSalary={openSalary}
-                        onOpenJobType={openJobType}
-                        onToggleGender={toggleGender}
-                    />
+                    {activeView === 'main' ? (
+                        <MainFilterView
+                            onOpenIndustry={openIndustry}
+                            onOpenSalary={openSalary}
+                            onOpenJobType={openJobType}
+                            onOpenCity={openCity}
+                            onOpenDistrict={openDistrict}
+                        />
+                    ) : activeView === 'city' ? (
+                        <CityView onSelectCity={openDistrict} onBack={goMain} />
+                    ) : activeView === 'district' ? (
+
+                        <DistrictView onSelectDistrict={goMain} onBack={goToCity} />
+
+                    ) : (
+                        <>
+
+                            {activeView === 'industry' && <IndustryView onSelect={goMain} />}
+                            {activeView === 'salary' && <SalaryView onApply={goMain} />}
+                            {activeView === 'jobType' && <JobTypeView onSelect={goMain} />}
+                        </>
+                    )}
                 </View>
 
-                <FooterActions onReset={handleReset} onApply={handleApply} />
+                {activeView === 'main' && (
+                    <FooterActions
+                        onReset={handleReset}
+                        onApply={handleApply}
+                        applyLabel={`Tìm kiếm ngay${draftCount > 0 ? ` (${draftCount})` : ''}`}
+                    />
+                )}
             </SafeAreaView>
         </Modal>
     );
-};
+});
+
+FilterModalVisible.displayName = 'FilterModalVisible';
+
+export const FilterModal: React.FC = React.memo(function FilterModal() {
+    const visible = useFilterStore((s) => s.advancedFilterVisible);
+    // Stack navigator giữ Home sống khi Listing đang mở — thiếu isFocused sẽ mount 2 instance → animation giật.
+    const isFocused = useIsFocused();
+
+    // Reset khi màn hình unmount — tránh modal tự mở lại khi quay vào.
+    useEffect(() => () => { useFilterStore.getState().closeAdvancedFilter(); }, []);
+
+    if (!visible || !isFocused) {
+        return null;
+    }
+
+    return <FilterModalVisible />;
+});
+
+FilterModal.displayName = 'FilterModal';
 

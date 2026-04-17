@@ -1,17 +1,17 @@
 import { Icon } from '@/components/ui/icon';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { GestureResponderEvent, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 type Props = {
     label: string;
     value?: string | null;
     onPress: () => void;
+    onClear?: () => void;
 };
 
 const styles = StyleSheet.create({
     container: {
         position: 'relative',
-        marginBottom: 10,
     },
     floatingLabel: {
         position: 'absolute',
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
         paddingHorizontal: 4,
         fontSize: 12,
-        color: '#9CA3AF',
+        color: '#BFBFBF',
         zIndex: 1,
     },
     input: {
@@ -32,7 +32,8 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         paddingHorizontal: 14,
         paddingVertical: 12,
-        minHeight: 44,
+        height: 48,
+        minHeight: 42,
         backgroundColor: '#fff',
     },
     placeholder: {
@@ -41,20 +42,22 @@ const styles = StyleSheet.create({
         color: '#111827',
         fontWeight: '400',
         paddingRight: 8,
+        lineHeight: 24,
     },
     value: {
         flex: 1,
         fontSize: 16,
-        color: '#111827',
+        color: '#262626',
         fontWeight: '400',
         paddingRight: 8,
+        lineHeight: 24,
     },
 });
 
-export const SelectField: React.FC<Props> = ({ label, value, onPress }) => {
+export const SelectField: React.FC<Props> = ({ label, value, onPress, onClear }) => {
     const hasValue = !!value;
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, hasValue && { marginTop: 8 }]}>
             {hasValue && (
                 <Text style={styles.floatingLabel} numberOfLines={1}>
                     {label}
@@ -64,7 +67,16 @@ export const SelectField: React.FC<Props> = ({ label, value, onPress }) => {
                 <Text style={hasValue ? styles.value : styles.placeholder} numberOfLines={1}>
                     {hasValue ? value : label}
                 </Text>
-                <Icon name="ChevronRight" size={24} color="#262626" strokeWidth={2} />
+                {hasValue && onClear ? (
+                    <Pressable
+                        onPress={(e: GestureResponderEvent) => { e.stopPropagation(); onClear(); }}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    >
+                        <Icon name="X" size={24} color="#262626" strokeWidth={2} />
+                    </Pressable>
+                ) : (
+                    <Icon name="ChevronRight" size={24} color="#262626" strokeWidth={2} />
+                )}
             </TouchableOpacity>
         </View>
     );

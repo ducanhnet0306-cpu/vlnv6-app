@@ -21,17 +21,16 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
 }) => {
   const {
     location,
-    availableDistricts,
-    setAvailableDistricts,
     setLocationSelection,
     resetLocation,
   } = useFilterStore(useShallow((state) => ({
     location: state.location,
-    availableDistricts: state.availableDistricts,
-    setAvailableDistricts: state.setAvailableDistricts,
     setLocationSelection: state.setLocationSelection,
     resetLocation: state.resetLocation,
   })));
+
+  // availableDistricts là UI state cục bộ của modal này, không cần đưa vào global store.
+  const [availableDistricts, setAvailableDistricts] = useState<string[]>([]);
 
   const [provinceModalVisible, setProvinceModalVisible] = useState(false);
   const [districtModalVisible, setDistrictModalVisible] = useState(false);

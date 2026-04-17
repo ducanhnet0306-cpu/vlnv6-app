@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
 
 export default function JobDetailScreen() {
   const { detail, id } = useLocalSearchParams();
-  const { jobs } = useJobStore();
+  const jobs = useJobStore((s) => s.jobs);
   const navigation = useNavigation();
   const { width: pageWidth } = useWindowDimensions();
 
@@ -83,8 +83,7 @@ export default function JobDetailScreen() {
 
   const keyExtractor = useCallback(
     (item: (typeof jobList)[number]) => String(item.id),
-    [],
-  );
+    []);
 
   const getItemLayout = useCallback(
     (_: any, index: number) => ({

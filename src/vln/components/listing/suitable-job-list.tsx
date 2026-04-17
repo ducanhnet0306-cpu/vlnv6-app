@@ -14,7 +14,7 @@ interface SuitableJobListProps {
     categoryGrid: React.ReactNode;
     sortBy: string | undefined;
     setSortBy: (v: string) => void;
-    suitableTotal: number;
+    totalJobs: number;
     currentPage: number;
     totalPages: number;
     onPageChange: (page: number) => void;
@@ -67,7 +67,7 @@ export default React.memo(function SuitableJobList({
     categoryGrid,
     sortBy,
     setSortBy,
-    suitableTotal,
+    totalJobs,
     currentPage,
     totalPages,
     onPageChange,
@@ -122,7 +122,7 @@ export default React.memo(function SuitableJobList({
                         showCategoryGrid={showCategoryGrid}
                         categoryGrid={categoryGrid}
                         mode="suitable"
-                        suitableTotal={suitableTotal}
+                        totalJobs={totalJobs}
                         sortBy={sortBy ?? ''}
                         setSortBy={setSortBy}
                     />

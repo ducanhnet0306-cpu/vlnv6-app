@@ -1,69 +1,13 @@
+import { useIsFocused } from '@react-navigation/native';
+import React, { useEffect } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import FooterActions from '@/components/filter/footer-actions';
 import { Icon } from '@/components/ui/icon';
-import { FilterModalProps } from '@/types/filter-modal';
-import React from 'react';
-import { Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { SearchFilterContent } from './search-filter-content';
+import { useFilterStore } from '@/store/use-filter-store';
+import SearchMainView from './views/search/search-main-view';
 import { useSearchFilterLogic } from './hooks/use-search-filter-logic';
-
-export const SearchFilterModal: React.FC<FilterModalProps> = ({ visible, onClose, onApply }) => {
-    const {
-        activeLevel,
-        expandedSection,
-        form,
-        locationLabel,
-        setSection,
-        setActiveLevel,
-        setKeyword,
-        handleSelectProvince,
-        handleSelectDistrict,
-        handleSelectWard,
-        handleSelectIndustry,
-        handleApply,
-        handleReset,
-        handleRequestClose,
-    } = useSearchFilterLogic({ onClose, onApply });
-
-    return (
-        <Modal
-            visible={visible}
-            animationType="slide"
-            transparent={true}
-            statusBarTranslucent
-            onRequestClose={handleRequestClose}
-        >
-            {/* Backdrop */}
-            <View style={styles.backdrop} />
-
-            <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-                {/* Close button — always visible */}
-                <View style={styles.topRow}>
-                    <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
-                        <Icon name="X" size={24} color="#262626" strokeWidth={2} />
-                    </TouchableOpacity>
-                </View>
-
-                {/* Content: 3 accordion cards or inline location picker */}
-                <SearchFilterContent
-                    form={form}
-                    expandedSection={expandedSection}
-                    locationLabel={locationLabel}
-                    activeLevel={activeLevel}
-                    setSection={setSection}
-                    setKeyword={setKeyword}
-                    setActiveLevel={setActiveLevel}
-                    onSelectProvince={handleSelectProvince}
-                    onSelectDistrict={handleSelectDistrict}
-                    onSelectWard={handleSelectWard}
-                    onSelectIndustry={handleSelectIndustry}
-                />
-
-                <FooterActions onReset={handleReset} onApply={handleApply} />
-            </SafeAreaView>
-        </Modal>
-    );
-};
 
 const styles = StyleSheet.create({
     backdrop: {
@@ -73,6 +17,13 @@ const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
         gap: 12,
+    },
+    body: {
+        flex: 1,
+        gap: 12,
+    },
+    content: {
+        flex: 1,
     },
     topRow: {
         flexDirection: 'row',
@@ -94,4 +45,96 @@ const styles = StyleSheet.create({
         elevation: 2,
     },
 });
+
+const SearchFilterModalVisible = React.memo(function SearchFilterModalVisible() {
+    const insets = useSafeAreaInsets();
+    const {
+        activeLevel,
+        expandedSection,
+        form,
+        locationLabel,
+        setSection,
+        setActiveLevel,
+        setKeyword,
+        handleSelectProvince,
+        handleSelectDistrict,
+        handleSelectIndustry,
+        handleApply,
+        handleReset,
+        handleDismiss,
+        handleRequestClose,
+        draftCount,
+    } = useSearchFilterLogic();
+
+    // Sync draft fields từ appliedFilters khi modal mở.
+    useEffect(() => {
+        useFilterStore.getState().syncDraftFromApplied();
+    }, []);
+
+    return (
+        <Modal
+            visible
+            animationType="slide"
+            transparent
+            statusBarTranslucent
+            onRequestClose={handleRequestClose}
+        >
+            <Pressable style={styles.backdrop} onPress={handleDismiss} />
+
+            <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+                <View style={[styles.topRow, { paddingTop: Math.max(insets.top, 20) }]}>
+                    <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} activeOpacity={0.7} hitSlop={{ top: 12, left: 12, right: 12, bottom: 12 }}>
+                        <Icon name="X" size={24} color="#262626" strokeWidth={2} />
+                    </TouchableOpacity>
+                </View>
+
+                {/* Co giao diện để tránh bị che bởi bàn phím trên IOS */}
+                <KeyboardAvoidingView
+                    style={styles.body}
+                    behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+                >
+                    <View style={styles.content}>
+                        <SearchMainView
+                            form={form}
+                            expandedSection={expandedSection}
+                            locationLabel={locationLabel}
+                            activeLevel={activeLevel}
+                            setSection={setSection}
+                            setKeyword={setKeyword}
+                            setActiveLevel={setActiveLevel}
+                            onSelectProvince={handleSelectProvince}
+                            onSelectDistrict={handleSelectDistrict}
+                            onSelectIndustry={handleSelectIndustry}
+                        />
+                    </View>
+
+                    <FooterActions
+                        onReset={handleReset}
+                        onApply={handleApply}
+                        applyLabel={`Tìm kiếm ngay${draftCount > 0 ? ` (${draftCount})` : ''}`}
+                    />
+                </KeyboardAvoidingView>
+            </SafeAreaView>
+        </Modal>
+    );
+});
+
+SearchFilterModalVisible.displayName = 'SearchFilterModalVisible';
+
+export const SearchFilterModal: React.FC = React.memo(function SearchFilterModal() {
+    const visible = useFilterStore((s) => s.basicFilterVisible);
+    // Thiếu isFocused sẽ mount 2 instance khi cả 2 screen sống trong stack.
+    const isFocused = useIsFocused();
+
+    // Reset khi màn hình unmount — tránh modal tự mở lại khi quay vào.
+    useEffect(() => () => { useFilterStore.getState().closeBasicFilter(); }, []);
+
+    if (!visible || !isFocused) {
+        return null;
+    }
+
+    return <SearchFilterModalVisible />;
+});
+
+SearchFilterModal.displayName = 'SearchFilterModal';
 

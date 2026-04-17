@@ -1,5 +1,5 @@
 import { SERVICE_DISPLAY } from "@/constants/service-display";
-import { JobItem } from "@/types/job-dto";
+import { JobItem, JobSuggests } from "@/types/job-dto";
 
 export const sampleProducts: JobItem[] = [
     {
@@ -371,6 +371,89 @@ export const sampleProducts: JobItem[] = [
         icon_pos: { x: "950", y: "1000" },
         is_job_delete: false
     }
+];
+
+export const hotKeywordSuggestions: JobSuggests[] = [
+    {
+        id: 2868866,
+        name: 'Nhân viên bán hàng quận 1',
+        url: '/tag/nhan-vien-ban-hang-quan-1',
+        hash_url: '6f51d9e5bd5bcf89965aa0ae5084eb89',
+        filter: {
+            id: 2868866,
+            category_id: 14,
+            city_id: 30,
+            district_id: 363,
+            refer_type_id: 99,
+            refer_id: 590,
+            url: '/tag/nhan-vien-ban-hang-quan-1',
+            hash_url: '6f51d9e5bd5bcf89965aa0ae5084eb89',
+        },
+    },
+    {
+        id: 2868867,
+        name: 'Tài xế xe tải quận 12',
+        url: '/tag/tai-xe-xe-tai-quan-12',
+        hash_url: '7f61a9e5bd5bcf89965aa0ae5084eb90',
+        filter: {
+            id: 2868867,
+            category_id: 183,
+            city_id: 30,
+            district_id: 366,
+            refer_type_id: 99,
+            refer_id: 591,
+            url: '/tag/tai-xe-xe-tai-quan-12',
+            hash_url: '7f61a9e5bd5bcf89965aa0ae5084eb90',
+        },
+    },
+    {
+        id: 2868868,
+        name: 'Thu ngân siêu thị quận Gò Vấp',
+        url: '/tag/thu-ngan-sieu-thi-quan-go-vap',
+        hash_url: '8f71b9e5bd5bcf89965aa0ae5084eb91',
+        filter: {
+            id: 2868868,
+            category_id: 3066,
+            city_id: 30,
+            district_id: 377,
+            refer_type_id: 99,
+            refer_id: 592,
+            url: '/tag/thu-ngan-sieu-thi-quan-go-vap',
+            hash_url: '8f71b9e5bd5bcf89965aa0ae5084eb91',
+        },
+    },
+    {
+        id: 2868869,
+        name: 'Nhân viên giao hàng quận Bình Thạnh',
+        url: '/tag/nhan-vien-giao-hang-quan-binh-thanh',
+        hash_url: '9f81c9e5bd5bcf89965aa0ae5084eb92',
+        filter: {
+            id: 2868869,
+            category_id: 17,
+            city_id: 30,
+            district_id: 376,
+            refer_type_id: 99,
+            refer_id: 593,
+            url: '/tag/nhan-vien-giao-hang-quan-binh-thanh',
+            hash_url: '9f81c9e5bd5bcf89965aa0ae5084eb92',
+        },
+    },
+    {
+        id: 2868870,
+        name: 'Trình dược viên bệnh viện quận 3',
+        url: '/tag/trinh-duoc-vien-benh-vien-quan-3',
+        hash_url: 'af91d9e5bd5bcf89965aa0ae5084eb93',
+        filter: {
+            id: 2868870,
+            category_id: 7,
+            city_id: 30,
+            district_id: 368,
+            refer_type_id: 99,
+            refer_id: 594,
+            url: '/tag/trinh-duoc-vien-benh-vien-quan-3',
+            hash_url: 'af91d9e5bd5bcf89965aa0ae5084eb93',
+        },
+    },
 ];
 
 // Dữ liệu mẫu cho tìm kiếm

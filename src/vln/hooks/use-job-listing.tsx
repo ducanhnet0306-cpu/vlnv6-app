@@ -1,18 +1,13 @@
 import HighlightCards from '@/components/listing/highlight-cards';
 import { getSalaryDisplay } from '@/lib/utils/salary-format';
+import { useGenderLabel } from '@/hooks/use-gender-label';
 import { useFilterStore } from '@/store/use-filter-store';
+import type { AppliedFilters } from '@/types/filter-dto';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
-// Kiểu dữ liệu dùng chung
-export interface AppliedFilters {
-    industry?: string;
-    salary?: string;
-    jobType?: string;
-    educationLevel?: string[];
-    experience?: string[];
-}
+export type { AppliedFilters };
 
 interface UrlSyncParams {
     sort?: string;
@@ -70,87 +65,75 @@ export function useJobListingUrlSync({
         if (typeof keyword === 'string' && keyword.trim()) setSearchKeyword(keyword);
     }, [keyword, setSearchKeyword]);
 
-    // Đồng bộ ngành nghề từ URL params vào filter store (chỉ xử lý khi giá trị thực sự thay đổi)
+    // Đồng bộ ngành nghề từ URL params vào filter store
     useEffect(() => {
         if (industryName && industryName !== processedIndustryRef.current) {
             processedIndustryRef.current = industryName;
-            const currentAppliedFilters = useFilterStore.getState().appliedFilters;
+            const af = useFilterStore.getState().appliedFilters;
             setSelectedIndustry(industryName);
-            setAppliedFilters({ ...(currentAppliedFilters ?? {}), industry: industryName });
+            setAppliedFilters({
+                keyword: af?.keyword ?? null,
+                locationLabel: af?.locationLabel ?? null,
+                industry: industryName,
+                salary: af?.salary ?? null,
+                salaryMinInput: af?.salaryMinInput ?? '',
+                salaryMaxInput: af?.salaryMaxInput ?? '',
+                salarySelectedRange: af?.salarySelectedRange ?? null,
+                jobType: af?.jobType ?? null,
+                educationLevel: af?.educationLevel ?? null,
+                experience: af?.experience ?? null,
+                gender: af?.gender ?? null,
+                location: af?.location ?? null,
+            });
         }
     }, [industryName, setSelectedIndustry, setAppliedFilters]);
 
-    // Dọn dẹp ref khi component unmount
     useEffect(() => () => { processedIndustryRef.current = null; }, []);
 }
 
-// Tính toán danh sách tag hiển thị các bộ lọc đang được áp dụng.
+const INDUSTRY_ALL_VALUES = new Set(['Tất cả', 'Tất cả ngành nghề']);
+
+// Tính toán danh sách tag hiển thị các bộ lọc đang được áp dụng.Trả về { tags, count }
 export function useFilterTags(appliedFilters: AppliedFilters | null) {
+    const genderLabel = useGenderLabel(appliedFilters?.gender);
+
     return useMemo(() => {
         const af = appliedFilters;
-        if (!af) return [];
+        if (!af) return { tags: [], count: 0 };
         const tags: { label: string; type: string }[] = [];
-        if (af.industry && af.industry !== 'Tất cả')
+
+        if (af.industry && !INDUSTRY_ALL_VALUES.has(af.industry))
             tags.push({ label: af.industry, type: 'industry' });
         if (af.salary && af.salary !== 'Tất cả')
             tags.push({ label: getSalaryDisplay(af.salary, af.salary), type: 'salary' });
         if (af.jobType && af.jobType !== 'Tất cả')
             tags.push({ label: af.jobType, type: 'jobType' });
-        af.educationLevel?.forEach((it) => tags.push({ label: it, type: 'education' }));
-        af.experience?.forEach((it) => tags.push({ label: it, type: 'experience' }));
-        return tags;
-    }, [appliedFilters]);
+
+        if (af.educationLevel) tags.push({ label: af.educationLevel, type: 'education' });
+        if (af.experience) tags.push({ label: af.experience, type: 'experience' });
+
+        // Location: 1 tag duy nhất dù có cả tỉnh + quận hay chỉ tỉnh.
+        if (af.location?.province && af.location.province.name !== 'Toàn quốc') {
+            const parts = [af.location.district?.name, af.location.province.name].filter(Boolean);
+            tags.push({ label: parts.join(', '), type: 'location' });
+        }
+
+        if (genderLabel)
+            tags.push({ label: genderLabel, type: 'gender' });
+
+        return { tags, count: tags.length };
+    }, [appliedFilters, genderLabel]);
 }
 
 // Quản lý trạng thái hiển thị modal lọc / địa điểm và toàn bộ action handler liên quan.
 export function useJobListingActions() {
     const router = useRouter();
-    const [advancedFilterModalVisible, setAdvancedFilterModalVisible] = useState(false);
-    const [basicFilterModalVisible, setBasicFilterModalVisible] = useState(false);
-    const [locationModalVisible, setLocationModalVisible] = useState(false);
 
-    const {
-        resetLocation,
-        setAppliedFilters,
-        setLocationSelection,
-        setSearchKeyword,
-        resetFilters,
-        removeFilter,
-    } = useFilterStore.getState();
+    // Visibility cho filter modal được quản lý trong store — chỉ cần lấy action mở.
+    const openAdvancedFilter = useFilterStore((s) => s.openAdvancedFilter);
+    const openBasicFilter = useFilterStore((s) => s.openBasicFilter);
 
-    // Xử lý tìm kiếm khi người dùng nhập từ khóa trên thanh SearchHeader
-    const handleSearch = useCallback(
-        (searchText: string) => setSearchKeyword(searchText),
-        [setSearchKeyword],
-    );
-
-    // Xử lý khi người dùng xác nhận áp dụng bộ lọc từ FilterModal
-    const handleFilterApply = useCallback(
-        (filters: AppliedFilters) => setAppliedFilters(filters),
-        [setAppliedFilters],
-    );
-
-    // Xử lý khi người dùng xác nhận chọn địa điểm từ LocationFilterModal
-    const handleLocationApply = useCallback(
-        (location: {
-            provinceName?: string;
-            provinceId?: number | null;
-            districtName?: string | null;
-            districtId?: number | null;
-        }) => {
-            if (!location.provinceName && !location.districtName) {
-                resetLocation();
-                return;
-            }
-            setLocationSelection({
-                provinceName: location.provinceName,
-                provinceId: location.provinceId ?? null,
-                districtName: location.districtName ?? null,
-                districtId: location.districtId ?? null,
-            });
-        },
-        [resetLocation, setLocationSelection],
-    );
+    const { resetLocation, resetFilters, removeFilter } = useFilterStore.getState();
 
     // Quay về trang chủ, đồng thời reset toàn bộ bộ lọc và địa điểm
     const handleBackHome = useCallback(() => {
@@ -160,15 +143,8 @@ export function useJobListingActions() {
     }, [resetLocation, resetFilters, router]);
 
     return {
-        advancedFilterModalVisible,
-        basicFilterModalVisible,
-        locationModalVisible,
-        setAdvancedFilterModalVisible,
-        setBasicFilterModalVisible,
-        setLocationModalVisible,
-        handleSearch,
-        handleFilterApply,
-        handleLocationApply,
+        openAdvancedFilter,
+        openBasicFilter,
         handleBackHome,
         removeFilter,
     };
@@ -205,7 +181,6 @@ export function useListingMode(mode?: 'best' | 'suitable') {
 
     return {
         listHeader,
-        // Ẩn lưới ngành nghề khi đang ở chế độ best hoặc suitable
         showCategoryGrid: mode !== 'best' && mode !== 'suitable',
     };
 }

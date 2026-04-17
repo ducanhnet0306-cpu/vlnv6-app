@@ -1,8 +1,9 @@
 import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
-import { useActiveFiltersCount } from '@/store/use-search-store';
-import React, { useCallback } from 'react';
-import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useGenderLabel } from '@/hooks/use-gender-label';
+import { useFilterStore } from '@/store/use-filter-store';
+import React, { useCallback, useMemo } from 'react';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
     SharedValue,
     interpolate,
@@ -14,17 +15,14 @@ import Animated, {
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const PILL_HEIGHT = 54;
-const ICON_SEARCH_SIZE = 20;
 const ICON_FILTER_SIZE = 24;
 const ICON_BACK_SIZE = 24;
 const BACK_BTN_SIZE = 24;
-const BADGE_SIZE = 16;
+const BADGE_SIZE = 21;
 const SCALE_PRESSED = 0.97;
 const SCALE_DEFAULT = 1.0;
 const SPRING_CONFIG = { damping: 15, stiffness: 300 } as const;
-const HIT_SLOP_BACK = { top: 8, bottom: 8, left: 8, right: 8 } as const;
-
-// ─── Props ────────────────────────────────────────────────────────────────────
+const HIT_SLOP_BACK = { top: 12, bottom: 12, left: 12, right: 12 } as const;
 
 interface SearchFilterHeaderProps {
     onPressAdvancedFilter: () => void;
@@ -32,11 +30,105 @@ interface SearchFilterHeaderProps {
     onBack?: () => void;
     isListingPage?: boolean;
     filterCount: number;
-    /** Optional — pass Reanimated SharedValue<number> from parent scroll handler */
+    containerStyle?: StyleProp<ViewStyle>;
+    // truyền SharedValue<number> từ trình xử lý cuộn của component cha
     scrollY?: SharedValue<number> | null;
 }
 
-// ─── Filter badge ─────────────────────────────────────────────────────────────
+const styles = StyleSheet.create({
+    container: {
+        width: '100%',
+        alignSelf: 'stretch',
+        paddingHorizontal: 16,
+        paddingTop: 12,
+        paddingBottom: 8,
+        backgroundColor: '#ffffff',
+    },
+    row: {
+        width: '100%',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+    },
+    backBtn: {
+        width: BACK_BTN_SIZE,
+        height: BACK_BTN_SIZE,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    pillWrapper: {
+        flex: 1,
+        minWidth: 0,
+    },
+    pill: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        height: PILL_HEIGHT,
+        backgroundColor: '#ffffff',
+        borderRadius: 999,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        // iOS shadow
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowRadius: 8,
+        // Android (base value; animated style overrides at runtime)
+        elevation: 3,
+    },
+
+    searchIconWrapper: {
+        width: 20,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    textBlock: {
+        flex: 1,
+        justifyContent: 'center',
+        gap: 2,
+        paddingHorizontal: 8,
+    },
+    textPrimary: {
+        fontSize: 12,
+        fontWeight: '400',
+        color: "#697077",
+        lineHeight: 16,
+    },
+    textSecondary: {
+        fontSize: 11,
+        fontWeight: '400',
+        color: "#BFBFBF",
+        lineHeight: 14,
+    },
+
+    filterIconWrapper: {
+        position: 'relative',
+    },
+    filterIconContainer: {
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    badge: {
+        position: 'absolute',
+        top: -4,
+        right: -7,
+        minWidth: BADGE_SIZE,
+        height: BADGE_SIZE - 5,
+        borderRadius: BADGE_SIZE / 2.5,
+        backgroundColor: '#CF1322',
+        paddingHorizontal: 4,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderWidth: 1.5,
+        borderColor: '#ffffff',
+    },
+    badgeText: {
+        color: '#ffffff',
+        fontSize: 10,
+        fontWeight: '700',
+        lineHeight: 12,
+    },
+});
 
 interface FilterIconProps {
     count: number;
@@ -44,9 +136,9 @@ interface FilterIconProps {
 }
 
 const FilterIcon: React.FC<FilterIconProps> = React.memo(({ count, onPress }) => (
-    <Pressable style={styles.filterIconWrapper} onPress={onPress} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+    <Pressable style={styles.filterIconWrapper} onPress={onPress} hitSlop={HIT_SLOP_BACK}>
         <View style={styles.filterIconContainer}>
-            <Icon name="AdjustmentsHorizontalIcon" size={ICON_FILTER_SIZE} color={colors.text.muted} />
+            <Icon name="Funnel" size={ICON_FILTER_SIZE} color="#262626" />
         </View>
         {count > 0 && (
             <View style={styles.badge}>
@@ -57,10 +149,26 @@ const FilterIcon: React.FC<FilterIconProps> = React.memo(({ count, onPress }) =>
 ));
 FilterIcon.displayName = 'FilterIcon';
 
-// ─── Main component ───────────────────────────────────────────────────────────
-const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvancedFilter, onPressBasicFilter, onBack, filterCount, scrollY, isListingPage = false }) => {
-    // Press scale animation
+const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvancedFilter, onPressBasicFilter, onBack, filterCount, containerStyle, scrollY, isListingPage = false }) => {
+    const appliedFilters = useFilterStore((s) => s.appliedFilters);
+    const genderLabel = useGenderLabel(appliedFilters?.gender);
     const scale = useSharedValue(SCALE_DEFAULT);
+
+    const summaryText = useMemo(() => {
+        const parts: string[] = [];
+
+        if (appliedFilters?.location?.province?.name) {
+            parts.push(appliedFilters.location.district?.name || appliedFilters.location.province.name);
+        }
+        if (appliedFilters?.industry) parts.push(appliedFilters.industry);
+        if (appliedFilters?.salary) parts.push(appliedFilters.salary);
+        if (appliedFilters?.jobType) parts.push(appliedFilters.jobType);
+        if (appliedFilters?.educationLevel) parts.push(appliedFilters.educationLevel);
+        if (appliedFilters?.experience) parts.push(appliedFilters.experience);
+        if (genderLabel) parts.push(genderLabel);
+
+        return parts.length > 0 ? parts.slice(0, 2).join(', ') : 'Địa điểm, ngành nghề, mức lương...';
+    }, [appliedFilters, genderLabel]);
 
     const handlePressIn = useCallback(() => {
         scale.value = withSpring(SCALE_PRESSED, SPRING_CONFIG);
@@ -70,15 +178,7 @@ const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvanced
         scale.value = withSpring(SCALE_DEFAULT, SPRING_CONFIG);
     }, [scale]);
 
-    const handlePressAdvancedFilter = useCallback(() => {
-        onPressAdvancedFilter();
-    }, [onPressAdvancedFilter]);
-
-    const handlePressBasicFilter = useCallback(() => {
-        onPressBasicFilter();
-    }, [onPressBasicFilter]);
-
-    // Animated pill style: scale on press + shadow interpolation from scroll
+    // Animated: phóng to khi nhấn + nội suy bóng từ cuộn
     const animatedPillStyle = useAnimatedStyle(() => {
         const shadowOpacity = scrollY
             ? interpolate(scrollY.value, [0, 60], [0.08, 0.18], 'clamp')
@@ -94,7 +194,7 @@ const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvanced
     });
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, containerStyle]}>
             <View style={styles.row}>
                 {isListingPage ? (onBack && (
                     <TouchableOpacity
@@ -113,121 +213,34 @@ const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({ onPressAdvanced
                 )) :
                     <>
                         <View className="sz-icon-md items-center justify-center">
-                            <Icon name="Menu" size={24} color={colors.darkest} strokeWidth={2} />
+                            <Icon name="Menu" size={24} color="#262626" strokeWidth={2} />
                         </View>
                     </>
                 }
 
-                <Pressable style={styles.pillWrapper} onPressIn={handlePressIn} onPressOut={handlePressOut} onPress={handlePressBasicFilter}>
+                <Pressable style={styles.pillWrapper} onPressIn={handlePressIn} onPressOut={handlePressOut} onPress={onPressBasicFilter}>
                     <Animated.View style={[styles.pill, animatedPillStyle]}>
-                        {/* Placeholder text — 2 lines */}
                         <View style={styles.textBlock}>
                             <Text style={styles.textPrimary} numberOfLines={1}>
-                                Bạn đang cần tìm việc ?
+                                {appliedFilters?.keyword
+                                    ? appliedFilters.keyword
+                                    : 'Bạn đang cần tìm việc ?'
+                                }
                             </Text>
                             <Text style={styles.textSecondary} numberOfLines={1}>
-                                Địa điểm, ngành nghề, mức lương,...
+                                {summaryText}
+
                             </Text>
                         </View>
-
-                        {/* Filter icon + badge */}
-                        <FilterIcon count={filterCount} onPress={handlePressAdvancedFilter} />
                     </Animated.View>
                 </Pressable>
+
+                <FilterIcon count={filterCount} onPress={onPressAdvancedFilter} />
             </View>
-        </View>
+        </View >
     );
 };
 
 export default React.memo(SearchFilterHeader);
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-    container: {
-        paddingHorizontal: 16,
-        paddingTop: 12,
-        paddingBottom: 8,
-        backgroundColor: '#ffffff',
-    },
-    row: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-    },
-    backBtn: {
-        width: BACK_BTN_SIZE,
-        height: BACK_BTN_SIZE,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    pillWrapper: {
-        flex: 1,
-    },
-    pill: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        height: PILL_HEIGHT,
-        backgroundColor: '#ffffff',
-        borderRadius: 999,
-        paddingHorizontal: 16,
-        gap: 12,
-        // iOS shadow
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowRadius: 8,
-        // Android (base value; animated style overrides at runtime)
-        elevation: 3,
-    },
-
-    searchIconWrapper: {
-        width: ICON_SEARCH_SIZE,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-
-    textBlock: {
-        flex: 1,
-        justifyContent: 'center',
-        gap: 2,
-        paddingHorizontal: 8,
-    },
-    textPrimary: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: colors.text.main,
-        lineHeight: 18,
-    },
-    textSecondary: {
-        fontSize: 12,
-        fontWeight: '400',
-        color: colors.text.muted,
-        lineHeight: 16,
-    },
-
-    filterIconWrapper: {
-        position: 'relative',
-    },
-    filterIconContainer: {
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    badge: {
-        position: 'absolute',
-        top: -4,
-        right: -4,
-        minWidth: BADGE_SIZE,
-        height: BADGE_SIZE,
-        borderRadius: BADGE_SIZE / 2,
-        backgroundColor: '#EF4444',
-        paddingHorizontal: 3,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    badgeText: {
-        color: '#ffffff',
-        fontSize: 9,
-        fontWeight: '700',
-        lineHeight: 11,
-    },
-});

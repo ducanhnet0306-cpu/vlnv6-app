@@ -47,7 +47,7 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) =
     return (
         <>
             <TouchableOpacity
-                className="flex-row items-center gap-1 pt-4 pb-2"
+                className="flex-row items-center gap-1"
                 hitSlop={{ top: 6, bottom: 10, left: 8, right: 8 }}
                 onPress={() => setSortDropdownOpen(true)}
             >
@@ -74,7 +74,7 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) =
                                 <Icon name="X" size={22} color="#212325" />
                             </TouchableOpacity>
                         </View>
-                        <View className="px-4 pb-36">
+                        <View className="px-4 pb-4">
                             {options.map((option) => {
                                 const isSelected = option.value === localValue;
                                 return (

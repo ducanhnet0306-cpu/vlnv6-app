@@ -5,7 +5,7 @@ import {
     LocationItem,
     LocationLevel,
     SearchFormState,
-} from '../hooks/use-search-filter-logic';
+} from '../../hooks/use-search-filter-logic';
 import SearchIndustryView from './search-industry-view';
 import KeywordSection from './search-keyword-section';
 import LocationSection from './search-location-section';
@@ -21,9 +21,17 @@ interface Props {
     setActiveLevel: (level: LocationLevel) => void;
     onSelectProvince: (item: LocationItem | null) => void;
     onSelectDistrict: (item: LocationItem | null) => void;
-    onSelectWard: (item: LocationItem | null) => void;
     onSelectIndustry: (item: string | null) => void;
 }
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        gap: 12,
+        paddingHorizontal: 16,
+        paddingBottom: 4,
+    },
+});
 
 const SearchMainView: React.FC<Props> = ({
     form,
@@ -35,7 +43,6 @@ const SearchMainView: React.FC<Props> = ({
     setActiveLevel,
     onSelectProvince,
     onSelectDistrict,
-    onSelectWard,
     onSelectIndustry,
 }) => {
     const openKeyword = useCallback(() => setSection('keyword'), [setSection]);
@@ -62,12 +69,10 @@ const SearchMainView: React.FC<Props> = ({
                 <LocationSection
                     province={form.province}
                     district={form.district}
-                    ward={form.ward}
                     activeLevel={activeLevel}
                     setActiveLevel={setActiveLevel}
                     onSelectProvince={onSelectProvince}
                     onSelectDistrict={onSelectDistrict}
-                    onSelectWard={onSelectWard}
                 />
             </SearchSection>
 
@@ -86,13 +91,6 @@ const SearchMainView: React.FC<Props> = ({
     );
 };
 
+SearchMainView.displayName = 'SearchMainView';
 export default React.memo(SearchMainView);
 
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        gap: 12,
-        paddingHorizontal: 16,
-        paddingBottom: 4,
-    },
-});

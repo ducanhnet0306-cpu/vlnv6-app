@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 5,
         marginRight: 8,
-        marginBottom: 10,
+        marginBottom: 8,
         height: 32,
     },
     chipDefault: {

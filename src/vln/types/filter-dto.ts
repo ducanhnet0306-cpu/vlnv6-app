@@ -36,3 +36,30 @@ export interface FilterConfigResponse {
     values: FilterValueDto[];
   }[];
 }
+
+// ─── Applied Filters ──────────────────────────────────────────────────────────
+
+export interface RecentKeyword {
+  keyword: string;
+  industry?: string | null;
+  location?: AppliedFilters['location'];
+}
+
+export interface AppliedFilters {
+  industry?: string | null;
+  salary?: string | null;
+  salarySelectedRange?: string | null;
+  salaryMinInput?: string;
+  salaryMaxInput?: string;
+  jobType?: string | null;
+  educationLevel?: string | null;
+  experience?: string | null;
+  keyword?: string | null;
+  gender?: number | null;
+  location: {
+    province: { id: number | null; name: string } | null;
+    district: { id: number | null; name: string } | null;
+    ward: { id: number | null; name: string } | null;
+  } | null;
+  locationLabel?: string | null;
+}

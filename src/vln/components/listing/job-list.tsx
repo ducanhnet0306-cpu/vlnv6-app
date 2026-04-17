@@ -9,8 +9,10 @@ import { GetJobsParams, jobService } from '@/services/job-service';
 import { useFilterStore } from '@/store/use-filter-store';
 import { useJobStore } from '@/store/use-job-store';
 import { JobItem, JobListApiResponse } from '@/types/job-dto';
+import { ListResponse } from '@/types/response-type';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import { InfiniteData, useQueryClient } from '@tanstack/react-query';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { toast } from '../ui/toast';
@@ -94,6 +96,9 @@ export type ListingMode = 'search' | 'best' | 'suitable';
 
 export const SUITABLE_PAGE_SIZE = 10;
 
+// Set lookup — đồng bộ với useFilterTags trong use-job-listing.
+const INDUSTRY_ALL_VALUES = new Set(['Tất cả', 'Tất cả ngành nghề']);
+
 const ItemSeparator = () => <View style={styles.itemSeparator} />;
 
 // staleTime 5 phút — tránh re-fetch mỗi lần vào lại trang,
@@ -124,18 +129,12 @@ export default function JobList({
     setSelectedIndustry,
     setAppliedFilters,
     appliedFilters,
-    salaryMinInput,
-    salaryMaxInput,
-    location,
   } = useFilterStore(useShallow((state) => ({
     sortBy: state.sortBy,
     setSortBy: state.setSortBy,
     setSelectedIndustry: state.setSelectedIndustry,
     setAppliedFilters: state.setAppliedFilters,
     appliedFilters: state.appliedFilters,
-    salaryMinInput: state.salaryMinInput,
-    salaryMaxInput: state.salaryMaxInput,
-    location: state.location,
   })));
 
   const { data: filterConfigData } = useGetJobFilterConfig();
@@ -150,9 +149,16 @@ export default function JobList({
       baseParams,
       filterConfigData as FilterApiResponse,
       filtersData as JobFilterResponse,
-      { appliedFilters, salaryMinInput, salaryMaxInput, location }
+      {
+        appliedFilters,
+        salaryMinInput: appliedFilters?.salaryMinInput ?? '',
+        salaryMaxInput: appliedFilters?.salaryMaxInput ?? '',
+        gender: appliedFilters?.gender ?? null,
+        location: appliedFilters?.location ?? null,
+        searchKeyword: appliedFilters?.keyword ?? '',
+      }
     ),
-    [baseParams, filterConfigData, filtersData, appliedFilters, salaryMinInput, salaryMaxInput, location]
+    [baseParams, filterConfigData, filtersData, appliedFilters]
   );
 
   // Key ổn định cho filterParams để tránh việc thay đổi reference của object gây refetch không cần thiết.
@@ -201,21 +207,37 @@ export default function JobList({
 
   // Xử lý khi người dùng nhấn vào ngành nghề trong lưới category.
   const handleCategoryPress = useCallback((item: any) => {
-    setSelectedIndustry(item.name);
+    const isAll = INDUSTRY_ALL_VALUES.has(item.name);
+    // "Tất cả ngành nghề" = không lọc ngành → xóa industry thay vì ghi vào.
+    setSelectedIndustry(isAll ? null : item.name);
     const current = useFilterStore.getState().appliedFilters;
-    setAppliedFilters({ ...(current ?? {}), industry: item.name });
+    if (isAll) {
+      if (current) setAppliedFilters({ ...current, industry: null });
+    } else {
+      setAppliedFilters({
+        ...(current ?? {}),
+        industry: item.name,
+        location: current?.location ?? null,
+      });
+    }
   }, [setSelectedIndustry, setAppliedFilters]);
 
-  // Chỉ hiển thị lưới ngành nghề khi chưa chọn ngành.
-  const categoryGrid = useMemo(() => !appliedFilters?.industry ? (
-    <JobCategoryGrid
-      items={filtersData?.links ?? []}
-      iconDisplaySize={60}
-      onPress={handleCategoryPress}
-    />
-  ) : null, [appliedFilters?.industry, filtersData?.links, handleCategoryPress]);
+  // Chỉ hiển thị lưới ngành nghề khi chưa chọn ngành (hoặc chọn "Tất cả").
+  const categoryGrid = useMemo(() => {
+    const hasIndustry = !!appliedFilters?.industry && !INDUSTRY_ALL_VALUES.has(appliedFilters.industry);
+    return !hasIndustry ? (
+      <JobCategoryGrid
+        items={filtersData?.links ?? []}
+        iconDisplaySize={60}
+        onPress={handleCategoryPress}
+      />
+    ) : null;
+  }, [appliedFilters?.industry, filtersData?.links, handleCategoryPress]);
 
   // QueryFn cho mode 'search' và 'best'.
+  const [totalJobs, setTotalJobs] = useState(0);
+  const queryClient = useQueryClient();
+
   const queryFn = useCallback(
     async ({ pageParam = 0 }: { pageParam: number }) => {
       const apiParams: GetJobsParams = {
@@ -228,6 +250,12 @@ export default function JobList({
         ? await jobService.getBestJobs<JobListApiResponse>(apiParams)
         : await jobService.getJobs<JobListApiResponse>(apiParams);
       if (!resp) return { items: [], hasMore: false, nextPage: undefined, total: 0 };
+
+      // Chỉ cập nhật total từ trang đầu — các trang sau có cùng giá trị, không cần setState lại.
+      if (pageParam === 0) {
+        setTotalJobs(hasFilterParams && typeof resp.total === 'number' ? resp.total : 0);
+      }
+
       // nextPage = offset tuyệt đối cho trang kế (ví dụ: 0 → 30 → 60 → 90...).
       const nextOffset = pageParam + (resp.items?.length ?? listingPagingDefaults.limit);
       return {
@@ -244,6 +272,21 @@ export default function JobList({
   const queryKey = useMemo(
     () => ['jobs', sortBy, mode, filterParamsKey, hasFilterParams],
     [sortBy, mode, filterParamsKey, hasFilterParams]);
+
+  // Khi queryKey thay đổi (filter hoặc sort), đọc ngay từ cache của React Query.
+  // Nếu cache hit (ví dụ user đổi sort về giá trị cũ) → lấy total từ cache, không cần chờ fetch.
+  // Nếu cache miss → reset về 0, queryFn sẽ cập nhật khi fetch xong.
+  const queryKeyStr = useMemo(() => JSON.stringify(queryKey), [queryKey]);
+  useEffect(() => {
+    const cached = queryClient.getQueryData<InfiniteData<ListResponse<JobItem>>>(queryKey);
+    const cachedTotal = cached?.pages?.[0]?.total;
+    if (hasFilterParams && typeof cachedTotal === 'number') {
+      setTotalJobs(cachedTotal);
+    } else {
+      setTotalJobs(0);
+    }
+    // queryKeyStr là dạng string ổn định của queryKey, tránh tạo lại trong mọi render.
+  }, [queryKeyStr]);
 
   // Điều hướng sang màn chi tiết với danh sách hiện tại.
   const navigateToJobDetail = useCallback((job: JobItem, index: number) => {
@@ -290,7 +333,7 @@ export default function JobList({
         categoryGrid={categoryGrid}
         sortBy={sortBy}
         setSortBy={setSortBy}
-        suitableTotal={suitableTotal ?? 0}
+        totalJobs={suitableTotal ?? 0}
         currentPage={currentPage}
         totalPages={totalPages}
         onPageChange={setCurrentPage}
@@ -319,7 +362,8 @@ export default function JobList({
             showCategoryGrid={showCategoryGrid}
             categoryGrid={categoryGrid}
             mode={mode}
-            suitableTotal={suitableTotal}
+            totalJobs={totalJobs}
+            hasFilterParams={hasFilterParams}
             sortBy={sortBy}
             setSortBy={setSortBy}
           />

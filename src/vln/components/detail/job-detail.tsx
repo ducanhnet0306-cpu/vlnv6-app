@@ -25,6 +25,13 @@ interface InfoRowProps {
   value?: string;
 }
 
+function normalizeInfoLabel(label?: string) {
+  const normalized = (label ?? '').replace(/\s+/g, ' ').trim();
+  if (!normalized) return 'Đang cập nhật';
+  if (normalized.toLowerCase() === 'ngành') return 'Ngành nghề';
+  return normalized;
+}
+
 // Map label (chuẩn hoá) → IconName; dùng tạm cho đến khi API trả về icon
 const LABEL_ICON_MAP: Record<string, IconName> = {
   'nhà tuyển dụng': 'UserSearch',
@@ -49,11 +56,15 @@ function getIconForLabel(label?: string): IconName | undefined {
 }
 
 const InfoRow = React.memo(function InfoRow({ icon, label, value }: InfoRowProps) {
+  const displayLabel = normalizeInfoLabel(label);
+  const displayValue = (value ?? '').replace(/\s+/g, ' ').trim() || 'Đang cập nhật';
+
   return (
-    <View className="flex-row items-center gap-2 py-2">
+    <View className="flex-row items-start gap-2 py-2">
       <Icon name={icon ?? 'Layers'} size={15} color={colors.darkest} />
-      <Text className="text-black text-sm font-normal">{label}:</Text>
-      <Text className="text-black text-sm font-normal">{value || 'Đang cập nhật'}</Text>
+      <Text className="flex-1 text-black text-sm font-normal" numberOfLines={2}>
+        {`${displayLabel}: ${displayValue}`}
+      </Text>
     </View>
   );
 });
@@ -122,7 +133,7 @@ const styles = StyleSheet.create({
 
 const ACTION_BAR_PADDING = 12;
 
-export default function JobDetail({ jobId }: { jobId: string }) {
+const JobDetail = React.memo(function JobDetail({ jobId }: { jobId: string }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
@@ -148,6 +159,18 @@ export default function JobDetail({ jobId }: { jobId: string }) {
     basicInfo,
   } = useJobDetail(jobId);
 
+  const visibleBasicInfo = React.useMemo(
+    () =>
+      basicInfo
+        .map((item) => ({
+          ...item,
+          label: normalizeInfoLabel(item.label),
+          icon: getIconForLabel(item.label),
+        }))
+        .filter((item) => !!item.icon),
+    [basicInfo],
+  );
+  
   if (isLoading) return <LoadingView />;
   if (isError) return <ErrorView onRetry={refetch} />;
   if (!job) return null;
@@ -230,17 +253,15 @@ export default function JobDetail({ jobId }: { jobId: string }) {
         <View className="px-4 py-4 bg-white border-b border-[#cfd1d6]">
           <Text className="text-base font-bold text-[#000000] mb-3">Thông tin cơ bản</Text>
           <View className="flex-col gap-3">
-            {basicInfo && basicInfo.length > 0 ? (
-              basicInfo
-                .filter((it) => !!getIconForLabel(it.label))
-                .map((it, idx) => (
-                  <InfoRow
-                    key={`basic-${idx}-${it.label}`}
-                    icon={getIconForLabel(it.label)}
-                    label={it.label}
-                    value={it.value}
-                  />
-                ))
+            {visibleBasicInfo.length > 0 ? (
+              visibleBasicInfo.map((it, idx) => (
+                <InfoRow
+                  key={`basic-${idx}-${it.label}`}
+                  icon={it.icon}
+                  label={it.label}
+                  value={it.value}
+                />
+              ))
             ) : (
               <>
                 <InfoRow icon="BriefcaseBusiness" label="Ngành nghề" value={jobTypeText} />
@@ -431,4 +452,6 @@ export default function JobDetail({ jobId }: { jobId: string }) {
       </View>
     </View>
   );
-}
+});
+
+export default JobDetail;

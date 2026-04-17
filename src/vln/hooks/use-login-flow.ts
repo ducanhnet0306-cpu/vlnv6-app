@@ -371,17 +371,6 @@ export const useLoginFlow = ({
     } catch (errorValue: unknown) {
       setError(getUnknownErrorMessage(errorValue) || errorMessage);
     } finally {
-      const totalMs = Date.now() - loginStartedAt;
-      if (__DEV__) {
-        console.log('[login-timing]', {
-          total: formatMs(totalMs),
-          captcha: formatMs(captchaMs),
-          captchaSource,
-          clientId: formatMs(clientIdMs),
-          apiLogin: formatMs(apiLoginMs),
-          apiLoginRetry: formatMs(apiLoginRetryMs),
-        });
-      }
       setLoading(false);
     }
   }, [

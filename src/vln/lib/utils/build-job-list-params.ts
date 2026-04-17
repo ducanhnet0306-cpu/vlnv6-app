@@ -1,21 +1,31 @@
 import { FILTER_ID_CONTRACT_TYPE, FILTER_ID_EDUCATION, FILTER_ID_EXPERIENCE, FILTER_ID_SALARY } from '@/constants/filter';
 import { GetJobsParams } from '@/services/job-service';
-import { FilterApiResponse, JobFilterResponse } from '@/types/job-filter-dto';
+import { AppliedFilters } from '@/types/filter-dto';
+import { FilterApiResponse, FilterConfig, FilterListItem, FilterRangeItem, JobFilterResponse } from '@/types/job-filter-dto';
 
 export interface FilterSnapshot {
-    appliedFilters: any | null;
+    appliedFilters: AppliedFilters | null;
     salaryMinInput: string;
     salaryMaxInput: string;
+    gender?: number | null;
     location: {
         province: { id: number | null; name: string } | null;
         district: { id: number | null; name: string } | null;
+        ward: { id: number | null; name: string } | null;
     } | null;
     searchKeyword?: string;
 }
 
-const buildConfigMaps = (filterConfigData: any) => {
-    const configRoot = filterConfigData?.filters ? filterConfigData : null;
-    const filterMap = configRoot?.filters && typeof configRoot.filters === 'object' ? configRoot.filters : {};
+type FilterConfigMap = Record<string, FilterConfig | undefined>;
+
+const getFilterMap = (filterConfigData?: FilterApiResponse | null) => {
+    return filterConfigData?.filters && typeof filterConfigData.filters === 'object'
+        ? (filterConfigData.filters as FilterConfigMap)
+        : {};
+};
+
+const buildConfigMaps = (filterConfigData?: FilterApiResponse | null) => {
+    const filterMap = getFilterMap(filterConfigData);
 
     const eduItems = (filterMap[FILTER_ID_EDUCATION.toString()] || filterMap[FILTER_ID_EDUCATION])?.items || [];
     const expItems = (filterMap[FILTER_ID_EXPERIENCE.toString()] || filterMap[FILTER_ID_EXPERIENCE])?.items || [];
@@ -26,16 +36,16 @@ const buildConfigMaps = (filterConfigData: any) => {
     const experienceMap = new Map<string, number>();
     const contractMap = new Map<string, number>();
 
-    (eduItems || []).forEach((it: any) => { if (it?.name && typeof it.id === 'number') educationMap.set(it.name, it.id); });
-    (expItems || []).forEach((it: any) => { if (it?.name && typeof it.id === 'number') experienceMap.set(it.name, it.id); });
-    (contractItems || []).forEach((it: any) => { if (it?.name && typeof it.id === 'number') contractMap.set(it.name, it.id); });
+    (eduItems as FilterListItem[]).forEach((it) => { if (it?.name && typeof it.id === 'number') educationMap.set(it.name, it.id); });
+    (expItems as FilterListItem[]).forEach((it) => { if (it?.name && typeof it.id === 'number') experienceMap.set(it.name, it.id); });
+    (contractItems as FilterListItem[]).forEach((it) => { if (it?.name && typeof it.id === 'number') contractMap.set(it.name, it.id); });
 
     return { educationMap, experienceMap, contractMap, salaryRanges };
 };
 
 export function buildJobListParams(
     params: GetJobsParams,
-    filterConfigData: FilterApiResponse,
+    filterConfigData: FilterApiResponse | null | undefined,
     filtersData: JobFilterResponse,
     snapshot: FilterSnapshot
 ): { filterParams: GetJobsParams; hasFilterParams: boolean } {
@@ -43,6 +53,7 @@ export function buildJobListParams(
         appliedFilters,
         salaryMinInput,
         salaryMaxInput,
+        gender,
         location,
         searchKeyword,
     } = snapshot;
@@ -55,12 +66,9 @@ export function buildJobListParams(
 
     const { educationMap, experienceMap, contractMap, salaryRanges } = buildConfigMaps(filterConfigData);
 
-    const getIdsFromNames = (map: Map<string, number>, names: string[] | undefined) => {
-        if (!names || names.length === 0) return undefined;
-        const ids = names
-            .map((n) => map.get(n))
-            .filter((id): id is number => typeof id === 'number');
-        return ids.length > 0 ? ids : undefined;
+    const getIdFromName = (map: Map<string, number>, name: string | null | undefined): number | undefined => {
+        if (!name) return undefined;
+        return map.get(name);
     };
 
     const selectedIndustryId = appliedFilters?.industry
@@ -69,15 +77,20 @@ export function buildJobListParams(
 
     const selectedContractTypeId = appliedFilters?.jobType ? contractMap.get(appliedFilters.jobType) : undefined;
 
-    const educationIds = getIdsFromNames(educationMap, appliedFilters?.educationLevel);
-    const experienceIds = getIdsFromNames(experienceMap, appliedFilters?.experience);
+    const educationId = getIdFromName(educationMap, appliedFilters?.educationLevel);
+    const experienceId = getIdFromName(experienceMap, appliedFilters?.experience);
 
-    const matchedRange = (salaryRanges || []).find((range: { name?: string }) => range.name === appliedFilters?.salary);
+    const matchedRange = (salaryRanges as FilterRangeItem[]).find((range) => range.name === appliedFilters?.salary);
     const salaryFrom = normalizeNumber(salaryMinInput) ?? matchedRange?.from;
     const salaryTo = normalizeNumber(salaryMaxInput) ?? matchedRange?.to;
+    const salary = salaryFrom !== undefined || salaryTo !== undefined
+        ? `${salaryFrom ?? ''}-${salaryTo ?? ''}`
+        : undefined;
+    const genderId = typeof gender === 'number' ? gender : undefined;
 
     const cityId = location?.province?.id ?? undefined;
     const districtId = location?.district?.id ?? undefined;
+    const wardId = location?.ward?.id ?? undefined;
 
     const {
         job_type: _job_type,
@@ -86,6 +99,7 @@ export function buildJobListParams(
         subcategory_id: _subcategory_id,
         city_id: _city_id,
         district_id: _district_id,
+        ward_id: _ward_id,
         education: _education,
         experience: _experience,
         salary_from: _salary_from,
@@ -96,26 +110,28 @@ export function buildJobListParams(
 
     const filterParams: GetJobsParams = {
         ...restParams,
-        city_id: districtId ? undefined : cityId,
-        district_id: districtId,
+        city_id: wardId || districtId ? undefined : cityId,
+        district_id: wardId ? undefined : districtId,
+        ward_id: wardId,
         job_type: selectedIndustryId,
         contract_type: selectedContractTypeId,
-        education: educationIds ? educationIds.join(',') : undefined,
-        experience: experienceIds ? experienceIds.join(',') : undefined,
-        salary_from: salaryFrom,
-        salary_to: salaryTo,
+        education: educationId !== undefined ? String(educationId) : undefined,
+        experience: experienceId !== undefined ? String(experienceId) : undefined,
+        salary,
+        gender: genderId,
         keyword: searchKeyword?.trim() || undefined,
     };
 
     const hasFilterParams = Boolean(
         filterParams.city_id ||
         filterParams.district_id ||
+        filterParams.ward_id ||
         filterParams.job_type ||
         filterParams.contract_type ||
         filterParams.education ||
         filterParams.experience ||
-        filterParams.salary_from ||
-        filterParams.salary_to ||
+        filterParams.salary ||
+        filterParams.gender ||
         filterParams.keyword
     );
 

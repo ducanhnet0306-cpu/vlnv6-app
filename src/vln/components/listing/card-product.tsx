@@ -10,13 +10,15 @@ import JobCardMeta from '../ui/job-card-meta';
 import { CheckCircleIcon } from '../icons/check-circle'
 import LogoCard from '../ui/logo-card'
 
+const SPRITE_ICON_DISPLAY = 55
+const LOGO_DISPLAY_SIZE = 77
+
 export interface CardProductProps {
     jobCard: JobItem
     onCardPress?: () => void
     jobTypeNameById?: Map<number, string>,
 }
 
-// Danh sách lợi ích
 function BenefitItem({ text }: { text: string }) {
     return (
         <View className="flex-row items-center gap-2 w-full">
@@ -27,9 +29,6 @@ function BenefitItem({ text }: { text: string }) {
         </View>
     )
 }
-
-const SPRITE_ICON_DISPLAY = 55
-const LOGO_DISPLAY_SIZE = 77
 
 const styles = StyleSheet.create({
     lineHeightLarge: { lineHeight: 24 },
@@ -61,7 +60,6 @@ const styles = StyleSheet.create({
     }
 })
 
-// Component chính.
 const CardProduct: React.FC<CardProductProps> = ({
     jobCard,
     onCardPress,

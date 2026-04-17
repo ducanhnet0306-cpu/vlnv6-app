@@ -82,6 +82,7 @@ import {
   BadgeDollarSign,
   UserSearch,
   Clock4,
+  Funnel,
 } from 'lucide-react-native';
 import { AdjustmentsHorizontalIcon } from 'react-native-heroicons/outline';
 import React from 'react';
@@ -184,6 +185,7 @@ const iconRegistry = {
   BadgeDollarSign,
   UserSearch,
   AdjustmentsHorizontalIcon,
+  Funnel,
 } as const;
 
 export type IconName = keyof typeof iconRegistry;

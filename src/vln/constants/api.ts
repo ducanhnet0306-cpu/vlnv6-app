@@ -18,7 +18,7 @@ export const API_ENDPOINTS = {
         SUITABLE: "/v1/classifieds/suitable",
         DETAIL: (id: string | number) => `/v1/classifieds/${id}/job`,
         SIMILAR: "/v1/classifieds/similar",
-        SUGGEST: "/v1/classifieds/suggest",
+        SUGGEST: "/v1/suggests",
         LATEST: "/v1/classifieds/latest",
         ENTERPRISE: "/v1/classifieds/enterprise",
         APPLIED: "/v1/classifieds/applied-listing",

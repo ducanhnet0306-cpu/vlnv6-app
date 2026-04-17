@@ -1,149 +1,20 @@
-import SelectField from '@/components/filter/select-field';
-import { Icon } from '@/components/ui/icon';
-import SearchInput from '@/components/ui/search-input';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { LocationItem, LocationLevel } from '../hooks/use-search-filter-logic';
+
+import SelectField from '@/components/filter/select-field';
+import SearchInput from '@/components/ui/search-input';
+import { Icon } from '@/components/ui/icon';
+import { LocationItem, LocationLevel } from '../../hooks/use-search-filter-logic';
 import LocationPickerList from './location-picker-list';
 
 interface Props {
     province: LocationItem | null;
     district: LocationItem | null;
-    ward: LocationItem | null;
     activeLevel: LocationLevel;
     setActiveLevel: (level: LocationLevel) => void;
     onSelectProvince: (item: LocationItem | null) => void;
     onSelectDistrict: (item: LocationItem | null) => void;
-    onSelectWard: (item: LocationItem | null) => void;
 }
-
-const LocationSection: React.FC<Props> = ({
-    province,
-    district,
-    ward,
-    activeLevel,
-    setActiveLevel,
-    onSelectProvince,
-    onSelectDistrict,
-    onSelectWard,
-}) => {
-    const closeLevel = useCallback(() => setActiveLevel(null), [setActiveLevel]);
-    const openProvince = useCallback(() => setActiveLevel('province'), [setActiveLevel]);
-    const openDistrict = useCallback(() => setActiveLevel('district'), [setActiveLevel]);
-    const openWard = useCallback(() => setActiveLevel('ward'), [setActiveLevel]);
-
-    const [query, setQuery] = useState('');
-    useEffect(() => {
-        if (activeLevel !== null) setQuery('');
-    }, [activeLevel]);
-
-    const anim = useRef(new Animated.Value(0)).current;
-    const lastLevelRef = useRef<NonNullable<LocationLevel>>('province');
-    if (activeLevel !== null) {
-        lastLevelRef.current = activeLevel;
-    }
-    const displayLevel = lastLevelRef.current;
-
-    useEffect(() => {
-        Animated.timing(anim, {
-            toValue: activeLevel !== null ? 1 : 0,
-            duration: 180,
-            useNativeDriver: true,
-        }).start();
-    }, [anim, activeLevel]);
-
-    const overlayTranslateY = anim.interpolate({
-        inputRange: [0, 1],
-        outputRange: [16, 0],
-    });
-
-    const currentValue =
-        displayLevel === 'province' ? province
-            : displayLevel === 'district' ? district
-                : ward;
-
-    const handleSelect =
-        displayLevel === 'province' ? onSelectProvince
-            : displayLevel === 'district' ? onSelectDistrict
-                : onSelectWard;
-
-    return (
-        <View style={styles.container}>
-            <Text style={styles.sectionTitle}>Khu vực</Text>
-
-            <SelectField
-                label="Tỉnh / Thành"
-                value={province?.name ?? null}
-                onPress={openProvince}
-            />
-
-            <View
-                style={!province ? styles.disabledWrapper : undefined}
-                pointerEvents={!province ? 'none' : 'auto'}
-            >
-                <SelectField
-                    label="Quận / Huyện"
-                    value={district?.name ?? null}
-                    onPress={openDistrict}
-                />
-            </View>
-
-            <View
-                style={!district ? styles.disabledWrapper : undefined}
-                pointerEvents={!district ? 'none' : 'auto'}
-            >
-                <SelectField
-                    label="Phường / Xã"
-                    value={ward?.name ?? null}
-                    onPress={openWard}
-                />
-            </View>
-
-            <Animated.View
-                pointerEvents={activeLevel !== null ? 'auto' : 'none'}
-                style={[
-                    styles.pickerOverlay,
-                    {
-                        opacity: anim,
-                        transform: [{ translateY: overlayTranslateY }],
-                    },
-                ]}
-            >
-                <Text style={styles.sectionTitle}>Khu vực</Text>
-
-                <View style={styles.searchRow}>
-                    <TouchableOpacity
-                        style={styles.backBtn}
-                        onPress={closeLevel}
-                        activeOpacity={0.7}
-                    >
-                        <Icon name="ChevronLeft" size={24} color="#21272A" strokeWidth={2} />
-                    </TouchableOpacity>
-                    <SearchInput
-                        value={query}
-                        onChange={setQuery}
-                        variant="pill"
-                        placeholder="Tìm kiếm nhanh..."
-                        autoFocus
-                        style={styles.searchInputFlex}
-                    />
-                </View>
-
-                <LocationPickerList
-                    level={displayLevel}
-                    selectedProvince={province}
-                    selectedDistrict={district}
-                    currentValue={currentValue}
-                    onSelect={handleSelect}
-                    query={query}
-                    showAllOption={displayLevel === 'province'}
-                />
-            </Animated.View>
-        </View>
-    );
-};
-
-export default React.memo(LocationSection);
 
 const styles = StyleSheet.create({
     container: {
@@ -190,3 +61,113 @@ const styles = StyleSheet.create({
         flex: 1,
     },
 });
+
+const LocationSection: React.FC<Props> = ({
+    province,
+    district,
+    activeLevel,
+    setActiveLevel,
+    onSelectProvince,
+    onSelectDistrict,
+}) => {
+    const closeLevel = useCallback(() => setActiveLevel(null), [setActiveLevel]);
+    const openProvince = useCallback(() => setActiveLevel('province'), [setActiveLevel]);
+    const openDistrict = useCallback(() => setActiveLevel('district'), [setActiveLevel]);
+
+    const [query, setQuery] = useState('');
+    useEffect(() => {
+        if (activeLevel !== null) setQuery('');
+    }, [activeLevel]);
+
+    const anim = useRef(new Animated.Value(0)).current;
+    const lastLevelRef = useRef<NonNullable<LocationLevel>>('province');
+    if (activeLevel !== null) {
+        lastLevelRef.current = activeLevel;
+    }
+    const displayLevel = lastLevelRef.current;
+
+    useEffect(() => {
+        Animated.timing(anim, {
+            toValue: activeLevel !== null ? 1 : 0,
+            duration: 180,
+            useNativeDriver: true,
+        }).start();
+    }, [anim, activeLevel]);
+
+    const overlayTranslateY = anim.interpolate({
+        inputRange: [0, 1],
+        outputRange: [16, 0],
+    });
+
+    const currentValue =
+        displayLevel === 'province' ? province : district;
+
+    const handleSelect =
+        displayLevel === 'province' ? onSelectProvince : onSelectDistrict;
+
+    return (
+        <View style={styles.container}>
+            <Text style={styles.sectionTitle}>Khu vực</Text>
+
+            <SelectField
+                label="Tỉnh / Thành"
+                value={province?.name ?? null}
+                onPress={openProvince}
+            />
+
+            <View
+                style={!province ? styles.disabledWrapper : undefined}
+                pointerEvents={!province ? 'none' : 'auto'}
+            >
+                <SelectField
+                    label="Quận / Huyện"
+                    value={district?.name ?? null}
+                    onPress={openDistrict}
+                />
+            </View>
+
+
+            <Animated.View
+                pointerEvents={activeLevel !== null ? 'auto' : 'none'}
+                style={[
+                    styles.pickerOverlay,
+                    {
+                        opacity: anim,
+                        transform: [{ translateY: overlayTranslateY }],
+                    },
+                ]}
+            >
+                <Text style={styles.sectionTitle}>Khu vực</Text>
+
+                <View style={styles.searchRow}>
+                    <TouchableOpacity
+                        style={styles.backBtn}
+                        onPress={closeLevel}
+                        activeOpacity={0.7}
+                    >
+                        <Icon name="ChevronLeft" size={24} color="#21272A" strokeWidth={2} />
+                    </TouchableOpacity>
+                    <SearchInput
+                        value={query}
+                        onChange={setQuery}
+                        variant="pill"
+                        placeholder="Tìm kiếm nhanh..."
+                        autoFocus
+                        style={styles.searchInputFlex}
+                    />
+                </View>
+
+                <LocationPickerList
+                    level={displayLevel}
+                    selectedProvince={province}
+                    currentValue={currentValue}
+                    onSelect={handleSelect}
+                    query={query}
+                    showAllOption={displayLevel === 'province'}
+                />
+            </Animated.View>
+        </View>
+    );
+};
+
+export default React.memo(LocationSection);

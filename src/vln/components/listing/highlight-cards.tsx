@@ -5,10 +5,23 @@ import { View, Text } from '@/components/ui/themed';
 import { Icon } from '@/components/ui/icon';
 import colors from '@/constants/colors';
 
+const styles = StyleSheet.create({
+    wrapper: {
+        borderTopLeftRadius: 16,
+        borderTopRightRadius: 16,
+        overflow: 'hidden',
+        minHeight: 110,
+    },
+    gradient: {
+        flex: 1,
+        paddingHorizontal: 12,
+        paddingVertical: 12,
+        justifyContent: 'space-between',
+        gap: 8,
+    },
+});
+
 // Gradient: Việc làm tốt nhất.
-// linear-gradient(339deg, rgba(255,255,255,0) -7.63%, rgba(255,243,198,0.31) 53.86%, #FFEDAB 143.19%), #ECFAFF
-// 339deg → bắt đầu ở góc dưới phải (transparent), kết thúc ở góc trên trái (màu vàng).
-// Các điểm dừng nằm ngoài biên được ánh xạ lại: khoảng -7.63%→143.19% → 0% ≈ rgba(255,243,198,0.04), 100% ≈ rgba(255,238,175,0.67).
 const GRADIENT_BEST = {
     base: '#ECFAFF' as const,
     colors: ['rgba(255,255,255,0)', 'rgba(255,243,198,0.31)', 'rgba(255,238,175,0.67)'] as const,
@@ -17,8 +30,6 @@ const GRADIENT_BEST = {
 };
 
 // Gradient: Việc làm phù hợp.
-// linear-gradient(339deg, rgba(255,255,255,0) 14.75%, rgba(161,255,174,0.20) 100.1%), #F6FCFF
-// 339deg → bắt đầu ở góc dưới phải (transparent), kết thúc ở góc trên trái (màu xanh lá).
 const GRADIENT_SUITABLE = {
     base: '#F6FCFF' as const,
     colors: ['rgba(255,255,255,0)', 'rgba(161,255,174,0.25)'] as const,
@@ -73,19 +84,3 @@ const HighlightCards = memo(function SingleCard({
 });
 
 export default HighlightCards;
-
-const styles = StyleSheet.create({
-    wrapper: {
-        borderTopLeftRadius: 16,
-        borderTopRightRadius: 16,
-        overflow: 'hidden',
-        minHeight: 110,
-    },
-    gradient: {
-        flex: 1,
-        paddingHorizontal: 12,
-        paddingVertical: 12,
-        justifyContent: 'space-between',
-        gap: 8,
-    },
-});
