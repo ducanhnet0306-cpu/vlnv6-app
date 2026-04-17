@@ -242,6 +242,162 @@ npm run ios        # iOS simulator (macOS only)
 npm run web        # Web browser
 ```
 
+### Dev — Lệnh môi trường phát triển (Local)
+
+Các lệnh sau dành cho developer khi làm việc local: chạy Metro, build dev-client, chạy trên emulator/device và mẹo debug kết nối Metro.
+
+Chuẩn bị (vào thư mục project):
+```bash
+cd C:\ReacNativeVLA\vlnv6-app\src\vln
+npm install
+```
+
+Sử dụng file môi trường development:
+```bash
+# Unix
+cp .env.development .env
+# Windows PowerShell
+Copy-Item .env.development .env
+```
+
+Start dev server (Expo Go hoặc dev-client):
+```bash
+# Expo Go (quét QR với Expo Go)
+npx expo start
+
+# Dev client (khi dùng development client APK)
+npx expo start --dev-client
+
+# Xoá cache Metro
+npx expo start --clear
+npx expo start --dev-client --clear
+```
+
+Chạy trực tiếp trên thiết bị/emulator:
+```bash
+# Build & run trên Android emulator/device
+npx expo run:android
+# hoặc
+npm run android
+
+# Run trên iOS simulator (macOS)
+npx expo run:ios
+# hoặc
+npm run ios
+```
+
+Build development client (khi cần debug native modules với hot reload):
+```bash
+eas build --profile development --platform android
+eas build --profile development --platform ios
+```
+
+Cài development client APK (sau khi tải từ EAS):
+```bash
+adb install <path-to-dev-client.apk>
+# nếu cần thay thế
+adb install -r <path-to-dev-client.apk>
+```
+
+Mẹo kết nối Metro khi emulator/device không thấy dev server:
+- Nếu emulator Android không truy cập được host, chạy:
+```bash
+adb reverse tcp:8081 tcp:8081
+```
+- Nếu thiết bị thật, đảm bảo điện thoại và máy dev cùng mạng Wi‑Fi; hoặc set `REACT_NATIVE_PACKAGER_HOSTNAME`:
+```bash
+# macOS / Linux
+export REACT_NATIVE_PACKAGER_HOSTNAME=192.168.2.133
+# PowerShell
+$env:REACT_NATIVE_PACKAGER_HOSTNAME = "192.168.2.133"
+```
+
+Khi có thay đổi native (plugin, thêm native module, đổi app config), cần build lại dev-client/native:
+```bash
+eas build --profile development --platform android
+eas build --profile development --platform ios
+```
+
+
+### Lệnh tạo môi trường & build cho QC / Staging
+
+Phần này tổng hợp các lệnh thường dùng để tạo môi trường QC (staging), build app để gửi cho tester, và cập nhật OTA (eas update). Nội dung bao gồm cả Android và iOS.
+
+Chuẩn bị môi trường (vào thư mục project):
+```bash
+cd C:\ReacNativeVLA\vlnv6-app\src\vln
+npm install
+```
+
+Sử dụng file môi trường staging (copy sang `.env` khi cần):
+```bash
+# Unix
+cp .env.staging .env
+# Windows PowerShell
+Copy-Item .env.staging .env
+```
+
+Build để tạo bản QC (standalone release, không cần dev server)
+
+- Android (Release APK):
+```bash
+eas build --profile staging --platform android
+```
+
+- iOS (Release IPA, gửi TestFlight / internal):
+```bash
+eas build --profile staging --platform ios
+```
+
+Bạn có thể build cả hai platform riêng biệt hoặc tuần tự. Sau khi build xong, tải artifact từ dashboard `expo.dev` hoặc dùng `eas build:list`.
+
+Cài app lên thiết bị / emulator
+
+- Android (ADB):
+```bash
+adb install <path-to-downloaded-apk>.apk
+# nếu cần thay thế phiên bản đã cài
+adb install -r <path-to-apk>.apk
+```
+
+- iOS:
+  - Tester iOS thường nhận IPA qua **TestFlight** hoặc **internal distribution** trên App Store Connect. Sau khi build xong, tải IPA và submit lên App Store Connect hoặc dùng `eas submit`:
+```bash
+# Submit IPA lên App Store Connect (cần cấu hình service account trong eas.json)
+eas submit --platform ios --path <path-to-ipa>
+```
+  - Nếu muốn chạy trên **simulator (macOS)** cho QC nhanh, bạn có thể build simulator build (profile cần có `simulator: true`) hoặc chạy locally:
+```bash
+# Trên macOS, chạy local simulator
+expo run:ios
+```
+
+Publish OTA update (chỉ JS + assets) cho branch/channel `staging`
+```bash
+# Khuyến nghị dùng branch
+eas update --branch staging --message "Fix bug XYZ"
+
+# Hoặc dùng channel legacy
+eas update --channel staging --message "Fix bug XYZ"
+```
+
+Ghi chú quan trọng:
+- `eas update` chỉ cập nhật JS bundle và static assets — **không** tạo APK/IPA mới.
+- Thiết bị sẽ áp dụng update **nếu runtimeVersion/branch tương thích** với bản native app đang cài. Nếu bạn thay đổi native code hoặc plugin (thêm/loại native module, đổi package/bundle id, thay đổi app config ảnh hưởng manifest), **phải build lại**.
+
+Build development client (nếu bạn cần hot-reload/debug trên device):
+```bash
+eas build --profile development --platform android
+# sau khi cài development client lên device
+npx expo start --dev-client --clear
+```
+
+Xoá cache Metro khi gặp lỗi asset mất hoặc màn hình trắng:
+```bash
+npx expo start --dev-client --clear
+```
+
+
 ## 3. Quy Trình Phát Triển (Development Workflow)
 
 ### Vòng Đời Chạy App (App Lifecycle)
